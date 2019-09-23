@@ -1,0 +1,10 @@
+"*":
+  core: {}
+  editor:
+    tabLength: 4
+    tabType: "soft"
+  "exception-reporting":
+    userId: "96165204-afb0-40fd-b9e9-93a31bcf625f"
+  "linter-ui-default":
+    panelHeight: 173
+    showPanel: true
