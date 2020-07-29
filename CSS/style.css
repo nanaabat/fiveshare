@@ -6,7 +6,7 @@ element.style{
     background-position-x:initial;
     background-position-y:initial;
     background-size: initial;
-    background-repeat-x: initial;
+    background-repeat: initial;
     background-repeat-y: initial;
     background-attachment: initial;
     background-origin: initial;
@@ -17,7 +17,12 @@ element.style{
 }
 
 body, html{
-  font-size: 1vw;
+  font-size: 1vw;  /*size of the text on the header-taskbar*/
+}
+
+@media screen and (max-aspect-ratio: 4/3) and (max-width: 480px) and (min-width:0)
+body, html  {
+  font-size: 1.2vw; /*this really does anything that i see yet - maybe because the first one overwrite this one*/
 }
 
 a{
@@ -69,6 +74,8 @@ div[Attributes Style]{
   -webkit-locale:"en-GH"
 }
 
+
+/*---------------------------------------SOME PART OF THE BACKGROUND---------------------------------------------------*/
 .bd{
   z-index: 0;
   overflow:hidden;
@@ -76,18 +83,14 @@ div[Attributes Style]{
     overflow-y: hidden;
 }
 
+
+/*------------------------------------------------------ HEADER--------------------------------------------------------*/
 .taskbar-header{
-  height: 70px;
-    background: #141464;
+  height: 70px; /*the legth of the taskbar*/
+    background: #141464;  /*delete this*/
 }
 
-.taskbar-header .taskbar-header-container{
-  left: 0;
-  right: 0;
-  z-index: 1;
-}
-
-.taskbar-header .main-header{
+.taskbar-header.main-header{
   position: relative;
   display: flex;
   -webkit-box-align:center;
@@ -105,6 +108,13 @@ div[Attributes Style]{
     transition-delay: 0s;
 }
 
+.taskbar-header.taskbar-header-container{
+  left: 0;
+  right: 0;
+  z-index: 1;
+}
+
+/*-----------header and logo -----------------------------*/
 .taskbar-header .main-header .logo {
   text-decoration: none;
     text-decoration-line:none;
@@ -122,6 +132,8 @@ div[Attributes Style]{
   z-index: 2;
   height: 41px;
 }
+
+/*------------------------------------------------background image-------------------------------------------*/
 .taskbar-header .main-header.menu-navigation{
   background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 10%, rgba(0,0,0,0));
 }
@@ -129,6 +141,7 @@ div[Attributes Style]{
 
 }
 
+/* --------------------------------------------LOGO----------------------------------------------------------*/
 /*This is the logo icon for Fiveshare*/
 [class*=" icon-"], [class^=icon -]{
   font-family: nf-icon;
@@ -144,3 +157,68 @@ div[Attributes Style]{
   line-height: 1;
   transform: translateZ();
 }
+
+.icon-logoUpdate:before{
+  content: '\e5d0';
+}
+
+
+/*------------------------------LIST-NAVIGATION----------------------------*/
+
+ul{
+  list-style:disc;
+  margin-block-start:1em;
+  margin-block-end:1em;
+  margin-inline-start:0px;
+  margin-inline-end:0px;
+  margin-inline-start:40px;
+}
+
+li{
+  display: list-item;
+  text-align: -webkit-match-parent;
+}
+
+/*-------------------------------NAVIGATION ON THE TASKBAR----------------------------*/
+.taskbar-header .tabbed-primary-navigation{
+  margin: 0;
+    margin-top: 0px;
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-bottom: 0px;
+  padding:0;
+    padding-left: 0px;
+    padding-right: 0px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+  display: flex;
+  -webkit-box-align: center;
+  align-items: center;
+}
+
+.taskbar-header .tabbed-primary-navigation .navigation-menu, .taskbar-header .tabbed-primary-navigation .navigation-tab{
+  list-style: none;
+  margin-left: 18px;
+}
+
+.taskbar-header .tabbed-primary-navigation.navigation-menu .menu-trigger{
+  display: flex;
+  -webkit-box-align:center;
+  align-items: center;
+  font-weight: 700;
+  height: 100%;
+  /*background: #ff9301;*/
+}
+a{
+  text-decoration: none;
+    text-decoration-line:none;
+    text-decoration-style: initial;
+    text-decoration-color: initial;
+  cursor: pointer;
+  color: #fff;
+}
+
+
+
+
+.
