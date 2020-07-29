@@ -272,3 +272,43 @@ a{
   top: 0;
   height: 100;
 }
+
+.taskbar-header .secondary-navigation .nav-element:not(:last-child){
+  margin-right: 15px;
+}
+
+div{
+  display: block;
+}
+
+.searchBox{
+  display: inline-block;
+  vertical-align: middle;
+}
+
+@media screen and (max-width: 1100px) .taskbar-header .secondary-navigation:not(.menu-navigation) .show-dvd, .taskbar-header .secondary-navigation::not (.menu-navigation) .show-kids {
+  display: none;
+}
+
+.taskbar-header .secondary-navigation .nav-element:not(:last-child){
+  margin-right: 15px;
+}
+
+.gifts{
+  white-space: normal;
+}
+
+.taskbar-header .secondary-navigation .notifications{
+  position: relative;
+}
+
+.notifications{
+  white-space: normal;
+}
+
+.akira-header .account-menu-item, .taskbar-header .account-menu-item{
+  display: block;
+  position: relative;
+  font-size: 12px;
+  z-index: 0;
+}
