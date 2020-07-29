@@ -215,10 +215,60 @@ a{
     text-decoration-style: initial;
     text-decoration-color: initial;
   cursor: pointer;
+  color: #fff;  /*test color in the header*/
+}
+
+a{
+  background-color: transparent;  /*highlighting the text*/
+}
+
+/*The home key*/
+.taskbar-header .tabbed-primary-navigation .navigation-tab a.current{
   color: #fff;
+  font-weight: 700;  /*How bold the text is in the header*/
+  cursor: default;
+}
+
+.taskbar-header .tabbed-primary-navigation .navigation-tab{
+  display: none; /*Why the home keys all disppear is beyond me --- focus on this part*/
+}
+
+.taskbar-header .tabbed-primary-navigation .navigation-menu, .taskbar-header .tabbed-primary-navigation .navigation-tab{
+  list-style: none;
+  argin-left: 18px;
 }
 
 
+.taskbar-header .tabbed-primary-navigation .navigation-tab a{
+  position: relative;
+  color: #e5e5e5;
+  transition: color .4s;
+    transition-property: color;
+    transition-duration: 0.4s;
+    transition-timing-function: ease;
+    transition-delay: 0s;
+  display:flex;
+  -webkit-box-align: center;
+  align-items: center;
+  height: 100%;
+}
 
 
-.
+.taskbar-header .main-header.menu-navigation.has-billboard:not(.solid){
+
+}
+
+
+.taskbar-header .secondary-navigation{
+  display: flex;
+  -webkit-box-align: center;
+  align-items: center;
+  -webkit-box-flex: 1;
+  flex-grow: 1;
+  -webkit-box-pack: end;
+  justify-content: flex-end;
+  position: absolute;
+  right: 4%;
+  top: 0;
+  height: 100;
+}
