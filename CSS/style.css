@@ -312,3 +312,156 @@ div{
   font-size: 12px;
   z-index: 0;
 }
+
+
+
+/*----------------------------------------------FRONT PAGE------------------------------------------------------------*/
+.mainView{
+  position: relative;
+  min-height: 100px;
+  z-index: 0;
+}
+
+div{
+  display: block;
+}
+
+.lolomo .is-fullbleed{
+  margin-top: -70px;
+}
+
+.lolomo{
+  padding: 0 0 50px;
+    padding-top: 0px;
+    padding-right: 0px;
+    padding-left: 0px;
+    padding-bottom: 50px;
+  z-index: 0;
+  overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
+
+/*Fivershare Home Button -Visually hidden*/
+.visually-hidden{
+  clip: rect(1px,1px,1px,1px)!important;
+  height: 1px!important;
+  overflow: hidden!important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+  position:absolute !important;
+  white-space: nowrap !important;
+  width: 1px !important;
+}
+
+h1{
+  font-size: 2em;
+  margin: .67em 0;
+    margin-top: 0.67em;
+    margin-right:0px;
+    margin-bottom: 0.67em;
+    margin-left: 0px;
+}
+
+h1{
+  display: block;
+  margin-block-start: 0.67em;
+  margin-block-end:0.67em;
+  margin-inline-start:0px;
+  font-weight: bold;
+}
+
+.volatile-bilboard-animations-container{
+  display: block;
+  z-index: 1;
+  position: relative;
+}
+
+.volatile-bilboard-animations-container .bilboard-row{
+  position: relative;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.bilboard-row{
+  user-select: none;
+  touch_actions: pan-y;
+  margin-bottom: 20px;
+  background-color: #000;
+  position: relative;
+  padding-bottom: 40%;
+}
+
+.bilboard-row .billboard{
+  position: absolute;
+  background-color: #000;
+  width: 100%;
+  height: 56.25vw;
+  z-index: 0;
+}
+
+.bilboard-row .bilboard .billboard-motion{
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.bilboard-row .bilboard .bottom-layer{
+  z-index: 2;
+}
+
+.billboard-row .billboard .full-screen{
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.billboard-row .billboard .hero-image-wrapper{
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.billboard-row .billboard .hero-image-wrapper .static-image{
+  position: absolute;
+  background-position: center center;
+    background-position-x:center;
+    background-position-y:center;
+    background-size: cover;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    opacity: 1;
+    transition: opacity .4s
+        cubic-bezier(.665, .235, .265, .8) 0s;
+      transition-property: opacity;
+      transition-duration: 0.4s;
+      transition-timing-function:
+        cubic-bezier(0.665, .0.235, 0.265, 0.8);
+
+
+}
+
+.member-footer{
+  max-width: 980px;
+  margin: 20px auto 0;
+    margin-top: 20px;
+    margin-right: auto;
+    margin-bottom: 0px;
+    margin-left: auto;
+  padding:0 4%;
+    padding-top: 0px;
+    padding-right: 4%;
+    padding-bottom: 0px;
+    padding-left: 4%;
+  color: grey;
+}
