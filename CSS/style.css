@@ -429,6 +429,7 @@ h1{
   bottom: 0;
 }
 
+/* bilboard image - needs to find a way to draw this from the database*/
 .billboard-row .billboard .hero-image-wrapper .static-image{
   position: absolute;
   background-position: center center;
@@ -447,7 +448,27 @@ h1{
       transition-duration: 0.4s;
       transition-timing-function:
         cubic-bezier(0.665, .0.235, 0.265, 0.8);
+}
 
+.bilboard-row .billboard .hero-image-wrapper .trailer-vignette{
+  background: linear-gradient(77deg, rgba(0,0,0,.6) 0, rgba(0,0,0,0) 85%);
+    background-image: linear-gradient();(77deg, rgba(0,0,0,0.6) 0px, rgba(0,0,0,0) 85%);
+    background-position-x:initial;
+    background-position-y:initial;
+    background-size: initial;
+    background-repeat-x:initial;
+    background-repeat-y:initial;
+    background-attachment: initial;
+    background-origin: initial;
+    background-clip: initial;
+    background-color: initial;
+  position: absolute;
+  top:0;
+  left: 0;
+  right: 26.09%;
+  bottom: 0;
+  opacity: 1;
+  transition: opacity .5s;
 
 }
 
