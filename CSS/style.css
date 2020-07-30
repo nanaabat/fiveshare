@@ -2,17 +2,6 @@ element.style{
   top: 0px;
   position: fixed;
   background: #141414;
-    background-image: initial;
-    background-position-x:initial;
-    background-position-y:initial;
-    background-size: initial;
-    background-repeat: initial;
-    background-repeat-y: initial;
-    background-attachment: initial;
-    background-origin: initial;
-    background-clip: initial;
-    background-clip: initial;
-    background-color: rgb(20,20,20);
   transform: translate3d(0px, 0px, 0px);
   transition-duration: 1300ms;
   transition-delay: 0ms;
@@ -23,13 +12,24 @@ element.style{
 
 }
 
-body, html{
-  font-size: 1vw;  /*size of the text on the header-taskbar*/
+/*--------------------------------------HTML------------------------------------------------*/
+html[Attributes Style]{
+  -webkit-locale: "en";
+}
+html{
+  display: block;
 }
 
-@media screen and (max-aspect-ratio: 4/3) and (max-width: 480px) and (min-width:0)
-body, html  {
-  font-size: 1.2vw; /*this really does anything that i see yet - maybe because the first one overwrite this one*/
+/*head*/
+head{
+  display: none;
+}
+
+
+@media screen and (max-width: 4/3) and (min-width: 1281px) and (orientation: landscape)
+body, html{
+  font-size: 1.5vw;  /*size of the text on the header-taskbar*/
+  /*There should be a code the controls the size of the text based on the width of the screen*/
 }
 
 a{
@@ -39,17 +39,6 @@ a{
 
 body, html{
   background: #141414;
-    background-image: initial;
-    background-position-x:initial;
-    background-position-y:initial;
-    background-size: initial;
-    background-repeat-x: initial;
-    background-repeat-y: initial;
-    background-attachment: initial;
-    background-origin: initial;
-    background-clip: initial;
-    background-clip: initial;
-    background-color: rgb(20,20,20);
   color: #fff;
   font-family: 'Helvetica Neue' , Helvetica,Arial,sans-serif;
   line-height: 1.2;
@@ -60,10 +49,6 @@ body, html{
 
 body{
   margin:0;
-    margin-top: 0px;
-    margin-right: 0px;
-    margin-bottom: 0px;
-    margin-left: 0px;
   display: block;
 }
 
