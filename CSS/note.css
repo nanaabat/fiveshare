@@ -2747,8 +2747,8 @@ to{-webkit-transform:scale(1);transform:scale(1)}}
   }
 @media screen and (min-width:1400px){
   .rowContainer .rowContent .slider .row-with-x-columns .slider-item{
-    width:9.66666667%;
-    padding:4.125% 0;
+    width:10.66666667%;
+    padding:20.125% 8;
     }
   }
 .lolomoRow,.rowContainer{
@@ -3447,11 +3447,19 @@ to{-webkit-transform:scale(1);transform:scale(1)}}
 .pinning-header .secondary-navigation .notifications{position:relative}
 .pinning-header .secondary-navigation .notifications .sub-menu{top:34px}
 @media screen and (min-width:1150px){.pinning-header .secondary-navigation .notifications .sub-menu{top:38px}}
-.pinning-header .secondary-navigation .show-dvd,.pinning-header .secondary-navigation .show-kids{display:none}
+.pinning-header .secondary-navigation .show-dvd,.pinning-header .secondary-navigation .show-kids{
+  display:none;
+}
 .pinning-header .secondary-navigation.menu-navigation{font-size:16px}.pinning-header .secondary-navigation:not(.menu-navigation) .icon-search{font-size:1.3em;margin-right:0}
 .pinning-header .secondary-navigation:not(.menu-navigation).search-focused .searchBox{margin-left:100px}
-@media screen and (min-width:1100px){.pinning-header .secondary-navigation:not(.menu-navigation) .show-dvd,.pinning-header .secondary-navigation:not(.menu-navigation) .show-kids{display:block}.pinning-header .secondary-navigation:not(.menu-navigation) .account-drop-down .responsive-links{display:none}}
-@media screen and (max-width:1100px){.pinning-header .secondary-navigation:not(.menu-navigation) .show-dvd,.pinning-header .secondary-navigation:not(.menu-navigation) .show-kids{display:none}.pinning-header .secondary-navigation:not(.menu-navigation) .account-drop-down .responsive-links{display:block}
+@media screen and (min-width:1100px){.pinning-header .secondary-navigation:not(.menu-navigation) .show-dvd,.pinning-header .secondary-navigation:not(.menu-navigation) .show-kids{
+  display:block;
+  }
+.pinning-header .secondary-navigation:not(.menu-navigation) .account-drop-down .responsive-links{display:none}}
+@media screen and (max-width:1100px){.pinning-header .secondary-navigation:not(.menu-navigation) .show-dvd,.pinning-header .secondary-navigation:not(.menu-navigation) .show-kids{
+  display:none;
+  }
+.pinning-header .secondary-navigation:not(.menu-navigation) .account-drop-down .responsive-links{display:block}
 .pinning-header .secondary-navigation:not(.menu-navigation) .dvd-link,.pinning-header .secondary-navigation:not(.menu-navigation) .kids-responsive-link{display:block}}
 .pinning-header .main-header{
   position:relative;
