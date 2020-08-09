@@ -9655,7 +9655,8 @@ body,html{
   background:black;
   color:#fff;
   font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
-  font-size:10px;line-height:1.2;
+  font-size:10px;
+  line-height:1.2;
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
   -webkit-user-select:none;
