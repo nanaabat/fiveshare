@@ -10047,3 +10047,31 @@ path[Attributes Style] {
 :not(svg) {
     transform-origin: 0px 0px;
 }
+
+
+element.style {
+}
+#footer.is-dark {
+    background: blue;
+}
+#footer{
+--reveal-delay: 0ms;
+--reveal-translate-distance: 0;
+font-style: normal;
+text-rendering: geometricPrecision;
+-webkit-font-smoothing: antialiased;
+font-weight: 400;
+text-transform: none;
+line-height: 1.7em;
+font-family: 'Clarkson',Helvetica,sans-serif;
+font-size: 14px;
+color: #222;
+letter-spacing: .025ch;
+box-sizing: inherit;
+display: block;
+position: relative;
+width: 100%;
+transition: transform 400ms cubic-bezier(.694,0,.335,1),-webkit-transform 400ms cubic-bezier(.694,0,.335,1);
+z-index: 100;
+background: #000;
+}
