@@ -2727,28 +2727,27 @@ to{-webkit-transform:scale(1);transform:scale(1)}}
   background:rgba(20,20,20,.7);
 }
 @media screen and (max-width:499px){.rowContainer .rowContent .slider .row-with-x-columns .slider-item{
-  width:15%;
+  width:25%;
   }
 }
 @media screen and (min-width:500px) and (max-width:799px){
   .rowContainer .rowContent .slider .row-with-x-columns .slider-item{
-    width:15.333333%;
+    width:33.333333%;
     }
   }
 @media screen and (min-width:800px) and (max-width:1099px){
   .rowContainer .rowContent .slider .row-with-x-columns .slider-item{
-    width:20%;
+    width:25%;
     }
   }
 @media screen and (min-width:1100px) and (max-width:1399px){
   .rowContainer .rowContent .slider .row-with-x-columns .slider-item{
-    width:15%;
+    width:20%;
     }
   }
 @media screen and (min-width:1400px){
   .rowContainer .rowContent .slider .row-with-x-columns .slider-item{
-    width:10.66666667%;
-    padding:20.125% 8;
+    width:16.66666667%;
     }
   }
 .lolomoRow,.rowContainer{
@@ -6192,21 +6191,12 @@ position:absolute;pointer-events:none;border-top-color:#fff;border-width:.7em;ma
   border-radius:4px;
 }
 .boxart-size-16x9{
-  width:60%; /*width of the first image-box*/
+  width:100%; /*width of the first image-box*/
   height:0;
+  position: relative;
   display: flex;
   overflow:hidden;
-  padding:80.125% 0;
-
-
-
-
-
-
-
-
-
-
+  padding:28.125% 0;
 
 }
 .boxart-size-1x2{
@@ -6222,6 +6212,8 @@ position:absolute;pointer-events:none;border-top-color:#fff;border-width:.7em;ma
   position:relative;
   overflow:hidden;
   padding:35.714285714% 0;
+
+
 }
 .boxart-size-7x10 .boxart-image-in-padded-container{
   height:100%;
@@ -6309,7 +6301,7 @@ position:absolute;pointer-events:none;border-top-color:#fff;border-width:.7em;ma
   bottom:0;
   left:0;
   right:0;
-  width:115%; /*image inside the padded container*/
+  width:100%; /*image inside the padded container -- made the changes back from 115%*/
 }
 .title-card{position:relative;z-index:1}
 .title-card:not(.loadingTitle){display:block}
