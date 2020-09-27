@@ -326,10 +326,10 @@ hr{border:0;height:1px;background-color:#efeae1;display:block;width:100%;clear:b
 .section--realtime .welcome-bg--screenshot{left:50%;margin-left:40px;filter:brightness(0.75) contrast(1) sepia(0.7) hue-rotate(-5deg) saturate(3.5)}
 .section--github{background-repeat:no-repeat;background-image:url(http://github-atom-io-herokuapp-com.freetls.fastly.net/assets/index-teletype-graphic-cf60b66bbb2b00e1e4e9f8020b9fa59b6084d77ed4c7a3c4e0cdab5848aabca7.svg);background-position:calc(50% + 800px) center}
 .section--github .wrapper{padding-left:470px}
-.section--github .welcome-bg--screenshot{filter:brightness(0.7) contrast(1) sepia(0.2) hue-rotate(-9deg) saturate(3.5)}
+.section--github .welcome-bg--screenshot{filter:brightness(0.75) contrast(1) sepia(0.7) hue-rotate(-5deg) saturate(3.5)}
 .section--github .welcome-button{background-color:#61efce}
-.section--github .welcome-button:hover{background-color:#75311e}
-.section--github .welcome-button:active{background-color:#75311e}
+.section--github .welcome-button:hover{background-color:#61efce}
+.section--github .welcome-button:active{background-color:#61efce}
 .section--features h3{margin-bottom:50px}
 .section--features .features+h3{margin-top:100px}
 .section--features .features-item{position:relative;padding-left:60px}
