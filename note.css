@@ -3495,10 +3495,10 @@ to{-webkit-transform:scale(1);transform:scale(1)}}
   background-image:linear-gradient(to bottom,rgba(0,0,0,.7) 10%,rgba(0,0,0,0))
 }
 .pinning-header .main-header.menu-navigation.has-billboard:not(.solid){
-  background-color:transparent
+  background-color:
   }
 .pinning-header .main-header.menu-navigation:not(.has-billboard):not(.solid){
-  background-color:#000000; /*header color*/
+  background-color:#363538; /*header color*/
 }
 @media screen and (max-width:800px){
   .pinning-header .main-header.menu-navigation.search-focused .genre-menu-primary-navigation{
@@ -9644,7 +9644,7 @@ loadingTransition-leave.loadingTransition-leave-active{opacity:.01;-webkit-trans
   transition-timing-function:ease-out;
 }
 body,html{
-  background:black;
+  background: #343233;
   color:#fff;
   font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
   font-size:10px;
@@ -10074,4 +10074,71 @@ width: 100%;
 transition: transform 400ms cubic-bezier(.694,0,.335,1),-webkit-transform 400ms cubic-bezier(.694,0,.335,1);
 z-index: 100;
 background: #000;
+}
+
+.jxBPRE ul {
+    padding: 0;
+    overflow: hidden;
+    overflow-x: scroll;
+    width: 100%;
+    white-space: nowrap;
+    line-height: 0;
+    margin-bottom: -18px;
+    font-size: 13px;
+    cursor: default;
+    font-family: Amazon Ember,Amazon Arabic Ember,Arial,sans-serif!important;
+    -webkit-font-smoothing: antialiased;
+    color: #111;
+    margin: 0;
+    list-style: none;
+    box-sizing: inherit;
+    margin-top: 0;
+    margin-left: 0;
+    scroll-padding: 50px;
+    padding: 0;
+    overflow: hidden;
+    overflow-x: scroll;
+    width: 100%;
+    white-space: nowrap;
+    line-height: 0;
+    margin-bottom: -18px;
+}
+
+._192RvH ul {
+    margin-top: 0;
+    margin-left: 0;
+    scroll-padding: 50px;
+}
+
+.jxBPRE *, .jxBPRE :after, .jxBPRE :before {
+    box-sizing: inherit;
+}
+
+html ol, html ul {
+    list-style: none;
+}
+
+html blockquote, html figure, html h1, html h2, html h3, html h4, html ol, html p, html ul {
+    margin: 0;
+    padding: 0;
+}
+
+.jxBPRE {
+    font-family: Amazon Ember,Amazon Arabic Ember,Arial,sans-serif!important;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-font-smoothing: antialiased;
+    box-sizing: border-box;
+    position: relative;
+    overflow-y: hidden;
+}
+
+._2fa7nh {
+    color: #fff;
+    line-height: normal;
+    min-height: 65vh;
+    overflow: hidden;
+}
+
+a-ember body {
+    font-family: "Amazon Ember",Arial,sans-serif;
 }
