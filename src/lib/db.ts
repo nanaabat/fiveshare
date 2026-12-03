@@ -1,0 +1,114 @@
+import fs from "node:fs";
+import path from "node:path";
+import Database from "better-sqlite3";
+
+let database: Database.Database | null = null;
+
+export function databasePath(): string {
+  return path.resolve(process.cwd(), process.env.DATABASE_PATH || "data/fiveshare.sqlite");
+}
+
+export function getDb(): Database.Database {
+  if (database) return database;
+  const file = databasePath();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const db = new Database(file);
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      display_name TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY,
+      school_id TEXT NOT NULL,
+      source_id TEXT NOT NULL,
+      source_priority INTEGER NOT NULL,
+      external_id TEXT NOT NULL,
+      dedupe_key TEXT NOT NULL,
+      title TEXT NOT NULL,
+      start_ms INTEGER NOT NULL,
+      end_ms INTEGER,
+      all_day INTEGER NOT NULL DEFAULT 0,
+      time_zone TEXT NOT NULL,
+      location TEXT,
+      description TEXT,
+      url TEXT NOT NULL,
+      category TEXT,
+      updated_at INTEGER NOT NULL,
+      UNIQUE (source_id, external_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS saves (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, event_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS rsvps (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, event_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS ingest_runs (
+      id INTEGER PRIMARY KEY,
+      started_at INTEGER NOT NULL,
+      finished_at INTEGER,
+      ok INTEGER,
+      summary_json TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS source_runs (
+      id INTEGER PRIMARY KEY,
+      run_id INTEGER NOT NULL REFERENCES ingest_runs(id) ON DELETE CASCADE,
+      source_id TEXT NOT NULL,
+      school_id TEXT NOT NULL,
+      url TEXT NOT NULL,
+      ok INTEGER NOT NULL,
+      fetched INTEGER NOT NULL,
+      stored INTEGER NOT NULL,
+      skipped INTEGER NOT NULL,
+      error TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_events_start ON events(start_ms);
+    CREATE INDEX IF NOT EXISTS idx_events_school ON events(school_id, start_ms);
+    CREATE INDEX IF NOT EXISTS idx_events_dedupe ON events(dedupe_key);
+    CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+  `);
+  database = db;
+  return db;
+}
+
+export type EventRow = {
+  id: number;
+  school_id: string;
+  source_id: string;
+  source_priority: number;
+  external_id: string;
+  dedupe_key: string;
+  title: string;
+  start_ms: number;
+  end_ms: number | null;
+  all_day: number;
+  time_zone: string;
+  location: string | null;
+  description: string | null;
+  url: string;
+  category: string | null;
+  updated_at: number;
+};
