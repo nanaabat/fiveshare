@@ -6,7 +6,7 @@ import { formatWhen } from "@/lib/time";
 export function EventCard({ event }: { event: EventRow & { saved?: boolean; going?: boolean } }) {
   const school = schoolById(event.school_id);
   return (
-    <article className="event-card">
+    <article className="event-card" data-school={event.school_id}>
       {event.image_url ? <img className="thumb" src={event.image_url} alt="" /> : null}
       <p className="meta">
         <span className={`chip ${event.school_id}`}>{school?.short ?? event.school_id}</span>

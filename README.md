@@ -12,6 +12,8 @@ The original files, now in [`archive/prototype`](archive/prototype), are a 2019�
 
 This version keeps that job — one place to see what is happening across these campuses — and replaces the mock with live calendars and accounts.
 
+The shared visual style is in [design/README.md](design/README.md), with tokens in `design/tokens.css`, `design/tokens.json`, and `design/tokens.swift`. Fiveshare keeps its own name and wordmark.
+
 ## Stack
 
 Next.js (App Router) and SQLite, with email and password sessions.
