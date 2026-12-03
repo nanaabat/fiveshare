@@ -1,5 +1,5 @@
 import { acceptableSpan, CAMPUS_ZONE, zonedToMs } from "@/lib/time";
-import { cleanLocation, clip, decodeEntities, stripTags } from "@/lib/text";
+import { cleanLocation, clip, decodeEntities, imageUrl, stripTags } from "@/lib/text";
 import type { CalendarSource } from "@/lib/config";
 import type { NormalizedEvent } from "./types";
 import { fetchText, sleep } from "./http";
@@ -67,10 +67,24 @@ function lastPage(html: string): number {
   return pages.length ? Math.max(...pages) : 0;
 }
 
-async function locationFromDetail(url: string): Promise<string | null> {
+function smithImage(html: string, pageUrl: string): string | null {
+  const sources = [...html.matchAll(/<img\b[^>]*src="([^"]+)"/gi)].map((match) => match[1]);
+  for (const src of sources) {
+    if (/placeholder|logo|icon|sprite|\/themes\//i.test(src)) continue;
+    const absolute = new URL(decodeEntities(src), pageUrl).toString();
+    const image = imageUrl(absolute);
+    if (image) return image;
+  }
+  return null;
+}
+
+async function detailFromPage(url: string): Promise<{ location: string | null; imageUrl: string | null }> {
   const html = await fetchText(url, 20000);
   const match = /<strong>\s*Location:\s*<\/strong>[\s\S]{0,400}?<div>([\s\S]*?)<\/div>/i.exec(html);
-  return match ? clip(stripTags(match[1]), 300) : null;
+  return {
+    location: match ? clip(stripTags(match[1]), 300) : null,
+    imageUrl: smithImage(html, url),
+  };
 }
 
 export async function fetchSmith(
@@ -117,10 +131,13 @@ export async function fetchSmith(
     }
     const url = new URL(draft.href, source.url).toString();
     let location: string | null = null;
+    let photo: string | null = null;
     if (details < 80) {
       try {
         await sleep(250);
-        location = await locationFromDetail(url);
+        const detail = await detailFromPage(url);
+        location = detail.location;
+        photo = detail.imageUrl;
         details += 1;
       } catch {
         location = null;
@@ -139,6 +156,8 @@ export async function fetchSmith(
       location: cleanLocation(location),
       description: clip(draft.summary, 5000),
       url,
+      registrationUrl: null,
+      imageUrl: photo,
       category: null,
     });
   }

@@ -7,6 +7,7 @@ export function EventCard({ event }: { event: EventRow & { saved?: boolean; goin
   const school = schoolById(event.school_id);
   return (
     <article className="event-card">
+      {event.image_url ? <img className="thumb" src={event.image_url} alt="" /> : null}
       <p className="meta">
         <span className={`chip ${event.school_id}`}>{school?.short ?? event.school_id}</span>
         {event.category ? <span> · {event.category}</span> : null}

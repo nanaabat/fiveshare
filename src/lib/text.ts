@@ -47,6 +47,19 @@ export function cleanLocation(value: string | null | undefined): string | null {
   return text;
 }
 
+export function httpUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = decodeEntities(value).replace(/\s+/g, "").trim();
+  return isHttpUrl(trimmed) ? trimmed : null;
+}
+
+export function imageUrl(value: string | null | undefined): string | null {
+  const url = httpUrl(value);
+  if (!url) return null;
+  if (/placeholder-image|spacer|1x1|blank\.(gif|png)|logo|favicon|sprite/i.test(url)) return null;
+  return url;
+}
+
 export function isHttpUrl(value: string | null | undefined): value is string {
   if (!value) return false;
   try {

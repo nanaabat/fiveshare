@@ -11,6 +11,8 @@ export type NormalizedEvent = {
   location: string | null;
   description: string | null;
   url: string;
+  registrationUrl: string | null;
+  imageUrl: string | null;
   category: string | null;
 };
 

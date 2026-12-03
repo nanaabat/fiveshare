@@ -1,4 +1,4 @@
-import { cleanLocation, clip, stripTags } from "@/lib/text";
+import { cleanLocation, clip, httpUrl, imageUrl, stripTags } from "@/lib/text";
 import { acceptableSpan, CAMPUS_ZONE } from "@/lib/time";
 import type { CalendarSource } from "@/lib/config";
 import type { NormalizedEvent } from "./types";
@@ -23,6 +23,8 @@ type LocalistEvent = {
   description?: string | null;
   location_name?: string | null;
   room_number?: string | null;
+  photo_url?: string | null;
+  ticket_url?: string | null;
   private?: boolean;
   status?: string | null;
   event_instances?: LocalistInstance[];
@@ -103,6 +105,8 @@ export async function fetchLocalist(
           location: cleanLocation(place),
           description,
           url: link,
+          registrationUrl: httpUrl(event.ticket_url),
+          imageUrl: imageUrl(event.photo_url),
           category,
         });
       }

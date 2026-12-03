@@ -6,6 +6,7 @@ import { fetchText } from "./http";
 import { icsToNormalized } from "./ics";
 import { fetchLocalist } from "./localist";
 import { rssToNormalized } from "./rss";
+import { fetchLiveWhale } from "./livewhale";
 import { fetchSmith } from "./smith";
 import type { NormalizedEvent, SourceFetchResult } from "./types";
 
@@ -23,10 +24,10 @@ function storeSource(events: NormalizedEvent[]): number {
   const insert = db.prepare(
     `INSERT INTO events (
       school_id, source_id, source_priority, external_id, dedupe_key, title,
-      start_ms, end_ms, all_day, time_zone, location, description, url, category, updated_at
+      start_ms, end_ms, all_day, time_zone, location, description, url, registration_url, image_url, category, updated_at
     ) VALUES (
       @schoolId, @sourceId, @sourcePriority, @externalId, @dedupeKey, @title,
-      @startMs, @endMs, @allDay, @timeZone, @location, @description, @url, @category, @updatedAt
+      @startMs, @endMs, @allDay, @timeZone, @location, @description, @url, @registrationUrl, @imageUrl, @category, @updatedAt
     )`,
   );
   const now = Date.now();
@@ -51,6 +52,8 @@ function storeSource(events: NormalizedEvent[]): number {
         location: row.location,
         description: row.description,
         url: row.url,
+        registrationUrl: row.registrationUrl,
+        imageUrl: row.imageUrl,
         category: row.category,
         updatedAt: now,
       });
@@ -73,6 +76,9 @@ async function readSource(
   }
   if (source.type === "smith-html") {
     return fetchSmith(source, windowStart, windowEnd);
+  }
+  if (source.type === "livewhale") {
+    return fetchLiveWhale(source, start, end, windowStart, windowEnd);
   }
   const url = source.url.replaceAll("{start}", start).replaceAll("{end}", end).replaceAll("{days}", String(days));
   const text = await fetchText(url, source.id === "amherst-drupal-ical" ? 20000 : 30000);

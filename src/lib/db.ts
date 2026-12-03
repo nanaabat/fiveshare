@@ -90,8 +90,17 @@ export function getDb(): Database.Database {
     CREATE INDEX IF NOT EXISTS idx_events_dedupe ON events(dedupe_key);
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
   `);
+  const columns = db.prepare("PRAGMA table_info(events)").all() as { name: string }[];
+  const names = new Set(columns.map((column) => column.name));
+  if (!names.has("registration_url")) db.exec("ALTER TABLE events ADD COLUMN registration_url TEXT");
+  if (!names.has("image_url")) db.exec("ALTER TABLE events ADD COLUMN image_url TEXT");
   database = db;
   return db;
+}
+
+export function resetDbForTests(): void {
+  if (database) database.close();
+  database = null;
 }
 
 export type EventRow = {
@@ -109,6 +118,8 @@ export type EventRow = {
   location: string | null;
   description: string | null;
   url: string;
+  registration_url: string | null;
+  image_url: string | null;
   category: string | null;
   updated_at: number;
 };

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { schoolById, regionName } from "@/lib/config";
 import { getEvent, interestFor, sourceLabel } from "@/lib/events";
 import { isHttpUrl } from "@/lib/text";
+import { registerLink } from "@/lib/serialize";
 import { formatWhen } from "@/lib/time";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -35,13 +36,16 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             {formatWhen(event.start_ms, event.end_ms, Boolean(event.all_day), event.time_zone)}
           </time>
         </p>
+        {event.image_url ? (
+          <img className="event-photo" src={event.image_url} alt="" />
+        ) : null}
         <p>{event.location || "The calendar did not list a location."}</p>
         <div className="prose">{event.description || "The calendar listing did not include a description."}</div>
         <p className="quiet">Source: {sourceLabel(event.source_id)}. Fiveshare copied this from the public feed and did not write it.</p>
-        {isHttpUrl(event.url) ? (
+        {isHttpUrl(registerLink({ url: event.url, registrationUrl: event.registration_url })) ? (
           <p>
-            <a href={event.url} target="_blank" rel="noreferrer">
-              View the original listing
+            <a className="button primary" href={registerLink({ url: event.url, registrationUrl: event.registration_url })} target="_blank" rel="noreferrer">
+              Register on the school site
             </a>
           </p>
         ) : null}
@@ -50,8 +54,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </p>
       </article>
       <aside className="panel stack">
-        <h2>Your plans</h2>
-        <p className="quiet">Saved items and RSVPs stay on your Fiveshare account. They do not register you with the school.</p>
+        <h2>On Fiveshare</h2>
+        <p className="quiet">Saving or marking that you are going stays on this account. It does not register you. Use “Register on the school site” for the official page.</p>
         <form method="post" action={`/api/events/${event.id}/interest`}>
           <input type="hidden" name="next" value={back} />
           <input type="hidden" name="intent" value={interest.saved ? "unsave" : "save"} />
@@ -63,7 +67,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <input type="hidden" name="next" value={back} />
           <input type="hidden" name="intent" value={interest.going ? "unrsvp" : "rsvp"} />
           <button className="button primary" type="submit">
-            {interest.going ? "Cancel RSVP" : "RSVP"}
+            {interest.going ? "Remove reminder" : "I'm going"}
           </button>
         </form>
       </aside>

@@ -111,7 +111,7 @@ Run on 3 December 2026. The window is 45 days. Counts below are what the site sh
 | Smith | 292 | College HTML stored 37. CampusGroups iCal stored 273. |
 | UMass Amherst | 98 | Localist stored 98. |
 | MIT | 329 | Localist stored 330. |
-| Harvard College | 215 | LiveWhale iCal stored 216. |
+| Harvard College | 215 | LiveWhale stored 216. The feed is now the JSON API, so the next ingest also keeps thumbnails and ticket links. |
 | Boston University | 85 | University iCal stored 85. About 1,098 older records in that file were outside the window. |
 | Northeastern | 66 | Localist stored 66. |
 | **Total** | **1328** | |
@@ -163,6 +163,23 @@ Schedule an outside cron if the process is not left running:
 curl -fsS -X POST -H "Authorization: Bearer $INGEST_SECRET" https://your-host/api/ingest
 ```
 
+## API for Visuad
+
+`/api/v1` is the stable read API a mobile app calls. The contract is [docs/api.md](docs/api.md).
+
+- `GET /api/v1/events` with `school`, `region`, `category`, `from`, `to`, `q`, `page`, and `perPage`
+- `GET /api/v1/events/:id`
+- `GET /api/v1/schools`
+- `GET /api/v1/categories`
+- `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` return a bearer token. That account is the same email and password as the website.
+- `POST` and `DELETE /api/v1/events/:id/save` and `/rsvp` take `Authorization: Bearer <token>`
+
+Each event includes `title`, `start` and `end` as ISO-8601 with a timezone offset, `location`, `school`, `region`, `category`, `description`, `url` (the school's own page), `registrationUrl` (a ticket link from the feed, or `null`), and `imageUrl` (a photo from the feed, or `null`). Registering with the school happens at `registrationUrl` when it is set, and at `url` otherwise. A Fiveshare RSVP only marks the account.
+
+Reads are public. CORS defaults to any origin (`CORS_ORIGINS` can narrow it). Each IP gets 120 reads and 20 auth calls a minute.
+
+Localist calendars contribute `photo_url` and `ticket_url`. Harvard College is read from the LiveWhale JSON feed so thumbnails and ticketing links come through. The event page's main button is "Register on the school site".
+
 ## Photos
 
 The hero image is `000.png` from the original collection, served from `public/collection/dance.png`. It is a photograph from that project. It is not a picture of a listed event. The rest of the campus photos stay in the repo root.
@@ -171,7 +188,7 @@ The hero image is `000.png` from the original collection, served from `public/co
 
 - **Hampshire College** was part of the original Five College idea and is not in this version. Say if it should be added, and which public calendar to use.
 - **Amherst's main Drupal calendar** is blocked for this client. The college would need to expose an open iCal or JSON URL. The Hub feed is the stand-in.
-- **Harvard** is the Harvard College LiveWhale calendar, not every Harvard school. Some location names in that feed arrive already cut off (for example "Harvard Innovation Lan"). Other Harvard calendars can be added as sources.
+- **Harvard** is the Harvard College LiveWhale JSON calendar, not every Harvard school. Some location names in that feed arrive already cut off (for example "Harvard Innovation Lan"). The iCal form of the same calendar is in the config and switched off.
 - **Email.** There is no confirmation email and no password reset. That needs a provider (and a decision to send mail at all).
 - **Hosting and the database file.** One Node server and SQLite are enough to start. More than one server needs Postgres, or one shared disk.
 - **Extra student-org calendars** (Embark, Engage, SOCO, TerrierCentral) are in the config and switched off so the first version stays on each school's main public calendar.

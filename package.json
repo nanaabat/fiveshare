@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "ingest": "tsx src/ingest/cli.ts",
-    "test": "tsx --test src/ingest/*.test.ts",
+    "test": "tsx --test src/ingest/ics.test.ts src/api/v1.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
