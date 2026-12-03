@@ -45,23 +45,45 @@ async function cookieSecure(): Promise<boolean> {
   return proto === "https";
 }
 
-export async function createSession(userId: number): Promise<string> {
+export function issueToken(userId: number): { token: string; expiresAt: number } {
   const token = crypto.randomBytes(32).toString("hex");
-  const db = getDb();
-  db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").run(
-    hashToken(token),
-    userId,
-    Date.now() + MONTH,
-  );
+  const expiresAt = Date.now() + MONTH;
+  getDb().prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").run(hashToken(token), userId, expiresAt);
+  return { token, expiresAt };
+}
+
+export function userFromToken(token: string | null | undefined): User | null {
+  if (!token) return null;
+  const row = getDb()
+    .prepare(
+      `SELECT users.id, users.email, users.display_name, users.created_at
+       FROM sessions
+       JOIN users ON users.id = sessions.user_id
+       WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
+    )
+    .get(hashToken(token), Date.now()) as
+    | { id: number; email: string; display_name: string; created_at: number }
+    | undefined;
+  if (!row) return null;
+  return { id: row.id, email: row.email, displayName: row.display_name, createdAt: row.created_at };
+}
+
+export function userFromAuthorization(header: string | null): User | null {
+  const match = /^Bearer\s+([A-Za-z0-9]+)$/.exec(header || "");
+  return userFromToken(match?.[1]);
+}
+
+export async function createSession(userId: number): Promise<string> {
+  const issued = issueToken(userId);
   const jar = await cookies();
-  jar.set(COOKIE, token, {
+  jar.set(COOKIE, issued.token, {
     httpOnly: true,
     sameSite: "lax",
     secure: await cookieSecure(),
     path: "/",
     maxAge: MONTH / 1000,
   });
-  return token;
+  return issued.token;
 }
 
 export async function destroySession(): Promise<void> {
@@ -75,25 +97,7 @@ export async function destroySession(): Promise<void> {
 
 export async function getCurrentUser(): Promise<User | null> {
   const jar = await cookies();
-  const token = jar.get(COOKIE)?.value;
-  if (!token) return null;
-  const row = getDb()
-    .prepare(
-      `SELECT users.id, users.email, users.display_name, users.created_at
-       FROM sessions
-       JOIN users ON users.id = sessions.user_id
-       WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
-    )
-    .get(hashToken(token), Date.now()) as
-    | { id: number; email: string; display_name: string; created_at: number }
-    | undefined;
-  if (!row) return null;
-  return {
-    id: row.id,
-    email: row.email,
-    displayName: row.display_name,
-    createdAt: row.created_at,
-  };
+  return userFromToken(jar.get(COOKIE)?.value);
 }
 
 export function safeNextPath(value: string | null | undefined): string {

@@ -110,6 +110,17 @@ export function formatWhen(startMs: number, endMs: number | null, allDay: boolea
   return `${date} · ${time}`;
 }
 
+/** ISO-8601 with the numeric offset of `timeZone`, not a Zulu conversion. */
+export function formatIso(ms: number, timeZone = CAMPUS_ZONE): string {
+  const wall = wallParts(new Date(ms), timeZone);
+  const wallAsUtc = Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute, wall.second);
+  const offsetMin = Math.round((wallAsUtc - ms) / 60000);
+  const sign = offsetMin >= 0 ? "+" : "-";
+  const abs = Math.abs(offsetMin);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${wall.year}-${pad(wall.month)}-${pad(wall.day)}T${pad(wall.hour)}:${pad(wall.minute)}:${pad(wall.second)}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+}
+
 export function formatStamp(ms: number): string {
   return new Intl.DateTimeFormat("en-US", {
     timeZone: CAMPUS_ZONE,

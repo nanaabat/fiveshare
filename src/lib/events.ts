@@ -10,9 +10,15 @@ export type EventFilters = {
   from?: string;
   to?: string;
   page?: number;
+  perPage?: number;
 };
 
 const PAGE_SIZE = 24;
+
+export function pageSize(requested?: number): number {
+  if (!requested || !Number.isFinite(requested)) return PAGE_SIZE;
+  return Math.min(100, Math.max(1, Math.floor(requested)));
+}
 
 function bounds(filters: EventFilters): { from: number; to: number } {
   const fallbackFrom = startOfNyDay(0);
@@ -54,6 +60,7 @@ export function listEvents(filters: EventFilters, userId?: number): { events: Ev
     params.q = `%${filters.q.trim().replace(/[%_]/g, " ").slice(0, 80)}%`;
   }
   const page = Math.max(1, filters.page || 1);
+  const limit = pageSize(filters.perPage);
   const sql = `
     WITH ranked AS (
       SELECT events.*,
@@ -71,7 +78,7 @@ export function listEvents(filters: EventFilters, userId?: number): { events: Ev
   const total = (db.prepare(`SELECT COUNT(*) AS n FROM (${sql})`).get(params) as { n: number }).n;
   const rows = db
     .prepare(`${sql} LIMIT @limit OFFSET @offset`)
-    .all({ ...params, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }) as EventRow[];
+    .all({ ...params, limit, offset: (page - 1) * limit }) as EventRow[];
   if (userId && rows.length) {
     const saved = new Set(
       (db
@@ -88,7 +95,7 @@ export function listEvents(filters: EventFilters, userId?: number): { events: Ev
       (row as EventRow & { saved?: boolean; going?: boolean }).going = going.has(row.id);
     }
   }
-  return { events: rows, total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  return { events: rows, total, page, pages: Math.max(1, Math.ceil(total / limit)) };
 }
 
 export function getEvent(id: number): EventRow | undefined {

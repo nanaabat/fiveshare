@@ -1,5 +1,5 @@
 import { acceptableSpan, canonicalZone, zonedToMs, CAMPUS_ZONE } from "@/lib/time";
-import { cleanLocation, clip, stripTags } from "@/lib/text";
+import { cleanLocation, clip, imageUrl, stripTags } from "@/lib/text";
 import type { CalendarSource } from "@/lib/config";
 import type { NormalizedEvent } from "./types";
 
@@ -122,6 +122,8 @@ export function icsToNormalized(
       location: cleanLocation(item.fields.LOCATION),
       description: clip(stripTags(item.fields.DESCRIPTION || ""), 5000),
       url,
+      registrationUrl: null,
+      imageUrl: imageUrl(item.fields.ATTACH),
       category,
     });
   }

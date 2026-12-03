@@ -1,5 +1,5 @@
 import { acceptableSpan, CAMPUS_ZONE } from "@/lib/time";
-import { cleanLocation, clip, decodeEntities, stripTags } from "@/lib/text";
+import { cleanLocation, clip, decodeEntities, imageUrl, stripTags } from "@/lib/text";
 import type { CalendarSource } from "@/lib/config";
 import type { NormalizedEvent } from "./types";
 
@@ -15,6 +15,14 @@ function tag(item: string, name: string): string {
 function attr(item: string, className: string): string {
   const match = new RegExp(`<time[^>]*class="[^"]*${className}[^"]*"[^>]*datetime="([^"]+)"`, "i").exec(item);
   return match?.[1] ?? "";
+}
+
+function enclosureImage(item: string): string | null {
+  const tag = /<enclosure\b[^>]*>/i.exec(item)?.[0];
+  if (!tag) return null;
+  const type = /type="([^"]+)"/i.exec(tag)?.[1] ?? "";
+  if (type && !type.startsWith("image/")) return null;
+  return imageUrl(/url="([^"]+)"/i.exec(tag)?.[1]);
 }
 
 function locationOf(item: string): string {
@@ -61,6 +69,8 @@ export function rssToNormalized(
       location: cleanLocation(locationOf(descriptionHtml)),
       description: clip(stripTags(descriptionHtml), 5000),
       url: link || source.url,
+      registrationUrl: null,
+      imageUrl: enclosureImage(item),
       category: null,
     });
   }

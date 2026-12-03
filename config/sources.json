@@ -152,12 +152,22 @@
     {
       "id": "harvard-livewhale",
       "schoolId": "harvard",
-      "type": "ical",
+      "type": "livewhale",
       "priority": 1,
       "enabled": true,
       "label": "Harvard College LiveWhale calendar",
+      "url": "https://events.college.harvard.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}/page/{page}",
+      "notes": "Official Harvard College public JSON calendar, including thumbnail and ticketing URLs when LiveWhale has them. Not every Harvard school. Some location strings in this feed are truncated."
+    },
+    {
+      "id": "harvard-livewhale-ical",
+      "schoolId": "harvard",
+      "type": "ical",
+      "priority": 2,
+      "enabled": false,
+      "label": "Harvard College LiveWhale iCal",
       "url": "https://events.college.harvard.edu/live/ical/events/start_date/{start}/end_date/{end}",
-      "notes": "Official Harvard College public calendar (LiveWhale), not every Harvard school. A JSON API also exists at /live/json/events but truncates some location names."
+      "notes": "Same calendar as iCal, without photos. Off because the JSON feed is the one Visuad uses for images and registration links."
     },
     {
       "id": "harvard-soco",
