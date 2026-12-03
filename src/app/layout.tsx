@@ -1,8 +1,22 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/Header";
+import { Geist_Mono, Inter } from "next/font/google";
+import { Suspense } from "react";
+import { AppShell } from "@/components/AppShell";
 import { getCurrentUser } from "@/lib/auth";
-import { headers } from "next/headers";
+import "../../design/tokens.css";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-geist-mono",
+});
 
 export const metadata: Metadata = {
   title: { default: "Fiveshare", template: "%s · Fiveshare" },
@@ -13,23 +27,15 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  const path = (await headers()).get("x-pathname") || "";
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${geistMono.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Header user={user} path={path} />
-        <main id="main">{children}</main>
-        <footer className="site-footer">
-          <div className="wrap">
-            <p>
-              Fiveshare lists public events from each school&apos;s calendar. Saving or RSVPing here does not register you
-              with the school. Hampshire College is not included in this version.
-            </p>
-          </div>
-        </footer>
+        <Suspense>
+          <AppShell user={user}>{children}</AppShell>
+        </Suspense>
       </body>
     </html>
   );

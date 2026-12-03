@@ -44,7 +44,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         <p className="quiet">Source: {sourceLabel(event.source_id)}. Fiveshare copied this from the public feed and did not write it.</p>
         {isHttpUrl(registerLink({ url: event.url, registrationUrl: event.registration_url })) ? (
           <p>
-            <a className="button primary" href={registerLink({ url: event.url, registrationUrl: event.registration_url })} target="_blank" rel="noreferrer">
+            <a className="button accent" href={registerLink({ url: event.url, registrationUrl: event.registration_url })} target="_blank" rel="noreferrer">
               Register on the school site
             </a>
           </p>
