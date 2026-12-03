@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+data/*.sqlite
+data/*.sqlite-*
+data/*.sqlite-journal
+.env
+.env.local
+*.log
+.DS_Store
+tsconfig.tsbuildinfo

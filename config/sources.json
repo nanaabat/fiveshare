@@ -1,0 +1,203 @@
+{
+  "windowDays": 45,
+  "schools": [
+    {
+      "id": "amherst",
+      "name": "Amherst College",
+      "short": "Amherst",
+      "region": "pioneer-valley",
+      "town": "Amherst, MA"
+    },
+    {
+      "id": "mtholyoke",
+      "name": "Mount Holyoke College",
+      "short": "Mount Holyoke",
+      "region": "pioneer-valley",
+      "town": "South Hadley, MA"
+    },
+    {
+      "id": "smith",
+      "name": "Smith College",
+      "short": "Smith",
+      "region": "pioneer-valley",
+      "town": "Northampton, MA"
+    },
+    {
+      "id": "umass",
+      "name": "UMass Amherst",
+      "short": "UMass",
+      "region": "pioneer-valley",
+      "town": "Amherst, MA"
+    },
+    {
+      "id": "mit",
+      "name": "MIT",
+      "short": "MIT",
+      "region": "boston",
+      "town": "Cambridge, MA"
+    },
+    {
+      "id": "harvard",
+      "name": "Harvard College",
+      "short": "Harvard",
+      "region": "boston",
+      "town": "Cambridge, MA"
+    },
+    {
+      "id": "bu",
+      "name": "Boston University",
+      "short": "BU",
+      "region": "boston",
+      "town": "Boston, MA"
+    },
+    {
+      "id": "northeastern",
+      "name": "Northeastern University",
+      "short": "Northeastern",
+      "region": "boston",
+      "town": "Boston, MA"
+    }
+  ],
+  "sources": [
+    {
+      "id": "amherst-hub",
+      "schoolId": "amherst",
+      "type": "rss-microformat",
+      "priority": 1,
+      "enabled": true,
+      "label": "The Hub public events RSS",
+      "url": "https://thehub.amherst.edu/events.rss",
+      "notes": "Official public RSS from Amherst College's Hub. The feed itself covers roughly the next 30 days."
+    },
+    {
+      "id": "amherst-drupal-ical",
+      "schoolId": "amherst",
+      "type": "ical",
+      "priority": 2,
+      "enabled": true,
+      "label": "Amherst College Drupal calendar iCal",
+      "url": "https://www.amherst.edu/news/events/calendar/master?mm_calendar=ical/",
+      "notes": "Official college calendar. As of this writing the host answers automated clients with an AWS human-check page, so this source is expected to fail until Amherst publishes an open feed."
+    },
+    {
+      "id": "mtholyoke-localist",
+      "schoolId": "mtholyoke",
+      "type": "localist",
+      "priority": 1,
+      "enabled": true,
+      "label": "Mount Holyoke events calendar (Localist)",
+      "url": "https://events.mtholyoke.edu/api/2/events?start={start}&days={days}&pp=100&page={page}",
+      "notes": "Official Localist JSON API for events.mtholyoke.edu."
+    },
+    {
+      "id": "mtholyoke-embark",
+      "schoolId": "mtholyoke",
+      "type": "ical",
+      "priority": 2,
+      "enabled": false,
+      "label": "Embark public student-org calendar",
+      "url": "https://embark.mtholyoke.edu/ical/mtholyoke/ical_mtholyoke.ics",
+      "notes": "CampusGroups public ICS for all public student-org events. Turn on if the Localist calendar is not enough."
+    },
+    {
+      "id": "smith-college-html",
+      "schoolId": "smith",
+      "type": "smith-html",
+      "priority": 1,
+      "enabled": true,
+      "label": "Smith College events pages",
+      "url": "https://www.smith.edu/news-events/events",
+      "notes": "Smith does not publish a public JSON or RSS feed for this listing. The ingester reads the public HTML pages and each event's public detail page for the location."
+    },
+    {
+      "id": "smith-campusgroups",
+      "schoolId": "smith",
+      "type": "ical",
+      "priority": 2,
+      "enabled": true,
+      "label": "Smith CampusGroups public calendar",
+      "url": "https://smith.campusgroups.com/ical/smith/ical_smith.ics",
+      "notes": "Public iCal of all public CampusGroups events."
+    },
+    {
+      "id": "umass-localist",
+      "schoolId": "umass",
+      "type": "localist",
+      "priority": 1,
+      "enabled": true,
+      "label": "UMass Amherst events calendar (Localist)",
+      "url": "https://events.umass.edu/api/2/events?start={start}&days={days}&pp=100&page={page}",
+      "notes": "Official Localist JSON API. An iCal of the same calendar is at https://events.umass.edu/search/events.ics."
+    },
+    {
+      "id": "mit-localist",
+      "schoolId": "mit",
+      "type": "localist",
+      "priority": 1,
+      "enabled": true,
+      "label": "MIT events calendar (Localist)",
+      "url": "https://calendar.mit.edu/api/2/events?start={start}&days={days}&pp=100&page={page}",
+      "notes": "Official campus Localist API."
+    },
+    {
+      "id": "mit-engage",
+      "schoolId": "mit",
+      "type": "ical",
+      "priority": 2,
+      "enabled": false,
+      "label": "MIT Engage public student-org calendar",
+      "url": "https://engage.mit.edu/ical/mit/ical_mit.ics",
+      "notes": "CampusGroups public ICS. Off by default because calendar.mit.edu already lists campus events."
+    },
+    {
+      "id": "harvard-livewhale",
+      "schoolId": "harvard",
+      "type": "ical",
+      "priority": 1,
+      "enabled": true,
+      "label": "Harvard College LiveWhale calendar",
+      "url": "https://events.college.harvard.edu/live/ical/events/start_date/{start}/end_date/{end}",
+      "notes": "Official Harvard College public calendar (LiveWhale), not every Harvard school. A JSON API also exists at /live/json/events but truncates some location names."
+    },
+    {
+      "id": "harvard-soco",
+      "schoolId": "harvard",
+      "type": "ical",
+      "priority": 2,
+      "enabled": false,
+      "label": "Harvard College SOCO student organizations",
+      "url": "https://soco.college.harvard.edu/ical/harvard/ical_harvard.ics",
+      "notes": "CampusGroups public ICS. Off by default because it overlaps the College calendar."
+    },
+    {
+      "id": "bu-university-ical",
+      "schoolId": "bu",
+      "type": "ical",
+      "priority": 1,
+      "enabled": true,
+      "label": "Boston University calendar iCal",
+      "url": "https://www.bu.edu/phpbin/calendar/ical.php",
+      "notes": "Official university calendar. The file includes older events; ingestion keeps only the current window. Featured events also exist on Localist at https://butodayevents.bu.edu/api/2/events."
+    },
+    {
+      "id": "bu-terriercentral",
+      "schoolId": "bu",
+      "type": "ical",
+      "priority": 2,
+      "enabled": false,
+      "label": "TerrierCentral public student-org calendar",
+      "url": "https://terriercentral.bu.edu/ical/bostonu/ical_bostonu.ics",
+      "notes": "CampusGroups public ICS. Turn on to add student-org events that are not on the university calendar."
+    },
+    {
+      "id": "northeastern-localist",
+      "schoolId": "northeastern",
+      "type": "localist",
+      "priority": 1,
+      "enabled": true,
+      "label": "Northeastern events calendar (Localist)",
+      "url": "https://calendar.northeastern.edu/api/2/events?start={start}&days={days}&pp=100&page={page}",
+      "notes": "Official Localist JSON API for the unfiltered campus calendar."
+    }
+  ]
+}
