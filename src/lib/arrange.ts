@@ -15,6 +15,7 @@ export type Cover = {
   focalY?: number | null;
   luma?: number | null;
   widthPx?: number | null;
+  energy?: number | null;
 };
 
 export function loadKinds(): Map<string, ImageKind> {
@@ -26,7 +27,7 @@ export function loadCovers(): Cover[] {
   return getDb()
     .prepare(
       `SELECT school_id AS schoolId, image_url AS imageUrl, page_url AS pageUrl, credit, source, category,
-              focal_x AS focalX, focal_y AS focalY, luma, width_px AS widthPx
+              focal_x AS focalX, focal_y AS focalY, luma, width_px AS widthPx, energy
        FROM school_covers`,
     )
     .all() as Cover[];
@@ -110,7 +111,7 @@ function chooseCover(pool: Cover[], category: string, previous: string | null, u
   const rank = (cover: Cover) => {
     const same = cover.category === category ? 0 : 1;
     const used = uses.get(keyOf(cover)) ?? 0;
-    return same * 1000 + used * 100 + pool.indexOf(cover);
+    return same * 1000 + used * 100 - (cover.energy ?? 0);
   };
   options.sort((a, b) => rank(a) - rank(b));
   const cover = options[0];
@@ -168,7 +169,9 @@ function instagramPool(covers: Cover[], schoolId?: string): Cover[] {
 export function photosOnly(preferred: Poster[], backup: Poster[], covers: Cover[], kinds: Map<string, ImageKind>, offset = 0): Poster[] {
   const region = preferred[0]?.region || backup[0]?.region || "pioneer-valley";
   const schools = region === "boston" ? BOSTON : VALLEY;
-  const pages = pagePhotos(covers).filter((cover) => schools.includes(cover.schoolId));
+  const pages = pagePhotos(covers)
+    .filter((cover) => schools.includes(cover.schoolId))
+    .sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0));
   const ig = (pages.length >= 8 ? pages : instagramPool(covers).filter((cover) => schools.includes(cover.schoolId)));
   const hints = [...preferred, ...backup];
   const cursors = new Map<string, number>();
@@ -224,7 +227,7 @@ export function photosOnly(preferred: Poster[], backup: Poster[], covers: Cover[
  * the row would still have fewer than 8 pictures.
  */
 export function photosFirst(events: Poster[], covers: Cover[], kinds: Map<string, ImageKind>, schoolId?: string): Poster[] {
-  const pages = pagePhotos(covers, schoolId);
+  const pages = pagePhotos(covers, schoolId).sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0));
   const pool = pages.length ? pages : instagramPool(covers, schoolId);
   const cursors = new Map<string, number>();
   const row: Poster[] = [];

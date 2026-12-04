@@ -11,6 +11,22 @@ import { buildHome } from "@/lib/home";
 import { loadInstagramCovers } from "@/ingest/instagram";
 import type { Poster } from "@/lib/poster";
 
+function fillGraphics(events: Poster[]): Poster[] {
+  const seen = new Set<string>();
+  const unique = events.filter((event) => {
+    if (!event.imageUrl || seen.has(event.imageUrl)) return false;
+    seen.add(event.imageUrl);
+    return true;
+  });
+  if (unique.length === 0) return [];
+  const row = [...unique];
+  while (row.length < 8) {
+    const next = unique.find((event) => event.imageUrl !== row[row.length - 1]?.imageUrl) ?? unique[0];
+    row.push(next);
+  }
+  return row;
+}
+
 const LABELS: Record<string, string> = {
   mtholyoke: "Mount Holyoke College",
   amherst: "Amherst College",
@@ -45,8 +61,8 @@ export default async function HomePage({
   const trendingCards = port(home.trendingStrip, 2);
   const regionSchools = region === "boston" ? ["mit", "harvard", "bu", "northeastern"] : ["amherst", "mtholyoke", "smith", "hampshire", "umass"];
   const heroCover = pageCovers
-    .filter((cover) => cover.source !== "instagram" && regionSchools.includes(cover.schoolId) && (cover.widthPx ?? 0) >= 1000)
-    .sort((a, b) => (b.widthPx ?? 0) - (a.widthPx ?? 0))[0];
+    .filter((cover) => cover.source !== "instagram" && regionSchools.includes(cover.schoolId) && (cover.widthPx ?? 0) >= 800)
+    .sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0) || (b.widthPx ?? 0) - (a.widthPx ?? 0))[0];
   const heroCard = heroCover
     ? { imageUrl: heroCover.imageUrl, title: heroCover.credit || "Campus", objectPosition: `${heroCover.focalX ?? 50}% ${heroCover.focalY ?? 35}%` }
     : forYouCards.find((event) => event.imageUrl && !event.embedHtml) ?? null;
@@ -139,15 +155,11 @@ export default async function HomePage({
       <section className="sheet sheet-last">
         <div className="row-block">
           <h2>Webinars</h2>
-          <div className="video-row">
-          <Carousel events={home.webinars.length ? land(home.webinars) : port(home.forYou, 3).slice(0, 8)} />
-          </div>
+          <Carousel events={fillGraphics(home.online.filter((_, index) => index % 2 === 0))} />
         </div>
         <div className="row-block">
           <h2>Live Streams</h2>
-          <div className="video-row">
-          <Carousel events={home.streams.length ? land(home.streams) : port(home.forYou, 4).slice(0, 8)} />
-          </div>
+          <Carousel events={fillGraphics(home.online.filter((_, index) => index % 2 === 1))} />
         </div>
       </section>
     </div>

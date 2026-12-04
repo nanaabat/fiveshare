@@ -138,6 +138,7 @@ export function getDb(): Database.Database {
   if (!coverColumns.has("focal_y")) db.exec("ALTER TABLE school_covers ADD COLUMN focal_y INTEGER");
   if (!coverColumns.has("width_px")) db.exec("ALTER TABLE school_covers ADD COLUMN width_px INTEGER");
   if (!coverColumns.has("luma")) db.exec("ALTER TABLE school_covers ADD COLUMN luma INTEGER");
+  if (!coverColumns.has("energy")) db.exec("ALTER TABLE school_covers ADD COLUMN energy REAL");
   const seedPath = path.join(process.cwd(), "config/school-photos.json");
   if (fs.existsSync(seedPath)) {
     const photos = JSON.parse(fs.readFileSync(seedPath, "utf8")) as {
@@ -149,12 +150,14 @@ export function getDb(): Database.Database {
       focalY: number | null;
       widthPx: number | null;
       luma: number | null;
+      energy?: number | null;
     }[];
     const insert = db.prepare(
-      `INSERT INTO school_covers (school_id, image_url, page_url, credit, source, category, focal_x, focal_y, width_px, luma)
-       VALUES (@schoolId, @imageUrl, @pageUrl, @credit, 'page', NULL, @focalX, @focalY, @widthPx, @luma)
+      `INSERT INTO school_covers (school_id, image_url, page_url, credit, source, category, focal_x, focal_y, width_px, luma, energy)
+       VALUES (@schoolId, @imageUrl, @pageUrl, @credit, 'page', NULL, @focalX, @focalY, @widthPx, @luma, @energy)
        ON CONFLICT(school_id, image_url) DO UPDATE SET
-         focal_x = excluded.focal_x, focal_y = excluded.focal_y, width_px = excluded.width_px, luma = excluded.luma, source = 'page'`,
+         focal_x = excluded.focal_x, focal_y = excluded.focal_y, width_px = excluded.width_px,
+         luma = excluded.luma, energy = excluded.energy, source = 'page'`,
     );
     const write = db.transaction((items: typeof photos) => {
       for (const item of items) insert.run(item);

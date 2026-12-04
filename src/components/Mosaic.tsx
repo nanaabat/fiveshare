@@ -5,30 +5,31 @@ import { InstagramFrame } from "./InstagramFrame";
 import { Photo } from "./Photo";
 
 /** Positions measured against the first-draft mosaic panel (page 5), as percentages of that panel. */
+/** Tall columns measured off the first-draft mosaic. Most run most of the panel height. */
 const SLOTS: { left: string; top: string; width: string; height: string }[] = [
-  { left: "0%", top: "30%", width: "14%", height: "52%" },
-  { left: "12%", top: "4%", width: "13%", height: "46%" },
-  { left: "13%", top: "42%", width: "14%", height: "40%" },
-  { left: "26%", top: "50%", width: "13%", height: "46%" },
-  { left: "38%", top: "16%", width: "13%", height: "58%" },
-  { left: "50%", top: "26%", width: "13%", height: "55%" },
-  { left: "62%", top: "20%", width: "12%", height: "46%" },
-  { left: "73%", top: "40%", width: "14%", height: "52%" },
-  { left: "87%", top: "6%", width: "13%", height: "62%" },
+  { left: "0%", top: "34%", width: "15%", height: "66%" },
+  { left: "13%", top: "0%", width: "14%", height: "46%" },
+  { left: "13%", top: "48%", width: "15%", height: "52%" },
+  { left: "27%", top: "12%", width: "13%", height: "88%" },
+  { left: "39%", top: "6%", width: "13%", height: "84%" },
+  { left: "51%", top: "18%", width: "13%", height: "82%" },
+  { left: "63%", top: "8%", width: "13%", height: "78%" },
+  { left: "75%", top: "22%", width: "13%", height: "78%" },
+  { left: "87%", top: "0%", width: "13%", height: "90%" },
 ];
 
 const ICONS: { Icon: typeof Headphones; left: string; top: string }[] = [
-  { Icon: Headphones, left: "3%", top: "18%" },
-  { Icon: Smartphone, left: "30%", top: "28%" },
-  { Icon: Sun, left: "43%", top: "8%" },
-  { Icon: Guitar, left: "56%", top: "16%" },
-  { Icon: GraduationCap, left: "69%", top: "8%" },
-  { Icon: ShoppingCart, left: "80%", top: "26%" },
-  { Icon: Paperclip, left: "8%", top: "62%" },
-  { Icon: Lightbulb, left: "34%", top: "72%" },
-  { Icon: Music, left: "70%", top: "78%" },
-  { Icon: Palette, left: "94%", top: "70%" },
-  { Icon: Armchair, left: "4%", top: "88%" },
+  { Icon: Headphones, left: "1.5%", top: "16%" },
+  { Icon: Smartphone, left: "29%", top: "26%" },
+  { Icon: Sun, left: "41%", top: "6%" },
+  { Icon: Guitar, left: "55%", top: "10%" },
+  { Icon: GraduationCap, left: "66%", top: "4%" },
+  { Icon: ShoppingCart, left: "79%", top: "14%" },
+  { Icon: Paperclip, left: "2%", top: "78%" },
+  { Icon: Lightbulb, left: "32%", top: "84%" },
+  { Icon: Music, left: "68%", top: "82%" },
+  { Icon: Palette, left: "90%", top: "78%" },
+  { Icon: Armchair, left: "1%", top: "90%" },
 ];
 
 export function Mosaic({ events }: { events: Poster[] }) {
@@ -50,9 +51,9 @@ export function Mosaic({ events }: { events: Poster[] }) {
         ))}
         <div className="mosaic-icons" aria-hidden="true">
           {ICONS.map(({ Icon, left, top }, index) => (
-            <Icon key={index} strokeWidth={1.75} style={{ left, top }} />
+            <Icon key={index} strokeWidth={3.2} style={{ left, top, width: "3.7vw", height: "3.7vw" }} />
           ))}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" style={{ left: "54%", top: "90%" }}>
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.6" style={{ left: "52%", top: "88%", width: "3.6vw", height: "3.6vw" }}>
             <rect x="2" y="9" width="8" height="6" rx="3" />
             <rect x="14" y="9" width="8" height="6" rx="3" />
           </svg>
