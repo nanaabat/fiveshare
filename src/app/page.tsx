@@ -1,112 +1,108 @@
 import Link from "next/link";
-import { calendarSources, regionName, REGIONS, schoolById } from "@/lib/config";
-import { latestIngest, schoolsVisible } from "@/ingest/run";
-import { formatStamp } from "@/lib/time";
+import { cookies } from "next/headers";
+import { Carousel } from "@/components/Carousel";
+import { ForYou } from "@/components/ForYou";
+import { HeroSlideshow } from "@/components/HeroSlideshow";
+import { Mosaic } from "@/components/Mosaic";
+import { Photo } from "@/components/Photo";
+import { getCurrentUser } from "@/lib/auth";
+import type { RegionId } from "@/lib/config";
+import { buildHome } from "@/lib/home";
 
-export default function HomePage() {
-  const counts = schoolsVisible();
-  const total = counts.reduce((sum, row) => sum + row.count, 0);
-  const latest = latestIngest();
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ region?: string }>;
+}) {
+  const query = await searchParams;
+  const stored = (await cookies()).get("fs_region")?.value;
+  const region: RegionId =
+    query.region === "boston" || query.region === "pioneer-valley" ? query.region : stored === "boston" ? "boston" : "pioneer-valley";
+  const user = await getCurrentUser();
+  const home = buildHome(region, user?.id);
+  const regionName = region === "boston" ? "Boston" : "the Pioneer Valley";
+  const row = (title: string, events: typeof home.popular, href?: string) =>
+    events.length === 0 ? null : (
+      <section className="band">
+        <div className="band-head">
+          <h2>{title}</h2>
+          {href ? <Link href={href}>See all</Link> : null}
+        </div>
+        <Carousel events={events} labeled />
+      </section>
+    );
+
   return (
-    <div className="wrap">
-      <section className="hero">
-        <div>
-          <p className="kicker">Pioneer Valley and Boston</p>
-          <h1>What&apos;s happening on campus.</h1>
-          <p className="lede">
-            Fiveshare is a community calendar for Amherst College, Mount Holyoke, Smith, UMass Amherst, MIT, Harvard
-            College, Boston University, and Northeastern. Listings come from each school&apos;s public calendar. Nothing
-            here is invented.
-          </p>
-          <div className="actions">
-            <Link className="button primary" href="/signup">
-              Create an account
-            </Link>
-            <Link className="button ghost" href="/events">
-              Browse events
-            </Link>
+    <>
+      <section className="stage">
+        <HeroSlideshow slides={home.hero} />
+        <div className="stage-foot" id="for-you">
+          <h2>For You</h2>
+          <ForYou events={home.forYou} signedIn={Boolean(user)} />
+        </div>
+      </section>
+
+      {home.schools.map((school) => (
+        <section className="band" id={`school-${school.id}`} key={school.id}>
+          <div className="band-head">
+            <h2>{school.name}</h2>
+            {school.events.length ? <Link href={`/events?school=${school.id}`}>See all</Link> : null}
           </div>
-        </div>
-        <figure className="hero-photo">
-          <img src="/collection/dance.png" alt="A dancer in dark clothing reaches across a stage under a hanging light." />
-          <figcaption>Photograph from the original Fiveshare collection. It is not a picture of a listed event.</figcaption>
-        </figure>
-      </section>
-
-      <section className="section">
-        <h2>{total === 0 ? "No events loaded yet" : `${total} upcoming events`}</h2>
-        <p className="quiet">
-          {latest
-            ? `Last refresh ${formatStamp(latest.finishedAt)}. The window is the next ${latest.windowDays} days.`
-            : "Run the ingestion command to pull the calendars. Until then this page stays empty on purpose."}
-        </p>
-        <div className="school-grid" style={{ marginTop: "1rem" }}>
-          {counts.map((row) => {
-            const school = schoolById(row.schoolId);
-            return (
-              <Link key={row.schoolId} className="school-card" href={`/events?school=${row.schoolId}`}>
-                <span className={`chip ${row.schoolId}`}>{school?.short}</span>
-                <strong>{school?.name}</strong>
-                <p>{school ? regionName(school.region) : ""}</p>
-                <p className="count">{row.count}</p>
-                <p>{row.count === 1 ? "event" : "events"} in the window</p>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="grid-2">
-        {REGIONS.map((region) => (
-          <article key={region.id} className="panel">
-            <h2>{region.name}</h2>
-            <p>{region.blurb}</p>
-            <p>
-              <Link href={`/events?region=${region.id}`}>Filter {region.name} events</Link>
+          {school.events.length === 0 ? (
+            <p className="empty-note">
+              {school.id === "hampshire"
+                ? "Hampshire’s public Engage feed is connected. It had no events in this window."
+                : "Nothing from this calendar is in the current window."}
             </p>
-          </article>
-        ))}
+          ) : (
+            <Carousel events={school.events} labeled />
+          )}
+        </section>
+      ))}
+
+      <section className="band">
+        <div className="band-head">
+          <h2>Popular on your campus</h2>
+          <span className="quiet" style={{ paddingRight: "1.4rem" }}>
+            {regionName}
+          </span>
+        </div>
+        {home.popular.length ? <Carousel events={home.popular} labeled /> : <p className="empty-note">No listings in this region yet.</p>}
       </section>
 
-      <section className="section">
-        <h2>Where the listings come from</h2>
-        <p className="quiet">
-          Each source URL lives in <code>config/sources.json</code>. A failed source keeps its previous listings and is
-          marked here. Accounts, saves, and RSVPs stay in this site&apos;s database.
-        </p>
-        <div className="panel" style={{ overflowX: "auto" }}>
-          <table>
-            <thead>
-              <tr>
-                <th>Source</th>
-                <th>School</th>
-                <th>Status</th>
-                <th>Stored</th>
-              </tr>
-            </thead>
-            <tbody>
-              {calendarSources.map((source) => {
-                const result = latest?.sources.find((item) => item.sourceId === source.id);
-                return (
-                  <tr key={source.id}>
-                    <td>
-                      {source.label}
-                      {!source.enabled ? " (off)" : ""}
-                      <div className="quiet">{source.notes}</div>
-                    </td>
-                    <td>{schoolById(source.schoolId)?.short}</td>
-                    <td>
-                      {!source.enabled ? "Not scheduled" : result ? (result.ok ? <span className="ok">Loaded</span> : <span className="bad">Failed</span>) : "Not run"}
-                      {result?.error ? <div className="quiet">{result.error}</div> : null}
-                    </td>
-                    <td>{result ? result.stored : "—"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      <section className="band">
+        <h2>Event Types</h2>
+        <div className="type-grid">
+          {home.types.map((type) => (
+            <Link key={type.id} href={`/search?region=${region}&type=${type.id}`} className="type-tile">
+              <Photo url={type.imageUrl} title={type.sampleTitle || type.label} kicker={type.label} sizes="140px" />
+              <span>
+                {type.label}
+                {type.count ? ` · ${type.count}` : ""}
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
-    </div>
+
+      {row("Online Events", home.online, `/search?region=${region}&channel=online`)}
+      {home.trending ? (
+        <section className="band">
+          <h2>Trending</h2>
+          <Link href={`/events/${home.trending.id}`} className="feature">
+            <Photo url={home.trending.imageUrl} title={home.trending.title} kicker={home.trending.schoolShort} sizes="100vw" />
+            <div className="feature-copy">
+              <p>{home.trending.schoolName}</p>
+              <h3>{home.trending.title}</h3>
+              <p>{home.trending.when}</p>
+            </div>
+          </Link>
+          <Carousel events={home.trendingStrip} />
+        </section>
+      ) : null}
+      <Mosaic events={home.mosaic} />
+      {row("Webinars", home.webinars, `/search?region=${region}&channel=webinar`)}
+      {row("Live Streams", home.streams, `/search?region=${region}&channel=stream`)}
+    </>
   );
 }

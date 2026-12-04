@@ -31,7 +31,7 @@ export function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", path);
   const token = request.cookies.get("fs_session")?.value;
-  const gated = /^\/(events|saved|account)(\/|$)/.test(path);
+  const gated = /^\/(saved|account)(\/|$)/.test(path);
   if (gated && !token) {
     const url = request.nextUrl.clone();
     const next = path + request.nextUrl.search;
@@ -40,7 +40,12 @@ export function middleware(request: NextRequest) {
     url.searchParams.set("next", next);
     return NextResponse.redirect(url);
   }
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const region = request.nextUrl.searchParams.get("region");
+  if (region === "pioneer-valley" || region === "boston") {
+    response.cookies.set("fs_region", region, { path: "/", maxAge: 60 * 60 * 24 * 180, sameSite: "lax" });
+  }
+  return response;
 }
 
 export const config = {

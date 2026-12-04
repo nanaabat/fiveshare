@@ -144,7 +144,7 @@ Lucide, outline, 16–20px, stroke 1.5–1.75, `currentColor`. No filled brand-c
 
 ## 9. Platform notes
 
-- **fiveshare:** `tokens.css` is imported from the root layout. Inter and Geist Mono load through `next/font`. Theme is `prefers-color-scheme` plus `data-theme`. The wordmark stays “fiveshare”.
+- **fiveshare:** the live UI follows the 2021 browse boards (black field, orange italic wordmark, Fraunces and Outfit). These tokens are the previous shared system and are not imported by the app.
 - **Visuad:** `tokens.swift` (`Color.gb*` and `Font.gb*`). There is no iOS target in this repository; the file sits beside the other tokens for the Visuad app to copy into its target.
 - Other apps in the table use the same files. This repository only restyles fiveshare.
 

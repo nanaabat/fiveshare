@@ -1,5 +1,6 @@
 import { acceptableSpan, CAMPUS_ZONE } from "@/lib/time";
-import { cleanLocation, clip, decodeEntities, imageUrl, stripTags } from "@/lib/text";
+import { bestImageUrl, imagesFromHtml, videoFromText } from "@/lib/images";
+import { cleanLocation, clip, decodeEntities, stripTags } from "@/lib/text";
 import type { CalendarSource } from "@/lib/config";
 import type { NormalizedEvent } from "./types";
 
@@ -17,12 +18,24 @@ function attr(item: string, className: string): string {
   return match?.[1] ?? "";
 }
 
-function enclosureImage(item: string): string | null {
-  const tag = /<enclosure\b[^>]*>/i.exec(item)?.[0];
-  if (!tag) return null;
-  const type = /type="([^"]+)"/i.exec(tag)?.[1] ?? "";
-  if (type && !type.startsWith("image/")) return null;
-  return imageUrl(/url="([^"]+)"/i.exec(tag)?.[1]);
+function rssImage(item: string, descriptionHtml: string, base: string): string | null {
+  const scored: { url: string; width: number }[] = [];
+  const consider = (raw: string | undefined, width: number) => {
+    const best = bestImageUrl(raw);
+    if (best) scored.push({ url: best, width });
+  };
+  for (const tag of item.matchAll(/<(?:enclosure|media:content|media:thumbnail)\b[^>]*>/gi)) {
+    const chunk = tag[0];
+    const type = /type="([^"]+)"/i.exec(chunk)?.[1] ?? "";
+    const medium = /medium="([^"]+)"/i.exec(chunk)?.[1] ?? "";
+    if (type && !type.startsWith("image/")) continue;
+    if (medium && medium !== "image") continue;
+    consider(/url="([^"]+)"/i.exec(chunk)?.[1], Number(/width="(\d+)"/i.exec(chunk)?.[1] || 800));
+  }
+  const fromHtml = imagesFromHtml(descriptionHtml, base || "https://thehub.amherst.edu/");
+  if (fromHtml) scored.push({ url: fromHtml, width: 1000 });
+  scored.sort((a, b) => b.width - a.width);
+  return scored[0]?.url ?? null;
 }
 
 function locationOf(item: string): string {
@@ -70,8 +83,10 @@ export function rssToNormalized(
       description: clip(stripTags(descriptionHtml), 5000),
       url: link || source.url,
       registrationUrl: null,
-      imageUrl: enclosureImage(item),
-      category: null,
+      imageUrl: rssImage(item, descriptionHtml, link || source.url),
+      videoUrl: videoFromText(descriptionHtml),
+      online: /\bonline\b|\bvirtual\b|\bzoom\b/i.test(`${title} ${descriptionHtml}`),
+      category: clip(stripTags(tag(item, "category")), 80),
     });
   }
   return { events, skipped };

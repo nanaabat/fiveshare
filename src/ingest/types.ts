@@ -13,6 +13,8 @@ export type NormalizedEvent = {
   url: string;
   registrationUrl: string | null;
   imageUrl: string | null;
+  videoUrl: string | null;
+  online: boolean;
   category: string | null;
 };
 

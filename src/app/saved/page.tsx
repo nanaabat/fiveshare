@@ -9,7 +9,7 @@ export default async function SavedPage() {
   const saved = savedEvents(user.id).map((event) => ({ ...event, saved: true }));
   const going = rsvpEvents(user.id).map((event) => ({ ...event, going: true }));
   return (
-    <div className="wrap section">
+    <div className="page">
       <h1>Saved and RSVPs</h1>
       <p className="quiet">These belong to {user.displayName}. An RSVP here is not a ticket and not a school registration.</p>
       <h2>Going</h2>

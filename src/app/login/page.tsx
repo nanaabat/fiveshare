@@ -13,9 +13,9 @@ export default async function LoginPage({
   const next = safeNextPath(query.next);
   if (await getCurrentUser()) redirect(next);
   return (
-    <div className="wrap">
+    <div className="page">
       <form className="auth panel stack" method="post" action="/api/auth/login">
-        <h1>Log in</h1>
+        <h1>Sign in</h1>
         <p className="quiet">Use the email and password for your Fiveshare account. This is not your college login.</p>
         {query.error ? <p className="error" role="alert">{query.error}</p> : null}
         <input type="hidden" name="next" value={next} />
@@ -28,7 +28,7 @@ export default async function LoginPage({
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
         <button className="button primary" type="submit">
-          Log in
+          Sign in
         </button>
         <p>
           New here? <Link href={`/signup?next=${encodeURIComponent(next)}`}>Create an account</Link>

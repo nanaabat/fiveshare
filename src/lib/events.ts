@@ -40,7 +40,7 @@ function schoolIds(filters: EventFilters): string[] | null {
   return null;
 }
 
-export function listEvents(filters: EventFilters, userId?: number): { events: EventRow[]; total: number; page: number; pages: number } {
+export function listEvents(filters: EventFilters, userId?: number, hardLimit?: number): { events: EventRow[]; total: number; page: number; pages: number } {
   const { from, to } = bounds(filters);
   const ids = schoolIds(filters);
   const where = ["rn = 1", "start_ms < @to", "coalesce(end_ms, start_ms) >= @from"];
@@ -59,8 +59,8 @@ export function listEvents(filters: EventFilters, userId?: number): { events: Ev
     where.push("(title LIKE @q OR ifnull(location, '') LIKE @q OR ifnull(description, '') LIKE @q)");
     params.q = `%${filters.q.trim().replace(/[%_]/g, " ").slice(0, 80)}%`;
   }
-  const page = Math.max(1, filters.page || 1);
-  const limit = pageSize(filters.perPage);
+  const page = hardLimit ? 1 : Math.max(1, filters.page || 1);
+  const limit = hardLimit ? Math.min(2000, Math.max(1, hardLimit)) : pageSize(filters.perPage);
   const sql = `
     WITH ranked AS (
       SELECT events.*,

@@ -2,13 +2,16 @@
   "name": "fiveshare",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "description": "Campus events for the Pioneer Valley and Boston, gathered from each school's public calendar.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0",
     "ingest": "tsx src/ingest/cli.ts",
-    "test": "tsx --test src/ingest/ics.test.ts src/api/v1.test.ts",
+    "test": "tsx --test src/ingest/ics.test.ts src/api/v1.test.ts src/lib/images.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -17,7 +20,8 @@
     "lucide-react": "^0.468.0",
     "next": "^15.1.3",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",

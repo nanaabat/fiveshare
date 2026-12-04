@@ -2,7 +2,7 @@
 
 Fiveshare is a community calendar for college events in the Pioneer Valley and Boston. It pulls public listings from each school, and a signed-in person can filter them, save them, and RSVP.
 
-The schools are Amherst College, Mount Holyoke, Smith, UMass Amherst, MIT, Harvard College, Boston University, and Northeastern.
+The schools are Amherst College, Mount Holyoke, Smith, Hampshire, UMass Amherst, MIT, Harvard College, Boston University, and Northeastern.
 
 Listings are copied from those calendars. Fiveshare does not invent events. An RSVP here is a note on your account. It does not register you with the school.
 
@@ -12,7 +12,7 @@ The original files, now in [`archive/prototype`](archive/prototype), are a 2019�
 
 This version keeps that job — one place to see what is happening across these campuses — and replaces the mock with live calendars and accounts.
 
-The shared visual style is in [design/README.md](design/README.md), with tokens in `design/tokens.css`, `design/tokens.json`, and `design/tokens.swift`. Fiveshare keeps its own name and wordmark.
+The home page follows the 2021 browse boards: a black field, the orange italic wordmark, Home / Search / Sign in, a hero slideshow, a For You strip that opens in place, school rows with arrows, event-type tiles, and the orange footer. `design/tokens.css` is an earlier shared palette and is not what the page uses. The 2020 photo files that used to sit in the repo root are not part of the app.
 
 ## Stack
 
@@ -24,33 +24,37 @@ GitHub Pages cannot run this. The site needs a Node process. If you later run mo
 
 ## Screenshots
 
-Home, with live counts from the last ingest:
+Home, Pioneer Valley. The hero is a recommended event photo. For You sits under it:
 
-![Fiveshare home](docs/screenshots/home.png)
+![Fiveshare home](docs/screenshots/home-browse.png)
 
-Signed-in event list. These titles come from the school feeds:
+Amherst's row. Arrows scroll the row, and the next photo peeks in:
 
-![Event list](docs/screenshots/events.png)
+![Amherst carousel](docs/screenshots/carousel-amherst.png)
 
-Boston only (MIT, Harvard College, Boston University, Northeastern):
+A For You card opened in place. Save and RSVP ask you to sign in:
 
-![Boston events](docs/screenshots/events-boston.png)
+![Expanded card](docs/screenshots/expanded-card.png)
 
-An event page after RSVP. The original listing stays on the school's site:
+Search:
 
-![Event detail](docs/screenshots/event-detail.png)
+![Search](docs/screenshots/search.png)
 
-Saved RSVPs:
+An event. The photo is the full asset, resized for the page:
 
-![Saved and RSVPs](docs/screenshots/saved.png)
+![Event detail](docs/screenshots/event-detail-browse.png)
 
-A phone-width Pioneer Valley list:
+Smith has no usable photos in the current feeds, so those cards are typographic:
 
-![Pioneer Valley on a phone](docs/screenshots/events-valley-mobile.png)
+![Smith fallback cards](docs/screenshots/smith-fallback.png)
+
+A phone-width home:
+
+![Home on a phone](docs/screenshots/home-mobile-browse.png)
 
 ## Setup
 
-Node 22 or newer.
+Node 22 (`engines.node` is `22.x`).
 
 ```bash
 cp .env.example .env
@@ -104,19 +108,22 @@ curl -X POST -H "Authorization: Bearer $INGEST_SECRET" https://your-host/api/ing
 
 ### Last ingest
 
-Run on 3 December 2026. The window is 45 days. Counts below are what the site shows after duplicate titles at the same minute are collapsed. "Stored" is what that source wrote before that collapse.
+Run on 4 December 2026. The window is 45 days. Counts below are what the site shows after duplicate titles at the same minute are collapsed. "With a photo" is a usable image, not a logo or a feed-wide default.
 
-| School | Visible | Sources |
-| --- | ---: | --- |
-| Amherst College | 50 | Hub RSS stored 51. The Drupal iCal failed. |
-| Mount Holyoke | 193 | Localist stored 193. |
-| Smith | 292 | College HTML stored 37. CampusGroups iCal stored 273. |
-| UMass Amherst | 98 | Localist stored 98. |
-| MIT | 329 | Localist stored 330. |
-| Harvard College | 215 | LiveWhale stored 216. The feed is now the JSON API, so the next ingest also keeps thumbnails and ticket links. |
-| Boston University | 85 | University iCal stored 85. About 1,098 older records in that file were outside the window. |
-| Northeastern | 66 | Localist stored 66. |
-| **Total** | **1328** | |
+| School | Visible | With a photo | Before |
+| --- | ---: | ---: | --- |
+| Amherst College | 41 | 41 | 32 of 41. Enclosures were the 600px `preset=med-w` file. |
+| Mount Holyoke | 198 | 198 | 198 of 198, at Localist's 750px `huge` size. Now the original. |
+| Smith | 264 | 0 | 31 of 260. Those 31 were the college tassel and page chrome, which are now dropped. |
+| UMass Amherst | 93 | 92 | 92 of 92. |
+| Hampshire | 0 | 0 | Not ingested. The public Engage feed is connected and empty. |
+| MIT | 323 | 268 | 323 of 323, including one athletics photo reused across the feed. That default is dropped. |
+| Harvard College | 154 | 127 | 60 of 71. LiveWhale was ignoring `/page/N` and only the first page was stored, as 150px crops. |
+| Boston University | 254 | 80 | 0 of 95. The iCal has no photos. The Localist calendar now supplies them. |
+| Northeastern | 59 | 28 | 59 of 59, including the flags photo used as a default. That default is dropped. |
+| **Total** | **1386** | **834** | **795 of 1139** |
+
+"Before" is the same window read with the previous parsers, before this change. Harvard's before count is low because of the pagination bug, not because the college had only 71 events.
 
 The only source that failed:
 
@@ -131,35 +138,40 @@ These feeds are recorded in the config and left off, so they are easy to turn on
 
 ## Accounts
 
-Sign up asks for a display name, an email, and a password of at least 8 characters. The display name is only shown to you. Browsing, filtering, the full description, save, and RSVP require a session. The home page, including the counts and the source table, is public.
+Sign up asks for a display name, an email, and a password of at least 8 characters. The display name is only shown to you. Browsing, search, and event pages are public. Sign in is asked only when you save an event or RSVP. There is no confirmation email and no password reset until an email provider is connected.
 
-Filters: region (Pioneer Valley or Boston), school, category (whatever the feed called it), date range, and a text search.
+Filters: region (Pioneer Valley or Boston), school, one of the nine event types (Dance, Music, Fashion, Party, Networking, Chill, Art, Food, Academics), date range, and a text search. Feed categories are mapped onto those types.
 
 ## Deployment
 
-This will not run on GitHub Pages. Use any host that can run Node and keep a disk, such as a small VM, Fly.io, or Railway.
+This will not run on GitHub Pages or Vercel serverless. SQLite, the native `better-sqlite3` module, and the in-process calendar refresh need one long-running Node 22 process and a persistent disk. Fly.io is the setup in `fly.toml`.
+
+The app listens on `PORT` (3000). `GET /api/health` checks that the database opens. Machines are not auto-stopped, so the scheduler keeps running. The volume is mounted at `/app/data`, which is the directory of `DATABASE_PATH` (`/app/data/fiveshare.sqlite`). Resized photos are cached in `/app/data/image-cache` on that same volume.
+
+Create the app, the volume, and the secrets, then deploy. Do this from a Fly account you control. If the name `fiveshare` is taken, change `app` in `fly.toml` or pass `--name`.
 
 ```bash
-cp .env.example .env
-# fill SESSION_SECRET, INGEST_SECRET, and DATABASE_PATH
-npm ci
-npm run ingest
-npm run build
-npm start
+fly launch --copy-config --no-deploy --name fiveshare
+fly volumes create fiveshare_data --region iad --size 1
+fly secrets set \
+  SESSION_SECRET="$(openssl rand -hex 32)" \
+  INGEST_SECRET="$(openssl rand -hex 32)" \
+  COOKIE_SECURE=1
+fly deploy
 ```
 
-Put the process behind HTTPS and make sure the proxy sends `x-forwarded-proto: https`, or set `COOKIE_SECURE=1`.
+`SESSION_SECRET` signs session cookies. `INGEST_SECRET` is the bearer token for `POST /api/ingest`. `COOKIE_SECURE=1` marks the session cookie Secure. Fly terminates TLS and sets `x-forwarded-proto`.
 
-A Docker image is in the repo. Mount a volume on `/app/data` so the SQLite file survives restarts.
+The container starts the server immediately and runs ingest in the background, then again on the schedule (`INGEST_INTERVAL_HOURS`, default 6). A failed source does not stop the server. Health checks hit `/api/health`.
+
+A local Docker run is the same image. Mount a volume on `/app/data`.
 
 ```bash
 docker build -t fiveshare .
-docker run --env-file .env -p 3000:3000 -v fiveshare-data:/app/data fiveshare
+docker run --env-file .env -p 3000:3000 -v fiveshare-data:/app/data -e DATABASE_PATH=/app/data/fiveshare.sqlite -e COOKIE_SECURE=0 fiveshare
 ```
 
-The container runs ingest, then the server. A failed source does not stop the server from booting.
-
-Schedule an outside cron if the process is not left running:
+You can also refresh from outside the process:
 
 ```bash
 curl -fsS -X POST -H "Authorization: Bearer $INGEST_SECRET" https://your-host/api/ingest
@@ -176,22 +188,30 @@ curl -fsS -X POST -H "Authorization: Bearer $INGEST_SECRET" https://your-host/ap
 - `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` return a bearer token. That account is the same email and password as the website.
 - `POST` and `DELETE /api/v1/events/:id/save` and `/rsvp` take `Authorization: Bearer <token>`
 
-Each event includes `title`, `start` and `end` as ISO-8601 with a timezone offset, `location`, `school`, `region`, `category`, `description`, `url` (the school's own page), `registrationUrl` (a ticket link from the feed, or `null`), and `imageUrl` (a photo from the feed, or `null`). Registering with the school happens at `registrationUrl` when it is set, and at `url` otherwise. A Fiveshare RSVP only marks the account.
+Each event includes `title`, `start` and `end` as ISO-8601 with a timezone offset, `location`, `school`, `region`, `category`, `description`, `url` (the school's own page), `registrationUrl` (a ticket link from the feed, or `null`), and `imageUrl` (the largest usable photo, or `null`). Registering with the school happens at `registrationUrl` when it is set, and at `url` otherwise. A Fiveshare RSVP only marks the account.
 
 Reads are public. CORS defaults to any origin (`CORS_ORIGINS` can narrow it). Each IP gets 120 reads and 20 auth calls a minute.
 
-Localist calendars contribute `photo_url` and `ticket_url`. Harvard College is read from the LiveWhale JSON feed so thumbnails and ticketing links come through. The event page's main button is "Register on the school site".
+Localist calendars contribute the original photo and `ticket_url`. Harvard College is read from the LiveWhale JSON feed. Boston University's photo calendar is the Localist API at `butodayevents.bu.edu`, with the university iCal filling listings that calendar does not have. The event page's main button is "Register on the school site".
 
 ## Photos
 
-The hero image is `000.png` from the original collection, served from `public/collection/dance.png`. It is a photograph from that project. It is not a picture of a listed event. The rest of the campus photos stay in the repo root.
+Each card uses the largest image the feed will give, served through `/api/media`, which resizes to 480, 800, 1200, or 1600 pixels and caches a WebP on the data volume. The browser gets a `srcset`. Logos, placeholders, tiny assets, and a photo reused across a large share of one feed are dropped. An event with no usable photo gets a typographic card instead of a broken image.
+
+When a feed has no photo, ingest fetches that event's own page (one at a time, cached, and a host that returns 401, 403, or 429 is skipped for the rest of the run) and keeps `og:image`, `twitter:image`, or the widest `srcset` candidate.
+
+Localist `huge` URLs are rewritten to `original` (about 2000px instead of 750). Campus Labs `preset=med-w` (600px) is dropped so the full file is used. LiveWhale's 150px crop is rewritten to the original file behind that thumbnail. Amherst's RSS enclosure, `media:content`, and images inside the description are all considered.
+
+## Hampshire College
+
+Hampshire's public Campus Labs Engage calendar is ingested (`https://engage.hampshire.edu/events.ics`, with the same feed as RSS). On 4 December 2026 that feed was valid and listed no public events in the following 30 days, so the Hampshire row says so. The intranet calendar at `calendar.hampshire.edu` redirects to a login page and is not ingested. LibCal is the library calendar, not the campus calendar, so it is not used as Hampshire's feed.
 
 ## Decisions still open
 
-- **Hampshire College** was part of the original Five College idea and is not in this version. Say if it should be added, and which public calendar to use.
+- **Hampshire's empty public feed.** The Engage calendar is connected. It needs events marked public before the row fills in. The intranet calendar would need an open feed.
 - **Amherst's main Drupal calendar** is blocked for this client. The college would need to expose an open iCal or JSON URL. The Hub feed is the stand-in.
 - **Harvard** is the Harvard College LiveWhale JSON calendar, not every Harvard school. Some location names in that feed arrive already cut off (for example "Harvard Innovation Lan"). The iCal form of the same calendar is in the config and switched off.
 - **Email.** There is no confirmation email and no password reset. That needs a provider (and a decision to send mail at all).
-- **Hosting and the database file.** One Node server and SQLite are enough to start. More than one server needs Postgres, or one shared disk.
+- **Hosting.** Fly.io is configured and not deployed. It needs a Fly account, an app name if `fiveshare` is taken, and a domain if you want one other than `*.fly.dev`. More than one machine still needs Postgres or a single shared disk. The volume is one machine.
 - **Extra student-org calendars** (Embark, Engage, SOCO, TerrierCentral) are in the config and switched off so the first version stays on each school's main public calendar.
 - **A feed's own text wins.** If a calendar's start field and its description disagree, the structured start is what the clock shows. MIT's men's soccer listing is an example: the start field is 1:00 a.m. and the description mentions 12:30 p.m.

@@ -13,6 +13,8 @@ COPY . .
 RUN npm run build
 
 ENV NODE_ENV=production
+ENV HOSTNAME=0.0.0.0
 EXPOSE 3000
 
-CMD ["sh", "-c", "npm run ingest || true; npm start"]
+# The server has to listen before the health check. Ingest runs beside it and again on the scheduler.
+CMD ["sh", "-c", "npm run ingest > /tmp/fiveshare-ingest.log 2>&1 & exec npm start"]

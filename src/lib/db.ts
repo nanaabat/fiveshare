@@ -94,6 +94,17 @@ export function getDb(): Database.Database {
   const names = new Set(columns.map((column) => column.name));
   if (!names.has("registration_url")) db.exec("ALTER TABLE events ADD COLUMN registration_url TEXT");
   if (!names.has("image_url")) db.exec("ALTER TABLE events ADD COLUMN image_url TEXT");
+  if (!names.has("video_url")) db.exec("ALTER TABLE events ADD COLUMN video_url TEXT");
+  if (!names.has("is_online")) db.exec("ALTER TABLE events ADD COLUMN is_online INTEGER NOT NULL DEFAULT 0");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS image_lookups (
+      page_url TEXT PRIMARY KEY,
+      image_url TEXT,
+      video_url TEXT,
+      status TEXT NOT NULL,
+      checked_at INTEGER NOT NULL
+    );
+  `);
   database = db;
   return db;
 }
@@ -120,6 +131,8 @@ export type EventRow = {
   url: string;
   registration_url: string | null;
   image_url: string | null;
+  video_url: string | null;
+  is_online: number;
   category: string | null;
   updated_at: number;
 };

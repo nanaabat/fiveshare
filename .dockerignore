@@ -6,3 +6,8 @@ archive
 *.md
 .env
 .env.local
+# Root photo dump. public/ assets are copied.
+/*.jpg
+/*.jpeg
+/*.png
+docs/screenshots

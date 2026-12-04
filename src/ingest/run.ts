@@ -1,7 +1,9 @@
-import { enabledSources, schoolById, windowDays } from "@/lib/config";
+import { enabledSources, schools, windowDays } from "@/lib/config";
 import { getDb } from "@/lib/db";
+import { dropSharedPlaceholders } from "@/lib/images";
 import { dedupeKey } from "@/lib/text";
 import { nyYmd, startOfNyDay } from "@/lib/time";
+import { enrichMissingImages, type EnrichStats } from "./enrich";
 import { fetchText } from "./http";
 import { icsToNormalized } from "./ics";
 import { fetchLocalist } from "./localist";
@@ -24,10 +26,10 @@ function storeSource(events: NormalizedEvent[]): number {
   const insert = db.prepare(
     `INSERT INTO events (
       school_id, source_id, source_priority, external_id, dedupe_key, title,
-      start_ms, end_ms, all_day, time_zone, location, description, url, registration_url, image_url, category, updated_at
+      start_ms, end_ms, all_day, time_zone, location, description, url, registration_url, image_url, video_url, is_online, category, updated_at
     ) VALUES (
       @schoolId, @sourceId, @sourcePriority, @externalId, @dedupeKey, @title,
-      @startMs, @endMs, @allDay, @timeZone, @location, @description, @url, @registrationUrl, @imageUrl, @category, @updatedAt
+      @startMs, @endMs, @allDay, @timeZone, @location, @description, @url, @registrationUrl, @imageUrl, @videoUrl, @online, @category, @updatedAt
     )`,
   );
   const now = Date.now();
@@ -54,6 +56,8 @@ function storeSource(events: NormalizedEvent[]): number {
         url: row.url,
         registrationUrl: row.registrationUrl,
         imageUrl: row.imageUrl,
+        videoUrl: row.videoUrl,
+        online: row.online ? 1 : 0,
         category: row.category,
         updatedAt: now,
       });
@@ -87,6 +91,8 @@ async function readSource(
   throw new Error(`Unknown source type ${source.type}`);
 }
 
+export type ImageCoverage = { schoolId: string; name: string; visible: number; withImage: number };
+
 export type IngestSummary = {
   startedAt: number;
   finishedAt: number;
@@ -94,6 +100,8 @@ export type IngestSummary = {
   windowDays: number;
   sources: SourceFetchResult[];
   visibleBySchool: { schoolId: string; name: string; count: number }[];
+  images: ImageCoverage[];
+  imageLookup: EnrichStats;
 };
 
 export async function runIngest(): Promise<IngestSummary> {
@@ -127,7 +135,7 @@ export async function runIngest(): Promise<IngestSummary> {
         const parsed = await readSource(source, windowStart, windowEnd);
         result.fetched = parsed.events.length;
         result.skipped = parsed.skipped;
-        result.stored = storeSource(parsed.events);
+        result.stored = storeSource(dropSharedPlaceholders(parsed.events));
         result.ok = true;
       } catch (error) {
         result.error = error instanceof Error ? error.message : String(error);
@@ -136,6 +144,13 @@ export async function runIngest(): Promise<IngestSummary> {
       record.run(runId, result.sourceId, result.schoolId, result.url, result.ok ? 1 : 0, result.fetched, result.stored, result.skipped, result.error ?? null);
     }
 
+    let imageLookup: EnrichStats = { fetched: 0, found: 0, skipped: 0 };
+    try {
+      imageLookup = await enrichMissingImages(360);
+      spreadMediaAcrossDuplicates();
+    } catch (error) {
+      console.error("Image enrichment failed:", error instanceof Error ? error.message : error);
+    }
     const visibleBySchool = schoolsVisible(windowStart, windowEnd);
     const summary: IngestSummary = {
       startedAt,
@@ -144,6 +159,8 @@ export async function runIngest(): Promise<IngestSummary> {
       windowDays: days,
       sources,
       visibleBySchool,
+      images: imageCoverage(windowStart, windowEnd),
+      imageLookup,
     };
     db.prepare("UPDATE ingest_runs SET finished_at = ?, ok = ?, summary_json = ? WHERE id = ?").run(
       summary.finishedAt,
@@ -176,10 +193,63 @@ export function schoolsVisible(windowStart = startOfNyDay(0), windowEnd = startO
     )
     .all(windowEnd, windowStart) as { schoolId: string; count: number }[];
   const counts = new Map(rows.map((row) => [row.schoolId, row.count]));
-  return ["amherst", "mtholyoke", "smith", "umass", "mit", "harvard", "bu", "northeastern"].map((id) => ({
-    schoolId: id,
-    name: schoolById(id)?.name ?? id,
-    count: counts.get(id) ?? 0,
+  return schools.map((school) => ({
+    schoolId: school.id,
+    name: school.name,
+    count: counts.get(school.id) ?? 0,
+  }));
+}
+
+function spreadMediaAcrossDuplicates(): void {
+  const db = getDb();
+  db.prepare(
+    `UPDATE events
+     SET image_url = (
+       SELECT e2.image_url FROM events e2
+       WHERE e2.dedupe_key = events.dedupe_key AND e2.image_url IS NOT NULL AND e2.image_url != ''
+       ORDER BY e2.source_priority ASC
+       LIMIT 1
+     )
+     WHERE image_url IS NULL OR image_url = ''`,
+  ).run();
+  db.prepare(
+    `UPDATE events
+     SET video_url = (
+       SELECT e2.video_url FROM events e2
+       WHERE e2.dedupe_key = events.dedupe_key AND e2.video_url IS NOT NULL AND e2.video_url != ''
+       ORDER BY e2.source_priority ASC
+       LIMIT 1
+     )
+     WHERE video_url IS NULL OR video_url = ''`,
+  ).run();
+}
+
+export function imageCoverage(windowStart = startOfNyDay(0), windowEnd = startOfNyDay(windowDays())): ImageCoverage[] {
+  const rows = getDb()
+    .prepare(
+      `WITH ranked AS (
+         SELECT school_id, image_url,
+           ROW_NUMBER() OVER (
+             PARTITION BY dedupe_key
+             ORDER BY source_priority ASC, length(coalesce(description, '')) DESC, id ASC
+           ) AS rn
+         FROM events
+         WHERE start_ms < ? AND coalesce(end_ms, start_ms) >= ?
+       )
+       SELECT school_id AS schoolId,
+              COUNT(*) AS visible,
+              SUM(CASE WHEN image_url IS NOT NULL AND image_url != '' THEN 1 ELSE 0 END) AS withImage
+       FROM ranked
+       WHERE rn = 1
+       GROUP BY school_id`,
+    )
+    .all(windowEnd, windowStart) as { schoolId: string; visible: number; withImage: number }[];
+  const counts = new Map(rows.map((row) => [row.schoolId, row]));
+  return schools.map((school) => ({
+    schoolId: school.id,
+    name: school.name,
+    visible: counts.get(school.id)?.visible ?? 0,
+    withImage: counts.get(school.id)?.withImage ?? 0,
   }));
 }
 

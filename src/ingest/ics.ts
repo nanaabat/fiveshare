@@ -1,5 +1,6 @@
 import { acceptableSpan, canonicalZone, zonedToMs, CAMPUS_ZONE } from "@/lib/time";
-import { cleanLocation, clip, imageUrl, stripTags } from "@/lib/text";
+import { bestImageUrl, imagesFromHtml, videoFromText } from "@/lib/images";
+import { cleanLocation, clip, stripTags } from "@/lib/text";
 import type { CalendarSource } from "@/lib/config";
 import type { NormalizedEvent } from "./types";
 
@@ -109,6 +110,7 @@ export function icsToNormalized(
     }
     const category = clip((item.fields.CATEGORIES || "").split(",")[0], 80);
     const url = item.fields.URL || source.url;
+    const descriptionHtml = item.fields.DESCRIPTION || "";
     events.push({
       schoolId: source.schoolId,
       sourceId: source.id,
@@ -120,10 +122,12 @@ export function icsToNormalized(
       allDay: start.allDay,
       timeZone: start.timeZone === "UTC" ? CAMPUS_ZONE : start.timeZone,
       location: cleanLocation(item.fields.LOCATION),
-      description: clip(stripTags(item.fields.DESCRIPTION || ""), 5000),
+      description: clip(stripTags(descriptionHtml), 5000),
       url,
       registrationUrl: null,
-      imageUrl: imageUrl(item.fields.ATTACH),
+      imageUrl: bestImageUrl(item.fields.ATTACH) || imagesFromHtml(descriptionHtml, url),
+      videoUrl: videoFromText(descriptionHtml),
+      online: /\bonline\b|\bvirtual\b|\bzoom\b|\bwebinar\b/i.test(`${item.fields.LOCATION || ""} ${descriptionHtml}`),
       category,
     });
   }
