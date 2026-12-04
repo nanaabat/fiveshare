@@ -56,20 +56,33 @@ export default async function HomePage({
   const tag = (events: Poster[]) => tagKinds(events, kinds);
   const pool = tag([...home.forYou, ...home.schools.flatMap((school) => school.events), ...home.trendingStrip, ...home.popular]);
   const land = (events: Poster[], schoolId?: string) => photosFirst(tag(events), covers, kinds, schoolId);
-  const port = (events: Poster[], offset = 0) => photosOnly(tag(events), pool, covers, kinds, offset);
-  const forYouCards = port(home.forYou);
-  const trendingCards = port(home.trendingStrip, 2);
+  const port = (events: Poster[], offset = 0, blocked?: Set<string>) => photosOnly(tag(events), pool, covers, kinds, offset, blocked);
+  const seen = new Set<string>();
   const regionSchools = region === "boston" ? ["mit", "harvard", "bu", "northeastern"] : ["amherst", "mtholyoke", "smith", "hampshire", "umass"];
+  const heroScore = (cover: (typeof pageCovers)[number]) => {
+    const luma = cover.luma ?? 100;
+    const url = cover.imageUrl.toLowerCase();
+    const outdoor = /soccer|canoe|field|lawn|huddle|pointer|outdoor|campus/.test(url) ? 5 : 0;
+    const bright = luma >= 90 ? 6 : luma < 55 ? -10 : 0;
+    return (cover.energy ?? 0) + bright + outdoor;
+  };
   const heroCover = pageCovers
     .filter((cover) => cover.source !== "instagram" && regionSchools.includes(cover.schoolId) && (cover.widthPx ?? 0) >= 800)
-    .sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0) || (b.widthPx ?? 0) - (a.widthPx ?? 0))[0];
+    .sort((a, b) => heroScore(b) - heroScore(a))[0];
+  if (heroCover) seen.add(heroCover.imageUrl.split("?")[0].replace(/\/+$/, ""));
+  const forYouCards = port(home.forYou, 0, seen);
+  const featureCover = pageCovers
+    .filter((cover) => cover.source !== "instagram" && regionSchools.includes(cover.schoolId) && (cover.widthPx ?? 0) >= 800 && !seen.has(cover.imageUrl.split("?")[0].replace(/\/+$/, "")))
+    .sort((a, b) => heroScore(b) - heroScore(a))[0];
+  if (featureCover) seen.add(featureCover.imageUrl.split("?")[0].replace(/\/+$/, ""));
+  const trendingCards = port(home.trendingStrip, 2, seen);
+  const mosaicCards = port(home.mosaic, 1, seen);
   const heroCard = heroCover
     ? { imageUrl: heroCover.imageUrl, title: heroCover.credit || "Campus", objectPosition: `${heroCover.focalX ?? 50}% ${heroCover.focalY ?? 35}%` }
-    : forYouCards.find((event) => event.imageUrl && !event.embedHtml) ?? null;
-  const feature =
-    trendingCards.find((event) => event.imageUrl && !event.embedHtml && event.imageUrl !== heroCard?.imageUrl) ??
-    trendingCards.find((event) => event.imageUrl && !event.embedHtml) ??
-    null;
+    : null;
+  const feature = featureCover
+    ? { id: -2, imageUrl: featureCover.imageUrl, title: featureCover.credit || "Campus", creditUrl: featureCover.pageUrl, objectPosition: `${featureCover.focalX ?? 50}% ${featureCover.focalY ?? 35}%` }
+    : null;
   const schools = home.schools.map((school) => ({ ...school, label: LABELS[school.id] ?? school.name }));
   const valley = region === "pioneer-valley";
   const firstSchools = valley ? schools.filter((school) => school.id !== "umass") : schools;
@@ -150,7 +163,7 @@ export default async function HomePage({
         </section>
       ) : null}
 
-      <Mosaic events={port(home.mosaic, 1)} />
+      <Mosaic events={mosaicCards} />
 
       <section className="sheet sheet-last">
         <div className="row-block">

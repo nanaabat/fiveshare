@@ -165,60 +165,72 @@ function instagramPool(covers: Cover[], schoolId?: string): Cover[] {
   return covers.filter((cover) => cover.source === "instagram" && cover.embedHtml && (!schoolId || cover.schoolId === schoolId));
 }
 
-/** For You and Trending: 12 people/scene covers, edge to edge, no neighbor repeats. */
-export function photosOnly(preferred: Poster[], backup: Poster[], covers: Cover[], kinds: Map<string, ImageKind>, offset = 0): Poster[] {
+function bucket(cover: Cover): string {
+  const named = (cover.category || "").toLowerCase();
+  if (named === "sports") return "sports";
+  if (named === "arts/performance" || named === "academic") return "arts";
+  if (named === "campus") return "campus";
+  if (named === "social") return "gathering";
+  const url = `${cover.imageUrl} ${cover.pageUrl}`.toLowerCase();
+  if (/soccer|basket|hockey|lax|sport|canoe|swim|track|goal_|wbb|msoc|wsoc|athlet|pointer|woodberry|pena-|nakamura|img_5792|img_6926|colbyvisuals/.test(url)) return "sports";
+  if (/illumination|concert|perform|theatre|theater|drum|music|stage|chorus|recital/.test(url)) return "arts";
+  if (/campus|quad|aerial|drone|chapel|lawn|dining|waterfall|vertical|building/.test(url)) return "campus";
+  if ((cover.energy ?? 0) >= 14) return "gathering";
+  return "portrait";
+}
+
+/** Highest-energy cover that has not been used, and whose category is still under the cap. */
+function takeUnique(pool: Cover[], blocked: Set<string>, counts: Map<string, number>, limits: Record<string, number>): Cover | null {
+  const ranked = [...pool].sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0));
+  for (const cover of ranked) {
+    const key = canon(cover.imageUrl || cover.pageUrl);
+    if (blocked.has(key)) continue;
+    const kind = bucket(cover);
+    if ((counts.get(kind) ?? 0) >= (limits[kind] ?? 2)) continue;
+    blocked.add(key);
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    return cover;
+  }
+  return null;
+}
+
+const STRIP_CAPS: Record<string, number> = { sports: 3, portrait: 2, arts: 4, campus: 4, gathering: 4 };
+const ROW_CAPS: Record<string, number> = { sports: 2, portrait: 2, arts: 2, campus: 2, gathering: 2 };
+
+/** For You and Trending: unique photographs only, mixed by school, no repeated file. */
+export function photosOnly(
+  preferred: Poster[],
+  backup: Poster[],
+  covers: Cover[],
+  _kinds: Map<string, ImageKind>,
+  offset = 0,
+  blocked?: Set<string>,
+): Poster[] {
   const region = preferred[0]?.region || backup[0]?.region || "pioneer-valley";
   const schools = region === "boston" ? BOSTON : VALLEY;
   const pages = pagePhotos(covers)
     .filter((cover) => schools.includes(cover.schoolId))
     .sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0));
-  const ig = (pages.length >= 8 ? pages : instagramPool(covers).filter((cover) => schools.includes(cover.schoolId)));
   const hints = [...preferred, ...backup];
-  const cursors = new Map<string, number>();
+  const used = blocked ?? new Set<string>();
+  const counts = new Map<string, number>();
   const chosen: Poster[] = [];
-  let previous: string | null = null;
   let guard = 0;
-  while (chosen.length < 13 && guard < 48) {
+  while (chosen.length < 13 && guard < 40) {
     guard += 1;
     let added = false;
     for (let index = 0; index < schools.length; index++) {
       const schoolId = schools[(index + offset) % schools.length];
       const hint = hints[chosen.length % Math.max(hints.length, 1)];
-      const cover = chooseCover(ig.filter((item) => item.schoolId === schoolId), categoryOf(hint), previous, cursors, schoolId, hint);
+      const cover = takeUnique(pages.filter((item) => item.schoolId === schoolId), used, counts, STRIP_CAPS);
       if (!cover || !hint) continue;
       chosen.push(applyCover({ ...hint, schoolId }, cover));
-      previous = cover.imageUrl || cover.pageUrl;
       added = true;
       if (chosen.length >= 13) break;
     }
     if (!added) break;
   }
-  if (chosen.length < 13) {
-    const used = new Set(chosen.map((event) => event.imageUrl).filter(Boolean) as string[]);
-    for (const event of uniquePhotos([...preferred, ...backup], used)) {
-      if (chosen.length >= 13) break;
-      if (event.imageUrl && canon(event.imageUrl) === (previous ? canon(previous) : "")) continue;
-      chosen.push(event);
-      previous = event.imageUrl;
-    }
-    for (const cover of covers) {
-      if (chosen.length >= 13) break;
-      if (cover.source === "instagram" || !coverIsPhoto(cover, kinds)) continue;
-      if (!schools.includes(cover.schoolId) || (previous && canon(cover.imageUrl) === canon(previous))) continue;
-      const hint = hints[0];
-      if (!hint) break;
-      chosen.push(applyCover({ ...hint, schoolId: cover.schoolId }, cover));
-      previous = cover.imageUrl;
-    }
-  }
-  if (chosen.length === 0) return [];
-  const filled = [...chosen];
-  while (filled.length < 13) {
-    const last = filled[filled.length - 1];
-    const next = chosen.find((event) => (event.creditUrl || event.imageUrl) !== (last?.creditUrl || last?.imageUrl)) ?? chosen[filled.length % chosen.length];
-    filled.push(next);
-  }
-  return filled.slice(0, 13);
+  return chosen;
 }
 
 /**
@@ -226,55 +238,16 @@ export function photosOnly(preferred: Poster[], backup: Poster[], covers: Cover[
  * that school's next photo in a similar category. A flyer is used only when
  * the row would still have fewer than 8 pictures.
  */
-export function photosFirst(events: Poster[], covers: Cover[], kinds: Map<string, ImageKind>, schoolId?: string): Poster[] {
-  const pages = pagePhotos(covers, schoolId).sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0));
-  const pool = pages.length ? pages : instagramPool(covers, schoolId);
-  const cursors = new Map<string, number>();
+export function photosFirst(events: Poster[], covers: Cover[], _kinds: Map<string, ImageKind>, schoolId?: string): Poster[] {
+  const pool = pagePhotos(covers, schoolId).sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0));
+  const used = new Set<string>();
+  const counts = new Map<string, number>();
   const row: Poster[] = [];
-  let previous: string | null = null;
-  const push = (cover: Cover, event: Poster | undefined) => {
-    const base = event ?? blankPoster(cover, row.length);
-    row.push(applyCover({ ...base, schoolId: cover.schoolId }, cover));
-    previous = cover.imageUrl || cover.pageUrl;
-  };
-  if (events.length === 0 && schoolId) {
-    const count = Math.max(8, Math.min(12, pool.length));
-    for (let index = 0; index < count; index++) {
-      const cover = chooseCover(pool, index % 2 === 0 ? "campus" : "social", previous, cursors, schoolId);
-      if (!cover) break;
-      push(cover, undefined);
-    }
-  } else {
-    for (const event of events) {
-      if (row.length >= 12) break;
-      const schoolPool = pool.filter((cover) => cover.schoolId === event.schoolId);
-      const cover = chooseCover(schoolPool, categoryOf(event), previous, cursors, event.schoolId, event);
-      if (cover) push(cover, event);
-    }
-  }
-  const fillerSchool = schoolId ?? events[0]?.schoolId;
-  while (row.length < 8 && fillerSchool) {
-    const cover = chooseCover(pool.filter((item) => item.schoolId === fillerSchool), "campus", previous, cursors, fillerSchool);
+  const base = events[0];
+  while (row.length < 8) {
+    const cover = takeUnique(pool, used, counts, ROW_CAPS);
     if (!cover) break;
-    push(cover, events[0]);
-  }
-  if (row.length < 8 && events[0]) {
-    for (const cover of covers) {
-      if (row.length >= 8) break;
-      if (cover.source === "instagram" || cover.schoolId !== fillerSchool || !coverIsPhoto(cover, kinds)) continue;
-      if (previous && canon(cover.imageUrl) === canon(previous)) continue;
-      row.push(applyCover(events[0], cover));
-      previous = cover.imageUrl;
-    }
-    const seen = new Set<string>();
-    for (const event of events) {
-      if (row.length >= 8) break;
-      if (event.imageKind !== "flyer" || !event.imageUrl || seen.has(event.imageUrl)) continue;
-      if (previous && canon(event.imageUrl) === canon(previous)) continue;
-      seen.add(event.imageUrl);
-      row.push(event);
-      previous = event.imageUrl;
-    }
+    row.push(applyCover(base ?? blankPoster(cover, row.length), cover));
   }
   return row;
 }
