@@ -4,7 +4,7 @@ const LOW_RES_SEGMENT = /\/(tiny|small|square_50|square_100|thumb|thumbnail)\//i
 
 /** Feed and page URLs that are logos, chrome, or tracking pixels rather than a photo of the event. */
 const JUNK =
-  /placeholder-image|placeholder\.(png|jpe?g|webp|gif)|spacer|1x1|pixel\.|blank\.(gif|png)|\/logos?\b|logo\.|favicon|sprite|tassel|wordmark|content_header_image|default[-_]avatar|no-?image|no-?photo|event-default|\/icons?\/|erroricon|thumb_for_launch|\/assets\/main\/thumbs\/|zoom\.us|\.svg(?:$|\?)/i;
+  /placeholder-image|placeholder\.(png|jpe?g|webp|gif)|spacer|1x1|pixel\.|blank\.(gif|png)|\/logos?\b|logo\.|favicon|sprite|tassel|wordmark|content_header_image|default[-_]avatar|no-?image|no-?photo|event-default|\/icons?\/|erroricon|thumb_for_launch|\/assets\/main\/thumbs\/|zoom\.us|\.svg(?:$|\?)|discovery\/images\/events\//i;
 
 export function bestImageUrl(value: string | null | undefined): string | null {
   const raw = httpUrl(value);

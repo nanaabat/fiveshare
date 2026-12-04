@@ -176,7 +176,7 @@ h1, h2, .wordmark, .band h2, .expand h3, .hero-copy h2, .row-block h2, .sheet h2
 .poster-meta em { font-style: normal; color: #ddd; font-size: 0.7rem; }
 
 .carousel { position: relative; }
-.land-card, .poster { flex: 0 0 17.4%; aspect-ratio: 3 / 2; min-width: 180px; }
+.land-card, .poster { flex: 0 0 17.4%; aspect-ratio: 16 / 9; min-width: 180px; }
 .arrows { display: none; }
 .arrows button {
   width: 2rem;
@@ -302,7 +302,7 @@ input, select {
 }
 .catalog-grid .poster { width: auto; aspect-ratio: 4 / 5; }
 .pager { display: flex; gap: 1rem; margin-top: 1rem; }
-.detail-hero { width: 100vw; margin: 0 calc(50% - 50vw) 1rem; background: #000; }
+.detail-hero { width: 100%; margin: 0 auto 1rem; background: #000; }
 .detail-hero img, .detail-hero .type-card, .detail-hero .video-frame { width: 100%; height: 48vh; max-height: 520px; object-fit: cover; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 0.7fr); gap: 1.5rem; }
 .prose { white-space: pre-wrap; margin: 0.8rem 0; max-width: 42rem; }

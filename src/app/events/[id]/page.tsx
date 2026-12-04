@@ -6,6 +6,7 @@ import { VideoFrame } from "@/components/VideoFrame";
 import { getCurrentUser } from "@/lib/auth";
 import { schoolById, regionName } from "@/lib/config";
 import { getEvent, interestFor, sourceLabel } from "@/lib/events";
+import { estimatedWidth } from "@/lib/images";
 import { decodeEntities, isHttpUrl } from "@/lib/text";
 import { registerLink } from "@/lib/serialize";
 import { formatWhen } from "@/lib/time";
@@ -27,16 +28,18 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const when = formatWhen(event.start_ms, event.end_ms, Boolean(event.all_day), event.time_zone);
   const register = registerLink({ url: event.url, registrationUrl: event.registration_url });
   const back = `/events/${event.id}`;
+  const sourcePx = estimatedWidth(event.image_url) ?? 1600;
+  const maxCss = Math.max(480, Math.floor(sourcePx / 2));
   return (
     <article className="page">
       <p className="quiet">
         <Link href={school ? `/events?school=${school.id}` : "/events"}>{school ? regionName(school.region) : "Events"}</Link>
       </p>
-      <div className="detail-hero">
+      <div className="detail-hero" style={{ maxWidth: maxCss }}>
         {event.video_url ? (
           <VideoFrame url={event.video_url} title={event.title} />
         ) : (
-          <Photo url={event.image_url} title={event.title} kicker={school?.short} sizes="100vw" />
+          <Photo url={event.image_url} title={event.title} kicker={school?.short} sizes={`${maxCss}px`} display={maxCss} />
         )}
       </div>
       <div className="detail-grid">
