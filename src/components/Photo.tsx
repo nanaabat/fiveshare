@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { mediaSrc, palette } from "@/lib/poster";
+import { mediaSrc, mediaWidth, palette } from "@/lib/poster";
 
 export function TypeCard({ title, kicker }: { title: string; kicker?: string }) {
   const colors = palette(title);
@@ -14,25 +14,33 @@ export function TypeCard({ title, kicker }: { title: string; kicker?: string }) 
   );
 }
 
+function srcSetFor(url: string, display: number): string {
+  const widths = [...new Set([display, display * 2, display * 3].map((value) => mediaWidth(value)))];
+  return widths.map((width) => `${mediaSrc(url, width)} ${width}w`).join(", ");
+}
+
 export function Photo({
   url,
   title,
   kicker,
   sizes,
+  display = 280,
 }: {
   url: string | null;
   title: string;
   kicker?: string;
   sizes: string;
+  display?: number;
 }) {
   const [broken, setBroken] = useState(false);
   if (!url || broken) return <TypeCard title={title} kicker={kicker} />;
+  const retina = mediaWidth(display * 2);
   return (
     <img
       alt=""
       sizes={sizes}
-      src={mediaSrc(url, 800)}
-      srcSet={`${mediaSrc(url, 480)} 480w, ${mediaSrc(url, 800)} 800w, ${mediaSrc(url, 1200)} 1200w, ${mediaSrc(url, 1600)} 1600w`}
+      src={mediaSrc(url, retina)}
+      srcSet={srcSetFor(url, display)}
       onError={() => setBroken(true)}
     />
   );

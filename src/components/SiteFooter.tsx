@@ -14,7 +14,7 @@ export function SiteFooter() {
   return (
     <footer className="orange-footer">
       <div>
-        <h2>How you can organize an event</h2>
+        <h2>How you can organize an event?</h2>
         <p>
           Fiveshare does not take submissions and does not host events. Post the event on your campus calendar. Those public
           feeds are what shows up here.
@@ -30,7 +30,7 @@ export function SiteFooter() {
         </ul>
       </div>
       <div>
-        <h2>How to use fiveshare</h2>
+        <h2>How to use this?</h2>
         <ol>
           <li>Choose Pioneer Valley or Boston.</li>
           <li>Browse a school row, a type, or search.</li>
@@ -46,6 +46,11 @@ export function SiteFooter() {
           here is invented.
         </p>
         <p>Questions about a listing belong with the school that published it. Fiveshare does not have a public inbox yet, and password reset needs an email provider, which is not connected.</p>
+        <p>
+          <a href="/?region=pioneer-valley">Pioneer Valley</a>
+          {" · "}
+          <a href="/?region=boston">Boston</a>
+        </p>
         <p className="footer-mark">@fiveshare</p>
       </div>
     </footer>

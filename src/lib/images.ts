@@ -116,6 +116,25 @@ export function imagesFromHtml(html: string, base: string): string | null {
   return best?.url ?? null;
 }
 
+/** Best guess at the source pixel width, from URL patterns we have measured. */
+export function estimatedWidth(url: string | null | undefined): number | null {
+  if (!url) return null;
+  const hinted = /[?&](?:w|width|maxwidth)=(\d+)/i.exec(url);
+  if (hinted) return Number(hinted[1]);
+  if (/\/photos\/\d+\/original\//i.test(url)) return 2000;
+  if (/\/photos\/\d+\/huge\//i.test(url)) return 750;
+  if (/\/photos\/\d+\/big\//i.test(url)) return 480;
+  if (/\/live\/image\/gid\/\d+\/width\/(\d+)\//i.test(url)) {
+    const width = Number(/width\/(\d+)/i.exec(url)?.[1]);
+    return width || null;
+  }
+  if (/\/live\/image\/gid\/\d+\/[^/]+\.(?:jpe?g|png|webp)$/i.test(url)) return 750;
+  if (/campuslabs\.com/i.test(url) && !/[?&]preset=/i.test(url)) return 1300;
+  if (/[?&]preset=med-w/i.test(url)) return 600;
+  if (/[?&]preset=large-w/i.test(url)) return 1000;
+  return null;
+}
+
 export function dropSharedPlaceholders<T extends { imageUrl: string | null }>(events: T[]): T[] {
   const counts = new Map<string, number>();
   for (const event of events) {

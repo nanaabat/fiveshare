@@ -52,7 +52,7 @@ export function channelOf(event: {
   return null;
 }
 
-const WIDTHS = [480, 800, 1200, 1600] as const;
+const WIDTHS = [360, 480, 640, 800, 960, 1200, 1600, 2000] as const;
 
 export function mediaWidth(width: number): number {
   return WIDTHS.find((allowed) => allowed >= width) ?? 1600;

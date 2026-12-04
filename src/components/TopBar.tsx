@@ -9,12 +9,6 @@ export function TopBar({ user, region }: { user: User | null; region: RegionId }
   const path = usePathname();
   const params = useSearchParams();
   const selected = params.get("region") === "boston" || params.get("region") === "pioneer-valley" ? (params.get("region") as RegionId) : region;
-  const regionHref = (next: RegionId) => {
-    const query = new URLSearchParams(params.toString());
-    query.set("region", next);
-    const base = path === "/search" || path === "/events" ? path : "/";
-    return `${base}?${query.toString()}`;
-  };
   const item = (href: string, label: string) => (
     <Link href={href} aria-current={path === href ? "page" : undefined}>
       {label}
@@ -22,17 +16,9 @@ export function TopBar({ user, region }: { user: User | null; region: RegionId }
   );
   return (
     <header className="topbar">
-      <Link href={`/?region=${selected}`} className="wordmark">
-        fiveshare
+      <Link href={`/?region=${selected}`} className="wordmark" aria-label="fiveshare home">
+        <img src="/logo.svg" alt="fiveshare" />
       </Link>
-      <div className="region-switch" role="group" aria-label="Region">
-        <Link href={regionHref("pioneer-valley")} aria-current={selected === "pioneer-valley" ? "true" : undefined}>
-          Pioneer Valley
-        </Link>
-        <Link href={regionHref("boston")} aria-current={selected === "boston" ? "true" : undefined}>
-          Boston
-        </Link>
-      </div>
       <nav className="top-nav" aria-label="Primary">
         {item("/", "Home")}
         {item("/search", "Search")}

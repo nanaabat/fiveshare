@@ -66,7 +66,7 @@ export async function GET(request: Request) {
   if (!source || !knownImage(source)) return new Response("Not found.", { status: 404 });
 
   const cacheDir = path.join(path.dirname(databasePath()), "image-cache");
-  const name = crypto.createHash("sha256").update(`${width}\n${source}`).digest("hex");
+  const name = crypto.createHash("sha256").update(`q86\n${width}\n${source}`).digest("hex");
   const file = path.join(cacheDir, `${name}.webp`);
   try {
     const cached = fs.readFileSync(file);
@@ -87,8 +87,8 @@ export async function GET(request: Request) {
   try {
     const output = await sharp(buffer, { limitInputPixels: 40_000_000, animated: false })
       .rotate()
-      .resize({ width, height: Math.round(width * 1.4), fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 80 })
+      .resize({ width, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 86, effort: 4 })
       .toBuffer();
     fs.mkdirSync(cacheDir, { recursive: true });
     fs.writeFileSync(file, output);

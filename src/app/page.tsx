@@ -2,12 +2,30 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { Carousel } from "@/components/Carousel";
 import { ForYou } from "@/components/ForYou";
-import { HeroSlideshow } from "@/components/HeroSlideshow";
 import { Mosaic } from "@/components/Mosaic";
 import { Photo } from "@/components/Photo";
 import { getCurrentUser } from "@/lib/auth";
 import type { RegionId } from "@/lib/config";
 import { buildHome } from "@/lib/home";
+import { estimatedWidth } from "@/lib/images";
+import type { Poster } from "@/lib/poster";
+
+const LABELS: Record<string, string> = {
+  mtholyoke: "Mount Holyoke College",
+  amherst: "Amherst College",
+  smith: "Smith College",
+  hampshire: "Hampshire College",
+  umass: "UMASS",
+  mit: "MIT",
+  harvard: "Harvard College",
+  bu: "Boston University",
+  northeastern: "Northeastern",
+};
+
+function sharpEnough(event: Poster, cssPx: number): boolean {
+  const width = estimatedWidth(event.imageUrl);
+  return width == null || width >= cssPx * 2;
+}
 
 export default async function HomePage({
   searchParams,
@@ -20,89 +38,93 @@ export default async function HomePage({
     query.region === "boston" || query.region === "pioneer-valley" ? query.region : stored === "boston" ? "boston" : "pioneer-valley";
   const user = await getCurrentUser();
   const home = buildHome(region, user?.id);
-  const regionName = region === "boston" ? "Boston" : "the Pioneer Valley";
-  const row = (title: string, events: typeof home.popular, href?: string) =>
-    events.length === 0 ? null : (
-      <section className="band">
-        <div className="band-head">
-          <h2>{title}</h2>
-          {href ? <Link href={href}>See all</Link> : null}
-        </div>
-        <Carousel events={events} labeled />
-      </section>
-    );
+  const land = (events: Poster[]) => events.filter((event) => sharpEnough(event, 280));
+  const port = (events: Poster[]) => events.filter((event) => sharpEnough(event, 190));
+  const feature = [home.trending, ...home.trendingStrip].find((event) => event && (estimatedWidth(event.imageUrl) ?? 0) >= 1600) ?? home.trending;
+  const schools = home.schools.map((school) => ({ ...school, label: LABELS[school.id] ?? school.name }));
+  const valley = region === "pioneer-valley";
+  const firstSchools = valley ? schools.filter((school) => school.id !== "umass") : schools;
+  const umass = schools.find((school) => school.id === "umass");
+
+  const schoolBlock = (school: (typeof schools)[number]) => (
+    <section className="row-block" id={`school-${school.id}`} key={school.id}>
+      <h2>{school.label}</h2>
+      {school.events.length === 0 ? (
+        <p className="empty-note">No public events in this window.</p>
+      ) : (
+        <Carousel events={land(school.events)} />
+      )}
+    </section>
+  );
 
   return (
-    <>
-      <section className="stage">
-        <HeroSlideshow slides={home.hero} />
+    <div className="board">
+      <section className="sheet hero-sheet">
+        <div className="hero-black" />
         <div className="stage-foot" id="for-you">
           <h2>For You</h2>
-          <ForYou events={home.forYou} signedIn={Boolean(user)} />
+          <ForYou events={port(home.forYou)} signedIn={Boolean(user)} />
         </div>
       </section>
 
-      {home.schools.map((school) => (
-        <section className="band" id={`school-${school.id}`} key={school.id}>
-          <div className="band-head">
-            <h2>{school.name}</h2>
-            {school.events.length ? <Link href={`/events?school=${school.id}`}>See all</Link> : null}
-          </div>
-          {school.events.length === 0 ? (
-            <p className="empty-note">
-              {school.id === "hampshire"
-                ? "Hampshire’s public Engage feed is connected. It had no events in this window."
-                : "Nothing from this calendar is in the current window."}
-            </p>
-          ) : (
-            <Carousel events={school.events} labeled />
-          )}
-        </section>
-      ))}
+      <section className="sheet">{firstSchools.map(schoolBlock)}</section>
 
-      <section className="band">
-        <div className="band-head">
+      <section className="sheet">
+        {umass ? schoolBlock(umass) : null}
+        <div className="row-block">
           <h2>Popular on your campus</h2>
-          <span className="quiet" style={{ paddingRight: "1.4rem" }}>
-            {regionName}
-          </span>
+          <Carousel events={land(home.popular)} />
         </div>
-        {home.popular.length ? <Carousel events={home.popular} labeled /> : <p className="empty-note">No listings in this region yet.</p>}
+        <div className="row-block">
+          <h2>Event Types</h2>
+          <div className="type-grid">
+            {home.types.map((type) => (
+              <Link key={type.id} href={`/search?region=${region}&type=${type.id}`} className="type-tile">
+                <Photo url={type.imageUrl} title={type.label} sizes="140px" display={140} />
+                <span>{type.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        {home.online.length ? (
+          <div className="row-block">
+            <h2>Online Events</h2>
+            <Carousel events={land(home.online)} />
+          </div>
+        ) : null}
       </section>
 
-      <section className="band">
-        <h2>Event Types</h2>
-        <div className="type-grid">
-          {home.types.map((type) => (
-            <Link key={type.id} href={`/search?region=${region}&type=${type.id}`} className="type-tile">
-              <Photo url={type.imageUrl} title={type.sampleTitle || type.label} kicker={type.label} sizes="140px" />
-              <span>
-                {type.label}
-                {type.count ? ` · ${type.count}` : ""}
-              </span>
+      {feature ? (
+        <section className="sheet">
+          <div className="feature-split">
+            <Link href={`/events/${feature.id}`} className="feature-photo">
+              <Photo url={feature.imageUrl} title={feature.title} sizes="70vw" display={1000} />
             </Link>
-          ))}
-        </div>
-      </section>
-
-      {row("Online Events", home.online, `/search?region=${region}&channel=online`)}
-      {home.trending ? (
-        <section className="band">
-          <h2>Trending</h2>
-          <Link href={`/events/${home.trending.id}`} className="feature">
-            <Photo url={home.trending.imageUrl} title={home.trending.title} kicker={home.trending.schoolShort} sizes="100vw" />
-            <div className="feature-copy">
-              <p>{home.trending.schoolName}</p>
-              <h3>{home.trending.title}</h3>
-              <p>{home.trending.when}</p>
-            </div>
-          </Link>
-          <Carousel events={home.trendingStrip} />
+            <div className="feature-white" />
+          </div>
+          <div className="row-block">
+            <h2>Trending</h2>
+            <Carousel events={port(home.trendingStrip)} kind="port" />
+          </div>
         </section>
       ) : null}
-      <Mosaic events={home.mosaic} />
-      {row("Webinars", home.webinars, `/search?region=${region}&channel=webinar`)}
-      {row("Live Streams", home.streams, `/search?region=${region}&channel=stream`)}
-    </>
+
+      <Mosaic events={port(home.mosaic)} />
+
+      <section className="sheet sheet-last">
+        {home.webinars.length ? (
+          <div className="row-block">
+            <h2>Webinars</h2>
+            <Carousel events={land(home.webinars)} />
+          </div>
+        ) : null}
+        {home.streams.length ? (
+          <div className="row-block">
+            <h2>Live Streams</h2>
+            <Carousel events={land(home.streams)} />
+          </div>
+        ) : null}
+      </section>
+    </div>
   );
 }
