@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Armchair, GraduationCap, Guitar, Headphones, Lightbulb, Music, Palette, Paperclip, ShoppingCart, Smartphone, Sun } from "lucide-react";
 import type { Poster } from "@/lib/poster";
+import { InstagramFrame } from "./InstagramFrame";
 import { Photo } from "./Photo";
 
 /** Positions measured against the first-draft mosaic panel (page 5), as percentages of that panel. */
@@ -31,15 +32,19 @@ const ICONS: { Icon: typeof Headphones; left: string; top: string }[] = [
 ];
 
 export function Mosaic({ events }: { events: Poster[] }) {
-  const photos = events.filter((event) => event.imageUrl && event.imageKind !== "flyer").slice(0, SLOTS.length);
+  const photos = events.filter((event) => event.embedHtml || (event.imageUrl && event.imageKind === "photo")).slice(0, SLOTS.length);
   if (photos.length === 0) return null;
   return (
     <section className="sheet mosaic-sheet">
       <h2>By Fiveshare</h2>
       <div className="mosaic">
         {photos.map((event, index) => (
-          <Link key={event.id} href={event.creditUrl || `/events/${event.id}`} className="mosaic-card" style={SLOTS[index]}>
-            <Photo url={event.imageUrl} title={event.title} sizes="14vw" display={220} />
+          <Link key={`${event.creditUrl || event.imageUrl}-${index}`} href={event.creditUrl || `/events/${event.id}`} className="mosaic-card" style={SLOTS[index]}>
+            {event.embedHtml ? (
+              <InstagramFrame html={event.embedHtml} title={event.credit || event.title} shape="port" />
+            ) : (
+              <Photo url={event.imageUrl} title={event.title} sizes="16vw" display={320} position={event.objectPosition} />
+            )}
             {event.credit ? <span className="ig-credit">{event.credit}</span> : null}
           </Link>
         ))}

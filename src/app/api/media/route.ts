@@ -9,8 +9,8 @@ import { rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-const USER_AGENT = "Fiveshare/1.0 (image cache)";
-const MAX_BYTES = 12_000_000;
+const USER_AGENT = "Mozilla/5.0 (compatible; Fiveshare/1.0; public campus photo)"
+const MAX_BYTES = 40_000_000;
 
 function looksLikeImage(buffer: Buffer): boolean {
   if (buffer[0] === 0xff && buffer[1] === 0xd8) return true;
@@ -25,8 +25,10 @@ function clientKey(request: Request): string {
 }
 
 function knownImage(url: string): boolean {
-  const row = getDb().prepare("SELECT 1 AS ok FROM events WHERE image_url = ? LIMIT 1").get(url);
-  return Boolean(row);
+  const db = getDb();
+  if (db.prepare("SELECT 1 AS ok FROM events WHERE image_url = ? LIMIT 1").get(url)) return true;
+  if (db.prepare("SELECT 1 AS ok FROM school_covers WHERE image_url = ? LIMIT 1").get(url)) return true;
+  return false;
 }
 
 async function download(url: string): Promise<Buffer | null> {
@@ -63,6 +65,15 @@ export async function GET(request: Request) {
   const query = new URL(request.url).searchParams;
   const source = query.get("url") || "";
   const width = mediaWidth(Number(query.get("w") || 800));
+  let host = "";
+  try {
+    host = new URL(source).hostname.toLowerCase();
+  } catch {
+    return new Response("Not found.", { status: 404 });
+  }
+  if (host === "instagram.com" || host.endsWith(".instagram.com") || host.endsWith(".cdninstagram.com")) {
+    return new Response("Not found.", { status: 404 });
+  }
   if (!source || !knownImage(source)) return new Response("Not found.", { status: 404 });
 
   const cacheDir = path.join(path.dirname(databasePath()), "image-cache");

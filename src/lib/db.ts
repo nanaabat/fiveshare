@@ -133,6 +133,34 @@ export function getDb(): Database.Database {
       checked_at INTEGER NOT NULL
     );
   `);
+  const coverColumns = new Set((db.prepare("PRAGMA table_info(school_covers)").all() as { name: string }[]).map((column) => column.name));
+  if (!coverColumns.has("focal_x")) db.exec("ALTER TABLE school_covers ADD COLUMN focal_x INTEGER");
+  if (!coverColumns.has("focal_y")) db.exec("ALTER TABLE school_covers ADD COLUMN focal_y INTEGER");
+  if (!coverColumns.has("width_px")) db.exec("ALTER TABLE school_covers ADD COLUMN width_px INTEGER");
+  if (!coverColumns.has("luma")) db.exec("ALTER TABLE school_covers ADD COLUMN luma INTEGER");
+  const seedPath = path.join(process.cwd(), "config/school-photos.json");
+  if (fs.existsSync(seedPath)) {
+    const photos = JSON.parse(fs.readFileSync(seedPath, "utf8")) as {
+      schoolId: string;
+      imageUrl: string;
+      pageUrl: string;
+      credit: string | null;
+      focalX: number | null;
+      focalY: number | null;
+      widthPx: number | null;
+      luma: number | null;
+    }[];
+    const insert = db.prepare(
+      `INSERT INTO school_covers (school_id, image_url, page_url, credit, source, category, focal_x, focal_y, width_px, luma)
+       VALUES (@schoolId, @imageUrl, @pageUrl, @credit, 'page', NULL, @focalX, @focalY, @widthPx, @luma)
+       ON CONFLICT(school_id, image_url) DO UPDATE SET
+         focal_x = excluded.focal_x, focal_y = excluded.focal_y, width_px = excluded.width_px, luma = excluded.luma, source = 'page'`,
+    );
+    const write = db.transaction((items: typeof photos) => {
+      for (const item of items) insert.run(item);
+    });
+    write(photos);
+  }
   database = db;
   return db;
 }

@@ -25,15 +25,17 @@ export function Photo({
   kicker,
   sizes,
   display = 280,
+  position,
 }: {
   url: string | null;
   title: string;
   kicker?: string;
   sizes: string;
   display?: number;
+  position?: string | null;
 }) {
   const [broken, setBroken] = useState(false);
-  if (!url || broken) return <TypeCard title={title} kicker={kicker} />;
+  if (!url || broken || /instagram\.com/i.test(url)) return <TypeCard title={title} kicker={kicker} />;
   const retina = mediaWidth(display * 2);
   return (
     <img
@@ -41,6 +43,7 @@ export function Photo({
       sizes={sizes}
       src={mediaSrc(url, retina)}
       srcSet={srcSetFor(url, display)}
+      style={{ objectPosition: position || "center 32%" }}
       onError={() => setBroken(true)}
     />
   );

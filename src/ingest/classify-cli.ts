@@ -69,10 +69,11 @@ async function classifyAll(): Promise<void> {
         const response = await fetch(url, { headers: { "User-Agent": "Fiveshare/1.0" }, signal: AbortSignal.timeout(12000) });
         if (!response.ok) continue;
         const buffer = Buffer.from(await response.arrayBuffer());
-        const result = await classifyImage(buffer, url);
+        const result = await classifyImage(buffer);
         write.run(url, result.kind, result.words, result.score, Date.now());
+        if (current % 25 === 0) console.log("classified", current, result.kind, result.words, result.faces);
       } catch {
-        // Leave it unclassified. The page treats an unknown image as a photo.
+        write.run(url, "excluded", 0, 1, Date.now());
       }
     }
   }

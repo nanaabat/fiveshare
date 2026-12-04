@@ -1,0 +1,542 @@
+[
+  {
+    "schoolId": "amherst",
+    "imageUrl": "https://www.amherst.edu/system/files/menssoccerpointer.jpg",
+    "pageUrl": "https://www.amherst.edu/",
+    "credit": "Amherst College",
+    "focalX": 50,
+    "focalY": 18,
+    "widthPx": 1700,
+    "luma": 110
+  },
+  {
+    "schoolId": "amherst",
+    "imageUrl": "https://www.amherst.edu/system/files/field%20hockey%20pointer.jpg",
+    "pageUrl": "https://www.amherst.edu/news",
+    "credit": "Amherst College",
+    "focalX": 62,
+    "focalY": 31,
+    "widthPx": 1700,
+    "luma": 120
+  },
+  {
+    "schoolId": "amherst",
+    "imageUrl": "https://www.amherst.edu/system/files/News%20pointer%20Rhodes.jpg",
+    "pageUrl": "https://www.amherst.edu/news",
+    "credit": "Amherst College",
+    "focalX": 50,
+    "focalY": 49,
+    "widthPx": 1700,
+    "luma": 80
+  },
+  {
+    "schoolId": "amherst",
+    "imageUrl": "https://www.amherst.edu/system/files/2023_1023_Modern_Computing_Hardware_104-1600.jpg",
+    "pageUrl": "https://www.amherst.edu/",
+    "credit": "Amherst College",
+    "focalX": 35,
+    "focalY": 38,
+    "widthPx": 1600,
+    "luma": 124
+  },
+  {
+    "schoolId": "amherst",
+    "imageUrl": "https://www.amherst.edu/system/files/Clyde%20Fitch%20in%20%E2%80%9CThe%20Country%20Girl%E2%80%9D%20at%20Amherst%20College%2C%201884_0.jpg",
+    "pageUrl": "https://www.amherst.edu/news/magazine",
+    "credit": "Amherst College",
+    "focalX": 30,
+    "focalY": 30,
+    "widthPx": 800,
+    "luma": 98
+  },
+  {
+    "schoolId": "bu",
+    "imageUrl": "https://www.bu.edu/home/img/taylor_banner-1024x684.jpg",
+    "pageUrl": "https://www.bu.edu/",
+    "credit": "Boston University",
+    "focalX": 77,
+    "focalY": 30,
+    "widthPx": 1024,
+    "luma": 125
+  },
+  {
+    "schoolId": "bu",
+    "imageUrl": "https://www.bu.edu/home/img/gallery9-1024x684.jpg",
+    "pageUrl": "https://www.bu.edu/",
+    "credit": "Boston University",
+    "focalX": 76,
+    "focalY": 61,
+    "widthPx": 1024,
+    "luma": 82
+  },
+  {
+    "schoolId": "hampshire",
+    "imageUrl": "https://www.hampshire.edu/sites/default/files/2025-12/Hallie%20and%20Leyla.jpg",
+    "pageUrl": "https://www.hampshire.edu/",
+    "credit": "Hampshire College",
+    "focalX": 52,
+    "focalY": 52,
+    "widthPx": 1536,
+    "luma": 142
+  },
+  {
+    "schoolId": "hampshire",
+    "imageUrl": "https://www.hampshire.edu/sites/default/files/2026-04/C4D_banner-Picsart-AiImageEnhancer.jpg",
+    "pageUrl": "https://www.hampshire.edu/news/hampshires-spirit-invention-and-center-design",
+    "credit": "Hampshire College",
+    "focalX": 49,
+    "focalY": 53,
+    "widthPx": 1290,
+    "luma": 103
+  },
+  {
+    "schoolId": "hampshire",
+    "imageUrl": "https://www.hampshire.edu/sites/default/files/image-gallery/center%20for%20design4%201200.jpg",
+    "pageUrl": "https://www.hampshire.edu/news/hampshires-spirit-invention-and-center-design",
+    "credit": "Hampshire College",
+    "focalX": 24,
+    "focalY": 35,
+    "widthPx": 1200,
+    "luma": 143
+  },
+  {
+    "schoolId": "hampshire",
+    "imageUrl": "https://www.hampshire.edu/sites/default/files/2022-03/JonKrakauer_BW.jpg",
+    "pageUrl": "https://www.hampshire.edu/",
+    "credit": "Hampshire College",
+    "focalX": 55,
+    "focalY": 48,
+    "widthPx": 844,
+    "luma": 159
+  },
+  {
+    "schoolId": "hampshire",
+    "imageUrl": "https://www.hampshire.edu/sites/default/files/2022-03/Lupita_Nyong%27o.jpg",
+    "pageUrl": "https://www.hampshire.edu/",
+    "credit": "Hampshire College",
+    "focalX": 49,
+    "focalY": 38,
+    "widthPx": 835,
+    "luma": 85
+  },
+  {
+    "schoolId": "harvard",
+    "imageUrl": "https://news.harvard.edu/wp-content/uploads/2026/12/113026_Haberman_Swan_12.jpg",
+    "pageUrl": "https://news.harvard.edu/gazette/harvard-events/",
+    "credit": "Harvard College",
+    "focalX": 39,
+    "focalY": 19,
+    "widthPx": 1980,
+    "luma": 71
+  },
+  {
+    "schoolId": "harvard",
+    "imageUrl": "https://www.harvard.edu/wp-content/uploads/2026/11/20190328_Memme-Onwudiwe-19_LGranger002-2.jpg",
+    "pageUrl": "https://www.harvard.edu/",
+    "credit": "Harvard College",
+    "focalX": 45,
+    "focalY": 46,
+    "widthPx": 1923,
+    "luma": 140
+  },
+  {
+    "schoolId": "mit",
+    "imageUrl": "https://news.mit.edu/sites/default/files/images/202611/mit-shass-Thea-Applebaum-Licht.jpg",
+    "pageUrl": "https://news.mit.edu/",
+    "credit": "MIT",
+    "focalX": 58,
+    "focalY": 25,
+    "widthPx": 1500,
+    "luma": 73
+  },
+  {
+    "schoolId": "mit",
+    "imageUrl": "https://news.mit.edu/sites/default/files/images/202611/mit-nanosummit-Anantha-%26-Dario.jpg",
+    "pageUrl": "https://news.mit.edu/",
+    "credit": "MIT",
+    "focalX": 35,
+    "focalY": 10,
+    "widthPx": 1500,
+    "luma": 126
+  },
+  {
+    "schoolId": "mit",
+    "imageUrl": "https://news.mit.edu/sites/default/files/images/202611/mitei-molly-morris.jpg",
+    "pageUrl": "https://news.mit.edu/",
+    "credit": "MIT",
+    "focalX": 62,
+    "focalY": 32,
+    "widthPx": 1500,
+    "luma": 46
+  },
+  {
+    "schoolId": "mit",
+    "imageUrl": "https://news.mit.edu/sites/default/files/images/202611/mit-lincoln-Evans-Pam.jpg",
+    "pageUrl": "https://news.mit.edu/",
+    "credit": "MIT",
+    "focalX": 47,
+    "focalY": 52,
+    "widthPx": 1500,
+    "luma": 68
+  },
+  {
+    "schoolId": "mit",
+    "imageUrl": "https://news.mit.edu/sites/default/files/images/202611/stephanie-han-mit-A1.jpg",
+    "pageUrl": "https://news.mit.edu/",
+    "credit": "MIT",
+    "focalX": 65,
+    "focalY": 32,
+    "widthPx": 1000,
+    "luma": 138
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2025-10/ana-susskind-mhc-28.jpeg",
+    "pageUrl": "https://www.mtholyoke.edu/",
+    "credit": "Mount Holyoke College",
+    "focalX": 46,
+    "focalY": 46,
+    "widthPx": 2000,
+    "luma": 128
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2025-10/student-talking-during-panel-discussion.png",
+    "pageUrl": "https://www.mtholyoke.edu/",
+    "credit": "Mount Holyoke College",
+    "focalX": 50,
+    "focalY": 29,
+    "widthPx": 1900,
+    "luma": 144
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2026-08/DSC_0057-1.jpg",
+    "pageUrl": "https://www.mtholyoke.edu/news",
+    "credit": "Mount Holyoke College",
+    "focalX": 49,
+    "focalY": 39,
+    "widthPx": 1500,
+    "luma": 153
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2025-10/janelle-l-gagnon.jpg",
+    "pageUrl": "https://www.mtholyoke.edu/",
+    "credit": "Mount Holyoke College",
+    "focalX": 52,
+    "focalY": 40,
+    "widthPx": 1400,
+    "luma": 92
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2026-11/ella-barrett-26-mhc.jpg",
+    "pageUrl": "https://www.mtholyoke.edu/",
+    "credit": "Mount Holyoke College",
+    "focalX": 59,
+    "focalY": 43,
+    "widthPx": 1235,
+    "luma": 103
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2025-10/mq-8249.jpg",
+    "pageUrl": "https://www.mtholyoke.edu/",
+    "credit": "Mount Holyoke College",
+    "focalX": 48,
+    "focalY": 26,
+    "widthPx": 1200,
+    "luma": 111
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2026-10/MHC-Corrine-Yap.jpg",
+    "pageUrl": "https://www.mtholyoke.edu/news",
+    "credit": "Mount Holyoke College",
+    "focalX": 62,
+    "focalY": 28,
+    "widthPx": 1200,
+    "luma": 131
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2026-04/MHC-8-21-25-Campus-Beauty-Summer-2025-280.jpg",
+    "pageUrl": "https://www.mtholyoke.edu/news",
+    "credit": "Mount Holyoke College",
+    "focalX": 58,
+    "focalY": 54,
+    "widthPx": 1170,
+    "luma": 98
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2026-10/mhc-Anita-Chiragia.jpeg",
+    "pageUrl": "https://www.mtholyoke.edu/",
+    "credit": "Mount Holyoke College",
+    "focalX": 19,
+    "focalY": 30,
+    "widthPx": 1067,
+    "luma": 128
+  },
+  {
+    "schoolId": "mtholyoke",
+    "imageUrl": "https://www.mtholyoke.edu/sites/default/files/2026-10/Annabel-Prokes-28-mhc.jpg",
+    "pageUrl": "https://www.mtholyoke.edu/",
+    "credit": "Mount Holyoke College",
+    "focalX": 48,
+    "focalY": 37,
+    "widthPx": 900,
+    "luma": 139
+  },
+  {
+    "schoolId": "northeastern",
+    "imageUrl": "https://www.northeastern.edu/wp-content/uploads/Global-hero-1-scaled-1.jpg",
+    "pageUrl": "https://www.northeastern.edu/",
+    "credit": "Northeastern",
+    "focalX": 29,
+    "focalY": 7,
+    "widthPx": 2560,
+    "luma": 103
+  },
+  {
+    "schoolId": "northeastern",
+    "imageUrl": "https://www.northeastern.edu/wp-content/uploads/Research-hero-2.jpg",
+    "pageUrl": "https://www.northeastern.edu/",
+    "credit": "Northeastern",
+    "focalX": 29,
+    "focalY": 21,
+    "widthPx": 1792,
+    "luma": 81
+  },
+  {
+    "schoolId": "northeastern",
+    "imageUrl": "https://news.northeastern.edu/wp-content/uploads/2026/11/Salem-Al-Noaimi_1400.jpg",
+    "pageUrl": "https://www.northeastern.edu/",
+    "credit": "Northeastern",
+    "focalX": 46,
+    "focalY": 48,
+    "widthPx": 1400,
+    "luma": 144
+  },
+  {
+    "schoolId": "northeastern",
+    "imageUrl": "https://news.northeastern.edu/wp-content/uploads/2026/11/102126_AS_Becky_Buckler_006.jpg",
+    "pageUrl": "https://www.northeastern.edu/",
+    "credit": "Northeastern",
+    "focalX": 53,
+    "focalY": 23,
+    "widthPx": 1400,
+    "luma": 79
+  },
+  {
+    "schoolId": "northeastern",
+    "imageUrl": "https://news.northeastern.edu/wp-content/uploads/2025/07/neu_4f23x3882.jpg",
+    "pageUrl": "https://news.northeastern.edu/parents/",
+    "credit": "Northeastern",
+    "focalX": 65,
+    "focalY": 50,
+    "widthPx": 1400,
+    "luma": 147
+  },
+  {
+    "schoolId": "northeastern",
+    "imageUrl": "https://news.northeastern.edu/wp-content/uploads/2025/07/neu_ms38z849j.jpg",
+    "pageUrl": "https://news.northeastern.edu/parents/",
+    "credit": "Northeastern",
+    "focalX": 53,
+    "focalY": 47,
+    "widthPx": 1400,
+    "luma": 72
+  },
+  {
+    "schoolId": "northeastern",
+    "imageUrl": "https://www.northeastern.edu/wp-content/uploads/IMG_Students-Husky-Dog-1024x682.jpg",
+    "pageUrl": "https://www.northeastern.edu/",
+    "credit": "Northeastern",
+    "focalX": 73,
+    "focalY": 36,
+    "widthPx": 1024,
+    "luma": 95
+  },
+  {
+    "schoolId": "smith",
+    "imageUrl": "https://www.smith.edu/sites/default/files/2026-12/emma_cohler_teaser.jpg",
+    "pageUrl": "https://www.smith.edu/",
+    "credit": "Smith College",
+    "focalX": 43,
+    "focalY": 24,
+    "widthPx": 4672,
+    "luma": 155
+  },
+  {
+    "schoolId": "smith",
+    "imageUrl": "https://www.smith.edu/sites/default/files/2026-05/glory_divine_yougang_tahon_homepage.jpg",
+    "pageUrl": "https://www.smith.edu/",
+    "credit": "Smith College",
+    "focalX": 49,
+    "focalY": 27,
+    "widthPx": 3384,
+    "luma": 79
+  },
+  {
+    "schoolId": "smith",
+    "imageUrl": "https://www.smith.edu/sites/default/files/2025-10/nikko_stevens_2.jpg",
+    "pageUrl": "https://www.smith.edu/news-events",
+    "credit": "Smith College",
+    "focalX": 47,
+    "focalY": 27,
+    "widthPx": 2500,
+    "luma": 75
+  },
+  {
+    "schoolId": "smith",
+    "imageUrl": "https://www.smith.edu/sites/default/files/2026-05/jena_kim_homepage.jpg",
+    "pageUrl": "https://www.smith.edu/",
+    "credit": "Smith College",
+    "focalX": 49,
+    "focalY": 28,
+    "widthPx": 2167,
+    "luma": 149
+  },
+  {
+    "schoolId": "smith",
+    "imageUrl": "https://www.smith.edu/sites/default/files/2024-05/illumination_2024_college_events.jpeg",
+    "pageUrl": "https://www.smith.edu/news-events/events",
+    "credit": "Smith College",
+    "focalX": 42,
+    "focalY": 34,
+    "widthPx": 2000,
+    "luma": 75
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-11/2026_Student_Innovation_0703_John_Solem_%20copy.jpg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 52,
+    "focalY": 48,
+    "widthPx": 3600,
+    "luma": 154
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-10/Waterfall-Scientific_2000x1125.jpg",
+    "pageUrl": "https://www.umass.edu/gateway/research/stories",
+    "credit": "UMASS",
+    "focalX": 53,
+    "focalY": 19,
+    "widthPx": 2000,
+    "luma": 144
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-10/NeilF2_INLINEHORIZ_FULL.jpg",
+    "pageUrl": "https://www.umass.edu/gateway/research/stories",
+    "credit": "UMASS",
+    "focalX": 33,
+    "focalY": 19,
+    "widthPx": 1920,
+    "luma": 128
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-11/Zohaib%20and%20Houmansadr.jpg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 47,
+    "focalY": 37,
+    "widthPx": 1788,
+    "luma": 126
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2024-04/Jennifer-Lundquist-Headshot%20cropped.jpg",
+    "pageUrl": "https://www.umass.edu/news/news-events/news-archive",
+    "credit": "UMASS",
+    "focalX": 55,
+    "focalY": 49,
+    "widthPx": 1440,
+    "luma": 109
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-12/Monika%20Schmitter%20wide.png",
+    "pageUrl": "https://www.umass.edu/news/news-events/news-archive",
+    "credit": "UMASS",
+    "focalX": 49,
+    "focalY": 47,
+    "widthPx": 1298,
+    "luma": 104
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-11/Zamani%20Samarinas.jpg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 51,
+    "focalY": 45,
+    "widthPx": 1200,
+    "luma": 141
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2025-02/BMCP-all-members.jpg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 55,
+    "focalY": 42,
+    "widthPx": 1125,
+    "luma": 113
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-03/FY26_Vertical-Campus-Housing.jpg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 45,
+    "focalY": 21,
+    "widthPx": 1050,
+    "luma": 150
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-03/FY26_Vertical-Dining2.jpg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 27,
+    "focalY": 17,
+    "widthPx": 1050,
+    "luma": 153
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-11/Viviana%20Wu%20Headshot%20wide.jpeg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 52,
+    "focalY": 47,
+    "widthPx": 894,
+    "luma": 183
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-11/medium_jpg-2026_Yuzhen_Zhang_0985_John_Solem_.jpg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 52,
+    "focalY": 22,
+    "widthPx": 864,
+    "luma": 148
+  },
+  {
+    "schoolId": "umass",
+    "imageUrl": "https://www.umass.edu/sites/default/files/2026-03/medium_jpg-2026_Vertical_Assets_5179_John_Solem_.jpg",
+    "pageUrl": "https://www.umass.edu/",
+    "credit": "UMASS",
+    "focalX": 50,
+    "focalY": 29,
+    "widthPx": 486,
+    "luma": 139
+  }
+]

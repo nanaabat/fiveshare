@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Poster } from "@/lib/poster";
+import { InstagramFrame } from "./InstagramFrame";
 import { Interest } from "./Interest";
 import { Photo } from "./Photo";
 import { VideoFrame } from "./VideoFrame";
@@ -14,20 +15,27 @@ export function ForYou({ events, signedIn }: { events: Poster[]; signedIn: boole
   return (
     <div>
       <div className="foryou" role="list">
-        {events.map((event) => (
-          <button
-            key={event.id}
-            type="button"
-            role="listitem"
-            className={openId === event.id ? "foryou-card on" : "foryou-card"}
-            aria-expanded={openId === event.id}
-            onClick={() => setOpenId(openId === event.id ? null : event.id)}
-          >
-            <Photo url={event.imageUrl} title={event.title} sizes="8.33vw" display={160} />
-            <span className="sr-only">{event.title}</span>
-            {event.credit ? <span className="ig-credit">{event.credit}</span> : null}
-          </button>
-        ))}
+        {events.map((event, index) =>
+          event.embedHtml ? (
+            <a key={`${event.creditUrl}-${index}`} href={event.creditUrl || event.url} className="foryou-card" role="listitem" target="_blank" rel="noreferrer">
+              <InstagramFrame html={event.embedHtml} title={event.credit || event.title} shape="port" />
+              {event.credit ? <span className="ig-credit">{event.credit}</span> : null}
+            </a>
+          ) : (
+            <button
+              key={`${event.id}-${index}`}
+              type="button"
+              role="listitem"
+              className={openId === event.id ? "foryou-card on" : "foryou-card"}
+              aria-expanded={openId === event.id}
+              onClick={() => setOpenId(openId === event.id ? null : event.id)}
+            >
+              <Photo url={event.imageUrl} title={event.title} sizes="9vw" display={220} position={event.objectPosition} />
+              <span className="sr-only">{event.title}</span>
+              {event.credit ? <span className="ig-credit">{event.credit}</span> : null}
+            </button>
+          ),
+        )}
       </div>
       {open ? (
         <article className="expand">

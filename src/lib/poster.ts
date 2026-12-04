@@ -17,10 +17,11 @@ export type Poster = {
   online: boolean;
   saved?: boolean;
   going?: boolean;
-  imageKind?: "photo" | "flyer";
+  imageKind?: "photo" | "flyer" | "excluded";
   credit?: string | null;
   creditUrl?: string | null;
   embedHtml?: string | null;
+  objectPosition?: string | null;
 };
 
 export const EVENT_TYPES: { id: string; label: string; pattern: RegExp }[] = [

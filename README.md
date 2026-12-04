@@ -223,7 +223,7 @@ To turn the higher quota on:
 1. Create a Meta developer app at [developers.facebook.com](https://developers.facebook.com/).
 2. Add the Instagram product and request the **Meta oEmbed Read** feature (App Review) if you want the higher limit. Tokenless access does not need review.
 3. `fly secrets set META_APP_TOKEN=...` (or put it in `.env` locally). Do not commit the token.
-4. Add post permalinks to `config/instagram.json` `posts` as `{ "schoolId", "handle", "url", "category" }`.
+4. Add post permalinks to `config/instagram.json` under `posts`, keyed by handle. Each handle's list is `{ "url", "category" }`.
 
 Sources: [Instagram Platform changelog](https://developers.facebook.com/documentation/instagram-platform/changelog), [Instagram oEmbed reference](https://developers.facebook.com/docs/graph-api/reference/instagram-oembed/), [Tokenless access announcement, 15 June 2026](https://developers.facebook.com/blog/post/2026/06/15/tokenless-access-to-meta-oembed-apis/).
 
