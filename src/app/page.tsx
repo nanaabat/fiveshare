@@ -6,6 +6,7 @@ import { Mosaic } from "@/components/Mosaic";
 import { Photo } from "@/components/Photo";
 import { getCurrentUser } from "@/lib/auth";
 import type { RegionId } from "@/lib/config";
+import { coverPosters, loadCovers, loadKinds, photosFirst, photosOnly, tagKinds } from "@/lib/arrange";
 import { buildHome } from "@/lib/home";
 import { estimatedWidth } from "@/lib/images";
 import type { Poster } from "@/lib/poster";
@@ -38,8 +39,11 @@ export default async function HomePage({
     query.region === "boston" || query.region === "pioneer-valley" ? query.region : stored === "boston" ? "boston" : "pioneer-valley";
   const user = await getCurrentUser();
   const home = buildHome(region, user?.id);
-  const land = (events: Poster[]) => events.filter((event) => sharpEnough(event, 280));
-  const port = (events: Poster[]) => events.filter((event) => sharpEnough(event, 190));
+  const kinds = loadKinds();
+  const covers = loadCovers();
+  const tag = (events: Poster[]) => tagKinds(events, kinds);
+  const land = (events: Poster[]) => photosFirst(tag(events), covers).filter((event) => sharpEnough(event, 190));
+  const port = (events: Poster[]) => photosOnly(tag(events), covers).filter((event) => sharpEnough(event, 130));
   const feature = [home.trending, ...home.trendingStrip].find((event) => event && (estimatedWidth(event.imageUrl) ?? 0) >= 1600) ?? home.trending;
   const schools = home.schools.map((school) => ({ ...school, label: LABELS[school.id] ?? school.name }));
   const valley = region === "pioneer-valley";
@@ -50,7 +54,11 @@ export default async function HomePage({
     <section className="row-block" id={`school-${school.id}`} key={school.id}>
       <h2>{school.label}</h2>
       {school.events.length === 0 ? (
-        <p className="empty-note">No public events in this window.</p>
+        coverPosters(school.id, school.label, covers).length ? (
+          <Carousel events={coverPosters(school.id, school.label, covers)} />
+        ) : (
+          <p className="empty-note">No public events in this window.</p>
+        )
       ) : (
         <Carousel events={land(school.events)} />
       )}

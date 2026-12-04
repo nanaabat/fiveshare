@@ -206,6 +206,27 @@ Localist `huge` URLs are rewritten to `original` (about 2000px instead of 750). 
 
 Hampshire's public Campus Labs Engage calendar is ingested (`https://engage.hampshire.edu/events.ics`, with the same feed as RSS). On 4 December 2026 that feed was valid and listed no public events in the following 30 days, so the Hampshire row says so. The intranet calendar at `calendar.hampshire.edu` redirects to a login page and is not ingested. LibCal is the library calendar, not the campus calendar, so it is not used as Hampshire's feed.
 
+## Instagram covers
+
+Official Instagram photos are optional covers. Fiveshare does not scrape instagram.com, does not use a logged-in session, and does not call an unofficial API.
+
+What Meta allows, as of the Instagram Platform changelog and the Graph API reference for `instagram_oembed` (checked 4 December 2026):
+
+- `GET https://graph.facebook.com/v21.0/instagram_oembed?url={post}` is the supported way to display another account's public post.
+- Since 15 June 2026 the call works with no access token, up to 1,000 requests an hour. A token from an app with Meta oEmbed Read approved raises that to 5 million a day. Set `META_APP_TOKEN` to that token (`app-id|app-secret` or a user token). With no token, Fiveshare tries the tokenless call. If it fails, covers from Instagram are skipped and the rest of the site still runs.
+- On 3 November 2025 Meta removed `thumbnail_url`, `author_name`, and `author_url` from the response. The payload that remains is embed HTML (`html`, `width`, `provider_name`). Fiveshare shows that embed, with a visible `@handle on Instagram` credit and a link to the post. It does not download a raw image from Instagram.
+
+Post URLs have to come from a permitted place: a link on the school's own site, or a permalink you add under `posts` in [`config/instagram.json`](config/instagram.json). The accounts listed there are the ones linked from each school's website (Mount Holyoke's orientation page also names `@mhcstudentlife`). Matching order when a post is available: a post that fits the event, otherwise a people/campus photo from that school's accounts in a similar category, rotated so neighbors do not share a picture.
+
+To turn the higher quota on:
+
+1. Create a Meta developer app at [developers.facebook.com](https://developers.facebook.com/).
+2. Add the Instagram product and request the **Meta oEmbed Read** feature (App Review) if you want the higher limit. Tokenless access does not need review.
+3. `fly secrets set META_APP_TOKEN=...` (or put it in `.env` locally). Do not commit the token.
+4. Add post permalinks to `config/instagram.json` `posts` as `{ "schoolId", "handle", "url", "category" }`.
+
+Sources: [Instagram Platform changelog](https://developers.facebook.com/documentation/instagram-platform/changelog), [Instagram oEmbed reference](https://developers.facebook.com/docs/graph-api/reference/instagram-oembed/), [Tokenless access announcement, 15 June 2026](https://developers.facebook.com/blog/post/2026/06/15/tokenless-access-to-meta-oembed-apis/).
+
 ## Decisions still open
 
 - **Hampshire's empty public feed.** The Engage calendar is connected. It needs events marked public before the row fills in. The intranet calendar would need an open feed.

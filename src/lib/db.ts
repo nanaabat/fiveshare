@@ -104,6 +104,34 @@ export function getDb(): Database.Database {
       status TEXT NOT NULL,
       checked_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS image_kinds (
+      image_url TEXT PRIMARY KEY,
+      kind TEXT NOT NULL,
+      words INTEGER NOT NULL DEFAULT 0,
+      score REAL NOT NULL DEFAULT 0,
+      checked_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS school_covers (
+      id INTEGER PRIMARY KEY,
+      school_id TEXT NOT NULL,
+      image_url TEXT NOT NULL,
+      page_url TEXT NOT NULL,
+      credit TEXT,
+      source TEXT NOT NULL,
+      category TEXT,
+      UNIQUE (school_id, image_url)
+    );
+
+    CREATE TABLE IF NOT EXISTS instagram_embeds (
+      post_url TEXT PRIMARY KEY,
+      school_id TEXT NOT NULL,
+      handle TEXT NOT NULL,
+      html TEXT,
+      status TEXT NOT NULL,
+      checked_at INTEGER NOT NULL
+    );
   `);
   database = db;
   return db;

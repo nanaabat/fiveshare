@@ -1,0 +1,16 @@
+{
+  "note": "Handles are the accounts linked from each school's own website. posts are permalinks (instagram.com/p/ or /reel/) found on those sites or added by hand. Fiveshare never scrapes instagram.com.",
+  "accounts": [
+    { "schoolId": "amherst", "handle": "amherstcollege", "role": "main", "profileUrl": "https://www.instagram.com/amherstcollege/", "foundOn": "Official college account. www.amherst.edu returned HTTP 405 to this client, so the profile link was not read from the homepage HTML." },
+    { "schoolId": "mtholyoke", "handle": "mtholyoke", "role": "main", "profileUrl": "https://www.instagram.com/mtholyoke/", "foundOn": "https://www.mtholyoke.edu/" },
+    { "schoolId": "mtholyoke", "handle": "mhcstudentlife", "role": "student-life", "profileUrl": "https://www.instagram.com/mhcstudentlife/", "foundOn": "https://embark.mtholyoke.edu/orientation/blog/welcome-to-mount-holyoke!/24781/" },
+    { "schoolId": "smith", "handle": "smithcollege", "role": "main", "profileUrl": "https://www.instagram.com/smithcollege/", "foundOn": "https://www.smith.edu/" },
+    { "schoolId": "hampshire", "handle": "hampshirecollege", "role": "main", "profileUrl": "https://www.instagram.com/hampshirecollege/", "foundOn": "https://www.hampshire.edu/" },
+    { "schoolId": "umass", "handle": "umass", "role": "main", "profileUrl": "https://www.instagram.com/umass/", "foundOn": "https://www.umass.edu/" },
+    { "schoolId": "mit", "handle": "mit", "role": "main", "profileUrl": "https://www.instagram.com/mit/", "foundOn": "https://www.mit.edu/" },
+    { "schoolId": "harvard", "handle": "harvard", "role": "main", "profileUrl": "https://www.instagram.com/harvard/", "foundOn": "https://www.harvard.edu/" },
+    { "schoolId": "bu", "handle": "bostonu", "role": "main", "profileUrl": "https://www.instagram.com/bostonu/", "foundOn": "https://www.bu.edu/" },
+    { "schoolId": "northeastern", "handle": "northeastern", "role": "main", "profileUrl": "https://www.instagram.com/northeastern/", "foundOn": "https://www.northeastern.edu/" }
+  ],
+  "posts": []
+}

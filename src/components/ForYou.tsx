@@ -23,8 +23,9 @@ export function ForYou({ events, signedIn }: { events: Poster[]; signedIn: boole
             aria-expanded={openId === event.id}
             onClick={() => setOpenId(openId === event.id ? null : event.id)}
           >
-            <Photo url={event.imageUrl} title={event.title} sizes="190px" display={190} />
+            <Photo url={event.imageUrl} title={event.title} sizes="8.33vw" display={160} />
             <span className="sr-only">{event.title}</span>
+            {event.credit ? <span className="ig-credit">{event.credit}</span> : null}
           </button>
         ))}
       </div>
