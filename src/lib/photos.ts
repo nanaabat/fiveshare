@@ -18,7 +18,7 @@ function hamming(a: string, b: string): number {
 }
 
 const JUNK =
-  /flyer|screenshot|adobestock|placeholder|logo|icon|wordmark|polar[-_ ]?bear|all[-_ ]region|cover-photo|graphic|poster\b|headshot|maxresdefault|four-generations|writing-the-world|jjk_1200|nescac_potw|duncant|bioinformatics|commencementposter|picsart|lzz-aff|institute|callout|r2r_founders|giving[%20_-]*guide|campus-beauty|fitch|country.girl|moneymindfulness|magazine|alummag|collage|montage|yearbook|bookcover|book-cover|book_cover/i;
+  /flyer|screenshot|adobestock|placeholder|logo|icon|wordmark|polar[-_ ]?bear|all[-_ ]region|cover-photo|graphic|poster\b|headshot|maxresdefault|four-generations|writing-the-world|jjk_1200|nescac_potw|duncant|bioinformatics|commencementposter|picsart|lzz-aff|institute|callout|r2r_founders|giving[%20_-]*guide|campus-beauty|fitch|country.girl|moneymindfulness|magazine|alummag|collage|montage|yearbook|bookcover|book-cover|book_cover|publishes-book|insta\.png|gratitude(?:[\s_%]|%20)+cards|book(?:[\s_%]|%20)+sign/i;
 
 export function loadMeasured(): MeasuredImage[] {
   const file = path.join(process.cwd(), "config/photo-fit.json");

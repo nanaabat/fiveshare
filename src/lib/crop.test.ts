@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { landscapeCrop, portraitCrop, type MeasuredImage } from "./crop";
+import { isPublication, landscapeCrop, portraitCrop, type MeasuredImage } from "./crop";
 import { reorderByCap } from "./order";
 import { minCropPixels, TILES } from "./slots";
 
@@ -77,6 +77,36 @@ test("a single headshot is not used as a school-row scene", () => {
     }),
   );
   assert.equal(crop, null);
+});
+
+test("a book-cover graphic cannot fill a slot", () => {
+  const url = "https://www.hampshire.edu/sites/default/files/2025-12/Marlene%20Insta.png";
+  const page = "https://www.hampshire.edu/news/former-faculty-member-marlene-gerber-fried-publishes-book-abortion-and-reproductive-justice";
+  assert.equal(isPublication({ imageUrl: url, pageUrl: page }), true);
+  assert.equal(
+    portraitCrop(image({ imageUrl: url, pageUrl: page, faces: [{ x: 0.3, y: 0.2, w: 0.3, h: 0.2 }] })),
+    null,
+  );
+  assert.equal(
+    isPublication({
+      imageUrl: "https://www.amherst.edu/system/files/Copy%20of%20%20Gratitude%20Cards%20(1820%20x%201080%20px).webp",
+    }),
+    true,
+  );
+});
+
+test("a posed athletic photo still fills a portrait slot", () => {
+  const crop = portraitCrop(
+    image({
+      imageUrl: "https://athletics.amherst.edu/images/2026/2/26/nate_MBB.png",
+      category: "sports",
+      faces: [{ x: 0.32, y: 0.22, w: 0.28, h: 0.16 }],
+      people: [{ x: 0.2, y: 0.16, w: 0.55, h: 0.78 }],
+    }),
+    undefined,
+    true,
+  );
+  assert.ok(crop);
 });
 
 test("a soft photo is rejected for every slot", () => {

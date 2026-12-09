@@ -21,6 +21,11 @@ export function ForYou({ events, signedIn }: { events: Poster[]; signedIn: boole
               <InstagramFrame html={event.embedHtml} title={event.credit || event.title} shape="port" />
               {event.credit ? <span className="ig-credit">{event.credit}</span> : null}
             </a>
+          ) : event.credit && /on Flickr$/i.test(event.credit) ? (
+            <a key={`${event.creditUrl}-${index}`} href={event.creditUrl || event.url} className="foryou-card" role="listitem" target="_blank" rel="noreferrer">
+              <Photo url={event.imageUrl} title={event.title} sizes="9vw" display={420} position={event.objectPosition} crop={event.crop} />
+              <span className="ig-credit">{event.credit}</span>
+            </a>
           ) : (
             <button
               key={`${event.id}-${index}`}

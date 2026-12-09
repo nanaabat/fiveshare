@@ -45,6 +45,7 @@ function hashesClose(hash: string | null | undefined, seen: Set<string>): boolea
 
 function poster(image: MeasuredImage | null, crop: Crop | null, index: number, embedHtml?: string | null): Poster {
   const schoolId = image?.schoolId ?? "campus";
+  const flickr = Boolean(image?.credit && /on Flickr$/i.test(image.credit));
   return {
     id: -4000 - index,
     title: image?.credit || schoolId,
@@ -63,7 +64,7 @@ function poster(image: MeasuredImage | null, crop: Crop | null, index: number, e
     registrationUrl: null,
     online: false,
     imageKind: "photo",
-    credit: embedHtml ? image?.credit ?? null : null,
+    credit: embedHtml || flickr ? image?.credit ?? null : null,
     creditUrl: image?.pageUrl ?? null,
     embedHtml: embedHtml ?? null,
     crop: crop ? { x: crop.x, y: crop.y, w: crop.w, h: crop.h } : null,
@@ -165,9 +166,15 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
     const crop = relaxedHero(image) ?? fillCrop(image, TILES.hero);
     if (!crop) return null;
     const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
-    const festival = /holi|homecoming|commencement|festival|celebrat|parade|orientation|ribbon/i.test(hay) ? 8 : 0;
+    const festival = /holi|homecoming|commencement|festival|illumination|parade|orientation/i.test(hay)
+      ? 12
+      : /celebrat|ribbon|convocation/i.test(hay)
+        ? 3
+        : 0;
     const athletic = isAthletics(image) ? -6 : 0;
-    return { ...crop, score: crop.score + festival + athletic + (image.people.length + image.faces.length) * 0.2 };
+    const crowd = image.faces.length + image.people.length >= 4 ? 2.5 : 0;
+    const bright = image.saturation >= 55 && image.luma >= 80 ? 1.5 : 0;
+    return { ...crop, score: crop.score + festival + athletic + crowd + bright };
   });
   if (featureHit) claim(featureHit.image, blocked, hashes);
   const mosaic: Poster[] = [];

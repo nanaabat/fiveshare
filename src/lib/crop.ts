@@ -41,7 +41,7 @@ export function isPublication(image: { imageUrl: string; pageUrl?: string | null
   return (
     image.reject === "collage" ||
     image.reject === "graphic" ||
-    /magazine|alummag|collage|montage|commencementposter|yearbook|[_-]cover\b|bookcover|book-cover|book_cover|novel\b|isbn|coverart|sepia|vintage|archiv/i.test(hay)
+    /magazine|alummag|collage|montage|commencementposter|yearbook|[_-]cover\b|bookcover|book-cover|book_cover|novel\b|isbn|coverart|sepia|vintage|archiv|flyer|publishes-book|insta\.png|gratitude(?:[\s_%]|%20)+cards|book(?:[\s_%]|%20)+sign/i.test(hay)
   );
 }
 

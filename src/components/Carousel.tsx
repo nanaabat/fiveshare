@@ -18,7 +18,7 @@ export function Carousel({ events, kind = "land" }: { events: Poster[]; kind?: "
           <Photo url={event.imageUrl} title={event.title} sizes={portrait ? "9vw" : "18vw"} display={portrait ? 420 : 640} position={event.objectPosition} crop={event.crop} />
         );
         const credit = event.credit ? <span className="ig-credit">{event.credit}</span> : null;
-        if (event.embedHtml) {
+        if (event.embedHtml || href.startsWith("http")) {
           return (
             <a key={`${event.creditUrl}-${index}`} href={href} className={className} target="_blank" rel="noreferrer">
               {media}
