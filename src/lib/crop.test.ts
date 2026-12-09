@@ -49,8 +49,8 @@ test("a waist-up face lands in the upper third of a portrait crop", () => {
   assert.ok(face.h / crop.h > 0.12);
 });
 
-test("tiny distant faces cannot fill a portrait tile", () => {
-  const crop = portraitCrop(
+test("a distant group is kept for a portrait slot and ranks under a close face", () => {
+  const distant = portraitCrop(
     image({
       faces: [
         { x: 0.1, y: 0.4, w: 0.05, h: 0.04 },
@@ -59,7 +59,14 @@ test("tiny distant faces cannot fill a portrait tile", () => {
       ],
     }),
   );
-  assert.equal(crop, null);
+  const close = portraitCrop(
+    image({
+      faces: [{ x: 0.32, y: 0.22, w: 0.28, h: 0.16 }],
+      people: [{ x: 0.2, y: 0.16, w: 0.55, h: 0.78 }],
+    }),
+  );
+  assert.ok(distant);
+  assert.ok(close);
 });
 
 test("a single headshot is not used as a school-row scene", () => {

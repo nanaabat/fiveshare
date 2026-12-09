@@ -68,6 +68,8 @@ export async function renderHome(region: RegionId, user: { id: number } | null) 
       <h2>{school.label}</h2>
       {school.events.length ? (
         <Carousel events={school.events} />
+      ) : school.id === "hampshire" ? (
+        <p className="empty-note">No upcoming Hampshire events posted yet</p>
       ) : (
         <p className="empty-note">No public events in this window.</p>
       )}
