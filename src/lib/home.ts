@@ -3,6 +3,7 @@ import { getDb, type EventRow } from "./db";
 import { channelOf, EVENT_TYPES, eventTypeId, type Poster } from "./poster";
 import { present } from "./present";
 import { startOfNyDay } from "./time";
+import { NOT_WITHDRAWN_SQL } from "@/ingest/verify";
 import { windowDays } from "./config";
 
 const ORDER: Record<RegionId, string[]> = {
@@ -68,7 +69,7 @@ export type HomeModel = {
 
 export function buildHome(region: RegionId, userId?: number): HomeModel {
   const ids = schools.filter((school) => school.region === region).map((school) => school.id);
-  const from = startOfNyDay(0);
+  const from = Date.now();
   const to = startOfNyDay(windowDays());
   const rows = getDb()
     .prepare(
@@ -82,7 +83,7 @@ export function buildHome(region: RegionId, userId?: number): HomeModel {
          WHERE school_id IN (${ids.map(() => "?").join(",")})
        )
        SELECT * FROM ranked
-       WHERE rn = 1 AND start_ms < ? AND coalesce(end_ms, start_ms) >= ?
+       WHERE rn = 1 AND start_ms < ? AND coalesce(end_ms, start_ms) >= ? AND ${NOT_WITHDRAWN_SQL}
        ORDER BY start_ms ASC, title ASC`,
     )
     .all(...ids, to, from) as EventRow[];

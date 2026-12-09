@@ -23,6 +23,7 @@ jobs:
       id-token: write
     outputs:
       target: ${{ steps.target.outputs.value }}
+      broken: ${{ steps.audit.outputs.broken }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,6 +60,9 @@ jobs:
         run: echo "value=${PAGES_TARGET:-github}" >> "$GITHUB_OUTPUT"
         env:
           PAGES_TARGET: ${{ vars.PAGES_TARGET }}
+      - id: audit
+        name: Record whether a source left a school empty
+        run: node scripts/check-verification.mjs
       - name: Upload the Pages artifact
         if: steps.target.outputs.value != 'external'
         uses: actions/upload-pages-artifact@v3
@@ -114,3 +118,13 @@ jobs:
           git -C dest add -A
           git -C dest commit -m "Update the static site" || exit 0
           git -C dest push
+
+  alert:
+    needs: [build, deploy, deploy-external]
+    if: always() && needs.build.result == 'success' && needs.build.outputs.broken == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail because a broken source left a school with no events
+        run: |
+          echo "A school has 0 verified events because one of its sources failed. The other schools were still published."
+          exit 1

@@ -11,6 +11,10 @@ export type NormalizedEvent = {
   location: string | null;
   description: string | null;
   url: string;
+  /** Page on the school's own calendar. The public link reads "View on <school> calendar". */
+  sourceUrl?: string | null;
+  /** Feed status such as cancelled or postponed, when the source provides one. */
+  status?: string | null;
   registrationUrl: string | null;
   imageUrl: string | null;
   videoUrl: string | null;

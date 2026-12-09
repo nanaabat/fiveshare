@@ -92,7 +92,7 @@ export function icsToNormalized(
   for (const item of parseIcsEvents(raw)) {
     const status = (item.fields.STATUS || "").toUpperCase();
     const klass = (item.fields.CLASS || "").toUpperCase();
-    if (status === "CANCELLED" || klass === "PRIVATE") {
+    if (klass === "PRIVATE") {
       skipped += 1;
       continue;
     }
@@ -129,6 +129,7 @@ export function icsToNormalized(
       videoUrl: videoFromText(descriptionHtml),
       online: /\bonline\b|\bvirtual\b|\bzoom\b|\bwebinar\b/i.test(`${item.fields.LOCATION || ""} ${descriptionHtml}`),
       category,
+      status: status || null,
     });
   }
   return { events, skipped };

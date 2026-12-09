@@ -1,4 +1,5 @@
 import { withBase } from "@/lib/mode";
+import { readReport } from "@/ingest/verify";
 
 const CALENDARS: { name: string; href: string }[] = [
   { name: "Amherst Hub", href: "https://thehub.amherst.edu/" },
@@ -13,6 +14,7 @@ const CALENDARS: { name: string; href: string }[] = [
 ];
 
 export function SiteFooter() {
+  const updated = readReport()?.updatedAt ?? null;
   return (
     <footer className="orange-footer">
       <div>
@@ -54,6 +56,7 @@ export function SiteFooter() {
           <a href={withBase(process.env.NEXT_PUBLIC_STATIC === "1" ? "/boston" : "/?region=boston")}>Boston</a>
         </p>
         <p className="footer-mark">@fiveshare</p>
+        {updated ? <p>Last updated {updated}</p> : null}
       </div>
     </footer>
   );

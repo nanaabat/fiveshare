@@ -20,9 +20,10 @@ type StaticEvent = {
   location: string | null;
   description: string | null;
   url: string;
+  sourceUrl: string;
   registrationUrl: string | null;
   imageUrl: string | null;
-  school: { id: string; name: string };
+  school: { id: string; name: string; short: string };
   category: string | null;
 };
 
@@ -75,6 +76,13 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             </a>
           </p>
         ) : null}
+        {event.sourceUrl ? (
+          <p style={{ marginTop: "0.6rem" }}>
+            <a href={event.sourceUrl} target="_blank" rel="noreferrer">
+              View on {event.school.short || event.school.name} calendar
+            </a>
+          </p>
+        ) : null}
       </article>
     );
   }
@@ -121,6 +129,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               </a>
             </p>
           ) : null}
+          <p style={{ marginTop: "0.6rem" }}>
+            <a href={event.source_url || event.url} target="_blank" rel="noreferrer">
+              View on {school?.short ?? "school"} calendar
+            </a>
+          </p>
         </div>
         <aside className="panel">
           <h2>On Fiveshare</h2>

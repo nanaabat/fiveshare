@@ -60,7 +60,7 @@ export async function fetchLocalist(
     const batch = payload.events ?? [];
     for (const wrapper of batch) {
       const event = wrapper.event;
-      if (!event?.title || event.private || event.status === "canceled") {
+      if (!event?.title || event.private) {
         skipped += 1;
         continue;
       }
@@ -111,6 +111,7 @@ export async function fetchLocalist(
           videoUrl: videoFromText(`${event.description || ""} ${event.description_text || ""}`),
           online: /\bonline\b|\bvirtual\b|\bzoom\b/i.test(`${event.title} ${place}`),
           category,
+          status: event.status ?? null,
         });
       }
       if (!keptOne && !(event.event_instances || []).some((item) => item.event_instance?.start)) {

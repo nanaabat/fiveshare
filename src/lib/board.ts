@@ -1,4 +1,4 @@
-import { heroCrop, isPlainHeadshot, landscapeCrop, mosaicCrop, portraitCrop, sceneCrop, type Crop, type MeasuredImage } from "./crop";
+import { colorfulness, heroCrop, isPlainHeadshot, landscapeCrop, mosaicCrop, portraitCrop, sceneCrop, type Crop, type MeasuredImage } from "./crop";
 import { MOSAIC_SLOTS, placeMosaic, type PlacedSlot } from "./mosaic-layout";
 import { reorderByCap } from "./order";
 import type { Poster } from "./poster";
@@ -95,7 +95,7 @@ function isAthletics(image: MeasuredImage): boolean {
   const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`.toLowerCase();
   return (
     image.category === "sports" ||
-    /soccer|basket|hockey|lacrosse|volleyball|baseball|softball|tennis|swim|track|xc_|athlet|field%20hockey|wbb|mbb|wsoc|msoc|lax|intramural/.test(hay)
+    /soccer|basket|hockey|lacrosse|volleyball|baseball|softball|tennis|swim|track|xc_|athlet|field%20hockey|wbb|mbb|tbb|wsoc|msoc|lax|intramural|bb_|gameaction|mediaday|nakamura_action|ami_running|gosmithbears|smithpioneers|amherstathletics|athletics\.amherst|athletics\.mtholyoke|hampshireathletics|umassathletics/.test(hay)
   );
 }
 
@@ -170,56 +170,6 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
       ? { image: huddle, crop: huddleCrop }
       : (best(pool, blocked, hashes, strictHero) ?? best(pool, blocked, hashes, relaxedHero));
   if (heroHit) claim(heroHit.image, blocked, hashes);
-  const reserved = new Set<string>();
-  for (const schoolId of schools) {
-    const scenes = pool.filter((image) => image.schoolId === schoolId && (landscapeCrop(image) || sceneCrop(image)));
-    if (scenes.length < 6) {
-      for (const image of scenes) reserved.add(keyOf(image.imageUrl));
-    }
-  }
-  const portraitOnly = (image: MeasuredImage) => (reserved.has(keyOf(image.imageUrl)) ? null : portraitCrop(image));
-  const forYou = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 0);
-  const trending = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 3);
-  const schoolRows = schools.map((schoolId) => {
-    const seen = new Set(blocked);
-    const seenHashes = new Set(hashes);
-    const fits = pool
-      .filter((image) => image.schoolId === schoolId)
-      .map((image) => ({ image, crop: landscapeCrop(image) }))
-      .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
-      .sort((a, b) => b.crop.score - a.crop.score)
-      .filter((item) => {
-        const key = keyOf(item.image.imageUrl);
-        if (seen.has(key) || hashesClose(item.image.hash, seenHashes)) return false;
-        seen.add(key);
-        if (item.image.hash) seenHashes.add(item.image.hash);
-        return true;
-      });
-    const ordered = reorderByCap(fits, (item) => item.image.category || "other", 2);
-    if (ordered.length < 10) {
-      const extra = pool
-        .filter((image) => image.schoolId === schoolId)
-        .map((image) => ({ image, crop: sceneCrop(image) }))
-        .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
-        .sort((a, b) => b.crop.score - a.crop.score);
-      for (const item of extra) {
-        if (ordered.length >= 12) break;
-        const key = keyOf(item.image.imageUrl);
-        if (seen.has(key) || hashesClose(item.image.hash, seenHashes)) continue;
-        seen.add(key);
-        if (item.image.hash) seenHashes.add(item.image.hash);
-        ordered.push(item);
-      }
-    }
-    const events = ordered.map((item, index) => {
-      claim(item.image, blocked, hashes);
-      return poster(item.image, item.crop, 800 + index);
-    });
-    return { id: schoolId, events };
-  });
-  const featureHit = best(pool, blocked, hashes, strictHero) ?? best(pool, blocked, hashes, relaxedHero);
-  if (featureHit) claim(featureHit.image, blocked, hashes);
-
   const mosaic: Poster[] = [];
   let mosaicSlots = placeMosaic(MOSAIC_SLOTS.length);
   for (let pass = 0; pass < 2; pass += 1) {
@@ -228,7 +178,8 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
     const localHashes = new Set(hashes);
     for (let index = 0; index < mosaicSlots.length; index += 1) {
       const slot = mosaicSlots[index];
-      const hit = best(pool, local, localHashes, (image) => mosaicCrop(image, slot.width, slot.height));
+      const fit = (image: MeasuredImage) => mosaicCrop(image, slot.width, slot.height);
+      const hit = best(pool, local, localHashes, (image) => (isAthletics(image) ? null : fit(image)));
       if (!hit) continue;
       claim(hit.image, local, localHashes);
       mosaic.push(poster(hit.image, hit.crop, 500 + mosaic.length));
@@ -246,11 +197,84 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
     if (source?.hash) hashes.add(source.hash);
   }
   const fittedSlots = mosaicSlots;
+  const reserved = new Set<string>();
+  for (const schoolId of schools) {
+    const scenes = pool.filter((image) => image.schoolId === schoolId && (landscapeCrop(image) || sceneCrop(image)));
+    if (scenes.length < 6) {
+      for (const image of scenes) reserved.add(keyOf(image.imageUrl));
+    }
+  }
+  const portraitOnly = (image: MeasuredImage) => (reserved.has(keyOf(image.imageUrl)) ? null : portraitCrop(image));
+  const loosePortrait = (image: MeasuredImage) => {
+    if (isAthletics(image) || reserved.has(keyOf(image.imageUrl))) return null;
+    if (isPlainHeadshot(image) && colorfulness(image) < 42) return null;
+    if (/sepia|vintage|archiv|histor|fitch|18\d\d|housing|campus-beauty|aerial|drone/i.test(image.imageUrl)) return null;
+    return portraitCrop(image, undefined, true);
+  };
+  const strictTrending = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 3, 1, 1);
+  const trending =
+    strictTrending.length >= 14
+      ? strictTrending
+      : [...strictTrending, ...takeMany(pool, blocked, hashes, 14 - strictTrending.length, schools, loosePortrait, 1, 99, 0)];
+  const forYou = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 0, 1, 2);
+  const forYouFilled =
+    forYou.length >= 14 ? forYou : [...forYou, ...takeMany(pool, blocked, hashes, 14 - forYou.length, schools, loosePortrait, 2, 99, 0)];
+  const preferScene = (a: { image: MeasuredImage; crop: Crop }, b: { image: MeasuredImage; crop: Crop }) => {
+    const ap = portraitCrop(a.image) ? 1 : 0;
+    const bp = portraitCrop(b.image) ? 1 : 0;
+    if (ap !== bp) return ap - bp;
+    return b.crop.score - a.crop.score;
+  };
+  const schoolRows = schools.map((schoolId) => {
+    const seen = new Set(blocked);
+    const seenHashes = new Set(hashes);
+    const fits = pool
+      .filter((image) => image.schoolId === schoolId)
+      .map((image) => ({ image, crop: landscapeCrop(image) }))
+      .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
+      .sort(preferScene)
+      .filter((item) => {
+        const key = keyOf(item.image.imageUrl);
+        if (seen.has(key) || hashesClose(item.image.hash, seenHashes)) return false;
+        seen.add(key);
+        if (item.image.hash) seenHashes.add(item.image.hash);
+        return true;
+      });
+    const ranked = reorderByCap(fits, (item) => item.image.category || "other", 2);
+    const scenes = ranked.filter((item) => !isAthletics(item.image));
+    const sports = ranked.filter((item) => isAthletics(item.image)).slice(0, 2);
+    const ordered = [...scenes, ...sports];
+    if (ordered.length < 10) {
+      const extra = pool
+        .filter((image) => image.schoolId === schoolId)
+        .map((image) => ({ image, crop: sceneCrop(image) }))
+        .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
+        .sort(preferScene);
+      for (const item of extra) {
+        if (ordered.length >= 12) break;
+        const athletic = isAthletics(item.image);
+        const athleticCount = ordered.filter((picked) => isAthletics(picked.image)).length;
+        if (athletic && athleticCount >= 2) continue;
+        const key = keyOf(item.image.imageUrl);
+        if (seen.has(key) || hashesClose(item.image.hash, seenHashes)) continue;
+        seen.add(key);
+        if (item.image.hash) seenHashes.add(item.image.hash);
+        ordered.push(item);
+      }
+    }
+    const events = ordered.map((item, index) => {
+      claim(item.image, blocked, hashes);
+      return poster(item.image, item.crop, 800 + index);
+    });
+    return { id: schoolId, events };
+  });
+  const featureHit = best(pool, blocked, hashes, strictHero) ?? best(pool, blocked, hashes, relaxedHero);
+  if (featureHit) claim(featureHit.image, blocked, hashes);
 
   return {
     hero: heroHit ? poster(heroHit.image, heroHit.crop, 1) : null,
     feature: featureHit ? poster(featureHit.image, featureHit.crop, 2) : null,
-    forYou,
+    forYou: forYouFilled,
     trending,
     mosaic,
     mosaicSlots: fittedSlots,

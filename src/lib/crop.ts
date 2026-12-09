@@ -24,12 +24,38 @@ export type Crop = Box & { score: number };
 export const LAPLACIAN_MIN = 70;
 export const BLOCKINESS_MAX = 1.55;
 
+/**
+ * Colorfulness from the measured saturation and how close the frame sits to a mid, warm luma.
+ * Grey, dim, and blown-out frames score low. This is the Hasler shape (chroma, pulled down off mid-grey)
+ * using the two values the fit file stores.
+ */
+export function colorfulness(image: { saturation: number; luma: number }): number {
+  const sat = Math.max(0, image.saturation);
+  const mid = 1 - Math.min(1, Math.abs(image.luma - 118) / 118);
+  return sat * (0.4 + 0.6 * mid);
+}
+
 /** One face on a dull backdrop: a staff portrait, not a student mid-moment. */
 export function isPlainHeadshot(image: MeasuredImage): boolean {
   if (image.faces.length !== 1 || image.people.length > 1) return false;
   if (image.saturation >= 88) return false;
   const face = image.faces[0];
   return face.h >= 0.055 && face.w >= 0.045;
+}
+
+/** A face big enough to be a person, or a group the people detector agreed on. Drops poster false-faces. */
+function hasPerson(image: MeasuredImage): boolean {
+  const face = [...image.faces].sort((a, b) => b.w * b.h - a.w * a.h)[0];
+  if (face && face.w * face.h >= 0.008) return true;
+  if (image.people.length >= 2) return true;
+  if (
+    image.people.length >= 1 &&
+    image.saturation >= 80 &&
+    !/drone|aerial|housing|campus-beauty|guide|callout|founders|mindfulness/i.test(image.imageUrl)
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export function passesQuality(image: Pick<MeasuredImage, "width" | "height" | "laplacian" | "blockiness" | "reject">): boolean {
@@ -137,9 +163,10 @@ function finish(crop: Box | null, score: number): Crop | null {
  * Tight vertical crop of one or two people, waist-up, face in the upper third.
  * Returns null when the crop would cut a head, leave the person tiny, or be too soft to print.
  */
-export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portrait): Crop | null {
+export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portrait, loose = false): Crop | null {
   if (!passesQuality(image) || image.faces.length === 0) return null;
   const faces = [...image.faces].sort((a, b) => area(b) - area(a));
+  if (area(faces[0]) < 0.015) return null;
   const primary = [faces[0]];
   if (faces[1]) {
     const gap = Math.hypot(center(faces[0]).x - center(faces[1]).x, center(faces[0]).y - center(faces[1]).y);
@@ -153,20 +180,22 @@ export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portra
   const facePxW = group.w * image.width;
   const wantH = facePxH / 0.18;
   const wantW = Math.max(wantH * tile.aspect, facePxW * 1.15);
-  const candidate = windowFor(image, tile, focus.x, focus.y, 0.3, wantW, wantH);
+  const candidate = windowFor(image, tile, focus.x, focus.y, 0.3, wantW, wantH, !loose);
   if (!candidate || !contains(candidate, group)) return null;
-  if (group.y - candidate.y < 0.03 * candidate.h) return null;
+  if (!loose && group.y - candidate.y < 0.03 * candidate.h) return null;
   const cut = faces.filter((face) => !primary.includes(face) && intersects(candidate, face) && !contains(candidate, face));
   if (cut.length > 0) return null;
   const shown = (group.h * image.height) / (candidate.h * image.height);
-  if (shown < 0.08 || shown > 0.38) return null;
+  if (shown < (loose ? 0.04 : 0.08) || shown > 0.42) return null;
   const balance = 1 - Math.abs(shown - 0.18) / 0.18;
-  const color = Math.min(image.saturation, 130) / 36;
+  const color = colorfulness(image) / 18;
+  const grey = image.saturation < 42 ? -4 : 0;
   const plain = isPlainHeadshot(image) ? -5 : 0;
   const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
-  const sports = /soccer|basket|hockey|lacrosse|track|athlet|xc_|wbb|mbb|swim|tennis/i.test(hay) ? -3 : 0;
-  const arts = /dance|music|concert|theat|perform|festival|party|fashion|art|choir|recital|gallery/i.test(hay) ? 2.4 : 0;
-  const score = balance * 3 + color + plain + sports + arts + (image.luma > 95 ? 0.8 : 0) + (primary.length === 2 ? 0.6 : 0);
+  const sports = /soccer|basket|hockey|lacrosse|track|athlet|xc_|wbb|mbb|swim|tennis/i.test(hay) ? -3.2 : 0;
+  const arts = /dance|music|concert|theat|perform|festival|party|fashion|choir|recital|gallery|student/i.test(hay) ? 2.6 : 0;
+  const warm = image.saturation > 55 && image.luma > 70 && image.luma < 170 ? 1.4 : 0;
+  const score = balance * 3 + color + grey + plain + sports + arts + warm + (primary.length === 2 ? 0.7 : 0);
   return finish(candidate, score);
 }
 
@@ -176,6 +205,7 @@ export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portra
  */
 export function landscapeCrop(image: MeasuredImage, tile: TileSpec = TILES.landscape): Crop | null {
   if (!passesQuality(image)) return null;
+  if (!hasPerson(image)) return null;
   const people = subjects(image);
   const faces = image.faces;
   if (people.length === 0 && faces.length === 0) return null;
@@ -196,7 +226,13 @@ export function landscapeCrop(image: MeasuredImage, tile: TileSpec = TILES.lands
   const span = clusterPxW / (candidate.w * image.width);
   const fill = clusterPxH / (candidate.h * image.height);
   if (span < 0.32 || fill < 0.2) return null;
-  const score = Math.min(people.length + faces.length, 8) * 0.7 + span * 2 + fill + image.saturation / 180 + (image.luma > 70 ? 0.4 : 0);
+  const score =
+    Math.min(people.length + faces.length, 8) * 0.55 +
+    span * 2 +
+    fill +
+    colorfulness(image) / 22 +
+    (image.saturation < 40 ? -3 : 0) +
+    (image.luma > 75 && image.luma < 165 ? 0.6 : 0);
   return finish(candidate, score);
 }
 
@@ -205,7 +241,7 @@ export function landscapeCrop(image: MeasuredImage, tile: TileSpec = TILES.lands
  * Skips plain staff headshots. Keeps a person who is part of an event.
  */
 export function sceneCrop(image: MeasuredImage, tile: TileSpec = TILES.landscape): Crop | null {
-  if (!passesQuality(image) || isPlainHeadshot(image)) return null;
+  if (!passesQuality(image) || isPlainHeadshot(image) || !hasPerson(image)) return null;
   if (image.faces.length + image.people.length < 1) return null;
   if (image.faces.length === 1 && image.people.length <= 1 && area(image.faces[0]) > 0.05) return null;
   const cluster = union(subjects(image));
@@ -215,7 +251,7 @@ export function sceneCrop(image: MeasuredImage, tile: TileSpec = TILES.landscape
   if (!candidate) return null;
   const cut = image.faces.filter((face) => intersects(candidate, face) && !contains(candidate, face));
   if (cut.length > 0) return null;
-  return finish(candidate, 0.2 + image.saturation / 200);
+  return finish(candidate, 0.2 + colorfulness(image) / 80);
 }
 
 /** Wide bright crop with people spread across the frame. */
@@ -248,7 +284,8 @@ export function heroCrop(image: MeasuredImage, tile: TileSpec = TILES.hero, enfo
 export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPercent: number): Crop | null {
   const tile = mosaicTile(widthPercent, heightPercent);
   if (!passesQuality(image)) return null;
-  if (image.saturation < 22 && image.luma > 170) return null;
+  if (colorfulness(image) < 36) return null;
+  if (/sepia|vintage|archiv|histor|stained|glass|chapel|aerial|drone|building|housing|facade|skyline|campus-beauty/i.test(`${image.imageUrl} ${image.pageUrl}`)) return null;
   const bodies = subjects(image);
   if (bodies.length === 0 && image.faces.length === 0) return null;
   const ranked = (bodies.length ? bodies : image.faces.map(bodyFromFace)).sort((a, b) => area(b) - area(a));
@@ -256,19 +293,20 @@ export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPer
   const subjectPxH = subject.h * image.height;
   if (subjectPxH < image.height * 0.28 && image.faces.every((face) => area(face) < 0.02)) return null;
   const face = [...image.faces].sort((a, b) => area(b) - area(a))[0];
-  if (face && (face.y < Math.max(0.02, face.h * 0.35) || face.x < 0.012 || face.x + face.w > 0.988)) return null;
   const focus = face ? center(face) : center(subject);
   const wantH = subjectPxH / 0.72;
-  const candidate = windowFor(image, tile, focus.x, focus.y, face ? 0.32 : 0.46, wantH * tile.aspect, wantH, true, 0.55);
+  const candidate = windowFor(image, tile, focus.x, focus.y, face ? 0.32 : 0.46, wantH * tile.aspect, wantH, true, 0.32);
   if (!candidate) return null;
-  if (!face) return null;
+  if (!face || (area(face) < 0.015 && image.people.length === 0)) return null;
+  if (/campus-beauty|stained|facade|aerial|drone|doorway|housing/i.test(`${image.imageUrl} ${image.pageUrl}`)) return null;
   if (!contains(candidate, paddedFace(face))) return null;
   const headroom = (face.y - candidate.y) / candidate.h;
-  if (headroom < 0.1) return null;
+  if (headroom < 0.04) return null;
   const fill = subjectPxH / (candidate.h * image.height);
   if (fill < 0.5 && (!face || (face.h * image.height) / (candidate.h * image.height) < 0.08)) return null;
   const others = image.faces.filter((box) => box !== face && intersects(candidate, box) && !contains(candidate, box));
   if (others.length > 0) return null;
-  const score = fill * 3 + (face ? 1.2 : 0.4) + (1 - Math.abs(focus.x - (candidate.x + candidate.w / 2)));
+  const sports = /soccer|basket|hockey|lacrosse|track|athlet|xc_|wbb|mbb|swim|tennis|dugout/i.test(`${image.imageUrl} ${image.pageUrl} ${image.category ?? ""}`) ? -5 : 0;
+  const score = fill * 2 + colorfulness(image) / 16 + sports + (1 - Math.abs(focus.x - (candidate.x + candidate.w / 2)));
   return finish(candidate, score);
 }

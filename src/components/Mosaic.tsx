@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { Armchair, Glasses, GraduationCap, Guitar, Headphones, Lightbulb, Music, Palette, Paperclip, ShoppingCart, Smartphone, Sun } from "lucide-react";
-import { columnLeft, MOSAIC_TILE_WIDTH, type PlacedSlot } from "@/lib/mosaic-layout";
+import { MOSAIC_TILE_WIDTH, type PlacedSlot } from "@/lib/mosaic-layout";
 import type { Poster } from "@/lib/poster";
 import { InstagramFrame } from "./InstagramFrame";
 import { Photo } from "./Photo";
 
 const MARKS = [Headphones, Smartphone, Sun, Guitar, GraduationCap, ShoppingCart, Paperclip, Lightbulb, Glasses, Music, Palette, Armchair];
 
-/** Icon box as a percentage of the mosaic panel. 3.7vw wide, and the panel is 62vw tall. */
-const ICON_W = 3.7;
-const ICON_H = (3.7 / 62) * 100;
+/** Icon box as a percentage of the mosaic panel. 4.6vw wide, and the panel is 81.2vw tall. */
+const ICON_W = 4.6;
+const ICON_H = (4.6 / 81.2) * 100;
+/** Black cell must be tall enough for an icon. The title band is smaller than this, so icons stay out of it. */
+const MIN_CELL = 11;
 
 function hitsPhoto(left: number, top: number, slots: PlacedSlot[]): boolean {
   const right = left + ICON_W;
@@ -19,13 +21,6 @@ function hitsPhoto(left: number, top: number, slots: PlacedSlot[]): boolean {
 
 function iconSpots(slots: PlacedSlot[]): { left: number; top: number }[] {
   const spots: { left: number; top: number }[] = [];
-  const gutter = columnLeft(1) - MOSAIC_TILE_WIDTH;
-  for (let column = 0; column < 6; column += 1) {
-    const left = columnLeft(column) + MOSAIC_TILE_WIDTH + (gutter - ICON_W) / 2;
-    for (const top of [1.5, 34, 68]) {
-      if (!hitsPhoto(left, top, slots)) spots.push({ left, top });
-    }
-  }
   const columns = new Map<number, PlacedSlot[]>();
   for (const slot of slots) {
     const list = columns.get(slot.left) ?? [];
@@ -34,16 +29,19 @@ function iconSpots(slots: PlacedSlot[]): { left: number; top: number }[] {
   }
   for (const [left, column] of columns) {
     const ordered = [...column].sort((a, b) => a.top - b.top);
-    const x = left + Math.max(0, (MOSAIC_TILE_WIDTH - ICON_W) / 2);
+    const x = left + Math.max(0, (slotWidth(ordered[0]) - ICON_W) / 2);
     let cursor = 0;
     for (const slot of ordered) {
-      if (slot.top - cursor >= ICON_H + 0.6) spots.push({ left: x, top: cursor + (slot.top - cursor - ICON_H) / 2 });
+      if (slot.top - cursor >= MIN_CELL) spots.push({ left: x, top: cursor + (slot.top - cursor - ICON_H) / 2 });
       cursor = slot.top + slot.height;
     }
-    if (100 - cursor >= ICON_H + 0.6) spots.push({ left: x, top: Math.min(96, cursor + 1) });
+    if (100 - cursor >= MIN_CELL) spots.push({ left: x, top: cursor + (100 - cursor - ICON_H) / 2 });
   }
-  const unique = spots.filter((spot, index) => spots.findIndex((other) => Math.abs(other.left - spot.left) < 1 && Math.abs(other.top - spot.top) < 2) === index);
-  return unique.filter((spot) => spot.left >= 0 && spot.top >= 0 && spot.left < 97 && !hitsPhoto(spot.left, spot.top, slots)).slice(0, MARKS.length);
+  return spots.filter((spot) => spot.left >= 0 && spot.top >= 0 && !hitsPhoto(spot.left, spot.top, slots)).slice(0, MARKS.length);
+}
+
+function slotWidth(slot: PlacedSlot | undefined): number {
+  return slot?.width ?? MOSAIC_TILE_WIDTH;
 }
 
 export function Mosaic({ events, slots }: { events: Poster[]; slots: PlacedSlot[] }) {
@@ -53,8 +51,8 @@ export function Mosaic({ events, slots }: { events: Poster[]; slots: PlacedSlot[
   const icons = iconSpots(placed);
   return (
     <section className="sheet mosaic-sheet">
-      <h2>By Fiveshare</h2>
       <div className="mosaic">
+        <h2>By Fiveshare</h2>
         {photos.map((event, index) => {
           const slot = placed[index];
           return (

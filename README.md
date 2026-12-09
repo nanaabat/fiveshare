@@ -10,27 +10,27 @@ Listings are copied from those calendars. Fiveshare does not invent events. An R
 
 The home page, Pioneer Valley. The hero is a bright group photo, with the wordmark on the black bar above it. For You is a gapless row of waist-up portraits.
 
-![Home](docs/screenshots/v8/hero.png)
+![Home](docs/screenshots/v9/hero.png)
 
 School rows are 3:2 scene photos and run off the right edge.
 
-![School rows](docs/screenshots/v8/schools.png)
+![School rows](docs/screenshots/v9/schools.png)
 
 Trending uses the same portrait tiles as For You.
 
-![Trending](docs/screenshots/v8/trending.png)
+![Trending](docs/screenshots/v9/trending.png)
 
 By Fiveshare is a dense set of tall columns. The orange marks sit in the black gaps.
 
-![Mosaic](docs/screenshots/v8/mosaic.png)
+![Mosaic](docs/screenshots/v9/mosaic.png)
 
 Webinars, live streams, and the footer.
 
-![Webinars and footer](docs/screenshots/v8/webinars.png)
+![Webinars and footer](docs/screenshots/v9/webinars.png)
 
 The same page at a phone width.
 
-![Home on a phone](docs/screenshots/v8/hero-mobile.png)
+![Home on a phone](docs/screenshots/v9/hero-mobile.png)
 
 Side-by-side checks against the design boards, including close crops, are generated as `compare-v6-*.png` when the page is reviewed. The copies above are the site itself.
 
@@ -77,7 +77,7 @@ Open http://localhost:3000. `python3 scripts/fit.py` is what refreshes the photo
 
 Pages cannot run Node or SQLite. The static export bakes the calendars and the photos into HTML and JSON.
 
-`.github/workflows/pages.yml` runs on a cron every three hours, on `workflow_dispatch`, and on a push to `master`. It ingests, scores photos, bakes images, builds with `output: 'export'`, and publishes.
+`.github/workflows/pages.yml` runs on a cron every three hours, on `workflow_dispatch`, and on a push to `master`. It ingests, checks that each listing is still a real upcoming event on that school's own calendar, scores photos, bakes images, builds with `output: 'export'`, and publishes. The bake writes `data/verification-report.json` with per-school fetched, verified, and dropped counts. If a source fails and that school is left with no verified events, the site for the other schools is still published and the workflow then fails so the break is visible.
 
 This repository is private. Free GitHub Pages needs a public repository, or a paid plan that allows Pages on a private one. The workflow does not change visibility and does not create a repository. Pick one of the two targets with the `PAGES_TARGET` Actions variable.
 
@@ -112,8 +112,8 @@ You can also build the export locally:
 ```bash
 npm run ingest
 python3 scripts/fit.py
-STATIC_EXPORT=1 NEXT_PUBLIC_STATIC=1 NEXT_PUBLIC_BASE_PATH=/fiveshare npx tsx scripts/bake-static.ts
-STATIC_EXPORT=1 NEXT_PUBLIC_STATIC=1 NEXT_PUBLIC_BASE_PATH=/fiveshare node scripts/export-static.mjs
+STATIC_EXPORT=1 NEXT_PUBLIC_STATIC=1 NEXT_PUBLIC_BASE_PATH=/fiveshare-site npx tsx scripts/bake-static.ts
+STATIC_EXPORT=1 NEXT_PUBLIC_STATIC=1 NEXT_PUBLIC_BASE_PATH=/fiveshare-site node scripts/export-static.mjs
 ```
 
 The site is in `out/`. `scripts/export-static.mjs` moves `src/app/api` and `src/middleware.ts` aside for the duration of the build, because Pages cannot host route handlers, and puts them back when the build finishes.

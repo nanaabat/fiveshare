@@ -11,6 +11,7 @@ import { rssToNormalized } from "./rss";
 import { fetchLiveWhale } from "./livewhale";
 import { fetchSmith } from "./smith";
 import type { NormalizedEvent, SourceFetchResult } from "./types";
+import { keepIncoming, writeSourceTallies, writeVerificationReport, type SourceTally } from "./verify";
 
 let running = false;
 
@@ -18,18 +19,16 @@ export function ingestInProgress(): boolean {
   return running;
 }
 
-function storeSource(events: NormalizedEvent[]): number {
-  if (events.length === 0) return 0;
+function storeSource(sourceId: string, events: NormalizedEvent[]): number {
   const db = getDb();
-  const sourceId = events[0].sourceId;
   const del = db.prepare("DELETE FROM events WHERE source_id = ?");
   const insert = db.prepare(
     `INSERT INTO events (
       school_id, source_id, source_priority, external_id, dedupe_key, title,
-      start_ms, end_ms, all_day, time_zone, location, description, url, registration_url, image_url, video_url, is_online, category, updated_at
+      start_ms, end_ms, all_day, time_zone, location, description, url,       registration_url, image_url, video_url, is_online, category, source_url, updated_at
     ) VALUES (
       @schoolId, @sourceId, @sourcePriority, @externalId, @dedupeKey, @title,
-      @startMs, @endMs, @allDay, @timeZone, @location, @description, @url, @registrationUrl, @imageUrl, @videoUrl, @online, @category, @updatedAt
+      @startMs, @endMs, @allDay, @timeZone, @location, @description, @url, @registrationUrl, @imageUrl, @videoUrl, @online, @category, @sourceUrl, @updatedAt
     )`,
   );
   const now = Date.now();
@@ -59,6 +58,7 @@ function storeSource(events: NormalizedEvent[]): number {
         videoUrl: row.videoUrl,
         online: row.online ? 1 : 0,
         category: row.category,
+        sourceUrl: row.sourceUrl ?? row.url,
         updatedAt: now,
       });
     }
@@ -119,6 +119,7 @@ export async function runIngest(): Promise<IngestSummary> {
   const days = windowDays();
   const windowEnd = startOfNyDay(days);
   const sources: SourceFetchResult[] = [];
+  const tallies: SourceTally[] = [];
 
   try {
     for (const source of enabledSources()) {
@@ -133,12 +134,25 @@ export async function runIngest(): Promise<IngestSummary> {
       };
       try {
         const parsed = await readSource(source, windowStart, windowEnd);
-        result.fetched = parsed.events.length;
-        result.skipped = parsed.skipped;
-        result.stored = storeSource(dropSharedPlaceholders(parsed.events));
+        const dropped = { past: 0, canceled: 0, unofficial: 0, duplicate: 0, unconfirmed: 0, out_of_window: parsed.skipped };
+        const filtered = keepIncoming(parsed.events, source);
+        for (const reason of Object.keys(filtered.dropped) as (keyof typeof filtered.dropped)[]) {
+          dropped[reason] += filtered.dropped[reason];
+        }
+        result.fetched = parsed.events.length + parsed.skipped;
+        result.skipped = parsed.skipped + parsed.events.length - filtered.kept.length;
+        result.stored = storeSource(source.id, dropSharedPlaceholders(filtered.kept));
         result.ok = true;
+        tallies.push({ sourceId: source.id, schoolId: source.schoolId, ok: true, fetched: result.fetched, dropped });
       } catch (error) {
         result.error = error instanceof Error ? error.message : String(error);
+        tallies.push({
+          sourceId: source.id,
+          schoolId: source.schoolId,
+          ok: false,
+          fetched: 0,
+          dropped: { past: 0, canceled: 0, unofficial: 0, duplicate: 0, unconfirmed: 0, out_of_window: 0 },
+        });
       }
       sources.push(result);
       record.run(runId, result.sourceId, result.schoolId, result.url, result.ok ? 1 : 0, result.fetched, result.stored, result.skipped, result.error ?? null);
@@ -152,6 +166,12 @@ export async function runIngest(): Promise<IngestSummary> {
       console.error("Image enrichment failed:", error instanceof Error ? error.message : error);
     }
     const visibleBySchool = schoolsVisible(windowStart, windowEnd);
+    writeSourceTallies(tallies);
+    const verification = writeVerificationReport(tallies);
+    console.log(
+      "verified",
+      verification.schools.map((school) => `${school.schoolId}:${school.verified}${school.sourceBroken ? " BROKEN" : ""}`).join(" "),
+    );
     const summary: IngestSummary = {
       startedAt,
       finishedAt: Date.now(),

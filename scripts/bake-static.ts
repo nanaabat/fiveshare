@@ -12,6 +12,7 @@ import { loadMeasured } from "../src/lib/photos";
 import type { Poster } from "../src/lib/poster";
 import { present } from "../src/lib/present";
 import { toApiEvent } from "../src/lib/serialize";
+import { confirmScrapedEvents, readSourceTallies, writeVerificationReport } from "../src/ingest/verify";
 
 const root = process.cwd();
 const mediaDir = path.join(root, "public/media");
@@ -78,6 +79,12 @@ function rewrite(value: unknown, map: Map<string, string>): unknown {
 }
 
 async function main(): Promise<void> {
+  const unconfirmed = await confirmScrapedEvents();
+  const report = writeVerificationReport(readSourceTallies(), unconfirmed);
+  console.log(
+    "verification",
+    report.schools.map((school) => `${school.schoolId} ${school.verified}/${school.fetched}${school.sourceBroken ? " BROKEN" : ""}`).join(" | "),
+  );
   const embeds = await refreshInstagramEmbeds();
   console.log("instagram", embeds);
   const measured = loadMeasured();

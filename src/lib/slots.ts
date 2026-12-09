@@ -35,8 +35,11 @@ export const TILES: Record<"portrait" | "landscape" | "hero", TileSpec> = {
   },
 };
 
-/** Mosaic panel height, in vw. Column slots are percentages of this panel. */
-export const MOSAIC_PANEL = { desktop: 62, mobile: 130 };
+/**
+ * Mosaic panel height, in vw. The ideas-page card is 593/730 of its width,
+ * and the panel is full bleed, so the height is 81.2vw on both viewports.
+ */
+export const MOSAIC_PANEL = { desktop: 81.2, mobile: 81.2 };
 
 export function mosaicTile(widthPercent: number, heightPercent: number): TileSpec {
   const desktop = { w: widthPercent, h: (heightPercent / 100) * MOSAIC_PANEL.desktop };

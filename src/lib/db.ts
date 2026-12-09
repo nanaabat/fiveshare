@@ -96,6 +96,7 @@ export function getDb(): Database.Database {
   if (!names.has("image_url")) db.exec("ALTER TABLE events ADD COLUMN image_url TEXT");
   if (!names.has("video_url")) db.exec("ALTER TABLE events ADD COLUMN video_url TEXT");
   if (!names.has("is_online")) db.exec("ALTER TABLE events ADD COLUMN is_online INTEGER NOT NULL DEFAULT 0");
+  if (!names.has("source_url")) db.exec("ALTER TABLE events ADD COLUMN source_url TEXT");
   db.exec(`
     CREATE TABLE IF NOT EXISTS image_lookups (
       page_url TEXT PRIMARY KEY,
@@ -209,5 +210,6 @@ export type EventRow = {
   video_url: string | null;
   is_online: number;
   category: string | null;
+  source_url: string | null;
   updated_at: number;
 };

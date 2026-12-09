@@ -81,10 +81,6 @@ export async function fetchLiveWhale(
   while (page <= 20) {
     const payload = JSON.parse(await fetchText(url)) as LiveWhalePage;
     for (const item of payload.data ?? []) {
-      if (item.is_canceled) {
-        skipped += 1;
-        continue;
-      }
       const title = clip(item.title, 300);
       const startMs = item.date_iso ? Date.parse(item.date_iso) : NaN;
       if (!title || !Number.isFinite(startMs)) {
@@ -116,6 +112,7 @@ export async function fetchLiveWhale(
         videoUrl: videoFromText(item.online_url) || videoFromText(`${item.summary || ""} ${item.description || ""}`),
         online: Boolean(item.is_online) || Boolean(item.online_url),
         category: firstCategory(item.event_types),
+        status: item.is_canceled ? "canceled" : null,
       });
     }
     const next = payload.links?.next;

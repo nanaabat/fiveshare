@@ -238,13 +238,23 @@ h1, h2, .wordmark, .band h2, .expand h3, .hero-copy h2, .row-block h2, .sheet h2
 .feature-photo img, .feature-photo .type-card { width: 100%; height: 42vw; object-fit: cover; }
 .video-row img { filter: none; }
 
-.mosaic-sheet { padding-bottom: 0; }
+.mosaic-sheet { padding: 0; }
 .mosaic {
   position: relative;
-  height: 62vw;
+  height: 81.2vw;
   margin: 0;
   overflow: hidden;
   background: #000;
+}
+.mosaic > h2 {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: 1.4vw 4.2vw 0;
+  color: #fff;
+  pointer-events: none;
 }
 .mosaic-card {
   position: absolute;
@@ -257,7 +267,7 @@ h1, h2, .wordmark, .band h2, .expand h3, .hero-copy h2, .row-block h2, .sheet h2
   inset: 0;
   color: var(--orange);
 }
-.mosaic-icons svg { position: absolute; width: 3.7vw; height: 3.7vw; stroke-width: 3.2; }
+.mosaic-icons svg { position: absolute; width: 4.6vw; height: 4.6vw; stroke-width: 3.2; }
 .ig-credit {
   position: absolute;
   z-index: 3;
@@ -390,8 +400,9 @@ input, select {
   .type-tile { flex-basis: 32vw; }
   .hero-sheet { padding-top: 0; }
   .feature-split, .feature-photo, .feature-photo img { width: 100%; height: 72vw; }
-  .mosaic-icons svg { width: 8vw; height: 8vw; }
-  .mosaic { height: 130vw; }
+  .mosaic-icons svg { width: 9vw; height: 9vw; }
+  .mosaic { height: 81.2vw; }
+  .mosaic > h2 { font-size: 1.15rem; padding: 0.7rem 1rem 0; }
   .expand, .detail-grid, .orange-footer { grid-template-columns: 1fr; }
   .expand-copy { padding: 0 1rem 1rem; }
   .page { padding-top: 7.2rem; }
