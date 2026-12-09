@@ -91,6 +91,14 @@ function claim(image: MeasuredImage, blocked: Set<string>, hashes: Set<string>) 
   if (image.hash) hashes.add(image.hash);
 }
 
+function isAthletics(image: MeasuredImage): boolean {
+  const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`.toLowerCase();
+  return (
+    image.category === "sports" ||
+    /soccer|basket|hockey|lacrosse|volleyball|baseball|softball|tennis|swim|track|xc_|athlet|field%20hockey|wbb|mbb|wsoc|msoc|lax|intramural/.test(hay)
+  );
+}
+
 function takeMany(
   images: MeasuredImage[],
   blocked: Set<string>,
@@ -100,11 +108,13 @@ function takeMany(
   score: (image: MeasuredImage) => Crop | null,
   offset = 0,
   plainCap = 1,
+  athleticCap = 3,
 ): Poster[] {
   const chosen: Poster[] = [];
   let plain = 0;
+  let athletic = 0;
   let guard = 0;
-  while (chosen.length < count && guard < count * 4) {
+  while (chosen.length < count && guard < count * 6) {
     guard += 1;
     let added = false;
     for (let index = 0; index < schools.length && chosen.length < count; index += 1) {
@@ -112,11 +122,13 @@ function takeMany(
       const pool = images.filter((image) => image.schoolId === schoolId);
       const hit = best(pool, blocked, hashes, (image) => {
         if (plain >= plainCap && isPlainHeadshot(image)) return null;
+        if (athletic >= athleticCap && isAthletics(image)) return null;
         return score(image);
       });
       if (!hit) continue;
       claim(hit.image, blocked, hashes);
       if (isPlainHeadshot(hit.image)) plain += 1;
+      if (isAthletics(hit.image)) athletic += 1;
       chosen.push(poster(hit.image, hit.crop, chosen.length + offset * 100));
       added = true;
     }
@@ -161,7 +173,7 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
   const reserved = new Set<string>();
   for (const schoolId of schools) {
     const scenes = pool.filter((image) => image.schoolId === schoolId && (landscapeCrop(image) || sceneCrop(image)));
-    if (scenes.length < 12) {
+    if (scenes.length < 6) {
       for (const image of scenes) reserved.add(keyOf(image.imageUrl));
     }
   }

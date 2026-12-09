@@ -94,10 +94,24 @@ def graphic_reason(image: np.ndarray) -> str | None:
         run = run + 1 if hot else 0
         best = max(best, run)
     band = best / rows
-    if 0.035 < band < 0.16:
-        hot_rows = canny[row_density > median * 3.2]
-        if hot_rows.size and float((hot_rows > 0).mean()) > 0.12 and flat_frac > 0.18:
+    if 0.035 < band < 0.22:
+        hot_rows = canny[row_density > median * 2.4]
+        if hot_rows.size and float((hot_rows > 0).mean()) > 0.1 and flat_frac > 0.12:
             return "graphic"
+    # A poster often puts a flat color field over one end and a block of type over the other.
+    top_n = max(1, int(rows * 0.36))
+    bot_n = int(rows * 0.6)
+    top = gray[:top_n]
+    bottom = gray[bot_n:]
+    top_edge = float(canny[:top_n].mean())
+    bottom_edge = float(canny[bot_n:].mean()) if bottom.size else 0.0
+    top_sat = float(hsv[:top_n, :, 1].mean())
+    bot_sat = float(hsv[bot_n:, :, 1].mean()) if bottom.size else 0.0
+    # A muted flat field plus a type-heavy opposite edge. A saturated stage photo is not this.
+    if float(top.std()) < 26 and top_sat < 80 and bottom_edge > max(30.0, top_edge * 2.2):
+        return "graphic"
+    if float(bottom.std()) < 26 and bot_sat < 80 and top_edge > max(30.0, bottom_edge * 2.2):
+        return "graphic"
     return None
 
 

@@ -10,27 +10,27 @@ Listings are copied from those calendars. Fiveshare does not invent events. An R
 
 The home page, Pioneer Valley. The hero is a bright group photo, with the wordmark on the black bar above it. For You is a gapless row of waist-up portraits.
 
-![Home](docs/screenshots/v7/hero.png)
+![Home](docs/screenshots/v8/hero.png)
 
 School rows are 3:2 scene photos and run off the right edge.
 
-![School rows](docs/screenshots/v7/schools.png)
+![School rows](docs/screenshots/v8/schools.png)
 
 Trending uses the same portrait tiles as For You.
 
-![Trending](docs/screenshots/v7/trending.png)
+![Trending](docs/screenshots/v8/trending.png)
 
 By Fiveshare is a dense set of tall columns. The orange marks sit in the black gaps.
 
-![Mosaic](docs/screenshots/v7/mosaic.png)
+![Mosaic](docs/screenshots/v8/mosaic.png)
 
 Webinars, live streams, and the footer.
 
-![Webinars and footer](docs/screenshots/v7/webinars.png)
+![Webinars and footer](docs/screenshots/v8/webinars.png)
 
 The same page at a phone width.
 
-![Home on a phone](docs/screenshots/v7/hero-mobile.png)
+![Home on a phone](docs/screenshots/v8/hero-mobile.png)
 
 Side-by-side checks against the design boards, including close crops, are generated as `compare-v6-*.png` when the page is reviewed. The copies above are the site itself.
 

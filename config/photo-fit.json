@@ -24914,7 +24914,7 @@
           "h": 0.4914
         }
       ],
-      "reject": null,
+      "reject": "graphic",
       "hash": "3d8aad2535250513"
     },
     {
@@ -24938,7 +24938,7 @@
           "h": 0.4914
         }
       ],
-      "reject": null,
+      "reject": "graphic",
       "hash": "3d8aad2535250513"
     },
     {
@@ -25209,7 +25209,7 @@
           "h": 0.4914
         }
       ],
-      "reject": null,
+      "reject": "graphic",
       "hash": "3d8aad2535250513"
     },
     {

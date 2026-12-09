@@ -1,36 +1,41 @@
-/** Nine staggered columns. Some columns hold two photos. Icons sit in the black that is left. */
+/**
+ * Seven narrow columns measured off the board mosaic.
+ * Each tile is 1/14 of the panel width. The rest is black, and that is where the icons sit.
+ * Five columns are split so the panel holds 12 photos, staggered rather than aligned.
+ */
 export type MosaicSlot = { column: number; top: number; height: number };
 
+export const MOSAIC_COLUMNS = 7;
+export const MOSAIC_TILE_WIDTH = 100 / 14;
+const GAP = (100 - MOSAIC_COLUMNS * MOSAIC_TILE_WIDTH) / (MOSAIC_COLUMNS - 1);
+
+export function columnLeft(column: number): number {
+  return column * (MOSAIC_TILE_WIDTH + GAP);
+}
+
 export const MOSAIC_SLOTS: MosaicSlot[] = [
-  { column: 0, top: 8, height: 92 },
-  { column: 1, top: 0, height: 44 },
-  { column: 1, top: 50, height: 50 },
-  { column: 2, top: 14, height: 86 },
-  { column: 3, top: 0, height: 100 },
-  { column: 4, top: 18, height: 70 },
-  { column: 5, top: 0, height: 46 },
-  { column: 5, top: 52, height: 48 },
-  { column: 6, top: 6, height: 90 },
-  { column: 7, top: 0, height: 54 },
-  { column: 7, top: 60, height: 40 },
-  { column: 8, top: 12, height: 88 },
+  { column: 0, top: 0, height: 44 },
+  { column: 0, top: 52, height: 48 },
+  { column: 1, top: 10, height: 38 },
+  { column: 1, top: 56, height: 44 },
+  { column: 2, top: 14, height: 78 },
+  { column: 3, top: 0, height: 42 },
+  { column: 3, top: 50, height: 50 },
+  { column: 4, top: 8, height: 40 },
+  { column: 4, top: 56, height: 44 },
+  { column: 5, top: 18, height: 74 },
+  { column: 6, top: 0, height: 46 },
+  { column: 6, top: 54, height: 46 },
 ];
 
 export type PlacedSlot = { left: number; top: number; width: number; height: number };
 
-const GAP = 0.65;
-
-/** Spread the filled columns across the panel so the row stays dense. */
+/** Keep the narrow width even when a slot is empty. Do not stretch the remaining photos. */
 export function placeMosaic(count: number): PlacedSlot[] {
-  const used = MOSAIC_SLOTS.slice(0, Math.max(0, Math.min(count, MOSAIC_SLOTS.length)));
-  const columns = [...new Set(used.map((slot) => slot.column))].sort((a, b) => a - b);
-  if (columns.length === 0) return [];
-  const width = (100 - GAP * (columns.length - 1)) / columns.length;
-  const index = new Map(columns.map((column, position) => [column, position]));
-  return used.map((slot) => ({
-    left: (index.get(slot.column) ?? 0) * (width + GAP),
+  return MOSAIC_SLOTS.slice(0, Math.max(0, Math.min(count, MOSAIC_SLOTS.length))).map((slot) => ({
+    left: columnLeft(slot.column),
     top: slot.top,
-    width,
+    width: MOSAIC_TILE_WIDTH,
     height: slot.height,
   }));
 }

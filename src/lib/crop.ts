@@ -97,11 +97,12 @@ function windowFor(
   wantW: number,
   wantH: number,
   enforceMin = true,
+  gate = 1,
 ): Box | null {
   const min = minCropPixels(tile);
-  let pw = Math.max(wantW, enforceMin ? min.w : 1);
+  let pw = Math.max(wantW, enforceMin ? min.w * gate : 1);
   let ph = pw / tile.aspect;
-  const floorH = enforceMin ? Math.max(wantH, min.h) : wantH;
+  const floorH = enforceMin ? Math.max(wantH, min.h * gate) : wantH;
   if (ph < floorH) {
     ph = floorH;
     pw = ph * tile.aspect;
@@ -109,7 +110,7 @@ function windowFor(
   const fit = Math.min(image.width / pw, image.height / ph, 1);
   pw *= fit;
   ph *= fit;
-  if (enforceMin && (pw < min.w - 0.5 || ph < min.h - 0.5)) return null;
+  if (enforceMin && (pw < min.w * gate - 0.5 || ph < min.h * gate - 0.5)) return null;
   if (pw < 32 || ph < 32) return null;
   const fx = clamp(focusX, 0, 1) * image.width;
   const fy = clamp(focusY, 0, 1) * image.height;
@@ -121,7 +122,7 @@ function windowFor(
 /** Extra room around a face so hair and the sides of the head stay inside the tile. */
 function paddedFace(face: Box): Box {
   const x = Math.max(0, face.x - face.w * 0.3);
-  const y = Math.max(0, face.y - face.h * 1.15);
+  const y = Math.max(0, face.y - face.h * 0.55);
   const right = Math.min(1, face.x + face.w * 1.3);
   const bottom = Math.min(1, face.y + face.h * 1.2);
   return { x, y, w: Math.max(0.01, right - x), h: Math.max(0.01, bottom - y) };
@@ -144,8 +145,6 @@ export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portra
     const gap = Math.hypot(center(faces[0]).x - center(faces[1]).x, center(faces[0]).y - center(faces[1]).y);
     if (area(faces[1]) > area(faces[0]) * 0.35 && gap < 0.42) primary.push(faces[1]);
   }
-  const crowd = faces.filter((face) => area(face) > 0.008).length;
-  if (crowd >= 4 && primary.length === 1 && area(faces[0]) < 0.04) return null;
   const group = union(primary);
   if (!group) return null;
 
@@ -160,11 +159,14 @@ export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portra
   const cut = faces.filter((face) => !primary.includes(face) && intersects(candidate, face) && !contains(candidate, face));
   if (cut.length > 0) return null;
   const shown = (group.h * image.height) / (candidate.h * image.height);
-  if (shown < 0.12 || shown > 0.34) return null;
+  if (shown < 0.08 || shown > 0.38) return null;
   const balance = 1 - Math.abs(shown - 0.18) / 0.18;
   const color = Math.min(image.saturation, 130) / 36;
   const plain = isPlainHeadshot(image) ? -5 : 0;
-  const score = balance * 3 + color + plain + (image.luma > 95 ? 0.8 : 0) + (primary.length === 2 ? 0.4 : 0);
+  const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
+  const sports = /soccer|basket|hockey|lacrosse|track|athlet|xc_|wbb|mbb|swim|tennis/i.test(hay) ? -3 : 0;
+  const arts = /dance|music|concert|theat|perform|festival|party|fashion|art|choir|recital|gallery/i.test(hay) ? 2.4 : 0;
+  const score = balance * 3 + color + plain + sports + arts + (image.luma > 95 ? 0.8 : 0) + (primary.length === 2 ? 0.6 : 0);
   return finish(candidate, score);
 }
 
@@ -254,10 +256,10 @@ export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPer
   const subjectPxH = subject.h * image.height;
   if (subjectPxH < image.height * 0.28 && image.faces.every((face) => area(face) < 0.02)) return null;
   const face = [...image.faces].sort((a, b) => area(b) - area(a))[0];
-  if (face && (face.y < Math.max(0.04, face.h * 0.9) || face.x < 0.02 || face.x + face.w > 0.98)) return null;
+  if (face && (face.y < Math.max(0.02, face.h * 0.35) || face.x < 0.012 || face.x + face.w > 0.988)) return null;
   const focus = face ? center(face) : center(subject);
   const wantH = subjectPxH / 0.72;
-  const candidate = windowFor(image, tile, focus.x, focus.y, face ? 0.3 : 0.46, wantH * tile.aspect, wantH);
+  const candidate = windowFor(image, tile, focus.x, focus.y, face ? 0.32 : 0.46, wantH * tile.aspect, wantH, true, 0.55);
   if (!candidate) return null;
   if (!face) return null;
   if (!contains(candidate, paddedFace(face))) return null;

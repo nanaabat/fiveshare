@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Armchair, GraduationCap, Guitar, Headphones, Lightbulb, Music, Palette, Paperclip, ShoppingCart, Smartphone, Sun } from "lucide-react";
-import type { PlacedSlot } from "@/lib/mosaic-layout";
+import { Armchair, Glasses, GraduationCap, Guitar, Headphones, Lightbulb, Music, Palette, Paperclip, ShoppingCart, Smartphone, Sun } from "lucide-react";
+import { columnLeft, MOSAIC_TILE_WIDTH, type PlacedSlot } from "@/lib/mosaic-layout";
 import type { Poster } from "@/lib/poster";
 import { InstagramFrame } from "./InstagramFrame";
 import { Photo } from "./Photo";
 
-const MARKS = [Headphones, Smartphone, Sun, Guitar, GraduationCap, ShoppingCart, Paperclip, Lightbulb, Music, Palette, Armchair];
+const MARKS = [Headphones, Smartphone, Sun, Guitar, GraduationCap, ShoppingCart, Paperclip, Lightbulb, Glasses, Music, Palette, Armchair];
 
 /** Icon box as a percentage of the mosaic panel. 3.7vw wide, and the panel is 62vw tall. */
 const ICON_W = 3.7;
@@ -19,6 +19,13 @@ function hitsPhoto(left: number, top: number, slots: PlacedSlot[]): boolean {
 
 function iconSpots(slots: PlacedSlot[]): { left: number; top: number }[] {
   const spots: { left: number; top: number }[] = [];
+  const gutter = columnLeft(1) - MOSAIC_TILE_WIDTH;
+  for (let column = 0; column < 6; column += 1) {
+    const left = columnLeft(column) + MOSAIC_TILE_WIDTH + (gutter - ICON_W) / 2;
+    for (const top of [1.5, 34, 68]) {
+      if (!hitsPhoto(left, top, slots)) spots.push({ left, top });
+    }
+  }
   const columns = new Map<number, PlacedSlot[]>();
   for (const slot of slots) {
     const list = columns.get(slot.left) ?? [];
@@ -27,16 +34,16 @@ function iconSpots(slots: PlacedSlot[]): { left: number; top: number }[] {
   }
   for (const [left, column] of columns) {
     const ordered = [...column].sort((a, b) => a.top - b.top);
-    const width = ordered[0]?.width ?? 10;
-    const x = left + Math.max(0, (width - ICON_W) / 2);
+    const x = left + Math.max(0, (MOSAIC_TILE_WIDTH - ICON_W) / 2);
     let cursor = 0;
     for (const slot of ordered) {
-      if (slot.top - cursor >= ICON_H + 1) spots.push({ left: x, top: cursor + (slot.top - cursor - ICON_H) / 2 });
+      if (slot.top - cursor >= ICON_H + 0.6) spots.push({ left: x, top: cursor + (slot.top - cursor - ICON_H) / 2 });
       cursor = slot.top + slot.height;
     }
-    if (100 - cursor >= ICON_H + 1) spots.push({ left: x, top: cursor + Math.min(4, (100 - cursor - ICON_H) / 2) });
+    if (100 - cursor >= ICON_H + 0.6) spots.push({ left: x, top: Math.min(96, cursor + 1) });
   }
-  return spots.filter((spot) => spot.left >= 0 && spot.top >= 0 && !hitsPhoto(spot.left, spot.top, slots));
+  const unique = spots.filter((spot, index) => spots.findIndex((other) => Math.abs(other.left - spot.left) < 1 && Math.abs(other.top - spot.top) < 2) === index);
+  return unique.filter((spot) => spot.left >= 0 && spot.top >= 0 && spot.left < 97 && !hitsPhoto(spot.left, spot.top, slots)).slice(0, MARKS.length);
 }
 
 export function Mosaic({ events, slots }: { events: Poster[]; slots: PlacedSlot[] }) {
