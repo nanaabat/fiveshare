@@ -323,10 +323,73 @@ def candid_counts(records: list[dict]) -> None:
         print(f"  {school_id}: pool {len(rows)} candid {len(good)} flickr {flickr}", flush=True)
 
 
+SYNONYMS = {
+    "holi": ["holi"],
+    "homecoming": ["homecoming"],
+    "commencement": ["commencement", "diploma"],
+    "graduation": ["graduation", "commencement", "graduate"],
+    "festival": ["festival"],
+    "orientation": ["orientation"],
+    "parade": ["parade"],
+    "concert": ["concert", "recital"],
+    "dance": ["dance"],
+    "recital": ["recital", "concert"],
+    "performance": ["performance", "perform", "concert", "theater", "theatre", "dance"],
+    "celebration": ["celebration", "celebrate"],
+    "party": ["party"],
+    "theater": ["theater", "theatre"],
+}
+
+
+def confirm_flickr_categories() -> None:
+    """Flickr search is loose. Keep an event category only when the photo's own title says so."""
+    payload = json.loads(fit.OUT.read_text())
+    targets = [
+        item
+        for item in payload["images"]
+        if "on Flickr" in (item.get("credit") or "") and item.get("category") in SYNONYMS
+    ]
+
+    def check(item: dict) -> tuple[str, str]:
+        raw = fetch(item["pageUrl"], 500_000)
+        if not raw:
+            return item["imageUrl"], item["category"]
+        text = raw.decode("utf-8", "ignore")
+        if "Page Not Found" in text[:800] or "<title>Flickr: Page Not Found" in text:
+            return item["imageUrl"], "social"
+        title = re.search(r'property="og:title" content="([^"]*)"', text)
+        description = re.search(r'property="og:description" content="([^"]*)"', text)
+        hay = html.unescape(((title.group(1) if title else "") + " " + (description.group(1) if description else ""))).lower()
+        words = SYNONYMS[item["category"]]
+        if any(re.search(rf"\b{re.escape(word)}\b", hay) for word in words):
+            return item["imageUrl"], item["category"]
+        return item["imageUrl"], "social"
+
+    updated = 0
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = [pool.submit(check, item) for item in targets]
+        done = 0
+        for future in as_completed(futures):
+            done += 1
+            image_url, category = future.result()
+            for item in payload["images"]:
+                if item["imageUrl"] == image_url and item.get("category") != category:
+                    item["category"] = category
+                    updated += 1
+            if done % 40 == 0 or done == len(targets):
+                print("titled", done, "downgraded", updated, flush=True)
+    fit.OUT.write_text(json.dumps(payload, indent=2) + "\n")
+    print("category updates", updated, flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", choices=["flickr", "news", "all"], default="all")
+    parser.add_argument("--retitle", action="store_true")
     args = parser.parse_args()
+    if args.retitle:
+        confirm_flickr_categories()
+        return
     model = Path(__file__).resolve().parent / "models"
     fit.NET = cv2.dnn.readNetFromCaffe(str(model / "deploy.prototxt"), str(model / "res10_300x300_ssd_iter_140000.caffemodel"))
     jobs: list[tuple[str, str, str, str, str]] = []

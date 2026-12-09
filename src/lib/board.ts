@@ -190,7 +190,8 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
         const crop = mosaicCrop(image, slot.width, slot.height) ?? fillCrop(image, TILES.portrait);
         if (!crop) return null;
         const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
-        const life = /dance|concert|perform|party|graduat|festival|stage|recital|celebrat|commencement|theater|theatre|holi|homecoming/i.test(hay) ? 6 : 0;
+        const group = image.people.length >= 1 || image.faces.length >= 2;
+        const life = /dance|concert|perform|party|graduat|festival|stage|recital|celebrat|commencement|theater|theatre|holi|homecoming/i.test(hay) && group ? 6 : 0;
         const athletic = isAthletics(image) ? -5 : 0;
         const posed = isPosedPortrait(image) ? -3 : 0;
         return { ...crop, score: crop.score + life + athletic + posed };

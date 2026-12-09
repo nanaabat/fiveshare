@@ -337,7 +337,8 @@ export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPer
   if (!candidate) return fillCrop(image, tile);
   const hay = `${image.imageUrl} ${image.pageUrl} ${image.category ?? ""}`;
   const sports = /soccer|basket|hockey|lacrosse|track|athlet|xc_|wbb|mbb|swim|tennis|dugout/i.test(hay) ? -6 : 0;
-  const life = /dance|concert|perform|party|graduat|festival|stage|recital|celebrat|commencement|holi|homecoming/i.test(hay) ? 5 : 0;
+  const group = image.people.length >= 1 || image.faces.length >= 2;
+  const life = /dance|concert|perform|party|graduat|festival|stage|recital|celebrat|commencement|holi|homecoming/i.test(hay) && group ? 5 : 0;
   const posed = isPosedPortrait(image) ? -3 : 0;
   const fill = subjectPxH / (candidate.h * image.height);
   const score = fill * 2 + colorfulness(image) / 16 + sports + life + posed + (1 - Math.abs(focus.x - (candidate.x + candidate.w / 2)));
