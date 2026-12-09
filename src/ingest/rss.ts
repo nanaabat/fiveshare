@@ -43,6 +43,14 @@ function locationOf(item: string): string {
   return match ? stripTags(match[1]) : "";
 }
 
+function timeValues(html: string): string[] {
+  const decoded = decodeEntities(html);
+  const start = attr(decoded, "dt-start") || attr(decoded, "dtstart");
+  const end = attr(decoded, "dt-end") || attr(decoded, "dtend");
+  if (start) return end ? [start, end] : [start];
+  return [...decoded.matchAll(/<time\b[^>]*datetime="([^"]+)"/gi)].map((match) => match[1]);
+}
+
 export function rssToNormalized(
   source: CalendarSource,
   xml: string,
@@ -55,16 +63,18 @@ export function rssToNormalized(
     const title = clip(stripTags(tag(item, "title")), 300);
     const link = tag(item, "link") || tag(item, "guid");
     const descriptionHtml = tag(item, "description");
-    const startRaw = attr(descriptionHtml, "dt-start") || attr(descriptionHtml, "dtstart");
-    const endRaw = attr(descriptionHtml, "dt-end") || attr(descriptionHtml, "dtend");
-    const startMs = startRaw ? Date.parse(startRaw) : NaN;
+    const stamps = timeValues(descriptionHtml);
+    const startRaw = stamps[0] ?? "";
+    const endRaw = stamps.length > 1 ? stamps[stamps.length - 1] : "";
+    const startMs = startRaw ? Date.parse(startRaw.length === 10 ? `${startRaw}T12:00:00-05:00` : startRaw) : NaN;
     if (!title || !Number.isFinite(startMs)) {
       skipped += 1;
       continue;
     }
-    const parsedEnd = endRaw ? Date.parse(endRaw) : NaN;
+    const parsedEnd = endRaw ? Date.parse(endRaw.length === 10 ? `${endRaw}T23:59:00-05:00` : endRaw) : NaN;
     const endMs = Number.isFinite(parsedEnd) ? parsedEnd : null;
-    if (!acceptableSpan(startMs, endMs, false, windowStart, windowEnd)) {
+    const allDay = /^\d{4}-\d{2}-\d{2}$/.test(startRaw) || /all day/i.test(descriptionHtml);
+    if (!acceptableSpan(startMs, endMs, allDay, windowStart, windowEnd)) {
       skipped += 1;
       continue;
     }
@@ -77,7 +87,7 @@ export function rssToNormalized(
       title,
       startMs,
       endMs,
-      allDay: false,
+      allDay,
       timeZone: CAMPUS_ZONE,
       location: cleanLocation(locationOf(descriptionHtml)),
       description: clip(stripTags(descriptionHtml), 5000),

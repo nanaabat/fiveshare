@@ -10,7 +10,7 @@ export type School = {
   town: string;
 };
 
-export type SourceType = "localist" | "ical" | "rss-microformat" | "smith-html" | "livewhale";
+export type SourceType = "localist" | "ical" | "rss-microformat" | "smith-html" | "livewhale" | "engage";
 
 export type CalendarSource = {
   id: string;

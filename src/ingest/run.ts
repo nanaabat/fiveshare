@@ -9,6 +9,7 @@ import { icsToNormalized } from "./ics";
 import { fetchLocalist } from "./localist";
 import { rssToNormalized } from "./rss";
 import { fetchLiveWhale } from "./livewhale";
+import { fetchEngage } from "./engage";
 import { fetchSmith } from "./smith";
 import type { NormalizedEvent, SourceFetchResult } from "./types";
 import { keepIncoming, writeSourceTallies, writeVerificationReport, type SourceTally } from "./verify";
@@ -80,6 +81,9 @@ async function readSource(
   }
   if (source.type === "smith-html") {
     return fetchSmith(source, windowStart, windowEnd);
+  }
+  if (source.type === "engage") {
+    return fetchEngage(source, windowStart, windowEnd);
   }
   if (source.type === "livewhale") {
     return fetchLiveWhale(source, start, end, windowStart, windowEnd);

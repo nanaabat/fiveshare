@@ -36,6 +36,33 @@ export function colorfulness(image: { saturation: number; luma: number }): numbe
 }
 
 /** One face on a dull backdrop: a staff portrait, not a student mid-moment. */
+export function isPublication(image: { imageUrl: string; pageUrl?: string | null; reject?: string | null }): boolean {
+  return (
+    image.reject === "collage" ||
+    image.reject === "graphic" ||
+    /magazine|alummag|collage|montage|commencementposter|yearbook|[_-]cover\b/i.test(`${image.imageUrl} ${image.pageUrl ?? ""}`)
+  );
+}
+
+/** One person, large in the frame and centered: a posed portrait rather than a candid. */
+export function isPosedPortrait(image: MeasuredImage): boolean {
+  if (image.faces.length !== 1 || image.people.length > 1) return false;
+  const face = image.faces[0];
+  if (face.w * face.h < 0.02) return false;
+  const centerX = face.x + face.w / 2;
+  return centerX > 0.28 && centerX < 0.72;
+}
+
+export function candidScore(image: MeasuredImage): number {
+  const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
+  const multi = image.people.length >= 2 || image.faces.length >= 2 ? 3.2 : 0;
+  const posed = isPosedPortrait(image) || isPlainHeadshot(image) ? -4.5 : 0;
+  const life = /party|food|concert|dance|festival|friend|perform|graduat|stage|crowd|celebrat|outdoor|quad/i.test(hay) ? 2.8 : 0;
+  const dull = /lab\b|conference|lecture|headshot|portrait|dining|office|symposium|meeting|seminar/i.test(hay) ? -3.4 : 0;
+  return multi + posed + life + dull + colorfulness(image) / 22;
+}
+
+/** One face on a dull backdrop: a staff portrait, not a student mid-moment. */
 export function isPlainHeadshot(image: MeasuredImage): boolean {
   if (image.faces.length !== 1 || image.people.length > 1) return false;
   if (image.saturation >= 88) return false;
@@ -188,14 +215,7 @@ export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portra
   const shown = (group.h * image.height) / (candidate.h * image.height);
   if (shown < (loose ? 0.04 : 0.08) || shown > 0.42) return null;
   const balance = 1 - Math.abs(shown - 0.18) / 0.18;
-  const color = colorfulness(image) / 18;
-  const grey = image.saturation < 42 ? -4 : 0;
-  const plain = isPlainHeadshot(image) ? -5 : 0;
-  const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
-  const sports = /soccer|basket|hockey|lacrosse|track|athlet|xc_|wbb|mbb|swim|tennis/i.test(hay) ? -3.2 : 0;
-  const arts = /dance|music|concert|theat|perform|festival|party|fashion|choir|recital|gallery|student/i.test(hay) ? 2.6 : 0;
-  const warm = image.saturation > 55 && image.luma > 70 && image.luma < 170 ? 1.4 : 0;
-  const score = balance * 3 + color + grey + plain + sports + arts + warm + (primary.length === 2 ? 0.7 : 0);
+  const score = balance * 3 + candidScore(image) + (primary.length === 2 ? 0.7 : 0);
   return finish(candidate, score);
 }
 
@@ -256,7 +276,7 @@ export function sceneCrop(image: MeasuredImage, tile: TileSpec = TILES.landscape
 
 /** Wide bright crop with people spread across the frame. */
 export function heroCrop(image: MeasuredImage, tile: TileSpec = TILES.hero, enforceMin = true): Crop | null {
-  if (!passesQuality(image)) return null;
+  if (!passesQuality(image) || isPublication(image)) return null;
   if (image.luma < 85 || image.saturation < 18) return null;
   if (image.faces.length < 3 && image.people.length < 4) return null;
   const people = subjects(image);
@@ -273,7 +293,7 @@ export function heroCrop(image: MeasuredImage, tile: TileSpec = TILES.hero, enfo
   if (cut.length > 0) return null;
   const span = clusterPxW / (candidate.w * image.width);
   if (span < 0.34) return null;
-  const score = span * 3 + Math.min(count, 10) * 0.45 + image.luma / 90 + image.saturation / 120;
+  const score = span * 3 + Math.min(count, 10) * 0.45 + colorfulness(image) / 25 + (image.luma > 90 ? 0.4 : 0);
   return finish(candidate, score);
 }
 
@@ -283,9 +303,9 @@ export function heroCrop(image: MeasuredImage, tile: TileSpec = TILES.hero, enfo
  */
 export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPercent: number): Crop | null {
   const tile = mosaicTile(widthPercent, heightPercent);
-  if (!passesQuality(image)) return null;
+  if (!passesQuality(image) || isPublication(image) || isPosedPortrait(image)) return null;
   if (colorfulness(image) < 36) return null;
-  if (/sepia|vintage|archiv|histor|stained|glass|chapel|aerial|drone|building|housing|facade|skyline|campus-beauty/i.test(`${image.imageUrl} ${image.pageUrl}`)) return null;
+  if (/sepia|vintage|archiv|histor|stained|glass|chapel|aerial|drone|building|housing|facade|skyline|campus-beauty|dining|conference|symposium/i.test(`${image.imageUrl} ${image.pageUrl}`)) return null;
   const bodies = subjects(image);
   if (bodies.length === 0 && image.faces.length === 0) return null;
   const ranked = (bodies.length ? bodies : image.faces.map(bodyFromFace)).sort((a, b) => area(b) - area(a));
@@ -297,16 +317,24 @@ export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPer
   const wantH = subjectPxH / 0.72;
   const candidate = windowFor(image, tile, focus.x, focus.y, face ? 0.32 : 0.46, wantH * tile.aspect, wantH, true, 0.32);
   if (!candidate) return null;
-  if (!face || (area(face) < 0.015 && image.people.length === 0)) return null;
-  if (/campus-beauty|stained|facade|aerial|drone|doorway|housing/i.test(`${image.imageUrl} ${image.pageUrl}`)) return null;
-  if (!contains(candidate, paddedFace(face))) return null;
-  const headroom = (face.y - candidate.y) / candidate.h;
-  if (headroom < 0.04) return null;
+  const groupShot = image.people.length >= 2 || image.faces.length >= 2;
+  if (!face && !groupShot) return null;
+  if (face && area(face) < 0.015 && !groupShot) return null;
+  if (/campus-beauty|stained|facade|aerial|drone|doorway|housing|dining/i.test(`${image.imageUrl} ${image.pageUrl}`)) return null;
+  if (face && !groupShot && !contains(candidate, paddedFace(face))) return null;
+  if (face && !groupShot) {
+    const headroom = (face.y - candidate.y) / candidate.h;
+    if (headroom < 0.04) return null;
+  }
   const fill = subjectPxH / (candidate.h * image.height);
-  if (fill < 0.5 && (!face || (face.h * image.height) / (candidate.h * image.height) < 0.08)) return null;
-  const others = image.faces.filter((box) => box !== face && intersects(candidate, box) && !contains(candidate, box));
-  if (others.length > 0) return null;
-  const sports = /soccer|basket|hockey|lacrosse|track|athlet|xc_|wbb|mbb|swim|tennis|dugout/i.test(`${image.imageUrl} ${image.pageUrl} ${image.category ?? ""}`) ? -5 : 0;
-  const score = fill * 2 + colorfulness(image) / 16 + sports + (1 - Math.abs(focus.x - (candidate.x + candidate.w / 2)));
+  if (!groupShot && fill < 0.5 && (!face || (face.h * image.height) / (candidate.h * image.height) < 0.08)) return null;
+  if (!groupShot) {
+    const others = image.faces.filter((box) => box !== face && intersects(candidate, box) && !contains(candidate, box));
+    if (others.length > 0) return null;
+  }
+  const hay = `${image.imageUrl} ${image.pageUrl} ${image.category ?? ""}`;
+  const sports = /soccer|basket|hockey|lacrosse|track|athlet|xc_|wbb|mbb|swim|tennis|dugout/i.test(hay) ? -6 : 0;
+  const life = /dance|concert|perform|party|graduat|festival|stage|recital|celebrat|commencement/i.test(hay) ? 5 : 0;
+  const score = fill * 2 + colorfulness(image) / 16 + sports + life + (1 - Math.abs(focus.x - (candidate.x + candidate.w / 2)));
   return finish(candidate, score);
 }

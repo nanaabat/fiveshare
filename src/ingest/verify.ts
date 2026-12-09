@@ -7,11 +7,23 @@ import { CAMPUS_ZONE } from "@/lib/time";
 import { fetchText } from "./http";
 import type { NormalizedEvent } from "./types";
 
-/** School sites and their official athletics hosts. A vendor calendar on another domain is not included. */
+/** School sites, athletics hosts, and the hosted calendars those schools run (CampusGroups, Engage, Presence, Localist, 25Live). */
+const SCHOOL_SLUG: Record<string, string> = {
+  amherst: "amherst",
+  mtholyoke: "mtholyoke",
+  smith: "smith",
+  hampshire: "hampshire",
+  umass: "umass",
+  mit: "mit",
+  harvard: "harvard",
+  bu: "bu",
+  northeastern: "northeastern",
+};
+
 const OFFICIAL_HOST: Record<string, RegExp> = {
   amherst: /(^|\.)(amherst\.edu|amherstathletics\.com)$/i,
   mtholyoke: /(^|\.)(mtholyoke\.edu)$/i,
-  smith: /(^|\.)(smith\.edu|smithpioneers\.com)$/i,
+  smith: /(^|\.)(smith\.edu|smithpioneers\.com|gosmithbears\.com)$/i,
   hampshire: /(^|\.)(hampshire\.edu|hampshireathletics\.com)$/i,
   umass: /(^|\.)(umass\.edu|umassathletics\.com)$/i,
   mit: /(^|\.)(mit\.edu|mitathletics\.com)$/i,
@@ -19,6 +31,8 @@ const OFFICIAL_HOST: Record<string, RegExp> = {
   bu: /(^|\.)(bu\.edu|goterriers\.com)$/i,
   northeastern: /(^|\.)(northeastern\.edu|nuhuskies\.com)$/i,
 };
+
+const HOSTED_PLATFORM = /(^|\.)(campusgroups\.com|campuslabs\.com|presence\.io|localist\.com|collegenet\.com)$/i;
 
 const SCRAPED_TYPES = new Set<CalendarSource["type"]>(["smith-html"]);
 const WITHDRAWN = /\b(cancel+ed|postponed)\b/i;
@@ -61,7 +75,12 @@ export function isOfficialHost(schoolId: string, value: string): boolean {
   const host = hostOf(value);
   const rule = OFFICIAL_HOST[schoolId];
   if (!host || !rule) return false;
-  return rule.test(host);
+  if (rule.test(host)) return true;
+  if (!HOSTED_PLATFORM.test(host)) return false;
+  const slug = SCHOOL_SLUG[schoolId];
+  if (!slug) return false;
+  const hay = `${host}${value}`.toLowerCase();
+  return hay.includes(slug);
 }
 
 export function isOfficialSource(source: { schoolId: string; url: string }): boolean {

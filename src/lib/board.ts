@@ -1,4 +1,4 @@
-import { colorfulness, heroCrop, isPlainHeadshot, landscapeCrop, mosaicCrop, portraitCrop, sceneCrop, type Crop, type MeasuredImage } from "./crop";
+import { heroCrop, isPlainHeadshot, isPosedPortrait, isPublication, landscapeCrop, mosaicCrop, portraitCrop, sceneCrop, type Crop, type MeasuredImage } from "./crop";
 import { MOSAIC_SLOTS, placeMosaic, type PlacedSlot } from "./mosaic-layout";
 import { reorderByCap } from "./order";
 import type { Poster } from "./poster";
@@ -121,13 +121,13 @@ function takeMany(
       const schoolId = schools[(index + offset) % schools.length];
       const pool = images.filter((image) => image.schoolId === schoolId);
       const hit = best(pool, blocked, hashes, (image) => {
-        if (plain >= plainCap && isPlainHeadshot(image)) return null;
+        if (plain >= plainCap && (isPlainHeadshot(image) || isPosedPortrait(image))) return null;
         if (athletic >= athleticCap && isAthletics(image)) return null;
         return score(image);
       });
       if (!hit) continue;
       claim(hit.image, blocked, hashes);
-      if (isPlainHeadshot(hit.image)) plain += 1;
+      if (isPlainHeadshot(hit.image) || isPosedPortrait(hit.image)) plain += 1;
       if (isAthletics(hit.image)) athletic += 1;
       chosen.push(poster(hit.image, hit.crop, chosen.length + offset * 100));
       added = true;
@@ -170,6 +170,10 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
       ? { image: huddle, crop: huddleCrop }
       : (best(pool, blocked, hashes, strictHero) ?? best(pool, blocked, hashes, relaxedHero));
   if (heroHit) claim(heroHit.image, blocked, hashes);
+  const featureHit =
+    best(pool, blocked, hashes, (image) => (isPublication(image) || isAthletics(image) ? null : relaxedHero(image))) ??
+    best(pool, blocked, hashes, (image) => (isPublication(image) ? null : relaxedHero(image)));
+  if (featureHit) claim(featureHit.image, blocked, hashes);
   const mosaic: Poster[] = [];
   let mosaicSlots = placeMosaic(MOSAIC_SLOTS.length);
   for (let pass = 0; pass < 2; pass += 1) {
@@ -179,7 +183,16 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
     for (let index = 0; index < mosaicSlots.length; index += 1) {
       const slot = mosaicSlots[index];
       const fit = (image: MeasuredImage) => mosaicCrop(image, slot.width, slot.height);
-      const hit = best(pool, local, localHashes, (image) => (isAthletics(image) ? null : fit(image)));
+      const performance = (image: MeasuredImage) =>
+        /dance|concert|perform|party|graduat|festival|stage|recital|celebrat|commencement|theater|theatre|boom|crowd/i.test(
+          `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`,
+        );
+      const eligible = (image: MeasuredImage) => !isAthletics(image) && !isPosedPortrait(image) && !isPublication(image);
+      const hit =
+        best(pool, local, localHashes, (image) => (eligible(image) && performance(image) ? fit(image) : null)) ??
+        best(pool, local, localHashes, (image) =>
+          eligible(image) && (image.people.length >= 2 || image.faces.length >= 2) ? fit(image) : null,
+        );
       if (!hit) continue;
       claim(hit.image, local, localHashes);
       mosaic.push(poster(hit.image, hit.crop, 500 + mosaic.length));
@@ -201,24 +214,30 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
   for (const schoolId of schools) {
     const scenes = pool.filter((image) => image.schoolId === schoolId && (landscapeCrop(image) || sceneCrop(image)));
     if (scenes.length < 6) {
-      for (const image of scenes) reserved.add(keyOf(image.imageUrl));
+      for (const image of scenes) {
+        if (portraitCrop(image) || portraitCrop(image, undefined, true)) continue;
+        reserved.add(keyOf(image.imageUrl));
+      }
     }
   }
-  const portraitOnly = (image: MeasuredImage) => (reserved.has(keyOf(image.imageUrl)) ? null : portraitCrop(image));
+  const portraitOnly = (image: MeasuredImage) => {
+    if (reserved.has(keyOf(image.imageUrl)) || isPublication(image)) return null;
+    if (/dining|conference|symposium|laboratory|headshot/i.test(`${image.imageUrl} ${image.pageUrl}`)) return null;
+    return portraitCrop(image);
+  };
   const loosePortrait = (image: MeasuredImage) => {
-    if (isAthletics(image) || reserved.has(keyOf(image.imageUrl))) return null;
-    if (isPlainHeadshot(image) && colorfulness(image) < 42) return null;
-    if (/sepia|vintage|archiv|histor|fitch|18\d\d|housing|campus-beauty|aerial|drone/i.test(image.imageUrl)) return null;
+    if (isAthletics(image) || reserved.has(keyOf(image.imageUrl)) || isPublication(image) || isPosedPortrait(image)) return null;
+    if (/sepia|vintage|archiv|histor|fitch|18\d\d|housing|campus-beauty|aerial|drone|dining|conference|symposium|laboratory/i.test(image.imageUrl)) return null;
     return portraitCrop(image, undefined, true);
   };
-  const strictTrending = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 3, 1, 1);
+  const strictTrending = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 3, 2, 0);
   const trending =
     strictTrending.length >= 14
       ? strictTrending
-      : [...strictTrending, ...takeMany(pool, blocked, hashes, 14 - strictTrending.length, schools, loosePortrait, 1, 99, 0)];
-  const forYou = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 0, 1, 2);
+      : [...strictTrending, ...takeMany(pool, blocked, hashes, 14 - strictTrending.length, schools, loosePortrait, 1, 0, 0)];
+  const forYou = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 0, 2, 0);
   const forYouFilled =
-    forYou.length >= 14 ? forYou : [...forYou, ...takeMany(pool, blocked, hashes, 14 - forYou.length, schools, loosePortrait, 2, 99, 0)];
+    forYou.length >= 14 ? forYou : [...forYou, ...takeMany(pool, blocked, hashes, 14 - forYou.length, schools, loosePortrait, 2, 0, 0)];
   const preferScene = (a: { image: MeasuredImage; crop: Crop }, b: { image: MeasuredImage; crop: Crop }) => {
     const ap = portraitCrop(a.image) ? 1 : 0;
     const bp = portraitCrop(b.image) ? 1 : 0;
@@ -231,7 +250,7 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
     const fits = pool
       .filter((image) => image.schoolId === schoolId)
       .map((image) => ({ image, crop: landscapeCrop(image) }))
-      .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
+      .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop) && !isPublication(item.image))
       .sort(preferScene)
       .filter((item) => {
         const key = keyOf(item.image.imageUrl);
@@ -248,13 +267,13 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
       const extra = pool
         .filter((image) => image.schoolId === schoolId)
         .map((image) => ({ image, crop: sceneCrop(image) }))
-        .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
+        .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop) && !isPublication(item.image))
         .sort(preferScene);
       for (const item of extra) {
         if (ordered.length >= 12) break;
-        const athletic = isAthletics(item.image);
         const athleticCount = ordered.filter((picked) => isAthletics(picked.image)).length;
-        if (athletic && athleticCount >= 2) continue;
+        if (isAthletics(item.image) && athleticCount >= 2) continue;
+        if (isPublication(item.image)) continue;
         const key = keyOf(item.image.imageUrl);
         if (seen.has(key) || hashesClose(item.image.hash, seenHashes)) continue;
         seen.add(key);
@@ -268,9 +287,6 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
     });
     return { id: schoolId, events };
   });
-  const featureHit = best(pool, blocked, hashes, strictHero) ?? best(pool, blocked, hashes, relaxedHero);
-  if (featureHit) claim(featureHit.image, blocked, hashes);
-
   return {
     hero: heroHit ? poster(heroHit.image, heroHit.crop, 1) : null,
     feature: featureHit ? poster(featureHit.image, featureHit.crop, 2) : null,
