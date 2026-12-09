@@ -164,6 +164,22 @@ export function getDb(): Database.Database {
     });
     write(photos);
   }
+  const fitPath = path.join(process.cwd(), "config/photo-fit.json");
+  if (fs.existsSync(fitPath)) {
+    const fit = JSON.parse(fs.readFileSync(fitPath, "utf8")) as { images?: { schoolId: string; imageUrl: string; pageUrl: string; credit: string | null; width: number }[] };
+    const insertFit = db.prepare(
+      `INSERT INTO school_covers (school_id, image_url, page_url, credit, source, category, width_px)
+       VALUES (@schoolId, @imageUrl, @pageUrl, @credit, 'page', NULL, @width)
+       ON CONFLICT(school_id, image_url) DO NOTHING`,
+    );
+    const writeFit = db.transaction((items: NonNullable<typeof fit.images>) => {
+      for (const item of items) {
+        if (!item.imageUrl) continue;
+        insertFit.run({ schoolId: item.schoolId, imageUrl: item.imageUrl, pageUrl: item.pageUrl || item.imageUrl, credit: item.credit, width: item.width });
+      }
+    });
+    writeFit(fit.images ?? []);
+  }
   database = db;
   return db;
 }

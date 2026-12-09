@@ -187,7 +187,7 @@ def faces_of(image: np.ndarray) -> list[dict]:
 
 def people_of(image: np.ndarray) -> list[dict]:
     height, width = image.shape[:2]
-    scale = 640 / width if width > 640 else 1
+    scale = 960 / width if width > 960 else 1
     small = cv2.resize(image, (int(width * scale), int(height * scale))) if scale < 1 else image
     with LOCK:
         found, _weights = HOG.detectMultiScale(small, winStride=(8, 8), padding=(8, 8), scale=1.05)

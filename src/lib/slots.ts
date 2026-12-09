@@ -29,9 +29,9 @@ export const TILES: Record<"portrait" | "landscape" | "hero", TileSpec> = {
     mobile: { w: 78, h: 78 / 1.5 },
   },
   hero: {
-    aspect: 0.78 / 0.42,
-    desktop: { w: 78, h: 42 },
-    mobile: { w: 78, h: 72 },
+    aspect: 100 / 42,
+    desktop: { w: 100, h: 42 },
+    mobile: { w: 100, h: 72 },
   },
 };
 

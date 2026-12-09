@@ -15,12 +15,22 @@ export type MeasuredImage = {
   faces: Box[];
   people: Box[];
   reject?: string | null;
+  /** 64-bit difference hash, hex. Near-duplicates share a small Hamming distance. */
+  hash?: string | null;
 };
 
 export type Crop = Box & { score: number };
 
 export const LAPLACIAN_MIN = 70;
 export const BLOCKINESS_MAX = 1.55;
+
+/** One face on a dull backdrop: a staff portrait, not a student mid-moment. */
+export function isPlainHeadshot(image: MeasuredImage): boolean {
+  if (image.faces.length !== 1 || image.people.length > 1) return false;
+  if (image.saturation >= 88) return false;
+  const face = image.faces[0];
+  return face.h >= 0.055 && face.w >= 0.045;
+}
 
 export function passesQuality(image: Pick<MeasuredImage, "width" | "height" | "laplacian" | "blockiness" | "reject">): boolean {
   if (image.reject) return false;
@@ -108,6 +118,15 @@ function windowFor(
   return { x: left / image.width, y: top / image.height, w: pw / image.width, h: ph / image.height };
 }
 
+/** Extra room around a face so hair and the sides of the head stay inside the tile. */
+function paddedFace(face: Box): Box {
+  const x = Math.max(0, face.x - face.w * 0.3);
+  const y = Math.max(0, face.y - face.h * 1.15);
+  const right = Math.min(1, face.x + face.w * 1.3);
+  const bottom = Math.min(1, face.y + face.h * 1.2);
+  return { x, y, w: Math.max(0.01, right - x), h: Math.max(0.01, bottom - y) };
+}
+
 function finish(crop: Box | null, score: number): Crop | null {
   if (!crop) return null;
   return { ...crop, score };
@@ -143,7 +162,9 @@ export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portra
   const shown = (group.h * image.height) / (candidate.h * image.height);
   if (shown < 0.12 || shown > 0.34) return null;
   const balance = 1 - Math.abs(shown - 0.18) / 0.18;
-  const score = balance * 4 + (primary.length === 1 ? 1.2 : 0.8) + Math.min(image.luma, 140) / 140;
+  const color = Math.min(image.saturation, 130) / 36;
+  const plain = isPlainHeadshot(image) ? -5 : 0;
+  const score = balance * 3 + color + plain + (image.luma > 95 ? 0.8 : 0) + (primary.length === 2 ? 0.4 : 0);
   return finish(candidate, score);
 }
 
@@ -172,9 +193,27 @@ export function landscapeCrop(image: MeasuredImage, tile: TileSpec = TILES.lands
   if (cut.length > 0) return null;
   const span = clusterPxW / (candidate.w * image.width);
   const fill = clusterPxH / (candidate.h * image.height);
-  if (span < 0.38 || fill < 0.28) return null;
+  if (span < 0.32 || fill < 0.2) return null;
   const score = Math.min(people.length + faces.length, 8) * 0.7 + span * 2 + fill + image.saturation / 180 + (image.luma > 70 ? 0.4 : 0);
   return finish(candidate, score);
+}
+
+/**
+ * A 3:2 window of a real scene used only to finish a short school row.
+ * Skips plain staff headshots. Keeps a person who is part of an event.
+ */
+export function sceneCrop(image: MeasuredImage, tile: TileSpec = TILES.landscape): Crop | null {
+  if (!passesQuality(image) || isPlainHeadshot(image)) return null;
+  if (image.faces.length + image.people.length < 1) return null;
+  if (image.faces.length === 1 && image.people.length <= 1 && area(image.faces[0]) > 0.05) return null;
+  const cluster = union(subjects(image));
+  if (!cluster) return null;
+  const focus = center(cluster);
+  const candidate = windowFor(image, tile, focus.x, focus.y, 0.46, image.width * 0.9, image.height * 0.9);
+  if (!candidate) return null;
+  const cut = image.faces.filter((face) => intersects(candidate, face) && !contains(candidate, face));
+  if (cut.length > 0) return null;
+  return finish(candidate, 0.2 + image.saturation / 200);
 }
 
 /** Wide bright crop with people spread across the frame. */
@@ -188,12 +227,14 @@ export function heroCrop(image: MeasuredImage, tile: TileSpec = TILES.hero, enfo
   const count = image.faces.length + image.people.length;
   const clusterPxW = cluster.w * image.width;
   const focus = center(cluster);
-  const candidate = windowFor(image, tile, focus.x, focus.y, 0.42, image.width, image.height, enforceMin);
+  const candidate = windowFor(image, tile, focus.x, focus.y, 0.55, image.width, image.height, enforceMin);
   if (!candidate) return null;
+  const highest = Math.min(...image.faces.map((face) => face.y));
+  if (highest < candidate.y) candidate.y = Math.max(0, highest - candidate.h * 0.08);
   const cut = image.faces.filter((face) => intersects(candidate, face) && face.y < candidate.y);
   if (cut.length > 0) return null;
   const span = clusterPxW / (candidate.w * image.width);
-  if (span < 0.5) return null;
+  if (span < 0.34) return null;
   const score = span * 3 + Math.min(count, 10) * 0.45 + image.luma / 90 + image.saturation / 120;
   return finish(candidate, score);
 }
@@ -212,14 +253,18 @@ export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPer
   const subject = ranked[0];
   const subjectPxH = subject.h * image.height;
   if (subjectPxH < image.height * 0.28 && image.faces.every((face) => area(face) < 0.02)) return null;
-  const focus = center(subject);
-  const wantH = subjectPxH / 0.78;
-  const candidate = windowFor(image, tile, focus.x, focus.y, 0.48, wantH * tile.aspect, wantH);
-  if (!candidate) return null;
   const face = [...image.faces].sort((a, b) => area(b) - area(a))[0];
-  if (face && intersects(candidate, face) && !contains(candidate, face)) return null;
+  if (face && (face.y < Math.max(0.04, face.h * 0.9) || face.x < 0.02 || face.x + face.w > 0.98)) return null;
+  const focus = face ? center(face) : center(subject);
+  const wantH = subjectPxH / 0.72;
+  const candidate = windowFor(image, tile, focus.x, focus.y, face ? 0.3 : 0.46, wantH * tile.aspect, wantH);
+  if (!candidate) return null;
+  if (!face) return null;
+  if (!contains(candidate, paddedFace(face))) return null;
+  const headroom = (face.y - candidate.y) / candidate.h;
+  if (headroom < 0.1) return null;
   const fill = subjectPxH / (candidate.h * image.height);
-  if (fill < 0.55 && (!face || (face.h * image.height) / (candidate.h * image.height) < 0.08)) return null;
+  if (fill < 0.5 && (!face || (face.h * image.height) / (candidate.h * image.height) < 0.08)) return null;
   const others = image.faces.filter((box) => box !== face && intersects(candidate, box) && !contains(candidate, box));
   if (others.length > 0) return null;
   const score = fill * 3 + (face ? 1.2 : 0.4) + (1 - Math.abs(focus.x - (candidate.x + candidate.w / 2)));

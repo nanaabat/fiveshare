@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/auth";
-import { renderHome } from "../page";
+import { renderHome } from "@/components/HomeView";
 
 export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
 

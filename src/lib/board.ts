@@ -1,4 +1,4 @@
-import { heroCrop, landscapeCrop, mosaicCrop, portraitCrop, type Crop, type MeasuredImage } from "./crop";
+import { heroCrop, isPlainHeadshot, landscapeCrop, mosaicCrop, portraitCrop, sceneCrop, type Crop, type MeasuredImage } from "./crop";
 import { MOSAIC_SLOTS, placeMosaic, type PlacedSlot } from "./mosaic-layout";
 import { reorderByCap } from "./order";
 import type { Poster } from "./poster";
@@ -20,6 +20,27 @@ export function schoolsFor(region: string): string[] {
 
 function keyOf(url: string): string {
   return url.split("?")[0].replace(/\/+$/, "").replace(/\.(?:jpe?g|png|webp)$/i, "");
+}
+
+function hamming(a: string, b: string): number {
+  if (a.length !== b.length) return 64;
+  let bits = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    let x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (x) {
+      bits += x & 1;
+      x >>= 1;
+    }
+  }
+  return bits;
+}
+
+function hashesClose(hash: string | null | undefined, seen: Set<string>): boolean {
+  if (!hash) return false;
+  for (const other of seen) {
+    if (hamming(hash, other) <= 8) return true;
+  }
+  return false;
 }
 
 function poster(image: MeasuredImage | null, crop: Crop | null, index: number, embedHtml?: string | null): Poster {
@@ -52,11 +73,12 @@ function poster(image: MeasuredImage | null, crop: Crop | null, index: number, e
 function best(
   images: MeasuredImage[],
   blocked: Set<string>,
+  hashes: Set<string>,
   score: (image: MeasuredImage) => Crop | null,
 ): { image: MeasuredImage; crop: Crop } | null {
   let winner: { image: MeasuredImage; crop: Crop } | null = null;
   for (const image of images) {
-    if (blocked.has(keyOf(image.imageUrl))) continue;
+    if (blocked.has(keyOf(image.imageUrl)) || hashesClose(image.hash, hashes)) continue;
     const crop = score(image);
     if (!crop) continue;
     if (!winner || crop.score > winner.crop.score) winner = { image, crop };
@@ -64,15 +86,23 @@ function best(
   return winner;
 }
 
+function claim(image: MeasuredImage, blocked: Set<string>, hashes: Set<string>) {
+  blocked.add(keyOf(image.imageUrl));
+  if (image.hash) hashes.add(image.hash);
+}
+
 function takeMany(
   images: MeasuredImage[],
   blocked: Set<string>,
+  hashes: Set<string>,
   count: number,
   schools: string[],
   score: (image: MeasuredImage) => Crop | null,
   offset = 0,
+  plainCap = 1,
 ): Poster[] {
   const chosen: Poster[] = [];
+  let plain = 0;
   let guard = 0;
   while (chosen.length < count && guard < count * 4) {
     guard += 1;
@@ -80,9 +110,13 @@ function takeMany(
     for (let index = 0; index < schools.length && chosen.length < count; index += 1) {
       const schoolId = schools[(index + offset) % schools.length];
       const pool = images.filter((image) => image.schoolId === schoolId);
-      const hit = best(pool, blocked, score);
+      const hit = best(pool, blocked, hashes, (image) => {
+        if (plain >= plainCap && isPlainHeadshot(image)) return null;
+        return score(image);
+      });
       if (!hit) continue;
-      blocked.add(keyOf(hit.image.imageUrl));
+      claim(hit.image, blocked, hashes);
+      if (isPlainHeadshot(hit.image)) plain += 1;
       chosen.push(poster(hit.image, hit.crop, chosen.length + offset * 100));
       added = true;
     }
@@ -110,31 +144,81 @@ export type Arranged = {
   used: string[];
 };
 
-export function arrangeBoard(images: MeasuredImage[], region: string, embeds: EmbedCover[] = []): Arranged {
+export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: EmbedCover[] = []): Arranged {
   const schools = schoolsFor(region);
   const pool = images.filter((image) => schools.includes(image.schoolId));
   const blocked = new Set<string>();
+  const hashes = new Set<string>();
   const strictHero = (image: MeasuredImage) => heroCrop(image, undefined, true);
   const relaxedHero = (image: MeasuredImage) => heroCrop(image, undefined, false);
   const huddle = pool.find((image) => /menssoccerpointer\.(jpe?g|webp)$/i.test(image.imageUrl.split("?")[0]));
   const huddleCrop = huddle ? relaxedHero(huddle) : null;
-  const heroHit = best(pool, blocked, strictHero) ?? (huddle && huddleCrop ? { image: huddle, crop: huddleCrop } : best(pool, blocked, relaxedHero));
-  if (heroHit) blocked.add(keyOf(heroHit.image.imageUrl));
-  const featureHit = best(pool, blocked, strictHero) ?? best(pool, blocked, relaxedHero);
-  if (featureHit) blocked.add(keyOf(featureHit.image.imageUrl));
-  const forYou = takeMany(pool, blocked, 14, schools, portraitCrop, 0);
-  const trending = takeMany(pool, blocked, 14, schools, portraitCrop, 3);
+  const heroHit =
+    huddle && huddleCrop
+      ? { image: huddle, crop: huddleCrop }
+      : (best(pool, blocked, hashes, strictHero) ?? best(pool, blocked, hashes, relaxedHero));
+  if (heroHit) claim(heroHit.image, blocked, hashes);
+  const reserved = new Set<string>();
+  for (const schoolId of schools) {
+    const scenes = pool.filter((image) => image.schoolId === schoolId && (landscapeCrop(image) || sceneCrop(image)));
+    if (scenes.length < 12) {
+      for (const image of scenes) reserved.add(keyOf(image.imageUrl));
+    }
+  }
+  const portraitOnly = (image: MeasuredImage) => (reserved.has(keyOf(image.imageUrl)) ? null : portraitCrop(image));
+  const forYou = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 0);
+  const trending = takeMany(pool, blocked, hashes, 14, schools, portraitOnly, 3);
+  const schoolRows = schools.map((schoolId) => {
+    const seen = new Set(blocked);
+    const seenHashes = new Set(hashes);
+    const fits = pool
+      .filter((image) => image.schoolId === schoolId)
+      .map((image) => ({ image, crop: landscapeCrop(image) }))
+      .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
+      .sort((a, b) => b.crop.score - a.crop.score)
+      .filter((item) => {
+        const key = keyOf(item.image.imageUrl);
+        if (seen.has(key) || hashesClose(item.image.hash, seenHashes)) return false;
+        seen.add(key);
+        if (item.image.hash) seenHashes.add(item.image.hash);
+        return true;
+      });
+    const ordered = reorderByCap(fits, (item) => item.image.category || "other", 2);
+    if (ordered.length < 10) {
+      const extra = pool
+        .filter((image) => image.schoolId === schoolId)
+        .map((image) => ({ image, crop: sceneCrop(image) }))
+        .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
+        .sort((a, b) => b.crop.score - a.crop.score);
+      for (const item of extra) {
+        if (ordered.length >= 12) break;
+        const key = keyOf(item.image.imageUrl);
+        if (seen.has(key) || hashesClose(item.image.hash, seenHashes)) continue;
+        seen.add(key);
+        if (item.image.hash) seenHashes.add(item.image.hash);
+        ordered.push(item);
+      }
+    }
+    const events = ordered.map((item, index) => {
+      claim(item.image, blocked, hashes);
+      return poster(item.image, item.crop, 800 + index);
+    });
+    return { id: schoolId, events };
+  });
+  const featureHit = best(pool, blocked, hashes, strictHero) ?? best(pool, blocked, hashes, relaxedHero);
+  if (featureHit) claim(featureHit.image, blocked, hashes);
 
   const mosaic: Poster[] = [];
   let mosaicSlots = placeMosaic(MOSAIC_SLOTS.length);
   for (let pass = 0; pass < 2; pass += 1) {
     mosaic.length = 0;
     const local = new Set(blocked);
+    const localHashes = new Set(hashes);
     for (let index = 0; index < mosaicSlots.length; index += 1) {
       const slot = mosaicSlots[index];
-      const hit = best(pool, local, (image) => mosaicCrop(image, slot.width, slot.height));
+      const hit = best(pool, local, localHashes, (image) => mosaicCrop(image, slot.width, slot.height));
       if (!hit) continue;
-      local.add(keyOf(hit.image.imageUrl));
+      claim(hit.image, local, localHashes);
       mosaic.push(poster(hit.image, hit.crop, 500 + mosaic.length));
     }
     const refit = placeMosaic(mosaic.length);
@@ -146,38 +230,10 @@ export function arrangeBoard(images: MeasuredImage[], region: string, embeds: Em
   }
   for (const event of mosaic) {
     if (event.imageUrl) blocked.add(keyOf(event.imageUrl));
+    const source = pool.find((image) => event.imageUrl && keyOf(image.imageUrl) === keyOf(event.imageUrl));
+    if (source?.hash) hashes.add(source.hash);
   }
   const fittedSlots = mosaicSlots;
-
-  const schoolRows = schools.map((schoolId) => {
-    const seen = new Set(blocked);
-    const fits = pool
-      .filter((image) => image.schoolId === schoolId)
-      .map((image) => ({ image, crop: landscapeCrop(image) }))
-      .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
-      .sort((a, b) => b.crop.score - a.crop.score)
-      .filter((item) => {
-        const key = keyOf(item.image.imageUrl);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-    const ordered = reorderByCap(fits, (item) => item.image.category || "other", 2);
-    const events = ordered.map((item, index) => {
-      blocked.add(keyOf(item.image.imageUrl));
-      return poster(item.image, item.crop, 800 + index);
-    });
-    if (events.length < 10) {
-      const have = new Set(events.map((event) => keyOf(event.creditUrl || event.url)));
-      for (const embed of embeds.filter((item) => item.schoolId === schoolId)) {
-        if (events.length >= 12) break;
-        if (have.has(keyOf(embed.pageUrl))) continue;
-        have.add(keyOf(embed.pageUrl));
-        events.push(poster({ ...blankImage(embed), schoolId: embed.schoolId, category: embed.category, credit: embed.credit, pageUrl: embed.pageUrl, imageUrl: embed.pageUrl }, null, 900 + events.length, embed.embedHtml));
-      }
-    }
-    return { id: schoolId, events };
-  });
 
   return {
     hero: heroHit ? poster(heroHit.image, heroHit.crop, 1) : null,
@@ -188,25 +244,6 @@ export function arrangeBoard(images: MeasuredImage[], region: string, embeds: Em
     mosaicSlots: fittedSlots,
     schools: schoolRows,
     used: [...blocked],
-  };
-}
-
-function blankImage(embed: EmbedCover): MeasuredImage {
-  return {
-    schoolId: embed.schoolId,
-    imageUrl: embed.pageUrl,
-    pageUrl: embed.pageUrl,
-    credit: embed.credit,
-    category: embed.category,
-    width: 0,
-    height: 0,
-    laplacian: 0,
-    blockiness: 0,
-    luma: 0,
-    saturation: 0,
-    faces: [],
-    people: [],
-    reject: "embed",
   };
 }
 

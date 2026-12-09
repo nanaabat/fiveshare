@@ -29,7 +29,7 @@ test("the resolution gate is the stricter of 1440 at 2x and 390 at 3x", () => {
   const hero = minCropPixels(TILES.hero);
   assert.ok(portrait.w >= 300 && portrait.h >= 840);
   assert.ok(landscape.w >= 900 && landscape.h >= 600);
-  assert.ok(hero.w >= 2246 && hero.h >= 1209);
+  assert.ok(hero.w >= 2880 && hero.h >= 1209);
 });
 
 test("a waist-up face lands in the upper third of a portrait crop", () => {
