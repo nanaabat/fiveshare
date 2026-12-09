@@ -41,7 +41,7 @@ export function isPublication(image: { imageUrl: string; pageUrl?: string | null
   return (
     image.reject === "collage" ||
     image.reject === "graphic" ||
-    /magazine|alummag|collage|montage|commencementposter|yearbook|[_-]cover\b|bookcover|book-cover|book_cover|novel\b|isbn|coverart|sepia|vintage|archiv|flyer|publishes-book|insta\.png|gratitude(?:[\s_%]|%20)+cards|book(?:[\s_%]|%20)+sign/i.test(hay)
+    /magazine|alummag|collage|montage|commencementposter|yearbook|[_-]cover\b|bookcover|book-cover|book_cover|novel\b|isbn|coverart|sepia|vintage|archiv|flyer|publishes-book|insta\.png|gratitude(?:[\s_%]|%20)+cards|book(?:[\s_%]|%20)+sign|boom[-_]?\d|32688741390/i.test(hay)
   );
 }
 
@@ -76,10 +76,11 @@ export function isPosedPortrait(image: MeasuredImage): boolean {
 export function candidScore(image: MeasuredImage): number {
   const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
   const multi = image.people.length >= 2 || image.faces.length >= 2 ? 3.2 : 0;
+  const empty = image.faces.length === 0 && image.people.length === 0 ? -4 : 0;
   const posed = isPosedPortrait(image) || isPlainHeadshot(image) ? -4.5 : 0;
   const life = /party|food|concert|dance|festival|friend|perform|graduat|stage|crowd|celebrat|outdoor|quad/i.test(hay) ? 2.8 : 0;
   const dull = /lab\b|conference|lecture|headshot|portrait|dining|office|symposium|meeting|seminar/i.test(hay) ? -3.4 : 0;
-  return multi + posed + life + dull + colorfulness(image) / 22;
+  return multi + posed + life + dull + empty + colorfulness(image) / 22;
 }
 
 /** One face on a dull backdrop: a staff portrait, not a student mid-moment. */
