@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   ...(basePath ? { basePath } : {}),
   serverExternalPackages: ["better-sqlite3", "sharp"],
   poweredByHeader: false,
+  devIndicators: false,
 };
 
 export default nextConfig;

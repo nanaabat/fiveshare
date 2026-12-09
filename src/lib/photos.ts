@@ -39,3 +39,18 @@ export function loadMeasured(): MeasuredImage[] {
   }
   return [...best.values()];
 }
+
+let creditIndex: Map<string, { credit: string; pageUrl: string }> | null = null;
+
+/** Credit for a photo the board already measured, matched on the URL without its query. */
+export function creditFor(url: string | null | undefined): { credit: string; pageUrl: string } | null {
+  if (!url) return null;
+  if (!creditIndex) {
+    creditIndex = new Map();
+    for (const image of loadMeasured()) {
+      if (!image.credit) continue;
+      creditIndex.set(image.imageUrl.split("?")[0].replace(/\/+$/, ""), { credit: image.credit, pageUrl: image.pageUrl });
+    }
+  }
+  return creditIndex.get(url.split("?")[0].replace(/\/+$/, "")) ?? null;
+}

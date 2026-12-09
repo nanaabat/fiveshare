@@ -55,18 +55,26 @@ export function Mosaic({ events, slots }: { events: Poster[]; slots: PlacedSlot[
         <h2>By Fiveshare</h2>
         {photos.map((event, index) => {
           const slot = placed[index];
+          const href = event.creditUrl || `/events/${event.id}`;
+          const style = { left: `${slot.left}%`, top: `${slot.top}%`, width: `${slot.width}%`, height: `${slot.height}%` };
+          const media = event.embedHtml ? (
+            <InstagramFrame html={event.embedHtml} title={event.credit || event.title} shape="port" />
+          ) : (
+            <Photo url={event.imageUrl} title={event.title} sizes="12vw" display={480} crop={event.crop} />
+          );
+          const credit = event.credit ? <span className="ig-credit">{event.credit}</span> : null;
+          if (href.startsWith("http")) {
+            return (
+              <a key={`${href}-${index}`} href={href} className="mosaic-card" style={style} target="_blank" rel="noreferrer">
+                {media}
+                {credit}
+              </a>
+            );
+          }
           return (
-            <Link
-              key={`${event.creditUrl || event.imageUrl}-${index}`}
-              href={event.creditUrl || `/events/${event.id}`}
-              className="mosaic-card"
-              style={{ left: `${slot.left}%`, top: `${slot.top}%`, width: `${slot.width}%`, height: `${slot.height}%` }}
-            >
-              {event.embedHtml ? (
-                <InstagramFrame html={event.embedHtml} title={event.credit || event.title} shape="port" />
-              ) : (
-                <Photo url={event.imageUrl} title={event.title} sizes="12vw" display={480} crop={event.crop} />
-              )}
+            <Link key={`${href}-${index}`} href={href} className="mosaic-card" style={style}>
+              {media}
+              {credit}
             </Link>
           );
         })}

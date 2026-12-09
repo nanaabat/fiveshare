@@ -271,18 +271,34 @@ h1, h2, .wordmark, .band h2, .expand h3, .hero-copy h2, .row-block h2, .sheet h2
 .ig-credit {
   position: absolute;
   z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0.2vw 0.35vw;
-  background: rgba(0, 0, 0, 0.55);
+  left: 0.4vw;
+  right: auto;
+  bottom: 0.4vw;
+  max-width: calc(100% - 0.8vw);
+  padding: 0.15vw 0.4vw;
+  border-radius: 0.2vw;
+  background: rgba(0, 0, 0, 0.72);
   color: #fff;
   font-family: var(--font-ui);
   font-style: normal;
   font-weight: 500;
-  font-size: 0.7vw;
+  font-size: clamp(11px, 0.7vw, 13px);
+  line-height: 1.2;
   letter-spacing: 0;
   pointer-events: none;
+  opacity: 0;
+}
+.foryou-card:hover .ig-credit,
+.foryou-card:focus-within .ig-credit,
+.port-card:hover .ig-credit,
+.port-card:focus-within .ig-credit,
+.land-card:hover .ig-credit,
+.land-card:focus-within .ig-credit,
+.mosaic-card:hover .ig-credit,
+.mosaic-card:focus-within .ig-credit,
+.feature-photo:hover .ig-credit,
+.feature-photo:focus-within .ig-credit {
+  opacity: 1;
 }
 .ig-clip { position: absolute; inset: 0; overflow: hidden; background: #111; }
 .ig-scale blockquote, .ig-scale blockquote * { visibility: hidden !important; }

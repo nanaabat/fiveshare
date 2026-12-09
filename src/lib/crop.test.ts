@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isPublication, landscapeCrop, portraitCrop, type MeasuredImage } from "./crop";
+import { hasPeople, isPublication, landscapeCrop, mosaicCrop, portraitCrop, type MeasuredImage } from "./crop";
 import { reorderByCap } from "./order";
 import { minCropPixels, TILES } from "./slots";
 
@@ -107,6 +107,16 @@ test("a posed athletic photo still fills a portrait slot", () => {
     true,
   );
   assert.ok(crop);
+});
+
+test("a still life cannot fill a strip or the mosaic", () => {
+  const still = image({ faces: [], people: [] });
+  assert.equal(hasPeople(still), false);
+  assert.equal(portraitCrop(still), null);
+  assert.equal(mosaicCrop(still, 12.5, 60), null);
+  const logo = image({ faces: [{ x: 0.4, y: 0.4, w: 0.1, h: 0.12 }], people: [] });
+  assert.equal(hasPeople(logo), false);
+  assert.equal(portraitCrop(logo), null);
 });
 
 test("a soft photo is rejected for every slot", () => {

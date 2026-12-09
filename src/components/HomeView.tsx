@@ -129,6 +129,7 @@ export async function renderHome(region: RegionId, user: { id: number } | null) 
           <div className="feature-split">
             <Link href={feature.creditUrl || `/events/${feature.id}`} className="feature-photo">
               <Photo url={feature.imageUrl} title={feature.title} sizes="100vw" display={1600} crop={feature.crop} />
+              {feature.credit ? <span className="ig-credit">{feature.credit}</span> : null}
             </Link>
           </div>
           <div className="row-block">

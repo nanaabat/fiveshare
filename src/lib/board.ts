@@ -1,4 +1,4 @@
-import { fillCrop, heroCrop, isPosedPortrait, isPublication, landscapeCrop, mosaicCrop, portraitCrop, sceneCrop, type Crop, type MeasuredImage } from "./crop";
+import { colorfulness, fillCrop, hasPeople, heroCrop, isPosedPortrait, isPublication, landscapeCrop, mosaicCrop, portraitCrop, sceneCrop, type Crop, type MeasuredImage } from "./crop";
 import { TILES } from "./slots";
 import { MOSAIC_SLOTS, placeMosaic, type PlacedSlot } from "./mosaic-layout";
 import type { Poster } from "./poster";
@@ -96,7 +96,7 @@ function isAthletics(image: MeasuredImage): boolean {
   const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`.toLowerCase();
   return (
     image.category === "sports" ||
-    /soccer|basket|hockey|lacrosse|volleyball|baseball|softball|tennis|swim|track|xc_|athlet|field%20hockey|wbb|mbb|tbb|wsoc|msoc|lax|intramural|bb_|gameaction|mediaday|nakamura_action|ami_running|gosmithbears|smithpioneers|amherstathletics|athletics\.amherst|athletics\.mtholyoke|hampshireathletics|umassathletics/.test(hay)
+    /soccer|basket|hockey|lacrosse|volleyball|baseball|softball|tennis|swim|track|xc_|athlet|football|cheer|pom-?pom|gridiron|kickoff|touchdown|tailgate|field%20hockey|wbb|mbb|tbb|wsoc|msoc|lax|intramural|bb_|gameaction|mediaday|nakamura_action|ami_running|gosmithbears|smithpioneers|amherstathletics|athletics\.amherst|athletics\.mtholyoke|hampshireathletics|umassathletics/.test(hay)
   );
 }
 
@@ -162,7 +162,7 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
       : (best(pool, blocked, hashes, strictHero) ?? best(pool, blocked, hashes, relaxedHero));
   if (heroHit) claim(heroHit.image, blocked, hashes);
   const featureHit = best(pool, blocked, hashes, (image) => {
-    if (isPublication(image)) return null;
+    if (isPublication(image) || !hasPeople(image)) return null;
     const crop = relaxedHero(image) ?? fillCrop(image, TILES.hero);
     if (!crop) return null;
     const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
@@ -186,14 +186,13 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
     for (let index = 0; index < mosaicSlots.length; index += 1) {
       const slot = mosaicSlots[index];
       const fit = (image: MeasuredImage) => {
-        if (isPublication(image)) return null;
+        if (isPublication(image) || !hasPeople(image)) return null;
         const crop = mosaicCrop(image, slot.width, slot.height) ?? fillCrop(image, TILES.portrait);
         if (!crop) return null;
         const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`;
-        const group = image.people.length >= 1 || image.faces.length >= 2;
-        const life = /dance|concert|perform|party|graduat|festival|stage|recital|celebrat|commencement|theater|theatre|holi|homecoming/i.test(hay) && group ? 6 : 0;
-        const athletic = isAthletics(image) ? -5 : 0;
-        const posed = isPosedPortrait(image) ? -3 : 0;
+        const life = /dance|concert|perform|party|graduat|stage|recital|celebrat|commencement|theater|theatre|holi/i.test(hay) ? 14 : 0;
+        const athletic = isAthletics(image) ? -8 : 0;
+        const posed = isPosedPortrait(image) ? -12 : 0;
         return { ...crop, score: crop.score + life + athletic + posed };
       };
       const hit = best(pool, local, localHashes, fit);
@@ -214,20 +213,44 @@ export function arrangeBoard(images: MeasuredImage[], region: string, _embeds: E
     if (source?.hash) hashes.add(source.hash);
   }
   const fittedSlots = mosaicSlots;
-  const rankPortrait = (image: MeasuredImage) => {
-    if (isPublication(image)) return null;
+  const warmth = (image: MeasuredImage) => {
+    const posed = isPosedPortrait(image) ? -80 : 0;
+    const athletic = isAthletics(image) ? -60 : 0;
+    const together = image.faces.length >= 2 || image.people.length >= 2 ? 16 : 0;
+    const daylight = image.luma > 85 && image.luma < 165 ? 8 : 0;
+    const repost = image.width <= 720 && Math.abs(image.width - image.height) < 48 ? -55 : 0;
+    return colorfulness(image) + image.saturation * 0.45 + daylight + together * 0.45 + posed + athletic + repost;
+  };
+  const rankPortrait = (image: MeasuredImage, warm = false) => {
+    if (isPublication(image) || !hasPeople(image)) return null;
     const crop = portraitCrop(image, undefined, true);
     if (!crop) return null;
-    const athletic = isAthletics(image) ? -4 : 0;
-    return { ...crop, score: crop.score + athletic };
+    const athletic = isAthletics(image) ? -8 : 0;
+    const posed = isPosedPortrait(image) ? -6 : 0;
+    const glow = warm ? warmth(image) / 20 : 0;
+    return { ...crop, score: crop.score + athletic + posed + glow };
   };
-  const trending = takeMany(pool, blocked, hashes, 14, schools, rankPortrait, 3);
-  const forYouFilled = takeMany(pool, blocked, hashes, 14, schools, rankPortrait, 0);
+  const trending = takeMany(pool, blocked, hashes, 14, schools, (image) => rankPortrait(image, false), 3);
+  const warmRanked = pool
+    .map((image) => ({ image, crop: rankPortrait(image, true) }))
+    .filter((item): item is { image: MeasuredImage; crop: Crop } => Boolean(item.crop))
+    .sort((a, b) => warmth(b.image) - warmth(a.image));
+  const forYouFilled: Poster[] = [];
+  const perSchool = new Map<string, number>();
+  for (const item of warmRanked) {
+    if (forYouFilled.length >= 14) break;
+    if (blocked.has(keyOf(item.image.imageUrl)) || hashesClose(item.image.hash, hashes)) continue;
+    const used = perSchool.get(item.image.schoolId) ?? 0;
+    if (used >= 4) continue;
+    claim(item.image, blocked, hashes);
+    perSchool.set(item.image.schoolId, used + 1);
+    forYouFilled.push(poster(item.image, item.crop, forYouFilled.length));
+  }
   const schoolRows = schools.map((schoolId) => {
     const seen = new Set(blocked);
     const seenHashes = new Set(hashes);
     const fits = pool
-      .filter((image) => image.schoolId === schoolId && !isPublication(image))
+      .filter((image) => image.schoolId === schoolId && !isPublication(image) && hasPeople(image))
       .map((image) => {
         const crop = landscapeCrop(image) ?? sceneCrop(image) ?? fillCrop(image, TILES.landscape);
         return crop ? { image, crop } : null;

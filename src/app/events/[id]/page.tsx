@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { schoolById, regionName } from "@/lib/config";
 import { getEvent, interestFor, sourceLabel } from "@/lib/events";
 import { estimatedWidth } from "@/lib/images";
+import { creditFor } from "@/lib/photos";
 import { decodeEntities, isHttpUrl } from "@/lib/text";
 import { registerLink } from "@/lib/serialize";
 import { formatWhen } from "@/lib/time";
@@ -55,6 +56,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   if (process.env.STATIC_EXPORT === "1") {
     const event = staticEvent(id);
     if (!event) notFound();
+    const photoCredit = creditFor(event.imageUrl);
     return (
       <article className="page">
         <p className="quiet">
@@ -83,6 +85,14 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             </a>
           </p>
         ) : null}
+        {photoCredit ? (
+          <p className="quiet" style={{ marginTop: "0.6rem" }}>
+            Photo:{" "}
+            <a href={photoCredit.pageUrl} target="_blank" rel="noreferrer">
+              {photoCredit.credit}
+            </a>
+          </p>
+        ) : null}
       </article>
     );
   }
@@ -95,6 +105,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const when = formatWhen(event.start_ms, event.end_ms, Boolean(event.all_day), event.time_zone);
   const register = registerLink({ url: event.url, registrationUrl: event.registration_url });
   const back = `/events/${event.id}`;
+  const photoCredit = creditFor(event.image_url);
   const sourcePx = estimatedWidth(event.image_url) ?? 1600;
   const maxCss = Math.max(480, Math.floor(sourcePx / 2));
   return (
@@ -134,6 +145,14 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               View on {school?.short ?? "school"} calendar
             </a>
           </p>
+          {photoCredit ? (
+            <p className="quiet" style={{ marginTop: "0.6rem" }}>
+              Photo:{" "}
+              <a href={photoCredit.pageUrl} target="_blank" rel="noreferrer">
+                {photoCredit.credit}
+              </a>
+            </p>
+          ) : null}
         </div>
         <aside className="panel">
           <h2>On Fiveshare</h2>

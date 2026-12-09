@@ -40,7 +40,7 @@ export function Photo({
   if (!url || broken || /instagram\.com/i.test(url)) return <TypeCard title={title} kicker={kicker} />;
   const retina = mediaWidth(display * 2);
   const shared = {
-    alt: "",
+    alt: title,
     sizes,
     src: mediaSrc(url, retina),
     srcSet: srcSetFor(url, display),

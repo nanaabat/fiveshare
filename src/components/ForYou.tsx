@@ -57,6 +57,18 @@ export function ForYou({ events, signedIn }: { events: Poster[]; signedIn: boole
             <p>{open.when}</p>
             <p>{open.location || "Location not listed on the calendar."}</p>
             <p className="quiet">{open.description || "The calendar listing did not include a description."}</p>
+            {open.credit ? (
+              <p className="quiet">
+                Photo:{" "}
+                {open.creditUrl ? (
+                  <a href={open.creditUrl} target="_blank" rel="noreferrer">
+                    {open.credit}
+                  </a>
+                ) : (
+                  open.credit
+                )}
+              </p>
+            ) : null}
             <Interest eventId={open.id} saved={open.saved} going={open.going} signedIn={signedIn} next={`/#for-you`} />
             <p>
               <Link href={`/events/${open.id}`}>Full listing</Link>

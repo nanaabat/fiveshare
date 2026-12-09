@@ -66,9 +66,11 @@ export function fillCrop(image: MeasuredImage, tile: TileSpec): Crop | null {
 
 /** One person, large in the frame and centered: a posed portrait rather than a candid. */
 export function isPosedPortrait(image: MeasuredImage): boolean {
-  if (image.faces.length !== 1 || image.people.length > 1) return false;
-  const face = image.faces[0];
-  if (face.w * face.h < 0.02) return false;
+  if (image.faces.length === 0) return false;
+  const faces = [...image.faces].sort((a, b) => area(b) - area(a));
+  const face = faces[0];
+  if (area(face) < 0.012) return false;
+  if (faces[1] && area(faces[1]) > area(face) * 0.45) return false;
   const centerX = face.x + face.w / 2;
   return centerX > 0.28 && centerX < 0.72;
 }
@@ -89,6 +91,18 @@ export function isPlainHeadshot(image: MeasuredImage): boolean {
   if (image.saturation >= 88) return false;
   const face = image.faces[0];
   return face.h >= 0.055 && face.w >= 0.045;
+}
+
+/**
+ * Someone is actually in the frame. A still life, a logo-sized false face, or a body box
+ * with no face (a sculpture, a cake, a wind chime) does not count.
+ */
+export function hasPeople(image: MeasuredImage): boolean {
+  if (image.faces.length >= 2) return true;
+  const face = [...image.faces].sort((a, b) => area(b) - area(a))[0];
+  if (!face) return false;
+  if (image.people.length >= 1 && area(face) >= 0.01) return true;
+  return area(face) >= 0.035;
 }
 
 /** A face big enough to be a person, or a group the people detector agreed on. Drops poster false-faces. */
@@ -212,7 +226,7 @@ function finish(crop: Box | null, score: number): Crop | null {
  * Returns null when the crop would cut a head, leave the person tiny, or be too soft to print.
  */
 export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portrait, loose = false): Crop | null {
-  if (!passesHard(image)) return null;
+  if (!passesHard(image) || !hasPeople(image)) return null;
   const faces = [...image.faces].sort((a, b) => area(b) - area(a));
   if (faces.length === 0 || area(faces[0]) < 0.012) return fillCrop(image, tile);
   const primary = [faces[0]];
@@ -324,7 +338,7 @@ export function heroCrop(image: MeasuredImage, tile: TileSpec = TILES.hero, enfo
  */
 export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPercent: number): Crop | null {
   const tile = mosaicTile(widthPercent, heightPercent);
-  if (!passesHard(image)) return null;
+  if (!passesHard(image) || !hasPeople(image)) return null;
   if (/sepia|vintage|archiv|histor/i.test(`${image.imageUrl} ${image.pageUrl}`)) return null;
   const bodies = subjects(image);
   const ranked = (bodies.length ? bodies : image.faces.map(bodyFromFace)).sort((a, b) => area(b) - area(a));
