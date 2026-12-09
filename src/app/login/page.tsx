@@ -3,12 +3,21 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, safeNextPath } from "@/lib/auth";
 
 export const metadata = { title: "Log in" };
+export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
 
 export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
+  if (process.env.STATIC_EXPORT === "1") {
+    return (
+      <div className="page">
+        <h1>Sign in</h1>
+        <p className="quiet">This copy of Fiveshare is a static site. Save and RSVP keep a note in this browser. Accounts run on the full server.</p>
+      </div>
+    );
+  }
   const query = await searchParams;
   const next = safeNextPath(query.next);
   if (await getCurrentUser()) redirect(next);

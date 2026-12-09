@@ -1,7 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const STORE = "fiveshare-marks";
+
+function readMarks(): Record<string, { saved?: boolean; going?: boolean }> {
+  try {
+    return JSON.parse(localStorage.getItem(STORE) || "{}") as Record<string, { saved?: boolean; going?: boolean }>;
+  } catch {
+    return {};
+  }
+}
 
 export function Interest({
   eventId,
@@ -17,7 +27,33 @@ export function Interest({
   next: string;
 }) {
   const [prompt, setPrompt] = useState<null | "save" | "rsvp">(null);
+  const localSite = process.env.NEXT_PUBLIC_STATIC === "1";
+  const [marks, setMarks] = useState<{ saved?: boolean; going?: boolean }>({ saved, going });
+  useEffect(() => {
+    if (!localSite) return;
+    setMarks(readMarks()[String(eventId)] ?? {});
+  }, [eventId, localSite]);
   const login = `/login?next=${encodeURIComponent(next)}`;
+  if (localSite) {
+    const toggle = (field: "saved" | "going") => {
+      const all = readMarks();
+      const nextMarks = { ...all[String(eventId)], [field]: !all[String(eventId)]?.[field] };
+      all[String(eventId)] = nextMarks;
+      localStorage.setItem(STORE, JSON.stringify(all));
+      setMarks(nextMarks);
+    };
+    return (
+      <div className="interest">
+        <button type="button" className="button ghost" onClick={() => toggle("saved")}>
+          {marks.saved ? "Saved" : "Save"}
+        </button>
+        <button type="button" className="button primary" onClick={() => toggle("going")}>
+          {marks.going ? "Going" : "RSVP"}
+        </button>
+        <p className="quiet">Saved on this browser. It does not register you with the school.</p>
+      </div>
+    );
+  }
   const signup = `/signup?next=${encodeURIComponent(next)}`;
 
   if (!signedIn) {

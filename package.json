@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0",
     "ingest": "tsx src/ingest/cli.ts",
-    "test": "tsx --test src/ingest/ics.test.ts src/api/v1.test.ts src/lib/images.test.ts",
+    "test": "tsx --test src/ingest/ics.test.ts src/api/v1.test.ts src/lib/images.test.ts src/lib/crop.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

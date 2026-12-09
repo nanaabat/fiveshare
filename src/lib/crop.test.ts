@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { landscapeCrop, portraitCrop, type MeasuredImage } from "./crop";
+import { reorderByCap } from "./order";
+import { minCropPixels, TILES } from "./slots";
+
+function image(partial: Partial<MeasuredImage>): MeasuredImage {
+  return {
+    schoolId: "amherst",
+    imageUrl: "https://example.edu/a.jpg",
+    pageUrl: "https://example.edu/news",
+    credit: "Amherst",
+    category: "social",
+    width: 2400,
+    height: 1600,
+    laplacian: 180,
+    blockiness: 1.1,
+    luma: 120,
+    saturation: 80,
+    faces: [],
+    people: [],
+    ...partial,
+  };
+}
+
+test("the resolution gate is the stricter of 1440 at 2x and 390 at 3x", () => {
+  const portrait = minCropPixels(TILES.portrait);
+  const landscape = minCropPixels(TILES.landscape);
+  const hero = minCropPixels(TILES.hero);
+  assert.ok(portrait.w >= 300 && portrait.h >= 840);
+  assert.ok(landscape.w >= 900 && landscape.h >= 600);
+  assert.ok(hero.w >= 2246 && hero.h >= 1209);
+});
+
+test("a waist-up face lands in the upper third of a portrait crop", () => {
+  const crop = portraitCrop(
+    image({
+      width: 1800,
+      height: 2400,
+      faces: [{ x: 0.32, y: 0.22, w: 0.28, h: 0.16 }],
+      people: [{ x: 0.2, y: 0.16, w: 0.55, h: 0.78 }],
+    }),
+  );
+  assert.ok(crop);
+  const face = { x: 0.32, y: 0.22, w: 0.28, h: 0.16 };
+  assert.ok(face.y >= crop.y);
+  const faceCenter = (face.y + face.h / 2 - crop.y) / crop.h;
+  assert.ok(faceCenter < 0.42, `face center ${faceCenter}`);
+  assert.ok(face.h / crop.h > 0.12);
+});
+
+test("tiny distant faces cannot fill a portrait tile", () => {
+  const crop = portraitCrop(
+    image({
+      faces: [
+        { x: 0.1, y: 0.4, w: 0.05, h: 0.04 },
+        { x: 0.4, y: 0.42, w: 0.05, h: 0.04 },
+        { x: 0.7, y: 0.4, w: 0.05, h: 0.04 },
+      ],
+    }),
+  );
+  assert.equal(crop, null);
+});
+
+test("a single headshot is not used as a school-row scene", () => {
+  const crop = landscapeCrop(
+    image({
+      faces: [{ x: 0.3, y: 0.1, w: 0.4, h: 0.45 }],
+      people: [{ x: 0.25, y: 0.05, w: 0.5, h: 0.9 }],
+    }),
+  );
+  assert.equal(crop, null);
+});
+
+test("a soft photo is rejected for every slot", () => {
+  const shot = image({ laplacian: 12, faces: [{ x: 0.3, y: 0.2, w: 0.3, h: 0.2 }], people: [{ x: 0.2, y: 0.1, w: 0.6, h: 0.8 }] });
+  assert.equal(portraitCrop(shot), null);
+  assert.equal(landscapeCrop(shot), null);
+});
+
+test("category cap reorders and keeps every item", () => {
+  const items = ["sports", "sports", "sports", "arts", "campus", "sports"].map((category, index) => ({ category, index }));
+  const ordered = reorderByCap(items, (item) => item.category, 2);
+  assert.equal(ordered.length, items.length);
+  assert.deepEqual(
+    ordered.map((item) => item.category).slice(0, 4),
+    ["sports", "arts", "campus", "sports"],
+  );
+  assert.equal(ordered.filter((item) => item.category === "sports").length, 4);
+});

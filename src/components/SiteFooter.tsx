@@ -1,3 +1,5 @@
+import { withBase } from "@/lib/mode";
+
 const CALENDARS: { name: string; href: string }[] = [
   { name: "Amherst Hub", href: "https://thehub.amherst.edu/" },
   { name: "Mount Holyoke", href: "https://events.mtholyoke.edu/" },
@@ -47,9 +49,9 @@ export function SiteFooter() {
         </p>
         <p>Questions about a listing belong with the school that published it. Fiveshare does not have a public inbox yet, and password reset needs an email provider, which is not connected.</p>
         <p>
-          <a href="/?region=pioneer-valley">Pioneer Valley</a>
+          <a href={withBase("/")}>Pioneer Valley</a>
           {" · "}
-          <a href="/?region=boston">Boston</a>
+          <a href={withBase(process.env.NEXT_PUBLIC_STATIC === "1" ? "/boston" : "/?region=boston")}>Boston</a>
         </p>
         <p className="footer-mark">@fiveshare</p>
       </div>

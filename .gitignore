@@ -4,6 +4,8 @@ __pycache__/
 .next
 out
 data/
+public/media/
+public/data/
 .env
 .env.local
 *.log

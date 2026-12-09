@@ -24,11 +24,11 @@ export const metadata: Metadata = {
   description: "A community calendar for college events in the Pioneer Valley and Boston.",
 };
 
-export const dynamic = "force-dynamic";
+export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser();
-  const stored = (await cookies()).get("fs_region")?.value;
+  const user = process.env.STATIC_EXPORT === "1" ? null : await getCurrentUser();
+  const stored = process.env.STATIC_EXPORT === "1" ? undefined : (await cookies()).get("fs_region")?.value;
   const region: RegionId = stored === "boston" ? "boston" : "pioneer-valley";
   return (
     <html lang="en" className={`${fraunces.variable} ${outfit.variable}`}>

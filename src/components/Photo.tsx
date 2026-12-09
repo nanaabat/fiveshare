@@ -26,6 +26,7 @@ export function Photo({
   sizes,
   display = 280,
   position,
+  crop,
 }: {
   url: string | null;
   title: string;
@@ -33,18 +34,32 @@ export function Photo({
   sizes: string;
   display?: number;
   position?: string | null;
+  crop?: { x: number; y: number; w: number; h: number } | null;
 }) {
   const [broken, setBroken] = useState(false);
   if (!url || broken || /instagram\.com/i.test(url)) return <TypeCard title={title} kicker={kicker} />;
   const retina = mediaWidth(display * 2);
-  return (
-    <img
-      alt=""
-      sizes={sizes}
-      src={mediaSrc(url, retina)}
-      srcSet={srcSetFor(url, display)}
-      style={{ objectPosition: position || "center 32%" }}
-      onError={() => setBroken(true)}
-    />
-  );
+  const shared = {
+    alt: "",
+    sizes,
+    src: mediaSrc(url, retina),
+    srcSet: srcSetFor(url, display),
+    onError: () => setBroken(true),
+  };
+  if (crop && crop.w > 0 && crop.h > 0 && crop.w < 0.998) {
+    return (
+      <span className="fit-frame">
+        <img
+          {...shared}
+          style={{
+            width: `${100 / crop.w}%`,
+            height: `${100 / crop.h}%`,
+            left: `${(-crop.x / crop.w) * 100}%`,
+            top: `${(-crop.y / crop.h) * 100}%`,
+          }}
+        />
+      </span>
+    );
+  }
+  return <img {...shared} style={{ objectPosition: position || "center 32%" }} />;
 }

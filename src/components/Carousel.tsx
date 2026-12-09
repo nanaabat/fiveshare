@@ -15,7 +15,7 @@ export function Carousel({ events, kind = "land" }: { events: Poster[]; kind?: "
         const media = event.embedHtml ? (
           <InstagramFrame html={event.embedHtml} title={event.credit || event.title} shape={portrait ? "port" : "land"} />
         ) : (
-          <Photo url={event.imageUrl} title={event.title} sizes={portrait ? "9vw" : "18vw"} display={portrait ? 220 : 360} position={event.objectPosition} />
+          <Photo url={event.imageUrl} title={event.title} sizes={portrait ? "9vw" : "18vw"} display={portrait ? 420 : 640} position={event.objectPosition} crop={event.crop} />
         );
         const credit = event.credit ? <span className="ig-credit">{event.credit}</span> : null;
         if (event.embedHtml) {

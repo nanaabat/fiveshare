@@ -1,0 +1,116 @@
+name: GitHub Pages
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+# Pages cannot run the Node server. This job bakes calendars and photos
+# into a static site. PAGES_TARGET picks where that site is published:
+#   github   — this repository, via actions/deploy-pages (needs a public repo or a paid plan)
+#   external — a separate public repo, using the PAGES_DEPLOY_TOKEN secret
+# Leave PAGES_TARGET unset to use github. This workflow does not change
+# repository visibility and does not create a repository.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    outputs:
+      target: ${{ steps.target.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image tools
+        run: pip install -r scripts/requirements-images.txt
+      - run: npm ci
+      - name: Refresh calendars
+        run: npm run ingest
+        env:
+          DATABASE_PATH: data/fiveshare.sqlite
+          INGEST_WINDOW_DAYS: "45"
+      - name: Score photos
+        run: python3 scripts/fit.py
+      - name: Bake static data and photos
+        run: npx tsx scripts/bake-static.ts
+        env:
+          DATABASE_PATH: data/fiveshare.sqlite
+          STATIC_EXPORT: "1"
+          NEXT_PUBLIC_STATIC: "1"
+          NEXT_PUBLIC_BASE_PATH: ${{ vars.PAGES_BASE_PATH }}
+      - name: Export the site
+        run: node scripts/export-static.mjs
+        env:
+          STATIC_EXPORT: "1"
+          NEXT_PUBLIC_STATIC: "1"
+          NEXT_PUBLIC_BASE_PATH: ${{ vars.PAGES_BASE_PATH }}
+      - id: target
+        run: echo "value=${PAGES_TARGET:-github}" >> "$GITHUB_OUTPUT"
+        env:
+          PAGES_TARGET: ${{ vars.PAGES_TARGET }}
+      - name: Upload the Pages artifact
+        if: steps.target.outputs.value != 'external'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - name: Upload the site for the external repo
+        if: steps.target.outputs.value == 'external'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: out
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.target != 'external'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  deploy-external:
+    needs: build
+    if: needs.build.outputs.target == 'external'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - name: Push the built site to the public repository
+        env:
+          TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          REPO: ${{ vars.PAGES_SITE_REPO }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then
+            echo "Set the PAGES_DEPLOY_TOKEN secret and the PAGES_SITE_REPO variable (for example nanaabat/fiveshare-site)."
+            exit 1
+          fi
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" dest
+          find dest -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a site/. dest/
+          touch dest/.nojekyll
+          git -C dest config user.email "pages@fiveshare.local"
+          git -C dest config user.name "Fiveshare Pages"
+          git -C dest add -A
+          git -C dest commit -m "Update the static site" || exit 0
+          git -C dest push

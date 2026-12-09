@@ -15,6 +15,8 @@
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { min-height: 100vh; font-family: var(--font-ui); font-size: 16px; line-height: 1.45; background: var(--bg); }
 img, video, iframe { max-width: 100%; display: block; }
+.fit-frame { position: absolute; inset: 0; overflow: hidden; }
+.fit-frame img { position: absolute; max-width: none; max-height: none; display: block; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
@@ -177,7 +179,7 @@ h1, h2, .wordmark, .band h2, .expand h3, .hero-copy h2, .row-block h2, .sheet h2
 .poster-meta em { font-style: normal; color: #ddd; font-size: 0.7rem; }
 
 .carousel { position: relative; }
-.land-card, .poster { flex: 0 0 17.5vw; width: 17.5vw; height: 11.9vw; aspect-ratio: auto; min-width: 0; overflow: hidden; }
+.land-card, .poster { flex: 0 0 17.5vw; width: 17.5vw; height: 11.6667vw; aspect-ratio: auto; min-width: 0; overflow: hidden; }
 .arrows { display: none; }
 .arrows button {
   width: 2rem;
@@ -274,6 +276,7 @@ h1, h2, .wordmark, .band h2, .expand h3, .hero-copy h2, .row-block h2, .sheet h2
   pointer-events: none;
 }
 .ig-clip { position: absolute; inset: 0; overflow: hidden; background: #111; }
+.ig-scale blockquote, .ig-scale blockquote * { visibility: hidden !important; }
 .ig-scale { position: absolute; inset: 0; }
 .ig-scale .instagram-media {
   position: absolute !important;
@@ -383,14 +386,14 @@ input, select {
   .topbar { position: relative; background: #000; flex-wrap: wrap; }
   .top-nav { width: 100%; margin-left: 0; overflow-x: auto; }
   .foryou, .portrait-strip, .land-track, .type-grid { overflow-x: auto; }
-  .foryou-card, .port-card { flex: 0 0 30vw; width: 30vw; height: 54vw; }
-  .land-card, .poster { flex: 0 0 74vw; width: 74vw; height: 50vw; }
+  .foryou-card, .port-card { flex: 0 0 26vw; width: 26vw; height: 72.42vw; }
+  .land-card, .poster { flex: 0 0 78vw; width: 78vw; height: 52vw; }
   .type-tile { flex-basis: 32vw; }
   .hero-sheet { padding-top: 0; }
   .feature-split, .feature-photo, .feature-photo img { height: 72vw; }
   .feature-split { grid-template-columns: 78fr 22fr; }
   .mosaic-icons svg { width: 8vw; height: 8vw; }
-  .mosaic { height: 168vw; }
+  .mosaic { height: 130vw; }
   .expand, .detail-grid, .orange-footer { grid-template-columns: 1fr; }
   .expand-copy { padding: 0 1rem 1rem; }
   .page { padding-top: 7.2rem; }

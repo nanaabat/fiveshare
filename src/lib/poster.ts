@@ -22,6 +22,8 @@ export type Poster = {
   creditUrl?: string | null;
   embedHtml?: string | null;
   objectPosition?: string | null;
+  /** Normalized source window. The photo is positioned so this rectangle fills the tile. */
+  crop?: { x: number; y: number; w: number; h: number } | null;
 };
 
 export const EVENT_TYPES: { id: string; label: string; pattern: RegExp }[] = [
@@ -64,8 +66,14 @@ export function mediaWidth(width: number): number {
 }
 
 export function mediaSrc(url: string, width: number): string {
+  if (url.startsWith("/")) {
+    const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    return `${base}${url}`;
+  }
+  if (process.env.NEXT_PUBLIC_STATIC === "1") return url;
   const params = new URLSearchParams({ url, w: String(mediaWidth(width)) });
-  return `/api/media?${params.toString()}`;
+  const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+  return `${base}/api/media?${params.toString()}`;
 }
 
 export function videoEmbed(url: string): { kind: "iframe" | "file"; src: string } | null {

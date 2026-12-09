@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Interest } from "@/components/Interest";
@@ -11,14 +13,71 @@ import { decodeEntities, isHttpUrl } from "@/lib/text";
 import { registerLink } from "@/lib/serialize";
 import { formatWhen } from "@/lib/time";
 
+type StaticEvent = {
+  id: number;
+  title: string;
+  start: string;
+  location: string | null;
+  description: string | null;
+  url: string;
+  registrationUrl: string | null;
+  imageUrl: string | null;
+  school: { id: string; name: string };
+  category: string | null;
+};
+
+export function generateStaticParams() {
+  if (process.env.STATIC_EXPORT !== "1") return [];
+  const file = path.join(process.cwd(), "data/static/event-ids.json");
+  if (!fs.existsSync(file)) return [];
+  const ids = JSON.parse(fs.readFileSync(file, "utf8")) as number[];
+  return ids.map((id) => ({ id: String(id) }));
+}
+
+export const dynamicParams = process.env.STATIC_EXPORT === "1" ? false : true;
+
+function staticEvent(id: string): StaticEvent | null {
+  const file = path.join(process.cwd(), "public/data/v1/events", `${id}.json`);
+  if (!fs.existsSync(file)) return null;
+  return JSON.parse(fs.readFileSync(file, "utf8")) as StaticEvent;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (process.env.STATIC_EXPORT === "1") return { title: staticEvent(id)?.title ?? "Event" };
   const event = getEvent(Number(id));
   return { title: event?.title ?? "Event" };
 }
 
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (process.env.STATIC_EXPORT === "1") {
+    const event = staticEvent(id);
+    if (!event) notFound();
+    return (
+      <article className="page">
+        <p className="quiet">
+          <Link href={`/events?school=${event.school.id}`}>{event.school.name}</Link>
+        </p>
+        <div className="detail-hero">
+          <Photo url={event.imageUrl} title={event.title} sizes="(max-width: 800px) 100vw, 70vw" display={960} />
+        </div>
+        <h1>{event.title}</h1>
+        <p className="eyebrow">{event.school.name}{event.category ? ` · ${event.category}` : ""}</p>
+        <p>{event.start}</p>
+        <p>{event.location || "The calendar did not list a location."}</p>
+        <div className="prose">{event.description || "The calendar listing did not include a description."}</div>
+        <Interest eventId={event.id} signedIn={false} next={`/events/${event.id}`} />
+        {event.registrationUrl || event.url ? (
+          <p style={{ marginTop: "0.8rem" }}>
+            <a className="button primary" href={event.registrationUrl || event.url} target="_blank" rel="noreferrer">
+              Register on the school site
+            </a>
+          </p>
+        ) : null}
+      </article>
+    );
+  }
   const eventId = Number(id);
   const event = getEvent(eventId);
   if (!event || !Number.isFinite(eventId)) notFound();

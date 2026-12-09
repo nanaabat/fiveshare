@@ -1,0 +1,227 @@
+import { TILES, minCropPixels, mosaicTile, type Box, type TileSpec } from "./slots";
+
+export type MeasuredImage = {
+  schoolId: string;
+  imageUrl: string;
+  pageUrl: string;
+  credit: string | null;
+  category: string | null;
+  width: number;
+  height: number;
+  laplacian: number;
+  blockiness: number;
+  luma: number;
+  saturation: number;
+  faces: Box[];
+  people: Box[];
+  reject?: string | null;
+};
+
+export type Crop = Box & { score: number };
+
+export const LAPLACIAN_MIN = 70;
+export const BLOCKINESS_MAX = 1.55;
+
+export function passesQuality(image: Pick<MeasuredImage, "width" | "height" | "laplacian" | "blockiness" | "reject">): boolean {
+  if (image.reject) return false;
+  if (image.width < 500 || image.height < 400) return false;
+  if (image.laplacian < LAPLACIAN_MIN) return false;
+  if (image.blockiness > BLOCKINESS_MAX) return false;
+  return true;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function area(box: Box): number {
+  return Math.max(0, box.w) * Math.max(0, box.h);
+}
+
+function center(box: Box): { x: number; y: number } {
+  return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+}
+
+function union(boxes: Box[]): Box | null {
+  if (boxes.length === 0) return null;
+  const x1 = Math.min(...boxes.map((box) => box.x));
+  const y1 = Math.min(...boxes.map((box) => box.y));
+  const x2 = Math.max(...boxes.map((box) => box.x + box.w));
+  const y2 = Math.max(...boxes.map((box) => box.y + box.h));
+  return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+}
+
+function contains(outer: Box, inner: Box, pad = 0): boolean {
+  return inner.x >= outer.x + pad && inner.y >= outer.y + pad && inner.x + inner.w <= outer.x + outer.w - pad && inner.y + inner.h <= outer.y + outer.h - pad;
+}
+
+function intersects(a: Box, b: Box): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+/** A standing body estimated from a face, used when the person detector missed. */
+function bodyFromFace(face: Box): Box {
+  const w = clamp(face.w * 2.5, face.w, 0.98);
+  const h = clamp(face.h * 6.4, face.h, 0.98);
+  const x = clamp(face.x + face.w / 2 - w / 2, 0, 1 - w);
+  const y = clamp(face.y - face.h * 0.4, 0, 1 - h);
+  return { x, y, w, h };
+}
+
+function subjects(image: MeasuredImage): Box[] {
+  if (image.people.length > 0) return image.people;
+  return image.faces.map(bodyFromFace);
+}
+
+/**
+ * Largest window of the tile's pixel aspect that fits in the photo,
+ * anchored so `focus` (normalized) sits at `anchorY` of the window.
+ * Returns null when that window is below the resolution gate.
+ */
+function windowFor(
+  image: MeasuredImage,
+  tile: TileSpec,
+  focusX: number,
+  focusY: number,
+  anchorY: number,
+  wantW: number,
+  wantH: number,
+  enforceMin = true,
+): Box | null {
+  const min = minCropPixels(tile);
+  let pw = Math.max(wantW, enforceMin ? min.w : 1);
+  let ph = pw / tile.aspect;
+  const floorH = enforceMin ? Math.max(wantH, min.h) : wantH;
+  if (ph < floorH) {
+    ph = floorH;
+    pw = ph * tile.aspect;
+  }
+  const fit = Math.min(image.width / pw, image.height / ph, 1);
+  pw *= fit;
+  ph *= fit;
+  if (enforceMin && (pw < min.w - 0.5 || ph < min.h - 0.5)) return null;
+  if (pw < 32 || ph < 32) return null;
+  const fx = clamp(focusX, 0, 1) * image.width;
+  const fy = clamp(focusY, 0, 1) * image.height;
+  const left = clamp(fx - pw / 2, 0, image.width - pw);
+  const top = clamp(fy - ph * anchorY, 0, image.height - ph);
+  return { x: left / image.width, y: top / image.height, w: pw / image.width, h: ph / image.height };
+}
+
+function finish(crop: Box | null, score: number): Crop | null {
+  if (!crop) return null;
+  return { ...crop, score };
+}
+
+/**
+ * Tight vertical crop of one or two people, waist-up, face in the upper third.
+ * Returns null when the crop would cut a head, leave the person tiny, or be too soft to print.
+ */
+export function portraitCrop(image: MeasuredImage, tile: TileSpec = TILES.portrait): Crop | null {
+  if (!passesQuality(image) || image.faces.length === 0) return null;
+  const faces = [...image.faces].sort((a, b) => area(b) - area(a));
+  const primary = [faces[0]];
+  if (faces[1]) {
+    const gap = Math.hypot(center(faces[0]).x - center(faces[1]).x, center(faces[0]).y - center(faces[1]).y);
+    if (area(faces[1]) > area(faces[0]) * 0.35 && gap < 0.42) primary.push(faces[1]);
+  }
+  const crowd = faces.filter((face) => area(face) > 0.008).length;
+  if (crowd >= 4 && primary.length === 1 && area(faces[0]) < 0.04) return null;
+  const group = union(primary);
+  if (!group) return null;
+
+  const focus = center(group);
+  const facePxH = group.h * image.height;
+  const facePxW = group.w * image.width;
+  const wantH = facePxH / 0.18;
+  const wantW = Math.max(wantH * tile.aspect, facePxW * 1.15);
+  const candidate = windowFor(image, tile, focus.x, focus.y, 0.3, wantW, wantH);
+  if (!candidate || !contains(candidate, group)) return null;
+  if (group.y - candidate.y < 0.03 * candidate.h) return null;
+  const cut = faces.filter((face) => !primary.includes(face) && intersects(candidate, face) && !contains(candidate, face));
+  if (cut.length > 0) return null;
+  const shown = (group.h * image.height) / (candidate.h * image.height);
+  if (shown < 0.12 || shown > 0.34) return null;
+  const balance = 1 - Math.abs(shown - 0.18) / 0.18;
+  const score = balance * 4 + (primary.length === 1 ? 1.2 : 0.8) + Math.min(image.luma, 140) / 140;
+  return finish(candidate, score);
+}
+
+/**
+ * Medium-wide crop of a crowd, performance, or gathering.
+ * A single headshot and a frame where the people are a small speck are rejected.
+ */
+export function landscapeCrop(image: MeasuredImage, tile: TileSpec = TILES.landscape): Crop | null {
+  if (!passesQuality(image)) return null;
+  const people = subjects(image);
+  const faces = image.faces;
+  if (people.length === 0 && faces.length === 0) return null;
+  const headshot = faces.length === 1 && people.length <= 1 && area(faces[0]) > 0.035;
+  if (headshot) return null;
+  const cluster = union(people.length ? people : faces);
+  if (!cluster) return null;
+  const clusterPxW = cluster.w * image.width;
+  const clusterPxH = cluster.h * image.height;
+  if (clusterPxW < image.width * 0.22 && clusterPxH < image.height * 0.18) return null;
+  const focus = center(cluster);
+  const wantW = clusterPxW / 0.72;
+  const wantH = Math.max(clusterPxH / 0.7, wantW / tile.aspect);
+  const candidate = windowFor(image, tile, focus.x, focus.y, 0.46, wantW, wantH);
+  if (!candidate) return null;
+  const cut = faces.filter((face) => intersects(candidate, face) && !contains(candidate, face));
+  if (cut.length > 0) return null;
+  const span = clusterPxW / (candidate.w * image.width);
+  const fill = clusterPxH / (candidate.h * image.height);
+  if (span < 0.38 || fill < 0.28) return null;
+  const score = Math.min(people.length + faces.length, 8) * 0.7 + span * 2 + fill + image.saturation / 180 + (image.luma > 70 ? 0.4 : 0);
+  return finish(candidate, score);
+}
+
+/** Wide bright crop with people spread across the frame. */
+export function heroCrop(image: MeasuredImage, tile: TileSpec = TILES.hero, enforceMin = true): Crop | null {
+  if (!passesQuality(image)) return null;
+  if (image.luma < 85 || image.saturation < 18) return null;
+  if (image.faces.length < 3 && image.people.length < 4) return null;
+  const people = subjects(image);
+  const cluster = union(people.length ? people : image.faces);
+  if (!cluster) return null;
+  const count = image.faces.length + image.people.length;
+  const clusterPxW = cluster.w * image.width;
+  const focus = center(cluster);
+  const candidate = windowFor(image, tile, focus.x, focus.y, 0.42, image.width, image.height, enforceMin);
+  if (!candidate) return null;
+  const cut = image.faces.filter((face) => intersects(candidate, face) && face.y < candidate.y);
+  if (cut.length > 0) return null;
+  const span = clusterPxW / (candidate.w * image.width);
+  if (span < 0.5) return null;
+  const score = span * 3 + Math.min(count, 10) * 0.45 + image.luma / 90 + image.saturation / 120;
+  return finish(candidate, score);
+}
+
+/**
+ * Tall crop with one person or performer filling the height, centered.
+ * `widthPercent` and `heightPercent` are the slot's size inside the mosaic panel.
+ */
+export function mosaicCrop(image: MeasuredImage, widthPercent: number, heightPercent: number): Crop | null {
+  const tile = mosaicTile(widthPercent, heightPercent);
+  if (!passesQuality(image)) return null;
+  if (image.saturation < 22 && image.luma > 170) return null;
+  const bodies = subjects(image);
+  if (bodies.length === 0 && image.faces.length === 0) return null;
+  const ranked = (bodies.length ? bodies : image.faces.map(bodyFromFace)).sort((a, b) => area(b) - area(a));
+  const subject = ranked[0];
+  const subjectPxH = subject.h * image.height;
+  if (subjectPxH < image.height * 0.28 && image.faces.every((face) => area(face) < 0.02)) return null;
+  const focus = center(subject);
+  const wantH = subjectPxH / 0.78;
+  const candidate = windowFor(image, tile, focus.x, focus.y, 0.48, wantH * tile.aspect, wantH);
+  if (!candidate) return null;
+  const face = [...image.faces].sort((a, b) => area(b) - area(a))[0];
+  if (face && intersects(candidate, face) && !contains(candidate, face)) return null;
+  const fill = subjectPxH / (candidate.h * image.height);
+  if (fill < 0.55 && (!face || (face.h * image.height) / (candidate.h * image.height) < 0.08)) return null;
+  const others = image.faces.filter((box) => box !== face && intersects(candidate, box) && !contains(candidate, box));
+  if (others.length > 0) return null;
+  const score = fill * 3 + (face ? 1.2 : 0.4) + (1 - Math.abs(focus.x - (candidate.x + candidate.w / 2)));
+  return finish(candidate, score);
+}
