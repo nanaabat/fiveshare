@@ -36,10 +36,15 @@ async function download(url: string): Promise<Buffer | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
+    const headers: Record<string, string> = {
+      "User-Agent": USER_AGENT,
+      Accept: "image/avif,image/webp,image/jpeg,image/png,*/*;q=0.5",
+    };
+    if (url.includes("flickr.com") || url.includes("staticflickr.com")) headers.Referer = "https://www.flickr.com/";
     const response = await fetch(url, {
       signal: controller.signal,
       redirect: "follow",
-      headers: { "User-Agent": USER_AGENT, Accept: "image/avif,image/webp,image/jpeg,image/png,*/*;q=0.5" },
+      headers,
     });
     if (!response.ok || !(await isPublicHttpUrl(response.url || url))) return null;
     const announced = Number(response.headers.get("content-length") || 0);
