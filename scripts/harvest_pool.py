@@ -79,7 +79,7 @@ ARTS = [
     "https://www.hampshire.edu/academics/arts",
 ]
 STORY = re.compile(
-    r"/(news-stories|news-events/news|stories|news)/[a-z0-9][a-z0-9-]{6,}",
+    r"/(news-stories|news-events/news|umass-stories|stories|news)/[a-z0-9][a-z0-9-]{6,}",
     re.I,
 )
 YEAR = re.compile(r"\b(20\d{2})\b")
