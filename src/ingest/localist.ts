@@ -1,4 +1,5 @@
-import { cleanLocation, clip, httpUrl, imageUrl, stripTags } from "@/lib/text";
+import { bestImageUrl, videoFromText } from "@/lib/images";
+import { cleanLocation, clip, httpUrl, stripTags } from "@/lib/text";
 import { acceptableSpan, CAMPUS_ZONE } from "@/lib/time";
 import type { CalendarSource } from "@/lib/config";
 import type { NormalizedEvent } from "./types";
@@ -59,7 +60,7 @@ export async function fetchLocalist(
     const batch = payload.events ?? [];
     for (const wrapper of batch) {
       const event = wrapper.event;
-      if (!event?.title || event.private || event.status === "canceled") {
+      if (!event?.title || event.private) {
         skipped += 1;
         continue;
       }
@@ -106,8 +107,11 @@ export async function fetchLocalist(
           description,
           url: link,
           registrationUrl: httpUrl(event.ticket_url),
-          imageUrl: imageUrl(event.photo_url),
+          imageUrl: bestImageUrl(event.photo_url),
+          videoUrl: videoFromText(`${event.description || ""} ${event.description_text || ""}`),
+          online: /\bonline\b|\bvirtual\b|\bzoom\b/i.test(`${event.title} ${place}`),
           category,
+          status: event.status ?? null,
         });
       }
       if (!keptOne && !(event.event_instances || []).some((item) => item.event_instance?.start)) {

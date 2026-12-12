@@ -1,8 +1,10 @@
 import { acceptableSpan, CAMPUS_ZONE, zonedToMs } from "@/lib/time";
-import { cleanLocation, clip, decodeEntities, imageUrl, stripTags } from "@/lib/text";
+import { imagesFromHtml, videoFromText } from "@/lib/images";
+import { cleanLocation, clip, decodeEntities, stripTags } from "@/lib/text";
 import type { CalendarSource } from "@/lib/config";
 import type { NormalizedEvent } from "./types";
 import { fetchText, sleep } from "./http";
+import { saveLookup } from "./page-cache";
 
 const MONTHS: Record<string, number> = {
   january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
@@ -68,22 +70,18 @@ function lastPage(html: string): number {
 }
 
 function smithImage(html: string, pageUrl: string): string | null {
-  const sources = [...html.matchAll(/<img\b[^>]*src="([^"]+)"/gi)].map((match) => match[1]);
-  for (const src of sources) {
-    if (/placeholder|logo|icon|sprite|\/themes\//i.test(src)) continue;
-    const absolute = new URL(decodeEntities(src), pageUrl).toString();
-    const image = imageUrl(absolute);
-    if (image) return image;
-  }
-  return null;
+  return imagesFromHtml(html, pageUrl);
 }
 
 async function detailFromPage(url: string): Promise<{ location: string | null; imageUrl: string | null }> {
   const html = await fetchText(url, 20000);
   const match = /<strong>\s*Location:\s*<\/strong>[\s\S]{0,400}?<div>([\s\S]*?)<\/div>/i.exec(html);
+  const photo = smithImage(html, url);
+  const video = videoFromText(html);
+  saveLookup(url, photo, video, photo ? "found" : "empty");
   return {
     location: match ? clip(stripTags(match[1]), 300) : null,
-    imageUrl: smithImage(html, url),
+    imageUrl: photo,
   };
 }
 
@@ -158,6 +156,8 @@ export async function fetchSmith(
       url,
       registrationUrl: null,
       imageUrl: photo,
+      videoUrl: videoFromText(draft.summary),
+      online: /\bonline\b|\bvirtual\b|\bzoom\b/i.test(`${title} ${draft.summary}`),
       category: null,
     });
   }

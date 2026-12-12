@@ -10,7 +10,7 @@ export type School = {
   town: string;
 };
 
-export type SourceType = "localist" | "ical" | "rss-microformat" | "smith-html" | "livewhale";
+export type SourceType = "localist" | "ical" | "rss-microformat" | "smith-html" | "livewhale" | "engage";
 
 export type CalendarSource = {
   id: string;
@@ -27,7 +27,7 @@ export const REGIONS: { id: RegionId; name: string; blurb: string }[] = [
   {
     id: "pioneer-valley",
     name: "Pioneer Valley",
-    blurb: "Amherst College, Mount Holyoke, Smith, and UMass Amherst.",
+    blurb: "Amherst College, Mount Holyoke, Smith, Hampshire, and UMass Amherst.",
   },
   {
     id: "boston",

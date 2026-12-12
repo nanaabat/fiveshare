@@ -16,6 +16,7 @@ export type ApiEvent = {
   description: string | null;
   url: string;
   registrationUrl: string | null;
+  sourceUrl: string;
   imageUrl: string | null;
   saved?: boolean;
   rsvp?: boolean;
@@ -45,6 +46,7 @@ export function toApiEvent(row: EventRow & { saved?: boolean; going?: boolean },
     description: row.description,
     url: row.url,
     registrationUrl: row.registration_url,
+    sourceUrl: row.source_url || row.url,
     imageUrl: row.image_url,
   };
   if (includeFlags) {

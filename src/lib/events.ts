@@ -1,6 +1,7 @@
 import { schools, type RegionId, schoolById, calendarSources, windowDays } from "./config";
 import { getDb, type EventRow } from "./db";
 import { startOfNyDay, parseYmd, zonedToMs, CAMPUS_ZONE } from "./time";
+import { NOT_WITHDRAWN_SQL } from "@/ingest/verify";
 
 export type EventFilters = {
   region?: string;
@@ -21,7 +22,7 @@ export function pageSize(requested?: number): number {
 }
 
 function bounds(filters: EventFilters): { from: number; to: number } {
-  const fallbackFrom = startOfNyDay(0);
+  const fallbackFrom = Date.now();
   const fallbackTo = startOfNyDay(windowDays());
   const fromParts = filters.from ? parseYmd(filters.from) : null;
   const toParts = filters.to ? parseYmd(filters.to) : null;
@@ -40,10 +41,10 @@ function schoolIds(filters: EventFilters): string[] | null {
   return null;
 }
 
-export function listEvents(filters: EventFilters, userId?: number): { events: EventRow[]; total: number; page: number; pages: number } {
+export function listEvents(filters: EventFilters, userId?: number, hardLimit?: number): { events: EventRow[]; total: number; page: number; pages: number } {
   const { from, to } = bounds(filters);
   const ids = schoolIds(filters);
-  const where = ["rn = 1", "start_ms < @to", "coalesce(end_ms, start_ms) >= @from"];
+  const where = ["rn = 1", "start_ms < @to", "coalesce(end_ms, start_ms) >= @from", NOT_WITHDRAWN_SQL];
   const params: Record<string, string | number> = { from, to };
   if (ids) {
     where.push(`school_id IN (${ids.map((_, index) => `@school${index}`).join(", ")})`);
@@ -59,8 +60,8 @@ export function listEvents(filters: EventFilters, userId?: number): { events: Ev
     where.push("(title LIKE @q OR ifnull(location, '') LIKE @q OR ifnull(description, '') LIKE @q)");
     params.q = `%${filters.q.trim().replace(/[%_]/g, " ").slice(0, 80)}%`;
   }
-  const page = Math.max(1, filters.page || 1);
-  const limit = pageSize(filters.perPage);
+  const page = hardLimit ? 1 : Math.max(1, filters.page || 1);
+  const limit = hardLimit ? Math.min(2000, Math.max(1, hardLimit)) : pageSize(filters.perPage);
   const sql = `
     WITH ranked AS (
       SELECT events.*,

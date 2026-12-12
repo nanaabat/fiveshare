@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
-import { Suspense } from "react";
-import { AppShell } from "@/components/AppShell";
+import { Fraunces, Outfit } from "next/font/google";
+import { cookies } from "next/headers";
+import { Shell } from "@/components/Shell";
 import { getCurrentUser } from "@/lib/auth";
-import "../../design/tokens.css";
+import type { RegionId } from "@/lib/config";
 import "./globals.css";
 
-const inter = Inter({
+const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
 });
 
-const geistMono = Geist_Mono({
+const outfit = Outfit({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-geist-mono",
+  variable: "--font-outfit",
 });
 
 export const metadata: Metadata = {
@@ -23,19 +24,21 @@ export const metadata: Metadata = {
   description: "A community calendar for college events in the Pioneer Valley and Boston.",
 };
 
-export const dynamic = "force-dynamic";
+export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser();
+  const user = process.env.STATIC_EXPORT === "1" ? null : await getCurrentUser();
+  const stored = process.env.STATIC_EXPORT === "1" ? undefined : (await cookies()).get("fs_region")?.value;
+  const region: RegionId = stored === "boston" ? "boston" : "pioneer-valley";
   return (
-    <html lang="en" className={`${inter.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${outfit.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Suspense>
-          <AppShell user={user}>{children}</AppShell>
-        </Suspense>
+        <Shell user={user} region={region}>
+          {children}
+        </Shell>
       </body>
     </html>
   );

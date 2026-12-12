@@ -36,7 +36,10 @@ export function normalizeTitle(title: string): string {
 
 export function dedupeKey(schoolId: string, title: string, startMs: number): string {
   const minute = Math.floor(startMs / 60000);
-  return `${schoolId}|${normalizeTitle(title)}|${minute}`;
+  const normalized = normalizeTitle(title);
+  // A long shared title at the same minute is one event posted on two campus calendars.
+  if (normalized.length >= 24) return `x|${normalized}|${minute}`;
+  return `${schoolId}|${normalized}|${minute}`;
 }
 
 export function cleanLocation(value: string | null | undefined): string | null {

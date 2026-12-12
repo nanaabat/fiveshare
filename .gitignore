@@ -1,11 +1,17 @@
 node_modules
+__pycache__/
+*.pyc
 .next
 out
-data/*.sqlite
-data/*.sqlite-*
-data/*.sqlite-journal
+data/
+public/media/
+public/data/
 .env
 .env.local
 *.log
 .DS_Store
 tsconfig.tsbuildinfo
+# 2020 photo dump lived in the repo root. Event photos are fetched, not committed.
+/*.jpg
+/*.jpeg
+/*.png

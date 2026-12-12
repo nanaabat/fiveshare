@@ -6,7 +6,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const user = await getCurrentUser();
   const { id } = await context.params;
   const eventId = Number(id);
-  if (!user) return NextResponse.redirect(new URL("/login", request.url), 303);
+  if (!user) {
+    const next = safeNextPath(String((await request.clone().formData()).get("next") || `/events/${eventId}`));
+    const url = new URL("/login", request.url);
+    url.searchParams.set("next", next);
+    return NextResponse.redirect(url, 303);
+  }
   if (!Number.isFinite(eventId) || !getEvent(eventId)) {
     return NextResponse.redirect(new URL("/events", request.url), 303);
   }

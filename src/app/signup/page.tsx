@@ -3,17 +3,26 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, safeNextPath } from "@/lib/auth";
 
 export const metadata = { title: "Sign up" };
+export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
 
 export default async function SignupPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
+  if (process.env.STATIC_EXPORT === "1") {
+    return (
+      <div className="page">
+        <h1>Create an account</h1>
+        <p className="quiet">Accounts are part of the server build. On this static copy, Save and RSVP stay in this browser.</p>
+      </div>
+    );
+  }
   const query = await searchParams;
   const next = safeNextPath(query.next);
   if (await getCurrentUser()) redirect(next);
   return (
-    <div className="wrap">
+    <div className="page">
       <form className="auth panel stack" method="post" action="/api/auth/signup">
         <h1>Create an account</h1>
         <p className="quiet">

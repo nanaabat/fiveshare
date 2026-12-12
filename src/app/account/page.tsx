@@ -3,14 +3,23 @@ import { formatStamp } from "@/lib/time";
 import { getDb } from "@/lib/db";
 
 export const metadata = { title: "Account" };
+export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
 
 export default async function AccountPage() {
+  if (process.env.STATIC_EXPORT === "1") {
+    return (
+      <div className="page">
+        <h1>Account</h1>
+        <p className="quiet">This static copy has no accounts. Saved events and RSVPs stay in this browser.</p>
+      </div>
+    );
+  }
   const user = await requireUser("/account");
   const db = getDb();
   const saved = (db.prepare("SELECT COUNT(*) AS n FROM saves WHERE user_id = ?").get(user.id) as { n: number }).n;
   const going = (db.prepare("SELECT COUNT(*) AS n FROM rsvps WHERE user_id = ?").get(user.id) as { n: number }).n;
   return (
-    <div className="wrap section">
+    <div className="page">
       <h1>Account</h1>
       <div className="panel stack">
         <p><strong>{user.displayName}</strong></p>

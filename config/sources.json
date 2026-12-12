@@ -30,6 +30,13 @@
       "town": "Amherst, MA"
     },
     {
+      "id": "hampshire",
+      "name": "Hampshire College",
+      "short": "Hampshire",
+      "region": "pioneer-valley",
+      "town": "Amherst, MA"
+    },
+    {
       "id": "mit",
       "name": "MIT",
       "short": "MIT",
@@ -74,10 +81,30 @@
       "schoolId": "amherst",
       "type": "ical",
       "priority": 2,
-      "enabled": true,
+      "enabled": false,
       "label": "Amherst College Drupal calendar iCal",
       "url": "https://www.amherst.edu/news/events/calendar/master?mm_calendar=ical/",
-      "notes": "Official college calendar. As of this writing the host answers automated clients with an AWS human-check page, so this source is expected to fail until Amherst publishes an open feed."
+      "notes": "Official college calendar. The unscoped iCal answers with HTTP 405 to a bot client and HTTP 500 ('too many occurrences') to a browser. The Localist API and the calendar RSS below are the working public feeds."
+    },
+    {
+      "id": "amherst-localist",
+      "schoolId": "amherst",
+      "type": "localist",
+      "priority": 1,
+      "enabled": true,
+      "label": "Amherst College calendar (Localist)",
+      "url": "https://calendar.amherst.edu/api/2/events?start={start}&days={days}&pp=100&page={page}",
+      "notes": "Official Localist API linked from the Amherst events calendar. A full iCal of the same calendar is at https://calendar.amherst.edu/calendar.ics."
+    },
+    {
+      "id": "amherst-calendar-rss",
+      "schoolId": "amherst",
+      "type": "rss-microformat",
+      "priority": 2,
+      "enabled": true,
+      "label": "Amherst College calendar RSS",
+      "url": "https://www.amherst.edu/news/events/calendar/feed",
+      "notes": "Official Drupal calendar feed. Each item carries its start and end in a time tag inside the description."
     },
     {
       "id": "mtholyoke-localist",
@@ -156,8 +183,8 @@
       "priority": 1,
       "enabled": true,
       "label": "Harvard College LiveWhale calendar",
-      "url": "https://events.college.harvard.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}/page/{page}",
-      "notes": "Official Harvard College public JSON calendar, including thumbnail and ticketing URLs when LiveWhale has them. Not every Harvard school. Some location strings in this feed are truncated."
+      "url": "https://events.college.harvard.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}?page={page}",
+      "notes": "Official Harvard College public JSON calendar. LiveWhale ignores a /page/N path and only advances with ?page= or links.next. Photos are the original file behind the 150px thumbnail. Not every Harvard school. Some location strings in this feed are truncated."
     },
     {
       "id": "harvard-livewhale-ical",
@@ -180,10 +207,20 @@
       "notes": "CampusGroups public ICS. Off by default because it overlaps the College calendar."
     },
     {
+      "id": "bu-localist",
+      "schoolId": "bu",
+      "type": "localist",
+      "priority": 1,
+      "enabled": true,
+      "label": "BU Today events (Localist)",
+      "url": "https://butodayevents.bu.edu/api/2/events?start={start}&days={days}&pp=100&page={page}",
+      "notes": "Official Localist JSON API with photos. Duplicate titles at the same minute defer to this source so the photo is kept. The university iCal still fills events that are not on this calendar."
+    },
+    {
       "id": "bu-university-ical",
       "schoolId": "bu",
       "type": "ical",
-      "priority": 1,
+      "priority": 2,
       "enabled": true,
       "label": "Boston University calendar iCal",
       "url": "https://www.bu.edu/phpbin/calendar/ical.php",
@@ -208,6 +245,26 @@
       "label": "Northeastern events calendar (Localist)",
       "url": "https://calendar.northeastern.edu/api/2/events?start={start}&days={days}&pp=100&page={page}",
       "notes": "Official Localist JSON API for the unfiltered campus calendar."
+    },
+    {
+      "id": "hampshire-engage",
+      "schoolId": "hampshire",
+      "type": "ical",
+      "priority": 1,
+      "enabled": true,
+      "label": "Hampshire College public events (Engage)",
+      "url": "https://engage.hampshire.edu/events.ics",
+      "notes": "Public Campus Labs Engage calendar of events marked public. The ICS file is currently empty. The discovery API is the same list the events page uses, filtered to events that have not ended."
+    },
+    {
+      "id": "hampshire-engage-api",
+      "schoolId": "hampshire",
+      "type": "engage",
+      "priority": 1,
+      "enabled": true,
+      "label": "Hampshire College events (HampEngage)",
+      "url": "https://engage.hampshire.edu/api/discovery/event/search",
+      "notes": "Official Engage discovery API. endsAfter is the filter the public events page uses. On 9 Dec 2026 that page said there were no upcoming events, and this query returned none."
     }
   ]
 }

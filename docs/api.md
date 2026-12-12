@@ -13,7 +13,7 @@ No events in this API are written by Fiveshare. They are copied from each school
 - `from` and `to` filters are calendar dates `YYYY-MM-DD`, interpreted in `America/New_York`. `to` is inclusive. If you omit `from`, the list starts at the beginning of today. If you omit `to`, it runs `INGEST_WINDOW_DAYS` ahead (45 by default).
 - Pagination is 1-based. `perPage` defaults to 24 and cannot exceed 100. `per_page` is accepted as an alias.
 - Errors are `{ "error": "message" }` with an HTTP status.
-- `imageUrl` is a photo URL from the school's feed, or `null` when that feed has no photo. Fiveshare does not substitute a stock image.
+- `imageUrl` is the largest usable photo from the school's feed, or a photo found on that event's own page when the feed has none. It is `null` when neither has a usable photo. Fiveshare does not substitute a stock image. Low-resolution thumbs, logos, and placeholders are dropped.
 - `url` is the school's own event page.
 - `registrationUrl` is a separate ticket or registration link when the feed has one, otherwise `null`. Register with the school at `registrationUrl` if it is set, and at `url` if it is not. A Fiveshare RSVP does not register you.
 
