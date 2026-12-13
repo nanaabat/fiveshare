@@ -27,7 +27,7 @@ export const REGIONS: { id: RegionId; name: string; blurb: string }[] = [
   {
     id: "pioneer-valley",
     name: "Pioneer Valley",
-    blurb: "Amherst College, Mount Holyoke, Smith, Hampshire, and UMass Amherst.",
+    blurb: "Amherst College, Mount Holyoke, Smith, and UMass Amherst.",
   },
   {
     id: "boston",

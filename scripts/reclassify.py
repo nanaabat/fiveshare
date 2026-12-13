@@ -26,7 +26,6 @@ LISTINGS = [
     ("amherst", "Amherst College", ["https://www.amherst.edu/news", "https://www.amherst.edu/"]),
     ("mtholyoke", "Mount Holyoke College", ["https://www.mtholyoke.edu/news/news-stories", "https://www.mtholyoke.edu/"]),
     ("smith", "Smith College", ["https://www.smith.edu/news-events", "https://www.smith.edu/news-events/news"]),
-    ("hampshire", "Hampshire College", ["https://www.hampshire.edu/news"]),
     ("umass", "UMASS", ["https://www.umass.edu/"]),
 ]
 

@@ -154,8 +154,8 @@ function coverIsPhoto(cover: Cover, kinds: Map<string, ImageKind>): boolean {
   return kinds.get(cover.imageUrl) === "photo";
 }
 
-const VALLEY = ["amherst", "mtholyoke", "smith", "hampshire", "umass"];
-const BOSTON = ["mit", "harvard", "bu", "northeastern"];
+const VALLEY = ["amherst", "mtholyoke", "smith", "umass"];
+const BOSTON = ["mit", "harvard", "bu", "northeastern", "bc"];
 
 function pagePhotos(covers: Cover[], schoolId?: string): Cover[] {
   return covers.filter((cover) => cover.source !== "instagram" && cover.imageUrl && (!schoolId || cover.schoolId === schoolId));

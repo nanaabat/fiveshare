@@ -1,113 +1,352 @@
 {
   "note": "Handles are the accounts linked from each school's own website. posts are permalinks Samuel hand-checked, keyed by handle. Each entry is { url, category }. Fiveshare never scrapes instagram.com.",
   "accounts": [
-    { "schoolId": "amherst", "handle": "amherstcollege", "role": "main", "profileUrl": "https://www.instagram.com/amherstcollege/", "foundOn": "Official college account. www.amherst.edu returned HTTP 405 to this client, so the profile link was not read from the homepage HTML." },
-    { "schoolId": "mtholyoke", "handle": "mtholyoke", "role": "main", "profileUrl": "https://www.instagram.com/mtholyoke/", "foundOn": "https://www.mtholyoke.edu/" },
-    { "schoolId": "mtholyoke", "handle": "mhcstudentlife", "role": "student-life", "profileUrl": "https://www.instagram.com/mhcstudentlife/", "foundOn": "https://embark.mtholyoke.edu/orientation/blog/welcome-to-mount-holyoke!/24781/" },
-    { "schoolId": "smith", "handle": "smithcollege", "role": "main", "profileUrl": "https://www.instagram.com/smithcollege/", "foundOn": "https://www.smith.edu/" },
-    { "schoolId": "hampshire", "handle": "hampshirecollege", "role": "main", "profileUrl": "https://www.instagram.com/hampshirecollege/", "foundOn": "https://www.hampshire.edu/" },
-    { "schoolId": "umass", "handle": "umass", "role": "main", "profileUrl": "https://www.instagram.com/umass/", "foundOn": "https://www.umass.edu/" },
-    { "schoolId": "mit", "handle": "mit", "role": "main", "profileUrl": "https://www.instagram.com/mit/", "foundOn": "https://www.mit.edu/" },
-    { "schoolId": "harvard", "handle": "harvard", "role": "main", "profileUrl": "https://www.instagram.com/harvard/", "foundOn": "https://www.harvard.edu/" },
-    { "schoolId": "bu", "handle": "bostonu", "role": "main", "profileUrl": "https://www.instagram.com/bostonu/", "foundOn": "https://www.bu.edu/" },
-    { "schoolId": "northeastern", "handle": "northeastern", "role": "main", "profileUrl": "https://www.instagram.com/northeastern/", "foundOn": "https://www.northeastern.edu/" }
+    {
+      "schoolId": "amherst",
+      "handle": "amherstcollege",
+      "role": "main",
+      "profileUrl": "https://www.instagram.com/amherstcollege/",
+      "foundOn": "Official college account. www.amherst.edu returned HTTP 405 to this client, so the profile link was not read from the homepage HTML."
+    },
+    {
+      "schoolId": "mtholyoke",
+      "handle": "mtholyoke",
+      "role": "main",
+      "profileUrl": "https://www.instagram.com/mtholyoke/",
+      "foundOn": "https://www.mtholyoke.edu/"
+    },
+    {
+      "schoolId": "mtholyoke",
+      "handle": "mhcstudentlife",
+      "role": "student-life",
+      "profileUrl": "https://www.instagram.com/mhcstudentlife/",
+      "foundOn": "https://embark.mtholyoke.edu/orientation/blog/welcome-to-mount-holyoke!/24781/"
+    },
+    {
+      "schoolId": "smith",
+      "handle": "smithcollege",
+      "role": "main",
+      "profileUrl": "https://www.instagram.com/smithcollege/",
+      "foundOn": "https://www.smith.edu/"
+    },
+    {
+      "schoolId": "umass",
+      "handle": "umass",
+      "role": "main",
+      "profileUrl": "https://www.instagram.com/umass/",
+      "foundOn": "https://www.umass.edu/"
+    },
+    {
+      "schoolId": "mit",
+      "handle": "mit",
+      "role": "main",
+      "profileUrl": "https://www.instagram.com/mit/",
+      "foundOn": "https://www.mit.edu/"
+    },
+    {
+      "schoolId": "harvard",
+      "handle": "harvard",
+      "role": "main",
+      "profileUrl": "https://www.instagram.com/harvard/",
+      "foundOn": "https://www.harvard.edu/"
+    },
+    {
+      "schoolId": "bu",
+      "handle": "bostonu",
+      "role": "main",
+      "profileUrl": "https://www.instagram.com/bostonu/",
+      "foundOn": "https://www.bu.edu/"
+    },
+    {
+      "schoolId": "northeastern",
+      "handle": "northeastern",
+      "role": "main",
+      "profileUrl": "https://www.instagram.com/northeastern/",
+      "foundOn": "https://www.northeastern.edu/"
+    }
   ],
   "posts": {
     "smithcollege": [
-      { "url": "https://www.instagram.com/p/DgaeBVsJbnB/", "category": "campus" },
-      { "url": "https://www.instagram.com/reel/Dgc0v9ZBgHt/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DgOPNxpFxpS/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DgKltzel2JW/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DgGgtB3l73z/", "category": "academic" },
-      { "url": "https://www.instagram.com/p/Df-ySuYF4Gr/", "category": "other" },
-      { "url": "https://www.instagram.com/p/DfnnLuDFwsV/", "category": "academic" },
-      { "url": "https://www.instagram.com/p/DfidnMAl87J/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/DfVllUsDFwl/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DfQb-XIl0zq/", "category": "campus" }
-    ],
-    "hampshirecollege": [
-      { "url": "https://www.instagram.com/p/Dc64I3gm_Hb/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DYzmA62FiLX/", "category": "other" },
-      { "url": "https://www.instagram.com/p/DZNRL9EjrHC/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DZIUftEjuf3/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DZC_Ow6DJsk/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DYpYZ-WnKBG/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DZP-u23jmq7/", "category": "other" },
-      { "url": "https://www.instagram.com/p/DYg3Bp4DgS6/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DYcBeR1DtLk/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DYaWYIwG78X/", "category": "social" }
+      {
+        "url": "https://www.instagram.com/p/DgaeBVsJbnB/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/reel/Dgc0v9ZBgHt/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgOPNxpFxpS/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgKltzel2JW/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgGgtB3l73z/",
+        "category": "academic"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df-ySuYF4Gr/",
+        "category": "other"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfnnLuDFwsV/",
+        "category": "academic"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfidnMAl87J/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfVllUsDFwl/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfQb-XIl0zq/",
+        "category": "campus"
+      }
     ],
     "amherstcollege": [
-      { "url": "https://www.instagram.com/p/DgiVgjPjXMS/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DgfvmANjW9N/", "category": "arts/performance" },
-      { "url": "https://www.instagram.com/p/DgF7NvfF87G/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/Df-Ha3elwp1/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/Df5QGDuF4L4/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/DfX3_-hiUTg/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DfpdSwHlGZo/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DfnaKlpF9VK/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DfVLmbIlx86/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/DfPwncYl3uk/", "category": "social" }
+      {
+        "url": "https://www.instagram.com/p/DgiVgjPjXMS/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgfvmANjW9N/",
+        "category": "arts/performance"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgF7NvfF87G/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df-Ha3elwp1/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df5QGDuF4L4/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfX3_-hiUTg/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfpdSwHlGZo/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfnaKlpF9VK/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfVLmbIlx86/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfPwncYl3uk/",
+        "category": "social"
+      }
     ],
     "umass": [
-      { "url": "https://www.instagram.com/p/DgiD6EsDe6t/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DgYIK6nGd1m/", "category": "other" },
-      { "url": "https://www.instagram.com/p/DgVOh4SjZVn/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DgQDDAfFEpn/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DgLZjC5j5Zb/", "category": "other" },
-      { "url": "https://www.instagram.com/p/DgJGwAnF7m9/", "category": "other" }
+      {
+        "url": "https://www.instagram.com/p/DgiD6EsDe6t/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgYIK6nGd1m/",
+        "category": "other"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgVOh4SjZVn/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgQDDAfFEpn/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgLZjC5j5Zb/",
+        "category": "other"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgJGwAnF7m9/",
+        "category": "other"
+      }
     ],
     "mit": [
-      { "url": "https://www.instagram.com/p/DgGbqgJMPkZ/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DfaUjk2lOZv/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DfKj0iThZGF/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DfIk5_FBe-4/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DecNwnRnBuX/", "category": "campus" },
-      { "url": "https://www.instagram.com/reel/DeSNXYtFUYY/", "category": "sports" },
-      { "url": "https://www.instagram.com/reel/Df7ptlUh0nX/", "category": "academic" }
+      {
+        "url": "https://www.instagram.com/p/DgGbqgJMPkZ/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfaUjk2lOZv/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfKj0iThZGF/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfIk5_FBe-4/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DecNwnRnBuX/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/reel/DeSNXYtFUYY/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/reel/Df7ptlUh0nX/",
+        "category": "academic"
+      }
     ],
     "harvard": [
-      { "url": "https://www.instagram.com/p/DgV-ykND6pO/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DgSriFFDbpk/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DgDONLVl5Mf/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/Df91qtvGz_1/", "category": "other" },
-      { "url": "https://www.instagram.com/p/Df5ACHHF4Fh/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/DfuqPDRF9zj/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DfpgTUTF6xg/", "category": "social" },
-      { "url": "https://www.instagram.com/p/Dfkn-oElxhg/", "category": "academic" },
-      { "url": "https://www.instagram.com/p/DfcnEXDl0Tk/", "category": "campus" },
-      { "url": "https://www.instagram.com/reel/DfaEzsrHLoD/", "category": "academic" }
+      {
+        "url": "https://www.instagram.com/p/DgV-ykND6pO/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgSriFFDbpk/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgDONLVl5Mf/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df91qtvGz_1/",
+        "category": "other"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df5ACHHF4Fh/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfuqPDRF9zj/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfpgTUTF6xg/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/Dfkn-oElxhg/",
+        "category": "academic"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfcnEXDl0Tk/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/reel/DfaEzsrHLoD/",
+        "category": "academic"
+      }
     ],
     "bostonu": [
-      { "url": "https://www.instagram.com/p/DgiQMBenRzS/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/DgV2uE4B8Oq/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/Df2NA8ZhawT/", "category": "sports" },
-      { "url": "https://www.instagram.com/p/DflzFDylwCa/", "category": "other" },
-      { "url": "https://www.instagram.com/p/DgaNmOQB-qS/", "category": "sports" }
+      {
+        "url": "https://www.instagram.com/p/DgiQMBenRzS/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgV2uE4B8Oq/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df2NA8ZhawT/",
+        "category": "sports"
+      },
+      {
+        "url": "https://www.instagram.com/p/DflzFDylwCa/",
+        "category": "other"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgaNmOQB-qS/",
+        "category": "sports"
+      }
     ],
     "northeastern": [
-      { "url": "https://www.instagram.com/reel/DXvAQn1jadS/", "category": "social" },
-      { "url": "https://www.instagram.com/reel/DgiMRyEx_SM/", "category": "social" },
-      { "url": "https://www.instagram.com/p/Dgf8Gajj2IP/", "category": "campus" },
-      { "url": "https://www.instagram.com/reel/Df5Xx-mvTpU/", "category": "other" },
-      { "url": "https://www.instagram.com/reel/DfsVRoExkn2/", "category": "social" }
+      {
+        "url": "https://www.instagram.com/reel/DXvAQn1jadS/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/reel/DgiMRyEx_SM/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/Dgf8Gajj2IP/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/reel/Df5Xx-mvTpU/",
+        "category": "other"
+      },
+      {
+        "url": "https://www.instagram.com/reel/DfsVRoExkn2/",
+        "category": "social"
+      }
     ],
     "mtholyoke": [
-      { "url": "https://www.instagram.com/p/Df8C4rRlGuV/", "category": "arts/performance" },
-      { "url": "https://www.instagram.com/p/Df0DzacFMaf/", "category": "arts/performance" },
-      { "url": "https://www.instagram.com/p/DfplPVgl58O/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DfaZt5Nl1CV/", "category": "campus" },
-      { "url": "https://www.instagram.com/p/DfSjuY9Fwmf/", "category": "arts/performance" },
-      { "url": "https://www.instagram.com/p/DfISWshlzb4/", "category": "other" },
-      { "url": "https://www.instagram.com/reel/DfPzfBHkuAt/", "category": "campus" }
+      {
+        "url": "https://www.instagram.com/p/Df8C4rRlGuV/",
+        "category": "arts/performance"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df0DzacFMaf/",
+        "category": "arts/performance"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfplPVgl58O/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfaZt5Nl1CV/",
+        "category": "campus"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfSjuY9Fwmf/",
+        "category": "arts/performance"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfISWshlzb4/",
+        "category": "other"
+      },
+      {
+        "url": "https://www.instagram.com/reel/DfPzfBHkuAt/",
+        "category": "campus"
+      }
     ],
     "mhcstudentlife": [
-      { "url": "https://www.instagram.com/p/DgSbk8UFPrA/", "category": "social" },
-      { "url": "https://www.instagram.com/p/DgGgLHmCdb-/", "category": "social" },
-      { "url": "https://www.instagram.com/p/Df2X2RVILJF/", "category": "social" },
-      { "url": "https://www.instagram.com/p/Df0DzacFMaf/", "category": "arts/performance" },
-      { "url": "https://www.instagram.com/p/DfgCeNemT4w/", "category": "social" },
-      { "url": "https://www.instagram.com/reel/Df9nKtygdOK/", "category": "campus" }
+      {
+        "url": "https://www.instagram.com/p/DgSbk8UFPrA/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/DgGgLHmCdb-/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df2X2RVILJF/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/p/Df0DzacFMaf/",
+        "category": "arts/performance"
+      },
+      {
+        "url": "https://www.instagram.com/p/DfgCeNemT4w/",
+        "category": "social"
+      },
+      {
+        "url": "https://www.instagram.com/reel/Df9nKtygdOK/",
+        "category": "campus"
+      }
     ]
   }
 }

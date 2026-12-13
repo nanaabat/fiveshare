@@ -3,7 +3,6 @@ import { classifyImage } from "@/lib/photo-kind";
 
 const LISTINGS: { schoolId: string; name: string; url: string }[] = [
   { schoolId: "smith", name: "Smith College", url: "https://www.smith.edu/news-events" },
-  { schoolId: "hampshire", name: "Hampshire College", url: "https://www.hampshire.edu/news" },
 ];
 
 function upgradeDrupal(url: string): string {

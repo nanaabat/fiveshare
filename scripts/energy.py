@@ -29,7 +29,6 @@ PAGES = [
     ("amherst", "Amherst College", "https://athletics.amherst.edu/"),
     ("mtholyoke", "Mount Holyoke College", "https://athletics.mtholyoke.edu/"),
     ("smith", "Smith College", "https://smithpioneers.com/"),
-    ("hampshire", "Hampshire College", "https://athletics.hampshire.edu/"),
     ("umass", "UMASS", "https://umassathletics.com/"),
     ("amherst", "Amherst College", "https://www.amherst.edu/campuslife/arts"),
     ("smith", "Smith College", "https://www.smith.edu/academics/theatre"),
@@ -170,7 +169,7 @@ def main() -> None:
     events = db.execute(
         """SELECT school_id, school_id, image_url, url FROM (
              SELECT school_id, image_url, url FROM events
-             WHERE image_url IS NOT NULL AND school_id IN ('amherst','mtholyoke','smith','hampshire','umass')
+             WHERE image_url IS NOT NULL AND school_id IN ('amherst','mtholyoke','smith','umass')
              GROUP BY image_url
            ) LIMIT 80"""
     ).fetchall()

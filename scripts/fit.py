@@ -37,9 +37,6 @@ PAGES = [
     ("smith", "Smith College", "https://smithpioneers.com/"),
     ("smith", "Smith College", "https://www.smith.edu/news"),
     ("smith", "Smith College", "https://www.smith.edu/academics/theatre"),
-    ("hampshire", "Hampshire College", "https://athletics.hampshire.edu/"),
-    ("hampshire", "Hampshire College", "https://www.hampshire.edu/news"),
-    ("hampshire", "Hampshire College", "https://www.hampshire.edu/arts"),
     ("umass", "UMASS", "https://umassathletics.com/"),
     ("umass", "UMASS", "https://www.umass.edu/gateway/news"),
     ("mit", "MIT", "https://news.mit.edu/"),
@@ -49,6 +46,8 @@ PAGES = [
     ("bu", "Boston University", "https://goterriers.com/"),
     ("northeastern", "Northeastern", "https://news.northeastern.edu/"),
     ("northeastern", "Northeastern", "https://nuhuskies.com/"),
+    ("bc", "Boston College", "https://www.bc.edu/bc-web/bcnews.html"),
+    ("bc", "Boston College", "https://bceagles.com/"),
 ]
 
 JUNK = re.compile(

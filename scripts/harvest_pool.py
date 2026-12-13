@@ -32,7 +32,6 @@ FLICKR = [
     ("amherst", "Amherst College", "amherstcollege", "32340236@N03"),
     ("smith", "Smith College", "smithcollege", "32763671@N04"),
     ("umass", "UMass Amherst", "umassamherst", "35584526@N02"),
-    ("hampshire", "Hampshire College", "hampshirecollege", "26735446@N08"),
 ]
 TERMS = [
     "holi",
@@ -55,7 +54,6 @@ NEWS: list[tuple[str, str, str]] = []
 for page in range(0, 18):
     NEWS.append(("mtholyoke", "Mount Holyoke College", f"https://www.mtholyoke.edu/news/news-stories?page={page}"))
     NEWS.append(("smith", "Smith College", f"https://www.smith.edu/news-events?page={page}"))
-    NEWS.append(("hampshire", "Hampshire College", f"https://www.hampshire.edu/news?page={page}"))
 NEWS.extend(
     [
         ("amherst", "Amherst College", "https://www.amherst.edu/news/amherst-in-pictures"),
@@ -64,7 +62,6 @@ NEWS.extend(
         ("amherst", "Amherst College", "https://www.amherst.edu/campuslife/arts"),
         ("smith", "Smith College", "https://www.smith.edu/academics/theatre"),
         ("smith", "Smith College", "https://www.smith.edu/news-events/news"),
-        ("hampshire", "Hampshire College", "https://www.hampshire.edu/student-life/arts"),
         ("umass", "UMass Amherst", "https://www.umass.edu/news/news-events"),
         ("umass", "UMass Amherst", "https://arts.umass.edu/"),
         ("umass", "UMass Amherst", "https://www.umass.edu/gateway/umass-stories"),
@@ -76,7 +73,6 @@ ARTS = [
     "https://www.mtholyoke.edu/news/news-stories?topic%5B0%5D=181",
     "https://fac.umass.edu/",
     "https://www.smith.edu/academics/arts",
-    "https://www.hampshire.edu/academics/arts",
 ]
 STORY = re.compile(
     r"/(news-stories|news-events/news|umass-stories|stories|news)/[a-z0-9][a-z0-9-]{6,}",
@@ -177,8 +173,8 @@ def story_links(page: str, text: str) -> list[str]:
 def collect_news() -> list[tuple[str, str, str, str, str]]:
     pages = list(NEWS)
     for url in ARTS:
-        school = "mtholyoke" if "mtholyoke" in url else "umass" if "umass" in url else "smith" if "smith" in url else "hampshire"
-        name = {"mtholyoke": "Mount Holyoke College", "umass": "UMass Amherst", "smith": "Smith College", "hampshire": "Hampshire College"}[school]
+        school = "mtholyoke" if "mtholyoke" in url else "umass" if "umass" in url else "smith"
+        name = {"mtholyoke": "Mount Holyoke College", "umass": "UMass Amherst", "smith": "Smith College"}[school]
         pages.append((school, name, url))
 
     def scrape(entry: tuple[str, str, str]) -> list[tuple[str, str, str, str, str]]:
@@ -434,7 +430,7 @@ def main() -> None:
                 print("checked", done, "decoded", len(measured), flush=True)
     merge(measured)
     everything = json.loads(fit.OUT.read_text())["images"]
-    valley = {"amherst", "mtholyoke", "smith", "hampshire", "umass"}
+    valley = {"amherst", "mtholyoke", "smith", "umass"}
     candid_counts([item for item in everything if item["schoolId"] in valley])
 
 

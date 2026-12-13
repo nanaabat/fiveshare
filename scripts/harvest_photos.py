@@ -25,12 +25,12 @@ LISTINGS = [
     ("amherst", "Amherst College", ["https://www.amherst.edu/", "https://www.amherst.edu/news"]),
     ("mtholyoke", "Mount Holyoke College", ["https://www.mtholyoke.edu/", "https://www.mtholyoke.edu/news/news-stories"]),
     ("smith", "Smith College", ["https://www.smith.edu/", "https://www.smith.edu/news-events", "https://www.smith.edu/news-events/news"]),
-    ("hampshire", "Hampshire College", ["https://www.hampshire.edu/", "https://www.hampshire.edu/news"]),
     ("umass", "UMASS", ["https://www.umass.edu/"]),
     ("mit", "MIT", ["https://www.mit.edu/"]),
     ("harvard", "Harvard College", ["https://www.harvard.edu/"]),
     ("bu", "Boston University", ["https://www.bu.edu/"]),
     ("northeastern", "Northeastern", ["https://www.northeastern.edu/"]),
+    ("bc", "Boston College", ["https://www.bc.edu/"]),
 ]
 
 

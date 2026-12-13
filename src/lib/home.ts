@@ -7,8 +7,8 @@ import { NOT_WITHDRAWN_SQL } from "@/ingest/verify";
 import { windowDays } from "./config";
 
 const ORDER: Record<RegionId, string[]> = {
-  "pioneer-valley": ["mtholyoke", "amherst", "smith", "hampshire", "umass"],
-  boston: ["mit", "harvard", "bu", "northeastern"],
+  "pioneer-valley": ["mtholyoke", "amherst", "smith", "umass"],
+  boston: ["mit", "harvard", "bu", "northeastern", "bc"],
 };
 
 function diverse(list: Poster[], count: number): Poster[] {

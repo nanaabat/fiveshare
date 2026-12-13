@@ -11,8 +11,8 @@ export type SchoolStat = {
   rejectedBy: Record<string, number>;
 };
 
-const VALLEY = ["mtholyoke", "amherst", "smith", "hampshire", "umass"];
-const BOSTON = ["mit", "harvard", "bu", "northeastern"];
+const VALLEY = ["mtholyoke", "amherst", "smith", "umass"];
+const BOSTON = ["mit", "harvard", "bu", "northeastern", "bc"];
 
 export function schoolsFor(region: string): string[] {
   return region === "boston" ? BOSTON : VALLEY;
@@ -96,7 +96,7 @@ function isAthletics(image: MeasuredImage): boolean {
   const hay = `${image.category ?? ""} ${image.imageUrl} ${image.pageUrl}`.toLowerCase();
   return (
     image.category === "sports" ||
-    /soccer|basket|hockey|lacrosse|volleyball|baseball|softball|tennis|swim|track|xc_|athlet|football|cheer|pom-?pom|gridiron|kickoff|touchdown|tailgate|field%20hockey|wbb|mbb|tbb|wsoc|msoc|lax|intramural|bb_|gameaction|mediaday|nakamura_action|ami_running|gosmithbears|smithpioneers|amherstathletics|athletics\.amherst|athletics\.mtholyoke|hampshireathletics|umassathletics/.test(hay)
+    /soccer|basket|hockey|lacrosse|volleyball|baseball|softball|tennis|swim|track|xc_|athlet|football|cheer|pom-?pom|gridiron|kickoff|touchdown|tailgate|field%20hockey|wbb|mbb|tbb|wsoc|msoc|lax|intramural|bb_|gameaction|mediaday|nakamura_action|ami_running|gosmithbears|smithpioneers|amherstathletics|athletics\.amherst|athletics\.mtholyoke|umassathletics/.test(hay)
   );
 }
 

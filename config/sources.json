@@ -30,13 +30,6 @@
       "town": "Amherst, MA"
     },
     {
-      "id": "hampshire",
-      "name": "Hampshire College",
-      "short": "Hampshire",
-      "region": "pioneer-valley",
-      "town": "Amherst, MA"
-    },
-    {
       "id": "mit",
       "name": "MIT",
       "short": "MIT",
@@ -63,6 +56,13 @@
       "short": "Northeastern",
       "region": "boston",
       "town": "Boston, MA"
+    },
+    {
+      "id": "bc",
+      "name": "Boston College",
+      "short": "BC",
+      "region": "boston",
+      "town": "Chestnut Hill, MA"
     }
   ],
   "sources": [
@@ -247,24 +247,14 @@
       "notes": "Official Localist JSON API for the unfiltered campus calendar."
     },
     {
-      "id": "hampshire-engage",
-      "schoolId": "hampshire",
-      "type": "ical",
+      "id": "bc-localist",
+      "schoolId": "bc",
+      "type": "localist",
       "priority": 1,
       "enabled": true,
-      "label": "Hampshire College public events (Engage)",
-      "url": "https://engage.hampshire.edu/events.ics",
-      "notes": "Public Campus Labs Engage calendar of events marked public. The ICS file is currently empty. The discovery API is the same list the events page uses, filtered to events that have not ended."
-    },
-    {
-      "id": "hampshire-engage-api",
-      "schoolId": "hampshire",
-      "type": "engage",
-      "priority": 1,
-      "enabled": true,
-      "label": "Hampshire College events (HampEngage)",
-      "url": "https://engage.hampshire.edu/api/discovery/event/search",
-      "notes": "Official Engage discovery API. endsAfter is the filter the public events page uses. On 9 Dec 2026 that page said there were no upcoming events, and this query returned none."
+      "label": "Boston College events calendar (Localist)",
+      "url": "https://events.bc.edu/api/2/events?start={start}&days={days}&pp=100&page={page}",
+      "notes": "Official Localist JSON API for events.bc.edu. Replaced Hampshire College on 2026-12-12."
     }
   ]
 }

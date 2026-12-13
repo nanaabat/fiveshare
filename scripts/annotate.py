@@ -1,6 +1,6 @@
 """Mark graphics, collages, and near-duplicate hashes on config/photo-fit.json.
 
-Also pulls more Hampshire, Mount Holyoke, Amherst, and UMass photos so a row
+Also pulls more Mount Holyoke, Amherst, and UMass photos so a row
 can be filled with photographs instead of Instagram embeds.
 """
 
@@ -23,13 +23,6 @@ OUT = fit.OUT
 UA = "Fiveshare/1.0 (campus calendar; educational; photo harvest)"
 
 EXTRA_PAGES = [
-    ("hampshire", "Hampshire College", "https://hampshireathletics.com/"),
-    ("hampshire", "Hampshire College", "https://hampshireathletics.com/sports/msoc/index"),
-    ("hampshire", "Hampshire College", "https://hampshireathletics.com/sports/wsoc/index"),
-    ("hampshire", "Hampshire College", "https://hampshireathletics.com/sports/wbkb/index"),
-    ("hampshire", "Hampshire College", "https://www.hampshire.edu/news"),
-    ("hampshire", "Hampshire College", "https://www.hampshire.edu/student-life/outdoor-programs-recreation-and-athletics"),
-    ("hampshire", "Hampshire College", "https://www.hampshire.edu/student-life/arts"),
     ("mtholyoke", "Mount Holyoke College", "https://www.mtholyoke.edu/news/news-stories"),
     ("mtholyoke", "Mount Holyoke College", "https://athletics.mtholyoke.edu/"),
     ("umass", "UMASS", "https://www.umass.edu/news/news"),
@@ -131,7 +124,7 @@ def commons_jobs() -> list[tuple[str, str, str, str]]:
         {
             "action": "query",
             "generator": "search",
-            "gsrsearch": "Hampshire College",
+            "gsrsearch": "Boston College campus",
             "gsrnamespace": 6,
             "gsrlimit": 20,
             "prop": "imageinfo",
@@ -159,7 +152,7 @@ def commons_jobs() -> list[tuple[str, str, str, str]]:
         url = info.get("url") or ""
         if not mime.startswith("image/") or "svg" in mime or size > 12_000_000 or size < 40_000:
             continue
-        jobs.append(("hampshire", "Hampshire College", url, "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(page.get("title", ""))))
+        jobs.append(("bc", "Boston College", url, "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(page.get("title", ""))))
     print("commons", len(jobs))
     return jobs
 
@@ -249,7 +242,7 @@ def main() -> None:
     payload["counts"] = counts
     payload["images"] = images
     OUT.write_text(json.dumps(payload, indent=2) + "\n")
-    print(json.dumps({key: counts[key] for key in ("hampshire", "mtholyoke", "amherst", "umass", "smith") if key in counts}, indent=2))
+    print(json.dumps({key: counts[key] for key in ("mtholyoke", "amherst", "umass", "smith") if key in counts}, indent=2))
 
 
 if __name__ == "__main__":

@@ -12,24 +12,24 @@ const SCHOOL_SLUG: Record<string, string> = {
   amherst: "amherst",
   mtholyoke: "mtholyoke",
   smith: "smith",
-  hampshire: "hampshire",
   umass: "umass",
   mit: "mit",
   harvard: "harvard",
   bu: "bu",
   northeastern: "northeastern",
+  bc: "bc",
 };
 
 const OFFICIAL_HOST: Record<string, RegExp> = {
   amherst: /(^|\.)(amherst\.edu|amherstathletics\.com)$/i,
   mtholyoke: /(^|\.)(mtholyoke\.edu)$/i,
   smith: /(^|\.)(smith\.edu|smithpioneers\.com|gosmithbears\.com)$/i,
-  hampshire: /(^|\.)(hampshire\.edu|hampshireathletics\.com)$/i,
   umass: /(^|\.)(umass\.edu|umassathletics\.com)$/i,
   mit: /(^|\.)(mit\.edu|mitathletics\.com)$/i,
   harvard: /(^|\.)(harvard\.edu|gocrimson\.com)$/i,
   bu: /(^|\.)(bu\.edu|goterriers\.com)$/i,
   northeastern: /(^|\.)(northeastern\.edu|nuhuskies\.com)$/i,
+  bc: /(^|\.)(bc\.edu|bceagles\.com)$/i,
 };
 
 const HOSTED_PLATFORM = /(^|\.)(campusgroups\.com|campuslabs\.com|presence\.io|localist\.com|collegenet\.com)$/i;

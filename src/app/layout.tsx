@@ -1,45 +1,18 @@
-import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
-import { cookies } from "next/headers";
-import { Shell } from "@/components/Shell";
-import { getCurrentUser } from "@/lib/auth";
-import type { RegionId } from "@/lib/config";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  display: "swap",
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-outfit",
-});
-
 export const metadata: Metadata = {
-  title: { default: "Fiveshare", template: "%s · Fiveshare" },
-  description: "A community calendar for college events in the Pioneer Valley and Boston.",
+  title: "Fiveshare · Campus events near you",
+  description: "Verified events from Amherst, Mount Holyoke, Smith, UMass, Harvard, MIT, BU, Northeastern and Boston College, with RSVPs and event chat.",
+  icons: { icon: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/icon.svg" },
 };
 
-export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0f0f0f" };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = process.env.STATIC_EXPORT === "1" ? null : await getCurrentUser();
-  const stored = process.env.STATIC_EXPORT === "1" ? undefined : (await cookies()).get("fs_region")?.value;
-  const region: RegionId = stored === "boston" ? "boston" : "pioneer-valley";
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${outfit.variable}`}>
-      <body>
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
-        <Shell user={user} region={region}>
-          {children}
-        </Shell>
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }

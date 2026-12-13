@@ -9,7 +9,7 @@ test("official hosts are the school and its athletics site", () => {
   assert.equal(isOfficialHost("smith", "https://smith.campusgroups.com/ical/smith/ical_smith.ics"), true);
   assert.equal(isOfficialHost("smith", "https://evil.campusgroups.com/ical/other/ical_other.ics"), false);
   assert.equal(isOfficialHost("amherst", "https://thehub.amherst.edu/events.rss"), true);
-  assert.equal(isOfficialHost("hampshire", "https://engage.hampshire.edu/events.ics"), true);
+  assert.equal(isOfficialHost("bc", "https://events.bc.edu/event/sample"), true);
   assert.equal(isOfficialHost("bu", "https://butodayevents.bu.edu/event/open-house"), true);
 });
 
