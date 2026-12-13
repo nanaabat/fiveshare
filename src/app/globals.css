@@ -878,3 +878,30 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .tc-line { height: 2.1rem; padding: 0 0.95rem; border-radius: 999px; background: color-mix(in srgb, var(--esi-signature) 14%, var(--esi-surface)); color: var(--esi-text); font-size: 0.8rem; font-weight: 640; }
 .tb-more { display: block; margin: 0.4rem auto 0; height: 2.4rem; padding: 0 1.2rem; border-radius: 999px; background: var(--pill); font-size: 0.85rem; font-weight: 600; }
 @media (min-width: 560px) { .tmasonry { column-count: 3; } }
+
+/* ---------- Trending: Top 10 rows (preview) */
+.t10-how { margin: 0; padding: 0 1rem 0.4rem; font-size: 0.76rem; color: var(--esi-text-muted); }
+.t10-row { padding: 0.9rem 0 0.5rem; scroll-margin-top: 4.2rem; }
+.t10-hd { margin: 0; padding: 0 1rem 0.7rem; font-size: 1.22rem; font-weight: 720; letter-spacing: -0.03em; }
+.t10-hd span { font-weight: 560; color: var(--esi-text-muted); }
+.t10-rail { display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.2rem 1rem 0.6rem; scroll-snap-type: x mandatory; scroll-padding-left: 1rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.t10-rail::-webkit-scrollbar { display: none; }
+.t10-item { flex: none; width: 12.4rem; scroll-snap-align: start; }
+.t10-item.ten { width: 13.4rem; }
+.t10-stage { position: relative; height: 11.4rem; }
+.t10-num { position: absolute; left: -0.1rem; bottom: -0.55rem; z-index: 0; font-size: 9.6rem; line-height: 1; font-weight: 800; letter-spacing: -0.09em; color: color-mix(in srgb, var(--esi-text) 3%, transparent);
+  -webkit-text-stroke: 2.5px color-mix(in srgb, var(--esi-text) 24%, transparent); pointer-events: none; user-select: none; font-variant-numeric: tabular-nums; }
+.t10-item.ten .t10-num { font-size: 8rem; left: -0.2rem; letter-spacing: -0.14em; }
+.t10-poster { position: absolute; right: 0; top: 0; bottom: 0; z-index: 1; width: 8.5rem; border-radius: 1.1rem; overflow: hidden; background: var(--media-ph); box-shadow: 0 10px 24px -10px rgba(0,0,0,0.45); }
+.t10-item.ten .t10-poster { width: 8.5rem; }
+.t10-poster img, .t10-poster .ph { width: 100%; height: 100%; object-fit: cover; }
+.t10-stage .tc-more { z-index: 2; right: 0.4rem; top: 0.4rem; }
+.t10-stage .tc-menu { z-index: 6; right: 0.2rem; top: 2.2rem; }
+.t10-info { margin-left: auto; width: 8.5rem; padding-top: 0.15rem; }
+.t10-info .tc-body { padding-top: 0.55rem; }
+.t10-info .tc-body b { font-size: 0.86rem; -webkit-line-clamp: 2; }
+.t10-info .tc-social { flex-wrap: wrap; row-gap: 0.15rem; }
+.t10-info .tc-lines { margin-left: auto; }
+.t10-info .tc-tap { height: 2.2rem; font-size: 0.82rem; }
+.t10-info .tc-in { flex-direction: column; align-items: flex-start; gap: 0.35rem; min-height: 0; padding: 0; }
+.t10-info .tc-line { height: 2rem; padding: 0 0.8rem; font-size: 0.76rem; }

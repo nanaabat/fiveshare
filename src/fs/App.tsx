@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { METROS, CAMPUS, campusOf, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
+import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
 
 /* ------------------------------------------------------------------ types */
 type School = { id: string; name: string; short: string; region: string; town: string; color: string; ivy: boolean; city: boolean; count: number; pool: string[] };
@@ -545,7 +545,7 @@ export default function App() {
       <TopBar scrolled={scrolled || tab !== "home"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
         onSearch={() => { setTab("search"); window.scrollTo(0, 0); }} onAccount={() => { setTab("account"); window.scrollTo(0, 0); }} />
       {tab === "home" && <Home ctx={ctx} filter={filter} setFilter={setFilter} board={board} setBoard={setBoard} hsub={hsub} setHsub={setHsub} user={user} mySchool={mySchool} openSchools={() => setOverlay("schools")} toggleGoing={toggleGoing} onLocation={() => setOverlay("location")} />}
-      {tab === "trending" && <TrendingView ctx={ctx} onLocation={() => setOverlay("location")} />}
+      {tab === "trending" && (TOP10 ? <Top10View ctx={ctx} onLocation={() => setOverlay("location")} /> : <TrendingView ctx={ctx} onLocation={() => setOverlay("location")} />)}
       {tab === "line" && <LineTab ctx={ctx} token={token} user={user} mySchool={mySchool} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onChain={setChainRoot} flash={flash} onEdit={() => setOverlay("profile")} onCreate={startCreate} />}
       {tab === "rooms" && <RoomsView ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} />}
       {tab === "search" && <SearchView ctx={ctx} />}
@@ -1753,10 +1753,13 @@ const EV_ID_OK = /^[A-Za-z0-9_:-]{1,64}$/;
 /** Going counts, Line counts and a few faces for the cards on screen: one batched request, refreshed live. */
 function useActivity(ids: string[], going: Set<string>) {
   const [map, setMap] = useState<Record<string, Act>>({});
-  const key = ids.filter((i) => EV_ID_OK.test(i)).slice(0, 80).join(",");
+  const key = ids.filter((i) => EV_ID_OK.test(i)).slice(0, 160).join(",");
   const load = useCallback(() => {
     if (!API || !key) return;
-    api<{ items: Record<string, Act> }>("/api/events/activity?ids=" + encodeURIComponent(key)).then((d) => setMap((m) => ({ ...m, ...d.items }))).catch(() => {});
+    const all = key.split(",");
+    for (let i = 0; i < all.length; i += 80) {
+      api<{ items: Record<string, Act> }>("/api/events/activity?ids=" + encodeURIComponent(all.slice(i, i + 80).join(","))).then((d) => setMap((m) => ({ ...m, ...d.items }))).catch(() => {});
+    }
   }, [key]);
   useEffect(() => { load(); const t = window.setInterval(load, 25000); return () => window.clearInterval(t); }, [load]);
   const gk = [...going].sort().join(",");
@@ -1922,6 +1925,138 @@ function TrendingView({ ctx, onLocation }: { ctx: Ctx; onLocation: () => void })
           {b.title && <div className="tb-hd"><h2>{b.title}</h2>{b.sub && <p>{b.sub}</p>}</div>}
           <div className="tmasonry">{b.list.map((e) => <TCard key={e.id} ev={e} idx={k++} ctx={ctx} act={act[e.id]} ready={loaded || !API} menu={menu === e.id} setMenu={setMenu} />)}</div>
           {b.more > 0 && <button className="tb-more" onClick={() => setMore(true)}>Show more</button>}
+        </section>
+      ))}
+    </main>
+  );
+}
+
+/* ------------------------------------------------------------ trending: Top 10 by category (preview) */
+const TOP10 = process.env.NEXT_PUBLIC_TRENDING === "top10";
+const T10_PARTY = /\bpart(y|ies)\b|mixer|nightlife|\bdj\b|club night|karaoke|happy hour|after ?party|dance (night|party)|\bformal\b|\bgala\b|\bball\b|\brave\b|soir[eé]e|open mic|trivia|game night|bar crawl|comedy|late night/i;
+const T10_COMM = /volunteer|community (service|garden|meal)|yoga|fitness|meditat|\bwalk\b|\bhike\b|\btour\b|outdoor|garden|\bpark\b|wellness|run club|climb|skat(e|ing)|\bswim\b|rec(reation)? (night|center)/i;
+const T10_FOOD = /\bfood\b|dinner|brunch|lunch|breakfast|cookies?|cocoa|hot chocolate|donuts?|pizza|snacks?|coffee|tasting|\bbak(e|ing)\b|feast|potluck|dining|farmers market|wine|dessert|cider/i;
+type T10Def = { id: string; label: string; days: number; test: (e: Ev, head: string, festive: boolean, study: boolean) => boolean };
+// First match wins, so an event shows up in one row only. Every test runs on real titles, categories and tags from feed.json.
+const T10_ROWS: T10Def[] = [
+  { id: "festive", label: "Festive & Holiday", days: 28, test: (_e, _h, f) => f },
+  { id: "study", label: "Study Breaks", days: 14, test: (_e, _h, _f, s) => s },
+  { id: "food", label: "Food", days: 14, test: (e, h) => T10_FOOD.test(h) && genre(e) !== "Sports" },
+  { id: "parties", label: "Parties & Nightlife", days: 14, test: (e, h) => T10_PARTY.test(decode(e.title)) || /party|nightlife|dance|social event/i.test(decode(e.category || "")) },
+  { id: "sports", label: "Sports", days: 14, test: (e) => genre(e) === "Sports" },
+  { id: "arts", label: "Music & Arts", days: 14, test: (e) => genre(e) === "Shows & Music" || genre(e) === "Art & Exhibits" },
+  { id: "talks", label: "Talks & Career", days: 14, test: (e) => genre(e) === "Talks & Ideas" || genre(e) === "Workshops & Hackathons" },
+  { id: "community", label: "Community & Outdoors", days: 14, test: (e, h) => T10_COMM.test(h) },
+];
+function T10Card({ ev, rank, ctx, act, ready, menu, setMenu }: { ev: Ev; rank: number; ctx: Ctx; act?: Act; ready: boolean; menu: boolean; setMenu: (id: string | null) => void }) {
+  const school = ctx.schoolMap.get(ev.school);
+  const isGoing = ctx.going.has(ev.id);
+  const place = decode(ev.location).split(" · ")[0].trim();
+  const city = school ? (school.city ? school.town : school.short) : "";
+  const going = Math.max(act?.going ?? 0, isGoing ? 1 : 0);
+  const src = evImg(ev);
+  const saved = ctx.saved.has(ev.id);
+  const where = isAway(ev) ? place : [place, city].filter(Boolean).join(" · ") || city;
+  return (
+    <article className={"t10-item" + (rank === 10 ? " ten" : "") + (isGoing ? " is-in" : "")} data-ev={ev.id}>
+      <div className="t10-stage">
+        <span className="t10-num" aria-hidden>{rank}</span>
+        <button className="t10-poster" onClick={() => ctx.tapSheet?.(ev)} aria-label={"Number " + rank + ": " + decode(ev.title)}>
+          {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span className="ph" style={{ background: hue(ev.school) }} />}
+        </button>
+        <button className="tc-more" aria-label="More options" aria-expanded={menu} onClick={(x) => { x.stopPropagation(); setMenu(menu ? null : ev.id); }}>•••</button>
+        {menu && (
+          <div className="tc-menu" role="menu" onClick={(x) => x.stopPropagation()}>
+            <button role="menuitem" onClick={() => { setMenu(null); ctx.share?.(ev); }}>{I.share}<span>Share Tap-In link</span></button>
+            <button role="menuitem" onClick={() => { setMenu(null); ctx.toggleSave(ev); }}>{saved ? I.bookmarkOn : I.bookmark}<span>{saved ? "Saved" : "Save"}</span></button>
+          </div>
+        )}
+      </div>
+      <div className="t10-info">
+        <button className="tc-body" onClick={() => ctx.tapSheet?.(ev)}>
+          <small className="tc-when">{shortWhen(ev, ctx.now)}</small>
+          <b>{decode(ev.title)}</b>
+          {where && <small className="tc-where">{where}</small>}
+        </button>
+        <div className="tc-social">
+          {!ready ? <span className="tc-skel" /> : (
+            <>
+              {(act?.faces?.length ?? 0) > 0 && <span className="tc-faces">{act!.faces.slice(0, 3).map((f) => <Avatar key={f.id || f.name} p={f} cls="face" />)}</span>}
+              <span className="tc-going">{going > 0 ? going + " going" : "Be the first"}</span>
+              <span className="tc-lines" title="Lines">{I.chat}{act?.lines ?? 0}</span>
+            </>
+          )}
+        </div>
+        {isGoing ? (
+          <div className="tc-in"><span className="tc-in-ok">{I.check} You’re in</span><button className="tc-line" onClick={() => ctx.openLine?.(ev)}>Open Line</button></div>
+        ) : <button className="tc-tap" onClick={() => ctx.tapIn?.(ev)}>Tap In</button>}
+      </div>
+    </article>
+  );
+}
+function Top10View({ ctx, onLocation }: { ctx: Ctx; onLocation: () => void }) {
+  const { feed, now } = ctx;
+  const [menu, setMenu] = useState<string | null>(null);
+  const [ids, setIds] = useState<string[]>([]);
+  useEffect(() => { if (!menu) return; const c = () => setMenu(null); window.addEventListener("click", c); return () => window.removeEventListener("click", c); }, [menu]);
+  const { map: act, loaded } = useActivity(ids, ctx.going);
+  /* Real upcoming events only: the 60s clock re-runs this, so an event leaves the list the minute it starts or ends. */
+  const cands = useMemo(() => {
+    const festiveIdx = new Set(T_THEMES.map((t, i) => (t.festive && t.id !== "finals" && t.id !== "break" ? i : -1)).filter((i) => i >= 0));
+    const studyIdx = T_THEMES.findIndex((t) => t.id === "finals");
+    const rows = new Map<string, Ev[]>();
+    for (const e of feed.events) {
+      const st = Date.parse(e.start);
+      if (!(st > now) || st > now + 28 * 864e5 || endMs(e) <= now || tNoise(e)) continue;
+      const head = decode(e.title) + " " + decode(e.category || "");
+      let festive = false, study = false;
+      T_THEMES.forEach((t, i) => {
+        if (!t.re || st > now + t.days * 864e5) return;
+        if (t.re.test(head) || (t.sn && t.sn.test(e.snippet || ""))) { if (festiveIdx.has(i)) festive = true; if (i === studyIdx) study = true; }
+      });
+      const row = T10_ROWS.find((r) => st <= now + r.days * 864e5 && r.test(e, head, festive, study));
+      if (row) { const l = rows.get(row.id) ?? []; l.push(e); rows.set(row.id, l); }
+    }
+    return rows;
+  }, [feed, now]);
+  const model = useMemo(() => {
+    const here = centerOf(ctx.loc);
+    // Ranking uses real signals only: going / RSVP count, Line count, your saves, how soon it starts and how near it is to you.
+    // A small event-quality term (has a time, venue and description) only breaks ties while engagement is still low.
+    const odd = (e: Ev) => { const hr = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hour12: false }).format(new Date(e.start))) % 24; return !e.allDay && hr < 7 ? 0.45 : 1; };
+    const soon = (e: Ev) => { const h = (Date.parse(e.start) - now) / 36e5; return h < 6 ? 1.5 : h < 24 ? 1.35 : h < 72 ? 1.15 : h < 168 ? 1 : h < 336 ? 0.8 : 0.65; };
+    const near = (e: Ev) => { if (!here) return 1; const c = CAMPUS[e.school] ?? metroOf(e.school)?.center; if (!c) return 0.8; return 0.3 + 1.7 / (1 + km(here, c) / 80); };
+    const rank = (e: Ev, withAct: boolean) => { const a = withAct ? act[e.id] : undefined; const engage = (a ? a.going * 3 + a.lines * 2 : 0) + (ctx.saved.has(e.id) ? 1.5 : 0); return (engage + Math.max(0, score(e)) * 0.35) * soon(e) * near(e) * odd(e); };
+    const out: { def: T10Def; list: Ev[]; heat: number }[] = [];
+    const allIds: string[] = [];
+    for (const def of T10_ROWS) {
+      const pool = cands.get(def.id) ?? [];
+      if (pool.length < 4) continue;
+      const pre = [...pool].sort((a, b) => rank(b, false) - rank(a, false)).slice(0, 16);
+      pre.forEach((e) => allIds.push(e.id));
+      const fin = diverse([...pre].sort((a, b) => rank(b, true) - rank(a, true)), 10, 4).slice(0, 10);
+      out.push({ def, list: fin, heat: fin.slice(0, 3).reduce((s, e) => s + rank(e, true), 0) });
+    }
+    out.sort((a, b) => (a.def.id === "festive" ? -1 : b.def.id === "festive" ? 1 : b.heat - a.heat));
+    return { rows: out, ids: allIds.slice(0, 160) };
+  }, [cands, act, ctx.loc, ctx.saved, now]);
+  const idsKey = model.ids.join(",");
+  useEffect(() => { setIds(model.ids); }, [idsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const jump = (id: string) => document.getElementById("t10-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return (
+    <main className="page trending top10pg">
+      <header className="page-hd"><h1 className="page-title">Trending</h1><p className="page-sub"><span className="live-dot sm">LIVE</span> Top 10 by category, updated as it happens · {fmtTime(new Date(now))} ET</p></header>
+      {model.rows.length > 1 && (
+        <nav className="tpills" aria-label="Jump to a category">
+          {model.rows.map((r) => <button key={r.def.id} className={"tpill" + (r.def.id === "festive" ? " fest" : "")} onClick={() => jump(r.def.id)}><span>{r.def.label}</span></button>)}
+        </nav>
+      )}
+      <p className="t10-how">Ranked by who’s tapped in, Lines, how soon it starts{ctx.loc ? " and how close it is to " + (ctx.locShort || "you") : ""}.{!ctx.loc && <> <button className="link" onClick={onLocation}>Set your location</button> to rank by distance.</>}</p>
+      {model.rows.length === 0 && <p className="empty">Nothing trending right now. Check back soon.</p>}
+      {model.rows.map((r) => (
+        <section className="t10-row" id={"t10-" + r.def.id} key={r.def.id}>
+          <h2 className="t10-hd">Top {r.list.length === 10 ? "10" : r.list.length} <span>in {r.def.label}</span></h2>
+          <div className="t10-rail">{r.list.map((e, i) => <T10Card key={e.id} ev={e} rank={i + 1} ctx={ctx} act={act[e.id]} ready={loaded || !API} menu={menu === e.id} setMenu={setMenu} />)}</div>
         </section>
       ))}
     </main>
