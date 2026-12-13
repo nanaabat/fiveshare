@@ -364,7 +364,13 @@ async function handle(req, env, ctx) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(req) });
   const tm = /^\/tap\/([A-Za-z0-9_:-]{1,64})$/.exec(p);
   if (tm && (req.method === "GET" || req.method === "HEAD")) return tapPage(req, env, ctx, tm[1], url);
-  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts"] });
+  // Approximate location from Cloudflare's edge (request.cf). Nothing is logged or stored: no IP, no coordinates.
+  if (p === "/api/geo" && (req.method === "GET" || req.method === "HEAD")) {
+    const cf = req.cf || {};
+    const num = (v) => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; return Number.isFinite(n) ? n : null; };
+    return json(req, { city: cf.city || null, region: cf.region || null, regionCode: cf.regionCode || null, country: cf.country || null, latitude: num(cf.latitude), longitude: num(cf.longitude), approximate: true });
+  }
+  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo"] });
 
   // Small images stored as data URLs are served as real images (keeps JSON lean).
   const im = /^\/api\/(avatar|line-image|event-image)\/([A-Za-z0-9_-]{1,64})$/.exec(p);

@@ -822,3 +822,12 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .dropsheet .drop-worlds { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 0.45rem; padding: 0 0 0.2rem; margin: 0 -1.1rem; padding-left: 1.1rem; padding-right: 1.1rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .dropsheet .drop-worlds::-webkit-scrollbar { display: none; }
 .dropsheet .drop-worlds .pill { flex: none; }
+
+/* ------------------------------------ approximate location fallback + in-app browser hint */
+.inapp-hint { margin: 0.5rem 0.2rem 0; font-size: 0.76rem; color: var(--esi-text-muted); text-align: center; }
+.inapp-hint b { font-weight: 650; color: var(--esi-text); }
+.geo-soft { color: var(--esi-text-muted); background: var(--esi-surface); padding: 0.55rem 0.8rem; border-radius: var(--r-sm); }
+.geo-approx { border-radius: var(--r); background: var(--esi-surface); padding: 0.7rem 0.9rem; box-shadow: var(--soft-shadow-sm); }
+.geo-approx p { margin: 0; }
+.geo-approx .link { font-size: inherit; text-decoration: underline; color: var(--esi-text); }
+.geo-approx .pills { margin-top: 0.5rem; padding: 0; }

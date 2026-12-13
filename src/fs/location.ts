@@ -46,6 +46,12 @@ export function nearest(p: LatLng): { campus: string; metro: Metro | undefined; 
   for (const [id, c] of Object.entries(CAMPUS)) { if (id.endsWith("-city")) continue; const x = km(p, c); if (x < d) { d = x; best = id; } }
   return { campus: best, metro: metroOf(best), distanceKm: d };
 }
+/** Nearest supported city / area (metro) to a coordinate, by metro center. */
+export function nearestMetro(p: LatLng): { metro: Metro; distanceKm: number } {
+  let best = METROS[0], d = Infinity;
+  for (const m of METROS) { const x = km(p, m.center); if (x < d) { d = x; best = m; } }
+  return { metro: best, distanceKm: d };
+}
 /** Schools that count as "local" for a location: the campus, its metro, and anything within ~radius km. Ordered: campus first. */
 export function localSchools(loc: string | null | undefined, radiusKm = 70): string[] {
   if (!loc) return [];

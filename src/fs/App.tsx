@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { METROS, CAMPUS, campusOf, localSchools, locLabel, metroById, metroOf, nearest } from "./location";
+import { METROS, CAMPUS, campusOf, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
 
 /* ------------------------------------------------------------------ types */
 type School = { id: string; name: string; short: string; region: string; town: string; color: string; ivy: boolean; city: boolean; count: number; pool: string[] };
@@ -425,8 +425,8 @@ export default function App() {
   LOCAL = useMemo(() => new Set(localSchools(loc)), [loc]);
   const locName = loc ? locLabel(loc, (id) => schoolMap.get(id)?.name ?? CAMPUS_NAMES[id]) : "";
   const locShort = loc ? locLabel(loc, (id) => schoolMap.get(id)?.short ?? CAMPUS_NAMES[id], true) : "";
-  const setLocation = useCallback(async (l: string) => {
-    localStorage.setItem(LOC_KEY, l); setGuestLoc(l); setOverlay(null);
+  const placeLocation = useCallback(async (l: string, close: boolean) => {
+    localStorage.setItem(LOC_KEY, l); setGuestLoc(l); if (close) setOverlay(null);
     const label = locLabel(l, (id) => schoolMap.get(id)?.short ?? CAMPUS_NAMES[id], true);
     if (token && user) {
       try { const r = await api<{ user: User }>("/api/auth/profile", { method: "PATCH", token, body: JSON.stringify({ location: l }) }); setUser(r.user); } catch (x) { flash((x as Error).message); return; }
@@ -434,6 +434,7 @@ export default function App() {
     flash("Curating for " + label);
     tel("filter", { filter: "location:" + l });
   }, [token, user, schoolMap, flash]);
+  const setLocation = useCallback((l: string) => placeLocation(l, true), [placeLocation]);
   const setFilter = useCallback((f: string) => { setFilterRaw(f); setHsub("all"); window.scrollTo({ top: 0, behavior: "smooth" }); if (f !== "all") tel("filter", { filter: f }); }, []);
 
   const toggleFollow = useCallback((key: string, label?: string) => {
@@ -546,7 +547,7 @@ export default function App() {
           onClose={() => setOpen(null)} onGoing={toggleGoing} onSave={toggleSave} onShare={share} onSignIn={requireSignIn} flash={flash} onDrop={(e) => { setOpen(null); startDrop({ event: e, world: e.school }); tel("drop_to_line", { targetId: e.id }); }} />
       )}
       {overlay === "schools" && <SchoolPicker feed={feed} filter={filter} follows={follows} onFollow={toggleFollow} onPick={(f) => { setFilter(f); setTab("home"); setOverlay(null); }} onClose={() => setOverlay(null)} />}
-      {overlay === "location" && <LocationPicker schools={feed.schools} value={loc} onClose={() => setOverlay(null)} onPick={setLocation} />}
+      {overlay === "location" && <LocationPicker schools={feed.schools} value={loc} onClose={() => setOverlay(null)} onPick={setLocation} onPlace={(l) => { void placeLocation(l, false); }} suggest={!user} />}
       {overlay === "signin" && <SignIn schools={feed.schools} initialLoc={guestLoc} note={signinNote} onClose={() => { afterSignIn.current = null; setSigninNote(""); setOverlay(null); }} onDone={(t, u, g) => { setSigninNote(""); signedIn(t, u, g); }} />}
       {overlay === "profile" && user && token && <ProfileEdit user={user} token={token} schools={feed.schools} onClose={() => setOverlay(null)} onSaved={(u) => { setUser(u); setOverlay(null); flash("Profile updated"); }} />}
       {overlay === "admin" && user?.isAdmin && token && <AdminDash token={token} schools={schoolMap} events={feed.events} onClose={() => setOverlay(null)} />}
@@ -1733,30 +1734,83 @@ function RoomsView({ ctx, token, user, mySchool, onSignIn, onLocation }: { ctx: 
 }
 
 /* ------------------------------------------------------ location picker */
-type Geo = { state: "idle" | "busy" | "denied" | "error" } | { state: "found"; campus: string; metro?: string; km: number };
-function useGeo(): [Geo, () => void] {
+type Approx = { id: string; label: string; campus: string; campusKm: number; km: number; city: string | null };
+type Geo =
+  | { state: "idle" | "busy" | "approx-busy" }
+  | { state: "found"; campus: string; metro?: string; km: number }
+  | { state: "approx"; place: Approx; auto: boolean }
+  | { state: "far"; place: Approx }
+  | { state: "failed" };
+/** Instagram, Facebook, Snapchat, TikTok, LinkedIn and X in-app browsers often block geolocation. */
+const inAppBrowser = (): string | null => {
+  if (typeof navigator === "undefined") return null;
+  const ua = navigator.userAgent || "";
+  if (/Instagram/i.test(ua)) return "Instagram";
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "Facebook";
+  if (/Snapchat/i.test(ua)) return "Snapchat";
+  if (/TikTok|BytedanceWebview|musical_ly/i.test(ua)) return "TikTok";
+  if (/LinkedInApp/i.test(ua)) return "LinkedIn";
+  if (/Twitter/i.test(ua)) return "X";
+  return null;
+};
+let approxCache: Promise<Approx | null> | null = null;
+/** Coarse location from the API's Cloudflare edge data (no permission prompt). Cached per page load. */
+function fetchApprox(): Promise<Approx | null> {
+  if (!approxCache) approxCache = (async () => {
+    if (!API) return null;
+    try {
+      const r = await fetch(API + "/api/geo", { cache: "no-store" });
+      if (!r.ok) return null;
+      const d = (await r.json()) as { city: string | null; latitude: number | null; longitude: number | null };
+      if (typeof d.latitude !== "number" || typeof d.longitude !== "number") return null;
+      const p: LatLng = [d.latitude, d.longitude];
+      const m = nearestMetro(p), n = nearest(p);
+      return { id: m.metro.id, label: m.metro.short, campus: n.campus, campusKm: Math.round(n.distanceKm), km: Math.round(m.distanceKm), city: d.city };
+    } catch { return null; }
+  })();
+  return approxCache;
+}
+type LatLng = [number, number];
+const FAR_KM = 250;
+function useGeo(): [Geo, () => void, (auto: boolean) => void] {
   const [g, setG] = useState<Geo>({ state: "idle" });
+  const fallback = async (auto: boolean) => {
+    setG({ state: "approx-busy" });
+    const a = await fetchApprox();
+    if (!a) { setG({ state: "failed" }); return; }
+    setG(a.km > FAR_KM ? { state: "far", place: a } : { state: "approx", place: a, auto });
+  };
   const run = () => {
-    if (!("geolocation" in navigator)) { setG({ state: "error" }); return; }
+    if (inAppBrowser() || !("geolocation" in navigator)) { void fallback(false); return; }
     setG({ state: "busy" });
     navigator.geolocation.getCurrentPosition(
       (p) => { const n = nearest([p.coords.latitude, p.coords.longitude]); setG({ state: "found", campus: n.campus, metro: n.metro?.id, km: Math.round(n.distanceKm) }); },
-      (e) => setG({ state: e.code === 1 ? "denied" : "error" }),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+      () => { void fallback(false); },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
     );
   };
-  return [g, run];
+  return [g, run, (auto: boolean) => { void fallback(auto); }];
 }
-function GeoNote({ g, schools, onUse }: { g: Geo; schools: School[]; onUse: (id: string) => void }) {
+function GeoNote({ g, schools, onUse, onChange }: { g: Geo; schools: School[]; onUse: (id: string) => void; onChange?: () => void }) {
   const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
-  if (g.state === "busy") return <p className="fine">Finding the nearest campus…</p>;
-  if (g.state === "denied") return <p className="fine warn">Location permission was denied. Pick your campus or city below instead.</p>;
-  if (g.state === "error") return <p className="fine warn">Couldn’t get your location. Pick your campus or city below.</p>;
+  if (g.state === "busy") return <p className="fine">Finding where you are…</p>;
+  if (g.state === "approx-busy") return <p className="fine">Finding your nearest city…</p>;
+  if (g.state === "failed") return <p className="fine geo-soft">We couldn’t detect your location. Pick your city or campus from the list below.</p>;
+  if (g.state === "far") return <p className="fine geo-soft">You seem to be outside the East Coast{g.place.city ? " (near " + g.place.city + ")" : ""}. Pick the city or campus you want from the list below.</p>;
+  if (g.state === "approx") {
+    const a = g.place;
+    return (
+      <div className="geo-hit geo-approx" role="status">
+        <p>{g.auto ? "Looks like you’re near " : "We placed you near "}<b>{a.label}</b> (approximate){onChange ? <> · <button type="button" className="link" onClick={onChange}>Change</button></> : null}</p>
+        {g.auto && <div className="pills tight wrap"><button type="button" className="pill on" onClick={() => onUse(a.id)}>Use {a.label}</button></div>}
+      </div>
+    );
+  }
   if (g.state !== "found") return null;
   const m = g.metro ? metroById(g.metro) : undefined;
   return (
     <div className="geo-hit">
-      <p>{g.km > 250 ? "You’re " + g.km + " km from our closest East Coast city:" : "Nearest" + (m ? " city & campus" : " campus") + " · " + g.km + " km away"}</p>
+      <p>{g.km > FAR_KM ? "You’re " + g.km + " km from our closest East Coast city:" : "Nearest" + (m ? " city & campus" : " campus") + " · " + g.km + " km away"}</p>
       <div className="pills tight wrap">
         {m && <button type="button" className="pill on" onClick={() => onUse(m.id)}>{m.name}</button>}
         <button type="button" className={"pill" + (m ? "" : " on")} onClick={() => onUse(g.campus)}>{name(g.campus)}</button>
@@ -1764,18 +1818,29 @@ function GeoNote({ g, schools, onUse }: { g: Geo; schools: School[]; onUse: (id:
     </div>
   );
 }
-function LocationPicker({ schools, value, onClose, onPick }: { schools: School[]; value: string | null; onClose: () => void; onPick: (l: string) => void }) {
-  const [g, run] = useGeo();
+function InAppHint() {
+  const app = inAppBrowser();
+  if (!app) return null;
+  return <p className="fine inapp-hint">For precise location, open in Safari: tap <b>•••</b> in {app}, then <b>Open in browser</b>.</p>;
+}
+function LocationPicker({ schools, value, onClose, onPick, onPlace, suggest }: { schools: School[]; value: string | null; onClose: () => void; onPick: (l: string) => void; onPlace: (l: string) => void; suggest: boolean }) {
+  const [g, run, approx] = useGeo();
+  const listRef = useRef<HTMLParagraphElement>(null);
+  // First open for a guest with no location: quietly suggest the approximate city (no prompt, one tap to use).
+  useEffect(() => { if (suggest && !value) approx(true); /* eslint-disable-next-line */ }, []);
+  // Approximate fallback: place them in that city right away, keep the sheet open so they can change it.
+  useEffect(() => { if (g.state === "approx" && !g.auto) onPlace(g.place.id); }, [g]);
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet locsheet" role="dialog" aria-modal="true" aria-label="Your location" onClick={(e) => e.stopPropagation()}>
         <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
         <h2>Where are you?</h2>
         <p className="signin-sub">Fiveshare curates Events Near You, Trending, My List and Rooms to your city and the campuses around it. Browse all 35 anytime.</p>
-        <button className="btn-geo" onClick={run} disabled={g.state === "busy"}>{I.locate} {g.state === "busy" ? "Locating…" : "Use my current location"}</button>
-        <GeoNote g={g} schools={schools} onUse={onPick} />
-        <p className="region-h">Cities &amp; areas</p>
-        <div className="loc-grid">{METROS.map((m) => <button key={m.id} className={"loc-chip" + (value === m.id ? " on" : "")} onClick={() => onPick(m.id)}><b>{m.short}</b><small>{m.schools.filter((s) => !s.endsWith("-city")).length} campuses</small></button>)}</div>
+        <button className="btn-geo" onClick={run} disabled={g.state === "busy" || g.state === "approx-busy"}>{I.locate} {g.state === "busy" || g.state === "approx-busy" ? "Locating…" : "Use my current location"}</button>
+        <InAppHint />
+        <GeoNote g={g} schools={schools} onUse={onPick} onChange={() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} />
+        <p className="region-h" ref={listRef}>Cities &amp; areas</p>
+        <div className="loc-grid">{METROS.map((m) => <button key={m.id} className={"loc-chip" + (value === m.id ? " on" : "")} onClick={() => onPick(m.id)}><b>{m.short}</b><small>{(() => { const n = m.schools.filter((s) => !s.endsWith("-city")).length; return n + (n === 1 ? " campus" : " campuses"); })()}</small></button>)}</div>
         {REGION_GROUPS.filter(([r]) => r !== "city").map(([r, label]) => {
           const list = schools.filter((s) => s.region === r);
           return list.length ? <div key={r}><p className="region-h">{label}</p><div className="loc-grid">{list.map((s) => <button key={s.id} className={"loc-chip" + (value === s.id ? " on" : "")} onClick={() => onPick(s.id)}><i style={{ background: s.color }} /><b>{s.short}</b><small>{s.town}</small></button>)}</div></div> : null;
@@ -1787,6 +1852,7 @@ function LocationPicker({ schools, value, onClose, onPick }: { schools: School[]
 /** Compact location field for Signup / Edit profile: campus or city select + GPS detect. */
 function LocationSelect({ schools, value, onChange }: { schools: School[]; value: string; onChange: (v: string) => void }) {
   const [g, run] = useGeo();
+  useEffect(() => { if (g.state === "approx" && !g.auto) onChange(g.place.id); }, [g]);
   return (
     <div className="locfield">
       <label className="field-l">Location <small>curates My List, Events &amp; Rooms</small></label>
@@ -1799,6 +1865,7 @@ function LocationSelect({ schools, value, onChange }: { schools: School[]; value
         <button type="button" className="btn-geo sm" onClick={run} aria-label="Use my current location">{I.locate}<span>{g.state === "busy" ? "…" : "GPS"}</span></button>
       </div>
       <GeoNote g={g} schools={schools} onUse={onChange} />
+      <InAppHint />
     </div>
   );
 }
