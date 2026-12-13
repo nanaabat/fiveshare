@@ -1,0 +1,486 @@
+{
+  "regions": [
+    {
+      "id": "pioneer-valley",
+      "name": "Five Colleges"
+    },
+    {
+      "id": "boston",
+      "name": "Boston"
+    },
+    {
+      "id": "new-england",
+      "name": "New England"
+    },
+    {
+      "id": "nyc",
+      "name": "New York"
+    },
+    {
+      "id": "mid-atlantic",
+      "name": "Mid-Atlantic & DC"
+    },
+    {
+      "id": "southeast",
+      "name": "Southeast"
+    },
+    {
+      "id": "city",
+      "name": "Cities"
+    }
+  ],
+  "schools": [
+    {
+      "id": "tufts",
+      "name": "Tufts University",
+      "short": "Tufts",
+      "region": "boston",
+      "town": "Medford, MA",
+      "color": "#3e8ede"
+    },
+    {
+      "id": "brandeis",
+      "name": "Brandeis University",
+      "short": "Brandeis",
+      "region": "boston",
+      "town": "Waltham, MA",
+      "color": "#003478"
+    },
+    {
+      "id": "yale",
+      "name": "Yale University",
+      "short": "Yale",
+      "region": "new-england",
+      "town": "New Haven, CT",
+      "ivy": true,
+      "color": "#00356b"
+    },
+    {
+      "id": "brown",
+      "name": "Brown University",
+      "short": "Brown",
+      "region": "new-england",
+      "town": "Providence, RI",
+      "ivy": true,
+      "color": "#4e3629"
+    },
+    {
+      "id": "uconn",
+      "name": "UConn",
+      "short": "UConn",
+      "region": "new-england",
+      "town": "Storrs, CT",
+      "color": "#000e2f"
+    },
+    {
+      "id": "wesleyan",
+      "name": "Wesleyan University",
+      "short": "Wesleyan",
+      "region": "new-england",
+      "town": "Middletown, CT",
+      "color": "#c8102e"
+    },
+    {
+      "id": "uri",
+      "name": "University of Rhode Island",
+      "short": "URI",
+      "region": "new-england",
+      "town": "Kingston, RI",
+      "color": "#75b2dd"
+    },
+    {
+      "id": "uvm",
+      "name": "University of Vermont",
+      "short": "UVM",
+      "region": "new-england",
+      "town": "Burlington, VT",
+      "color": "#154734"
+    },
+    {
+      "id": "columbia",
+      "name": "Columbia University",
+      "short": "Columbia",
+      "region": "nyc",
+      "town": "New York, NY",
+      "ivy": true,
+      "color": "#1d4f91"
+    },
+    {
+      "id": "nyu",
+      "name": "New York University",
+      "short": "NYU",
+      "region": "nyc",
+      "town": "New York, NY",
+      "color": "#57068c"
+    },
+    {
+      "id": "fordham",
+      "name": "Fordham University",
+      "short": "Fordham",
+      "region": "nyc",
+      "town": "Bronx, NY",
+      "color": "#860038"
+    },
+    {
+      "id": "cornell",
+      "name": "Cornell University",
+      "short": "Cornell",
+      "region": "mid-atlantic",
+      "town": "Ithaca, NY",
+      "ivy": true,
+      "color": "#b31b1b"
+    },
+    {
+      "id": "syracuse",
+      "name": "Syracuse University",
+      "short": "Syracuse",
+      "region": "mid-atlantic",
+      "town": "Syracuse, NY",
+      "color": "#f76900"
+    },
+    {
+      "id": "cmu",
+      "name": "Carnegie Mellon University",
+      "short": "CMU",
+      "region": "mid-atlantic",
+      "town": "Pittsburgh, PA",
+      "color": "#c41230"
+    },
+    {
+      "id": "pitt",
+      "name": "University of Pittsburgh",
+      "short": "Pitt",
+      "region": "mid-atlantic",
+      "town": "Pittsburgh, PA",
+      "color": "#003594"
+    },
+    {
+      "id": "villanova",
+      "name": "Villanova University",
+      "short": "Villanova",
+      "region": "mid-atlantic",
+      "town": "Villanova, PA",
+      "color": "#00205b"
+    },
+    {
+      "id": "georgetown",
+      "name": "Georgetown University",
+      "short": "Georgetown",
+      "region": "mid-atlantic",
+      "town": "Washington, DC",
+      "color": "#041e42"
+    },
+    {
+      "id": "gwu",
+      "name": "George Washington University",
+      "short": "GW",
+      "region": "mid-atlantic",
+      "town": "Washington, DC",
+      "color": "#033c5a"
+    },
+    {
+      "id": "duke",
+      "name": "Duke University",
+      "short": "Duke",
+      "region": "southeast",
+      "town": "Durham, NC",
+      "color": "#00539b"
+    },
+    {
+      "id": "ncsu",
+      "name": "NC State University",
+      "short": "NC State",
+      "region": "southeast",
+      "town": "Raleigh, NC",
+      "color": "#cc0000"
+    },
+    {
+      "id": "wfu",
+      "name": "Wake Forest University",
+      "short": "Wake Forest",
+      "region": "southeast",
+      "town": "Winston-Salem, NC",
+      "color": "#9e7e38"
+    },
+    {
+      "id": "emory",
+      "name": "Emory University",
+      "short": "Emory",
+      "region": "southeast",
+      "town": "Atlanta, GA",
+      "color": "#012169"
+    },
+    {
+      "id": "uga",
+      "name": "University of Georgia",
+      "short": "UGA",
+      "region": "southeast",
+      "town": "Athens, GA",
+      "color": "#ba0c2f"
+    },
+    {
+      "id": "fsu",
+      "name": "Florida State University",
+      "short": "FSU",
+      "region": "southeast",
+      "town": "Tallahassee, FL",
+      "color": "#782f40"
+    },
+    {
+      "id": "nyc-city",
+      "name": "New York City",
+      "short": "NYC",
+      "region": "city",
+      "town": "New York, NY",
+      "city": true,
+      "color": "#ff5a1f"
+    },
+    {
+      "id": "boston-city",
+      "name": "Boston (City)",
+      "short": "Boston City",
+      "region": "city",
+      "town": "Boston, MA",
+      "city": true,
+      "color": "#1871bd"
+    }
+  ],
+  "legacyMeta": {
+    "amherst": {
+      "color": "#5f3a9b"
+    },
+    "mtholyoke": {
+      "color": "#1f4e8c"
+    },
+    "smith": {
+      "color": "#2c5f9e"
+    },
+    "umass": {
+      "color": "#881c1c"
+    },
+    "harvard": {
+      "color": "#a51c30",
+      "ivy": true,
+      "name": "Harvard University"
+    },
+    "mit": {
+      "color": "#a31f34"
+    },
+    "bu": {
+      "color": "#cc0000"
+    },
+    "northeastern": {
+      "color": "#c8102e"
+    },
+    "bc": {
+      "color": "#8a100b"
+    }
+  },
+  "sources": [
+    {
+      "id": "yale-localist",
+      "schoolId": "yale",
+      "type": "localist",
+      "url": "https://events.yale.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "cornell-localist",
+      "schoolId": "cornell",
+      "type": "localist",
+      "url": "https://events.cornell.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "syracuse-localist",
+      "schoolId": "syracuse",
+      "type": "localist",
+      "url": "https://events.syracuse.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "gwu-localist",
+      "schoolId": "gwu",
+      "type": "localist",
+      "url": "https://calendar.gwu.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "fordham-localist",
+      "schoolId": "fordham",
+      "type": "localist",
+      "url": "https://calendar.fordham.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "pitt-localist",
+      "schoolId": "pitt",
+      "type": "localist",
+      "url": "https://calendar.pitt.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "uga-localist",
+      "schoolId": "uga",
+      "type": "localist",
+      "url": "https://calendar.uga.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "uvm-localist",
+      "schoolId": "uvm",
+      "type": "localist",
+      "url": "https://events.uvm.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "uri-localist",
+      "schoolId": "uri",
+      "type": "localist",
+      "url": "https://events.uri.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "fsu-localist",
+      "schoolId": "fsu",
+      "type": "localist",
+      "url": "https://calendar.fsu.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "ncsu-localist",
+      "schoolId": "ncsu",
+      "type": "localist",
+      "url": "https://calendar.ncsu.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "wfu-localist",
+      "schoolId": "wfu",
+      "type": "localist",
+      "url": "https://events.wfu.edu/api/2/events?start={start}&days={days}&pp=100&page={page}"
+    },
+    {
+      "id": "brown-livewhale",
+      "schoolId": "brown",
+      "type": "livewhale",
+      "url": "https://events.brown.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}?page={page}"
+    },
+    {
+      "id": "nyu-livewhale",
+      "schoolId": "nyu",
+      "type": "livewhale",
+      "url": "https://events.nyu.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}?page={page}"
+    },
+    {
+      "id": "georgetown-livewhale",
+      "schoolId": "georgetown",
+      "type": "livewhale",
+      "url": "https://events.georgetown.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}?page={page}"
+    },
+    {
+      "id": "cmu-livewhale",
+      "schoolId": "cmu",
+      "type": "livewhale",
+      "url": "https://events.cmu.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}?page={page}"
+    },
+    {
+      "id": "uconn-livewhale",
+      "schoolId": "uconn",
+      "type": "livewhale",
+      "url": "https://events.uconn.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}?page={page}"
+    },
+    {
+      "id": "villanova-livewhale",
+      "schoolId": "villanova",
+      "type": "livewhale",
+      "url": "https://calendar.villanova.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}?page={page}"
+    },
+    {
+      "id": "wesleyan-livewhale",
+      "schoolId": "wesleyan",
+      "type": "livewhale",
+      "url": "https://events.wesleyan.edu/live/json/events/response_fields/image,custom_ticketing_url,location,summary,event_types/start/{start}/end/{end}?page={page}"
+    },
+    {
+      "id": "tufts-trumba",
+      "schoolId": "tufts",
+      "type": "trumba",
+      "url": "https://www.trumba.com/calendars/tufts.json"
+    },
+    {
+      "id": "brandeis-trumba",
+      "schoolId": "brandeis",
+      "type": "trumba",
+      "url": "https://www.trumba.com/calendars/brandeis-university.json"
+    },
+    {
+      "id": "emory-trumba",
+      "schoolId": "emory",
+      "type": "trumba",
+      "url": "https://www.trumba.com/calendars/emory-events.json"
+    },
+    {
+      "id": "harvard-gazette",
+      "schoolId": "harvard",
+      "type": "trumba",
+      "url": "https://www.trumba.com/calendars/gazette.json",
+      "harvard": true,
+      "days": 60
+    },
+    {
+      "id": "harvard-hsph",
+      "schoolId": "harvard",
+      "type": "tribe",
+      "url": "https://hsph.harvard.edu/wp-json/tribe/events/v1/events",
+      "sub": "HSPH",
+      "days": 60
+    },
+    {
+      "id": "harvard-hks",
+      "schoolId": "harvard",
+      "type": "hks",
+      "url": "https://www.hks.harvard.edu/more/events",
+      "sub": "HKS",
+      "days": 60
+    },
+    {
+      "id": "columbia-bedework",
+      "schoolId": "columbia",
+      "type": "bedework",
+      "url": "https://events.columbia.edu/feeder/main/eventsFeed.do?f=y&sort=dtstart.utc:asc&skinName=list-json&count=400"
+    },
+    {
+      "id": "duke-calendar",
+      "schoolId": "duke",
+      "type": "duke",
+      "url": "https://calendar.duke.edu/events/index.json?future_days=30&feed_type=simple"
+    },
+    {
+      "id": "nyc-parks",
+      "schoolId": "nyc-city",
+      "type": "nycparks",
+      "url": "https://www.nycgovparks.org/xml/events_300_rss.xml"
+    },
+    {
+      "id": "boston-calendar",
+      "schoolId": "boston-city",
+      "type": "bostoncal",
+      "url": "https://www.thebostoncalendar.com/events.json"
+    }
+  ],
+  "espn": {
+    "harvard": "Harvard",
+    "bu": "Boston University",
+    "northeastern": "Northeastern",
+    "bc": "Boston College",
+    "umass": "UMass",
+    "yale": "Yale",
+    "cornell": "Cornell",
+    "brown": "Brown",
+    "columbia": "Columbia",
+    "syracuse": "Syracuse",
+    "gwu": "George Washington",
+    "georgetown": "Georgetown",
+    "uconn": "UConn",
+    "duke": "Duke",
+    "fordham": "Fordham",
+    "villanova": "Villanova",
+    "pitt": "Pittsburgh",
+    "uga": "Georgia",
+    "fsu": "Florida State",
+    "ncsu": "NC State",
+    "wfu": "Wake Forest",
+    "uri": "Rhode Island",
+    "uvm": "Vermont"
+  }
+}
