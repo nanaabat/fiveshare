@@ -312,6 +312,18 @@ function whenText(e) {
   if (e.allDay) return day;
   return day + " · " + new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "") + " ET";
 }
+// A venue that already names its real city ("Patrick Gymnasium · Burlington, VT") is used as-is. Away games never get the home campus or city
+// appended; with no known city we leave it off rather than invent one.
+const isAwayGame = (e) => /^[^()]+\s(at|@)\s[^()]+\(/i.test(deEnt(e.title)) && ((e.tags || []).includes("Sports") || /\((men|women)['’]s /i.test(deEnt(e.title)));
+const venueText = (e, school) => {
+  const parts = deEnt(e.location).split(" · ").map((x) => x.trim()).filter(Boolean);
+  if (parts.length > 1 && /,\s*[A-Z]{2}$/.test(parts[parts.length - 1])) return parts.join(", ");
+  const first = parts[0] || "";
+  if (isAwayGame(e)) return first;
+  return [first, school ? (school.city ? school.town : school.short) : ""].filter(Boolean).join(", ");
+};
+// Link-preview crawlers get the tags and no redirect. Real in-app browsers (Instagram, X, LinkedInApp, FBAN...) are NOT matched here, so they redirect.
+const BOT_UA = /twitterbot|linkedinbot|facebookexternalhit|facebot|meta-external(agent|fetcher)|^whatsapp\/|slackbot|slack-imgproxy|discordbot|telegrambot|skypeuripreview|applebot|pinterestbot|embedly|iframely|redditbot|googlebot|bingbot|vkshare|\bbot\b|crawler|spider/i;
 async function tapPage(req, env, ctx, eventId, url) {
   const APP_ORIGIN = appOrigin(url, env);
   const fromRaw = (url.searchParams.get("from") || "").replace(/^@+/, "").toLowerCase();
@@ -329,31 +341,32 @@ async function tapPage(req, env, ctx, eventId, url) {
   const handle = from ? "@" + from : "";
   const target = APP_ORIGIN + "/?tap=" + encodeURIComponent(eventId) + (from ? "&from=" + encodeURIComponent(from) : "");
   const title = (ev ? deEnt(ev.title) : "An event") + " · Tap In on Fiveshare";
-  const venue = ev ? [deEnt(ev.location).split(" · ")[0], school ? (school.city ? school.town : school.short) : ""].filter(Boolean).join(", ") : "";
+  const venue = ev ? venueText(ev, school) : "";
   const lead = handle ? handle + (inv && inv.going ? " is going" : " invited you") : "";
   const tapped = n === 0 ? "Be the first to tap in" : n === 1 ? "1 tapped in" : n + " tapped in";
   const desc = [lead, tapped, ev ? whenText(ev) : "", venue].filter(Boolean).join(" · ") + ". Tap in to see who’s going.";
   const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : APP_ORIGIN + "/logo.svg";
   const canonical = url.origin + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
+  const bot = BOT_UA.test(req.headers.get("User-Agent") || "");
   const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
     "<title>" + esc(title) + "</title>" +
     "<meta name=\"description\" content=\"" + esc(desc) + "\">" +
     "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"Fiveshare\">" +
     "<meta property=\"og:title\" content=\"" + esc(title) + "\">" +
     "<meta property=\"og:description\" content=\"" + esc(desc) + "\">" +
-    "<meta property=\"og:image\" content=\"" + esc(image) + "\"><meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"800\">" +
+    "<meta property=\"og:image\" content=\"" + esc(image) + "\"><meta property=\"og:image:secure_url\" content=\"" + esc(image) + "\">" + (ev && ev.img ? "<meta property=\"og:image:width\" content=\"1080\"><meta property=\"og:image:height\" content=\"1440\"><meta property=\"og:image:type\" content=\"image/jpeg\">" : "") + "<meta property=\"og:image:alt\" content=\"" + esc(ev ? deEnt(ev.title) : "Fiveshare") + "\"><meta property=\"og:locale\" content=\"en_US\">" +
     "<meta property=\"og:url\" content=\"" + esc(canonical) + "\">" +
     "<meta name=\"twitter:card\" content=\"summary_large_image\">" +
     "<meta name=\"twitter:title\" content=\"" + esc(title) + "\">" +
     "<meta name=\"twitter:description\" content=\"" + esc(desc) + "\">" +
-    "<meta name=\"twitter:image\" content=\"" + esc(image) + "\">" +
+    "<meta name=\"twitter:image\" content=\"" + esc(image) + "\"><meta name=\"twitter:image:alt\" content=\"" + esc(ev ? deEnt(ev.title) : "Fiveshare") + "\"><meta name=\"twitter:site\" content=\"@fiveshare\"><meta name=\"theme-color\" content=\"#121212\">" +
     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
-    "<meta http-equiv=\"refresh\" content=\"0;url=" + esc(target) + "\">" +
+    (bot ? "" : "<meta http-equiv=\"refresh\" content=\"0;url=" + esc(target) + "\">") +
     "<link rel=\"canonical\" href=\"" + esc(canonical) + "\">" +
     "<style>body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#121212;color:#f5f5f7;display:grid;place-items:center;min-height:100vh}a{color:#ff5722}</style>" +
     "</head><body><p>Opening <a href=\"" + esc(target) + "\">" + esc(ev ? deEnt(ev.title) : "Fiveshare") + "</a>…</p>" +
-    "<script>location.replace(" + JSON.stringify(target).replace(/</g, "\\u003c") + ")<\/script></body></html>";
-  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60", "X-Content-Type-Options": "nosniff" } });
+    (bot ? "" : "<script>location.replace(" + JSON.stringify(target).replace(/</g, "\\u003c") + ")<\/script>") + "</body></html>";
+  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60", "Vary": "User-Agent", "X-Content-Type-Options": "nosniff" } });
 }
 
 /* ---------------------------------------------------------------- router */
@@ -370,7 +383,7 @@ async function handle(req, env, ctx) {
     const num = (v) => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; return Number.isFinite(n) ? n : null; };
     return json(req, { city: cf.city || null, region: cf.region || null, regionCode: cf.regionCode || null, country: cf.country || null, latitude: num(cf.latitude), longitude: num(cf.longitude), approximate: true });
   }
-  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo"] });
+  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo", "activity"] });
 
   // Small images stored as data URLs are served as real images (keeps JSON lean).
   const im = /^\/api\/(avatar|line-image|event-image)\/([A-Za-z0-9_-]{1,64})$/.exec(p);
@@ -510,6 +523,23 @@ async function handle(req, env, ctx) {
       lines: lines.results.map(shapeLine(origin)), lineCount: lc, line_count: lc, goingEventIds: gi, going_event_ids: gi, hostedEvents: he, hosted_events: he });
   }
 
+  // Batch social counts for the Trending board: going count, Line count and up to 3 faces per event. Public, read-only.
+  if (p === "/api/events/activity" && req.method === "GET") {
+    const ids = [...new Set((url.searchParams.get("ids") || "").split(",").map((x) => x.trim()).filter((x) => x && EVENT_ID.test(x) && !x.startsWith("room:")))].slice(0, 80);
+    if (!ids.length) return json(req, { items: {} });
+    const ph = ids.map((_, i) => "?" + (i + 1)).join(",");
+    const [g, l, f] = await env.DB.batch([
+      env.DB.prepare("SELECT event_id, COUNT(*) AS n FROM rsvps WHERE event_id IN (" + ph + ") GROUP BY event_id").bind(...ids),
+      env.DB.prepare("SELECT event_id, COUNT(*) AS n FROM line_posts WHERE event_id IN (" + ph + ") AND (expires_at IS NULL OR expires_at > ?" + (ids.length + 1) + ") GROUP BY event_id").bind(...ids, nowIso()),
+      env.DB.prepare("SELECT * FROM (SELECT r.event_id, u.id, u.name, u.school, u.username, u.avatar_url, ROW_NUMBER() OVER (PARTITION BY r.event_id ORDER BY r.created_at DESC) AS rn FROM rsvps r JOIN users u ON u.id = r.user_id WHERE r.event_id IN (" + ph + ")) WHERE rn <= 3").bind(...ids),
+    ]);
+    const items = {};
+    for (const id of ids) items[id] = { going: 0, lines: 0, faces: [] };
+    for (const r of g.results) items[r.event_id].going = r.n;
+    for (const r of l.results) items[r.event_id].lines = r.n;
+    for (const r of f.results) items[r.event_id].faces.push({ id: r.id, name: r.name, school: r.school, username: r.username, avatarUrl: imgUrl(origin, "avatar", r.id, r.avatar_url) });
+    return json(req, { items });
+  }
   if (p === "/api/events" && req.method === "GET") {
     const host = (url.searchParams.get("host") || "").replace(/^@/, "").toLowerCase();
     const r = host
