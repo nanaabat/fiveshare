@@ -388,7 +388,9 @@ async function handle(req, env, ctx) {
     if (location === undefined) return fail(req, 400, "Pick a campus or city for your location");
     if (!EMAIL.test(email) || email.length > 254) return fail(req, 400, "Enter a valid email");
     if (name.length < 1 || name.length > 60) return fail(req, 400, "Name must be 1-60 characters");
-    if (!SCHOOL_RE.test(school)) return fail(req, 400, "Pick your school");
+    // School is optional: people not on a campus join as "local" (East Coast city local).
+    const schoolId = !school || school === "other" ? "local" : school;
+    if (!SCHOOL_RE.test(schoolId)) return fail(req, 400, "Pick your school, or Not on campus");
     if (password.length < 8 || password.length > 200) return fail(req, 400, "Password must be at least 8 characters");
     if (username && !USERNAME.test(username)) return fail(req, 400, "Username: 3-20 letters, numbers, _ or .");
     if (avatar === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link");
@@ -400,10 +402,10 @@ async function handle(req, env, ctx) {
     const hash = await hashPassword(password);
     const created = nowIso();
     try {
-      await env.DB.prepare("INSERT INTO users (id, email, name, school, password_hash, created_at, username, avatar_url, location, bio) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)").bind(id, email, name, school, hash, created, username, avatar, location, bio).run();
+      await env.DB.prepare("INSERT INTO users (id, email, name, school, password_hash, created_at, username, avatar_url, location, bio) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)").bind(id, email, name, schoolId, hash, created, username, avatar, location, bio).run();
     } catch { return fail(req, 409, "An account with that email or username already exists"); }
     const s = await newSession(env, id);
-    const u = { id, email, name, school, username, avatar_url: avatar, location, bio, created_at: created };
+    const u = { id, email, name, school: schoolId, username, avatar_url: avatar, location, bio, created_at: created };
     await logActivity(env, "signup", u, null, { hasUsername: Boolean(username), hasAvatar: Boolean(avatar), location });
     return json(req, { token: s.token, expiresAt: s.expiresAt, user: profile(u, origin) }, 201);
   }
@@ -441,7 +443,7 @@ async function handle(req, env, ctx) {
     if (b.bio !== undefined) { const bi = cleanBio(b.bio); if (bi === undefined || (bi && bi.length > 160)) return fail(req, 400, "Bio is 160 characters or fewer"); next.bio = bi; }
     if (b.location !== undefined) { const l = cleanLoc(b.location); if (l === undefined) return fail(req, 400, "Pick a campus or city for your location"); next.location = l; }
     if (b.name !== undefined) { const n = cleanName(b.name); if (n.length < 1 || n.length > 60) return fail(req, 400, "Name must be 1-60 characters"); next.name = n; }
-    if (b.school !== undefined) { const s = String(b.school).trim().toLowerCase(); if (!SCHOOL_RE.test(s)) return fail(req, 400, "Pick your school"); next.school = s; }
+    if (b.school !== undefined) { const s = String(b.school).trim().toLowerCase(); if (s && s !== "other" && !SCHOOL_RE.test(s)) return fail(req, 400, "Pick your school, or Not on campus"); next.school = !s || s === "other" ? "local" : s; }
     if (b.username !== undefined) {
       const un = b.username ? String(b.username).trim().replace(/^@/, "").toLowerCase() : null;
       if (un && !USERNAME.test(un)) return fail(req, 400, "Username: 3-20 letters, numbers, _ or .");

@@ -138,9 +138,26 @@ function curate(events: Ev[], now: number, loc: string | null | undefined, n = 1
   const local = new Set(localSchools(loc));
   const camp = campusOf(loc);
   const sc = (e: Ev) => score(e) + (e.school === camp ? 2.5 : 0) + (isParty(e) || isWorkshop(e) ? 1.2 : 0) + (isBasketball(e) ? 1 : 0) + ((e.img || e.imageUrl) ? 0.5 : 0);
-  const pool = events.filter((e) => local.has(e.school) && Date.parse(e.start) > now && endMs(e) > now && !DULL.test(e.title));
-  return diverse(pool.sort((a, b) => sc(b) - sc(a)), n, camp ? 8 : 4);
+  // City & off-campus listings include ongoing runs (exhibits, markets, holiday pop-ups) that already started but have not ended.
+  const pool = events.filter((e) => local.has(e.school) && endMs(e) > now && (Date.parse(e.start) > now || e.school.endsWith("-city")) && !DULL.test(e.title));
+  const ranked = pool.sort((a, b) => sc(b) - sc(a));
+  const out = diverse(ranked, n, camp ? 8 : 4);
+  // Blend in city & off-campus events so "near you" is never campus-only (about 1 in 3 cards).
+  const city = diverse(ranked.filter((e) => e.school.endsWith("-city")), Math.max(2, Math.round(n / 3)), 99);
+  if (!city.length) return out;
+  const merged: Ev[] = [];
+  let ci = 0;
+  for (const e of out) {
+    if (merged.length >= n) break;
+    if (city.includes(e)) continue;
+    merged.push(e);
+    if (merged.length % 3 === 2 && ci < city.length) merged.push(city[ci++]);
+  }
+  while (ci < city.length && merged.length < n) merged.push(city[ci++]);
+  return merged;
 }
+/** Local events for "near you" rows: upcoming, plus ongoing city & off-campus runs. */
+const nearOk = (e: Ev, now: number) => endMs(e) > now && (Date.parse(e.start) > now || e.school.endsWith("-city"));
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 const hashN = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
 const venue = (e: Ev, s?: School) => [decode(e.location).split(" · ")[0], s?.city ? s.town : (s?.name ?? "") + ", " + (s?.town ?? "")].filter(Boolean).join(", ");
@@ -240,6 +257,7 @@ function matches(f: string, e: Ev, sm: Map<string, School>, follows: Follows): b
   switch (f) {
     case "all": return true;
     case "near": return LOCAL.has(e.school);
+    case "city": return e.school.endsWith("-city") && (LOCAL.size === 0 || LOCAL.has(e.school));
     case "following": return follows.has("school:" + e.school) || (follows.has("basketball") && isBasketball(e)) || (follows.has("sports") && genre(e) === "Sports");
     case "basketball": return isBasketball(e);
     case "parties": return isParty(e);
@@ -265,10 +283,38 @@ const ROOMS = (my: string | null, sm: Map<string, School>, loc?: string | null):
     { id: "room:topic:parties", name: "#Parties", sub: "Topic" }, { id: "room:topic:workshops", name: "#Workshops", sub: "Topic" }, { id: "room:topic:basketball", name: "#Basketball", sub: "Topic" }];
   return [...local, ...base.filter((b) => !local.some((l) => l.id === b.id))];
 };
-const WORLD_LABEL = (w: string, sm: Map<string, School>) => (({ nyc: "New York", boston: "Boston", parties: "Parties", workshops: "Workshops", basketball: "Basketball", all: "All Worlds" } as Record<string, string>)[w] || sm.get(w)?.short || w);
+/** Default Line world for a user: their campus, or their city if they are not on a campus. */
+const homeWorld = (u: User) => {
+  if (u.school && u.school !== "other" && u.school !== "local") return u.school;
+  const l = u.location || "";
+  const m = metroById(l) ?? (l ? metroOf(l) : undefined);
+  if (m?.id === "metro:nyc") return "nyc";
+  if (m?.id === "metro:boston") return "boston";
+  if (m) return m.id.slice(6);
+  return "all";
+};
+const WORLD_LABEL = (w: string, sm: Map<string, School>) => (({ nyc: "New York", boston: "Boston", dc: "DC", providence: "Providence", philly: "Philadelphia", pgh: "Pittsburgh", atl: "Atlanta", nc: "Raleigh-Durham", ct: "Connecticut", ri: "Providence", vt: "Burlington", upstate: "Upstate NY", valley: "Five Colleges", fl: "Tallahassee", local: "East Coast local", parties: "Parties", workshops: "Workshops", basketball: "Basketball", all: "All Worlds" } as Record<string, string>)[w] || sm.get(w)?.short || w);
 
+/* iOS keyboard fix: track the visual viewport so sheets stay pinned to what is actually visible. */
+function useVisualViewport() {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    const upd = () => {
+      const h = vv ? vv.height : window.innerHeight;
+      const t = vv ? vv.offsetTop : 0;
+      root.style.setProperty("--vvh", Math.round(h) + "px");
+      root.style.setProperty("--vvt", Math.round(t) + "px");
+    };
+    upd();
+    vv?.addEventListener("resize", upd); vv?.addEventListener("scroll", upd);
+    window.addEventListener("resize", upd); window.addEventListener("orientationchange", upd);
+    return () => { vv?.removeEventListener("resize", upd); vv?.removeEventListener("scroll", upd); window.removeEventListener("resize", upd); window.removeEventListener("orientationchange", upd); };
+  }, []);
+}
 /* -------------------------------------------------------------- the app */
 export default function App() {
+  useVisualViewport();
   const [rawFeed, setFeed] = useState<Feed | null>(null);
   const [userEvents, setUserEvents] = useState<Ev[]>([]);
   const loadUserEvents = useCallback(() => { if (API) api<{ events: Ev[] }>("/api/events").then((d) => setUserEvents(d.events || [])).catch(() => {}); }, []);
@@ -359,11 +405,20 @@ export default function App() {
     if (q.get("board")) setBoard(true);
   }, [feed]);
 
-  useEffect(() => { document.body.style.overflow = open || overlay || drop || chainRoot || tap || shareEv || profile || creating ? "hidden" : ""; }, [open, overlay, drop, chainRoot, tap, shareEv, profile, creating]);
+  const anySheet = Boolean(open || overlay || drop || chainRoot || tap || shareEv || profile || creating);
+  useEffect(() => {
+    if (!anySheet) return;
+    // Lock the page behind the sheet (iOS Safari still pans otherwise when the keyboard opens).
+    const y = window.scrollY, b = document.body, h = document.documentElement;
+    const prev = { pos: b.style.position, top: b.style.top, width: b.style.width, ov: b.style.overflow, hov: h.style.overflow };
+    b.style.position = "fixed"; b.style.top = -y + "px"; b.style.width = "100%"; b.style.overflow = "hidden"; h.style.overflow = "hidden";
+    h.classList.add("sheet-open");
+    return () => { b.style.position = prev.pos; b.style.top = prev.top; b.style.width = prev.width; b.style.overflow = prev.ov; h.style.overflow = prev.hov; h.classList.remove("sheet-open"); window.scrollTo(0, y); };
+  }, [anySheet]);
 
   const flash = useCallback((m: string) => { setToast(m); window.setTimeout(() => setToast(""), 2200); }, []);
   const schoolMap = useMemo(() => new Map((feed?.schools ?? []).map((s) => [s.id, s])), [feed]);
-  const userSchool = user?.school && user.school !== "other" ? user.school : mySchoolLocal;
+  const userSchool = user?.school && user.school !== "other" && user.school !== "local" ? user.school : mySchoolLocal;
   /** Where the user is: signup location, else a guest pick, else their school. */
   const loc = (user?.location || guestLoc || userSchool || null) as string | null;
   const mySchool = userSchool ?? campusOf(loc);
@@ -552,7 +607,8 @@ function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, my
     <>
       <div className="pills" role="tablist" aria-label="Filter">
         {filter !== "all" && <button className="pill x" onClick={() => setFilter("all")} aria-label="Clear filter">{I.close}</button>}
-        {ctx.loc && <button className={"pill near" + (filter === "near" ? " on" : "")} onClick={() => setFilter("near")}>{I.pin} Near {ctx.locShort}</button>}
+        {ctx.loc && <button className={"pill near" + (filter === "near" ? " on" : "")} onClick={() => setFilter("near")}>{I.pin} Events Near You</button>}
+        <button className={"pill city" + (filter === "city" ? " on" : "")} onClick={() => setFilter("city")}>City &amp; Off-Campus</button>
         {FILTERS.map(([id, label]) => (
           <button key={id} className={"pill" + (filter === id ? " on" : "") + (id === "basketball" ? " hoop" : "")} onClick={() => setFilter(id)}>{id === "following" && follows.size > 0 ? label + " · " + follows.size : label}</button>
         ))}
@@ -581,7 +637,7 @@ function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, my
   );
 
   if (!netflix) {
-    const title = single ? single.name : filter === "near" ? "Near " + (ctx.locName || "you") : FILTER_NAMES[filter] || "Board";
+    const title = single ? single.name : filter === "near" ? "Events Near You" + (ctx.locShort ? " · " + ctx.locShort : "") : filter === "city" ? "City & Off-Campus" + (ctx.locShort && LOCAL.size ? " · " + ctx.locShort : "") : FILTER_NAMES[filter] || "Board";
     const list = filter === "harvard" && hsub !== "all" ? ranked.filter((e) => e.sub === hsub) : ranked;
     const followKey = single ? "school:" + single.id : filter === "basketball" ? "basketball" : null;
     const sorted = filter === "basketball" ? [...list].sort((a, b) => Date.parse(a.start) - Date.parse(b.start)) : list;
@@ -625,7 +681,7 @@ function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, my
     <main className="home">
       {pills}
       {hero ? <Hero ev={hero} school={schoolMap.get(hero.school)} isGoing={ctx.going.has(hero.id)} onOpen={() => ctx.open(hero)} onGoing={() => toggleGoing(hero)} /> : <p className="empty">No upcoming events here yet.</p>}
-      {near.length > 0 ? <Row title={"Curated for you in " + ctx.locShort} sub="See all" events={near.filter((e) => e !== hero)} ctx={ctx} onMore={() => setFilter("near")} hot />
+      {near.length > 0 ? <Row title="Events Near You" sub={"Near " + ctx.locShort + " · city & campus · see all"} events={near.filter((e) => e !== hero)} ctx={ctx} onMore={() => setFilter("near")} hot />
         : <button className="loc-cta" onClick={onLocation}>{I.locate}<span><b>Curate Fiveshare to where you are</b><small>Pick your campus or city, or use your current location</small></span><i>›</i></button>}
       {nearHoops.length > 0 && <Row title={"College Basketball near " + ctx.locShort} events={nearHoops} ctx={ctx} onMore={() => setFilter("basketball")} sub="All games" />}
       {followed.length > 0 && <Row title="From Schools & Sports You Follow" events={followed} ctx={ctx} onMore={() => setFilter("following")} sub="See all" />}
@@ -1007,14 +1063,14 @@ function ChatBox({ roomId, title, token, user, schools, onSignIn, initial, tall 
 }
 
 /* ------------------------------------------------------- school <select> */
-function SchoolSelect({ schools, value, onChange }: { schools: School[]; value: string; onChange: (v: string) => void }) {
+function SchoolSelect({ schools, value, onChange, optional }: { schools: School[]; value: string; onChange: (v: string) => void; optional?: boolean }) {
   return (
-    <select required value={value} onChange={(e) => onChange(e.target.value)} aria-label="School">
-      <option value="" disabled>Your school</option>
+    <select required={!optional} value={value} onChange={(e) => onChange(e.target.value)} aria-label="School">
+      {optional ? <option value="local">Not on campus · City local</option> : <option value="" disabled>Your school</option>}
       {REGION_GROUPS.filter(([r]) => r !== "city").map(([r, label]) => (
         <optgroup key={r} label={label}>{schools.filter((s) => s.region === r).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</optgroup>
       ))}
-      <option value="other">Other / Visitor</option>
+      {optional ? <option value="other">None (East Coast local)</option> : <option value="other">Other / Visitor</option>}
     </select>
   );
 }
@@ -1045,7 +1101,7 @@ function SignIn({ schools, initialLoc, note, inline, onClose, onDone }: { school
     e.preventDefault(); setError(""); setBusy(true);
     try {
       if (mode === "up") {
-        const r = await api<{ token: string; user: User }>("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password, name, school, username: username || undefined, avatarUrl: avatar || undefined, location: location || undefined }) });
+        const r = await api<{ token: string; user: User }>("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password, name, school: school || "local", username: username || undefined, avatarUrl: avatar || undefined, location: location || undefined }) });
         onDone(r.token, r.user, []);
       } else {
         const r = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ identifier: email.trim(), password }) });
@@ -1061,7 +1117,7 @@ function SignIn({ schools, initialLoc, note, inline, onClose, onDone }: { school
         <img src={BASE + "/logo.svg"} alt="fiveshare" className="signin-logo" />
         {note && <p className="signin-note">{I.drop}<span>{note}</span></p>}
         <h2>{mode === "up" ? "Join Fiveshare" : "Sign in with @username or email"}</h2>
-        <p className="signin-sub">RSVP, tap in, and drop Lines with students heading to the same events across {campusCount} East Coast campuses, New York and Boston.</p>
+        <p className="signin-sub">RSVP, tap in, and drop Lines with young people across the East Coast — {campusCount} campuses plus New York, Boston, DC, Providence and more.</p>
         <div className="seg">
           <button className={mode === "up" ? "on" : ""} onClick={() => setMode("up")} type="button">Create account</button>
           <button className={mode === "in" ? "on" : ""} onClick={() => setMode("in")} type="button">Sign in</button>
@@ -1070,11 +1126,11 @@ function SignIn({ schools, initialLoc, note, inline, onClose, onDone }: { school
           {mode === "up" && <AvatarPicker value={avatar} name={name} school={school} onChange={setAvatar} />}
           {mode === "up" && <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" maxLength={60} aria-label="Name" />}
           {mode === "up" && <div className="at-input"><span>@</span><input value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20))} placeholder="username (for the Line)" aria-label="Username" /></div>}
-          {mode === "up" ? <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" aria-label="Email" />
+          {mode === "up" ? <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" autoComplete="email" aria-label="Email" />
             : <input required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="@username or email" autoComplete="username" autoCapitalize="none" autoCorrect="off" aria-label="Username or email" />}
           <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "up" ? "Password (8+ characters)" : "Password"} minLength={mode === "up" ? 8 : 1} autoComplete={mode === "up" ? "new-password" : "current-password"} aria-label="Password" />
-          {mode === "up" && <SchoolSelect schools={schools} value={school} onChange={(v) => { setSchool(v); if (!location && v && v !== "other") setLocation(v); }} />}
-          {mode === "up" && <LocationSelect schools={schools} value={location} onChange={(v) => { setLocation(v); if (!school && CAMPUS[v] && !v.endsWith("-city")) setSchool(v); }} />}
+          {mode === "up" && <LocationSelect schools={schools} value={location} onChange={(v) => { setLocation(v); if ((!school || school === "local") && CAMPUS[v] && !v.endsWith("-city")) setSchool(v); }} />}
+          {mode === "up" && <SchoolSelect optional schools={schools} value={school || "local"} onChange={(v) => { setSchool(v); if (!location && v && v !== "other" && v !== "local") setLocation(v); }} />}
           {mode === "up" && school === "harvard" && <p className="fine hl">Harvard: your Home gets the Harvard Schools view (College, HBS, HKS, HSPH, HDS, Radcliffe and more).</p>}
           {error && <p className="form-err" role="alert">{error}</p>}
           <button className="btn-primary big" disabled={busy}>{busy ? "One sec…" : mode === "up" ? "Create account" : "Sign in"}</button>
@@ -1103,7 +1159,7 @@ function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; t
   const save = async (e?: React.FormEvent) => {
     e?.preventDefault(); if (busy || !name.trim()) return; setBusy(true); setError("");
     try {
-      const body: Record<string, unknown> = { name, username: username || null, school, location: location || null, bio: bio.trim() || null };
+      const body: Record<string, unknown> = { name, username: username || null, school: school || "local", location: location || null, bio: bio.trim() || null };
       if (avatar !== user.avatarUrl) body.avatarUrl = avatar;
       const r = await api<{ user: User }>("/api/auth/profile", { method: "PATCH", token, body: JSON.stringify(body) });
       tel("profile_update", {});
@@ -1130,7 +1186,7 @@ function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; t
           <label className="edit-row"><span>Name</span><input required value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder="Name" aria-label="Name" /></label>
           <label className="edit-row"><span>Username</span><div className="at-input"><span>@</span><input value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20))} placeholder="username" aria-label="Username" autoCapitalize="none" autoCorrect="off" /></div></label>
           <label className="edit-row top"><span>Bio</span><div className="bio-wrap"><textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Tell people what you’re into" rows={3} aria-label="Bio" /><small className={bio.length > 150 ? "warn" : ""}>{bio.length}/160</small></div></label>
-          <div className="edit-row top"><span>School</span><div><SchoolSelect schools={schools} value={school} onChange={setSchool} /></div></div>
+          <div className="edit-row top"><span>School</span><div><SchoolSelect optional schools={schools} value={school === "other" ? "other" : school || "local"} onChange={setSchool} /></div></div>
           <div className="edit-row top"><span>Location</span><div><LocationSelect schools={schools} value={location} onChange={setLocation} /></div></div>
           {error && <p className="form-err" role="alert">{error}</p>}
           <button className="btn-primary big" disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button>
@@ -1139,6 +1195,71 @@ function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; t
     </div>
   );
 }
+
+/* ------------------------------------------------------- Worlds trending pills */
+type WKind = "all" | "campus" | "topic" | "place";
+type WPill = { id: string; label: string; kind: WKind; heat: number; weight: 1 | 2 | 3 | 4; stories: number; lines: number; events: number };
+type WTopic = { id: string; label: string; re: RegExp; ev?: (e: Ev) => boolean };
+const W_TOPICS: WTopic[] = [
+  { id: "t:basketball", label: "Basketball", re: /basketball|\bwbb\b|\bmbb\b|hoops/i, ev: isBasketball },
+  { id: "t:football", label: "Football", re: /\bfootball\b|heisman|\bcfp\b|game ?day/i },
+  { id: "t:hockey", label: "Hockey", re: /\bhockey\b|\bpwhl\b|frozen four/i },
+  { id: "t:soccer", label: "Soccer", re: /\bsoccer\b|\bmls\b|college cup/i },
+  { id: "t:sports", label: "Sports", re: /volleyball|\bswim|track and field|lacrosse|wrestling|\btennis\b|athlet|championship|tournament|power rankings/i, ev: (e) => genre(e) === "Sports" && !isBasketball(e) },
+  { id: "t:ai", label: "AI & Tech", re: /\bai\b|artificial intelligence|\bllms?\b|chatbots?|\bopenai\b|machine learning|robot|wireless|\b6g\b|\bgps\b|data science|\btech/i },
+  { id: "t:arts", label: "Music & Arts", re: /concert|\bmusic|orchestra|symphony|\bjazz\b|album|\barts?\b|artists?|galler|exhibit|museum|comics?|cartoon|dance|ballet|poin?te|poetry|fiction|literary/i, ev: (e) => genre(e) === "Shows & Music" || genre(e) === "Art & Exhibits" },
+  { id: "t:film", label: "Film & Theater", re: /\bfilm|movie|\b007\b|cinema|theat|cabaret|broadway|off-broadway|netflix|binge/i },
+  { id: "t:parties", label: "Parties", re: /\bpart(y|ies)\b|mixer|nightlife|karaoke|happy hour|afterparty|rave\b/i, ev: isParty },
+  { id: "t:workshops", label: "Workshops", re: /workshop|hackathon|bootcamp|masterclass|hands-on/i, ev: isWorkshop },
+  { id: "t:talks", label: "Talks & Ideas", re: /lecture|seminar|panel|symposium|keynote|discuss|talk\b|talks\b/i, ev: (e) => genre(e) === "Talks & Ideas" },
+  { id: "t:finals", label: "Finals", re: /\bfinals\b|final exams?|study break|reading period/i },
+  { id: "t:climate", label: "Climate", re: /climate|sustainab|environment|\bgreen\b|geoengineering|conservation|downpours|energy innovation|\bdeer\b|wildlife/i },
+  { id: "t:food", label: "Food", re: /\bfood|\beats\b|restaurant|dining|nutrition|dietary|slop bowl|\bchef\b|market\b/i },
+  { id: "t:health", label: "Health", re: /health|medic|\bhospital|mental|therap|wellness|disease|cancer|weight|bmi\b/i },
+  { id: "t:science", label: "Science", re: /research|scientis|universe|telescope|crust|fungi|\bdna\b|genetic|engineers?\b|laborator/i },
+  { id: "t:grad", label: "Graduation", re: /graduat|commencement|class of 20\d\d|sendoffs?/i },
+  { id: "t:campus", label: "Campus Life", re: /housing|dorm|rezoning|union|trustees|provost|president|tuition|dining hall|campus police|police log/i },
+  { id: "t:politics", label: "Politics", re: /politic|election|government|protest|senator|congress|mayor|\bdhs\b|attorney general|israel|prime minister/i },
+];
+const newsText = (n: News) => decode(n.title) + " " + decode(n.summary || "");
+const lineHeat = (l: Line) => (1 + l.likes * 3 + l.seals * 2 + l.addons * 2 + l.forks * 2) / Math.pow(Math.max(0.25, (Date.now() - Date.parse(l.createdAt)) / 36e5) + 2, 0.6);
+const newsHeat = (n: News, now: number) => 1 / Math.pow(Math.max(0, (now - Date.parse(n.publishedAt)) / 36e5) / 24 + 1, 1.1);
+const evHeat = (e: Ev, now: number) => Math.max(1, score(e)) * (Date.parse(e.start) - now < 7 * 864e5 ? 1 : 0.5);
+/** Upcoming events that have not started yet (live 60s clock), minus calendar clutter. */
+const upcomingFor = (ctx: Ctx) => ctx.feed.events.filter((e) => Date.parse(e.start) > ctx.now && Date.parse(e.start) < ctx.now + 14 * 864e5 && endMs(e) > ctx.now && !DULL.test(e.title) && !DULL.test(e.category || ""));
+type WMatch = (o: { news?: News; ev?: Ev; line?: Line }) => boolean;
+function worldMatcher(id: string, schoolMap: Map<string, School>): WMatch {
+  if (id === "all") return () => true;
+  const topic = W_TOPICS.find((t) => t.id === id);
+  if (topic) return ({ news, ev, line }) => {
+    if (news) return topic.re.test(newsText(news));
+    if (ev) return topic.ev ? topic.ev(ev) || topic.re.test(decode(ev.title)) : topic.re.test(decode(ev.title) + " " + decode(ev.category || "") + " " + (ev.tags || []).join(" "));
+    if (line) return topic.re.test(line.body) || Boolean(line.world && ("t:" + line.world) === id);
+    return false;
+  };
+  const key = id.startsWith("s:") ? id.slice(2) : id;
+  if (METROS.some((m) => m.id === "metro:" + key)) return ({ news, ev, line }) => [news?.schoolId, ev?.school, line?.world, line?.school].some((x) => x && (x === key || x === "metro:" + key || metroOf(x)?.id === "metro:" + key));
+  if (key === "nyc" || key === "boston") return ({ news, ev, line }) => [news?.schoolId, ev?.school, line?.world, line?.school].some((s) => s && (s === key || metroOf(s)?.id === "metro:" + key));
+  return ({ news, ev, line }) => news?.schoolId === key || ev?.school === key || line?.world === key || line?.school === key ;
+}
+const placeIds = (ctx: Ctx, news: News[], lines: Line[], events: Ev[]) => {
+  const ids = new Set<string>();
+  for (const n of news) ids.add(n.schoolId);
+  for (const e of events) ids.add(e.school);
+  for (const l of lines) { if (l.world) ids.add(l.world); if (l.school) ids.add(l.school); }
+  const out = new Set<string>();
+  for (const s of ids) {
+    if (!s || s === "all") continue;
+    const m = metroOf(s);
+    if (s === "nyc" || s === "boston") { out.add("s:" + s); continue; }
+    if (m && m.id !== "metro:nyc" && m.id !== "metro:boston") out.add("s:" + m.id.slice(6));
+    if (s.startsWith("metro:")) out.add("s:" + s.slice(6));
+    if (m && (m.id === "metro:nyc" || m.id === "metro:boston")) out.add("s:" + m.id.slice(6));
+    if (ctx.schoolMap.has(s) && !s.endsWith("-city")) out.add("s:" + s);
+  }
+  return [...out];
+};
+const placeLabel = (key: string, ctx: Ctx) => key === "nyc" ? "NYC" : key === "boston" ? "Boston" : metroById("metro:" + key)?.short ??  ctx.schoolMap.get(key)?.short ?? key;
 
 /* ------------------------------------------------------------------ Line */
 type LineView = "ladder" | "worlds" | "yours" | "chains";
@@ -1169,22 +1290,14 @@ function lineActs(token: string | null, onSignIn: () => void, setters: LineSette
 function LineTab({ ctx, token, user, mySchool, tick, onSignIn, onDrop, onChain, flash, onEdit, onCreate }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; tick: number; onSignIn: () => void; onDrop: (c: DropCtx) => void; onChain: (l: Line) => void; flash: (m: string) => void; onEdit: () => void; onCreate: () => void }) {
   const [view, setView] = useState<LineView>("ladder");
   const [scope, setScope] = useState("all");
-  const [world, setWorld] = useState(mySchool || "all");
   const [room, setRoom] = useState<string | null>(null);
   const [moreNews, setMoreNews] = useState(false);
-  const pickedWorld = useRef(false);
-  useEffect(() => { if (mySchool && !pickedWorld.current) setWorld(mySchool); }, [mySchool]);
-  const [worldCounts, setWorldCounts] = useState<{ world: string; lines: number }[]>([]);
-  useEffect(() => { if (view === "worlds" && API) api<{ worlds: { world: string; lines: number }[] }>("/api/line/worlds").then((d) => setWorldCounts(d.worlds)).catch(() => {}); }, [view, tick]);
-  const path = view === "ladder" ? "/api/line?scope=" + (scope === "campus" ? (user ? "campus" : mySchool || "all") : "all") : view === "worlds" ? "/api/line?scope=" + world : null;
+  const path = view === "ladder" ? "/api/line?scope=" + (scope === "campus" ? (user ? "campus" : mySchool || "all") : "all") : view === "worlds" ? "/api/line?scope=all" : null;
   const { lines, setLines, error } = useLines(path, token, tick);
   const news = useMemo(() => ctx.news ?? [], [ctx.news]);
   const ranked = useMemo(() => [...news].sort((a, b) => Number(b.schoolId === mySchool || LOCAL.has(b.schoolId)) - Number(a.schoolId === mySchool || LOCAL.has(a.schoolId)) || b.publishedAt.localeCompare(a.publishedAt)), [news, mySchool]);
   const newsCount = useMemo(() => { const m = new Map<string, number>(); for (const n of news) m.set(n.schoolId, (m.get(n.schoolId) ?? 0) + 1); return m; }, [news]);
   const newsFor = (w: string) => (w === "all" ? ranked : w === "nyc" || w === "boston" ? ranked.filter((n) => metroOf(n.schoolId)?.id === "metro:" + w) : ranked.filter((n) => n.schoolId === w));
-  const newsSchools = [...newsCount.keys()].sort((a, b) => Number(LOCAL.has(b)) - Number(LOCAL.has(a)) || (newsCount.get(b) ?? 0) - (newsCount.get(a) ?? 0));
-  const worlds = [...new Set([...(mySchool ? [mySchool] : []), "all", ...newsSchools, ...BASE_WORLDS, ...worldCounts.map((w) => w.world)])];
-  const countOf = (w: string) => worldCounts.find((x) => x.world === w)?.lines ?? 0;
   const rooms = ROOMS(mySchool, ctx.schoolMap, ctx.loc);
   const act = lineActs(token, onSignIn, [setLines], flash);
   const react = (n: News) => { tel("news_react", { targetId: n.id, value: n.source }); onDrop({ news: n, world: n.schoolId }); };
@@ -1194,8 +1307,6 @@ function LineTab({ ctx, token, user, mySchool, tick, onSignIn, onDrop, onChain, 
   const blended: (Line | News)[] = [];
   if (lines) { let j = 0; lines.forEach((l, i) => { blended.push(l); if (i % 2 === 1 && j < pool.length) blended.push(pool[j++]); }); while (blended.length < 12 && j < pool.length) blended.push(pool[j++]); }
   const item = (x: Line | News) => ("url" in x ? <NewsCard key={x.id} n={x} onReact={react} /> : card(x));
-  const wNews = newsFor(world);
-  const wLabel = world === "all" ? "Every World" : ctx.schoolMap.get(world)?.name ?? WORLD_LABEL(world, ctx.schoolMap);
   const empty = <div className="line-empty">{I.drop}<p>No Lines here yet. Drop the first one — plans, afterparties, study groups, game-day meetups.</p></div>;
   return (
     <main className="page line-page">
@@ -1204,7 +1315,7 @@ function LineTab({ ctx, token, user, mySchool, tick, onSignIn, onDrop, onChain, 
         {(["ladder", "worlds", "yours", "chains"] as LineView[]).map((v) => <button key={v} className={view === v ? "on" : ""} onClick={() => { setView(v); setRoom(null); }}>{v === "chains" ? "Rooms" : v[0].toUpperCase() + v.slice(1)}</button>)}
       </div>
       {(view === "ladder" || view === "worlds") && (user ? (
-        <button className="drop-bar" onClick={() => onDrop({ world: view === "worlds" && world !== "all" ? world : user.school })}><Avatar p={user} cls="face" /><span>Drop a Line…</span><i>{I.drop}</i></button>
+        <button className="drop-bar" onClick={() => onDrop({ world: homeWorld(user) })}><Avatar p={user} cls="face" /><span>Drop a Line…</span><i>{I.drop}</i></button>
       ) : <button className="drop-bar out" onClick={onSignIn}><span className="face empty">{I.user}</span><span>Sign in to drop on the Line</span><i>{I.drop}</i></button>)}
       {view === "ladder" && (
         <>
@@ -1217,21 +1328,7 @@ function LineTab({ ctx, token, user, mySchool, tick, onSignIn, onDrop, onChain, 
           {lines && (blended.length ? blended.map(item) : empty)}
         </>
       )}
-      {view === "worlds" && (
-        <>
-          <div className="worlds">
-            {worlds.map((w) => { const nc = w === "all" ? news.length : newsFor(w).length; return (
-              <button key={w} className={"world" + (world === w ? " on" : "")} onClick={() => { pickedWorld.current = true; setWorld(w); setMoreNews(false); }}>
-                <b>{w === mySchool ? "Your Campus" : WORLD_LABEL(w, ctx.schoolMap)}</b><small>{[nc ? nc + " stories" : "", w === "all" ? "" : countOf(w) + " Lines"].filter(Boolean).join(" · ") || "Every Line"}</small></button>); })}
-          </div>
-          <div className="ii1-line-worlds__head"><p className="ii1-line-worlds__tag"><b>{wLabel}</b> · real stories from campus newsrooms and student papers, plus Lines dropped in this World.</p></div>
-          {wNews.slice(0, moreNews ? 30 : 4).map((n) => <NewsCard key={n.id} n={n} onReact={react} />)}
-          {wNews.length > 4 && <button className="link center more-news" onClick={() => setMoreNews(!moreNews)}>{moreNews ? "Fewer stories" : "More from " + wLabel + " (" + wNews.length + ")"}</button>}
-          <h2 className="page-h">Lines in {wLabel}</h2>
-          {!lines && !error && <div className="boot sm"><div className="spinner" /></div>}
-          {lines && (lines.length ? lines.map(card) : empty)}
-        </>
-      )}
+      {view === "worlds" && <WorldsView ctx={ctx} token={token} user={user} mySchool={mySchool} tick={tick} lines={lines} homePlace={!mySchool && ctx.loc ? homeWorld({ school: "local", location: ctx.loc } as User) : null} onSignIn={onSignIn} onChain={onChain} onDrop={onDrop} flash={flash} react={react} />}
       {view === "yours" && (!user ? <div className="cta"><p>Yours is your profile on the Line: your Lines, event photos, hosted events and everything you’re going to.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div> : (
         <ProfileView handle={user.username} ctx={ctx} token={token} user={user} onEdit={onEdit} onCreate={onCreate} withSaved tick={tick} />
       ))}
@@ -1247,6 +1344,97 @@ function LineTab({ ctx, token, user, mySchool, tick, onSignIn, onDrop, onChain, 
         </div>
       ))}
     </main>
+  );
+}
+
+/** Worlds: pill-first. "All" + your campus, then trending topic/place pills ranked from real campus news, upcoming events and Lines. */
+function WorldsView({ ctx, token, user, mySchool, homePlace, tick, lines, onSignIn, onChain, onDrop, flash, react }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; tick: number; lines: Line[] | null; homePlace?: string | null; onSignIn: () => void; onChain: (l: Line) => void; onDrop: (c: DropCtx) => void; flash: (m: string) => void; react: (n: News) => void }) {
+  const [world, setWorld] = useState("all");
+  const [allLines, setAllLines] = useState<Line[] | null>(null);
+  const [more, setMore] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const t = window.setTimeout(() => setReady(true), 40); return () => window.clearTimeout(t); }, []);
+  useEffect(() => {
+    if (!API) return;
+    let live = true;
+    api<{ lines: Line[] }>("/api/line?scope=all&limit=100", { token }).then((d) => { if (live) setAllLines(d.lines); }).catch(() => { if (live) setAllLines([]); });
+    return () => { live = false; };
+  }, [token, tick, lines]);
+  const news = useMemo(() => ctx.news ?? [], [ctx.news]);
+  const ul = useMemo(() => allLines ?? [], [allLines]);
+  const upcoming = useMemo(() => upcomingFor(ctx), [ctx.feed, ctx.now]);
+  const pills = useMemo<WPill[]>(() => {
+    const now = ctx.now;
+    const cands: { id: string; label: string; kind: WKind; test: WMatch }[] = [];
+    for (const t of W_TOPICS) cands.push({ id: t.id, label: t.label, kind: "topic", test: worldMatcher(t.id, ctx.schoolMap) });
+    for (const p of placeIds(ctx, news, ul, upcoming)) { const key = p.slice(2); if (key === mySchool) continue; cands.push({ id: p, label: placeLabel(key, ctx), kind: "place", test: worldMatcher(p, ctx.schoolMap) }); }
+    const scored = cands.map((c) => {
+      const ns = news.filter((n) => c.test({ news: n })), ls = ul.filter((l) => c.test({ line: l })), es = upcoming.filter((e) => c.test({ ev: e }));
+      const nSources = new Set(ns.map((n) => n.source)).size;
+      const heat = ns.reduce((a, n) => a + newsHeat(n, now), 0) * 3 + Math.max(0, nSources - 1) * 1.5 + ls.reduce((a, l) => a + lineHeat(l), 0) * 4 + es.reduce((a, e) => a + evHeat(e, now), 0) * 0.12;
+      return { id: c.id, label: c.label, kind: c.kind, heat, weight: 1 as 1 | 2 | 3 | 4, stories: ns.length, lines: ls.length, events: es.length };
+    }).filter((c) => (c.kind === "place" ? c.stories + c.lines + c.events >= 3 : c.stories >= 2 || c.lines >= 1 || c.events >= 4));
+    scored.sort((a, b) => b.heat - a.heat);
+    const top: typeof scored = [];
+    let places = 0;
+    for (const c of scored) { if (c.kind === "place") { if (places >= 5) continue; places++; } top.push(c); if (top.length >= 16) break; }
+    const max = Math.max(...top.map((c) => c.heat), 1e-6);
+    for (const c of top) { const r = c.heat / max; c.weight = r >= 0.72 ? 4 : r >= 0.42 ? 3 : r >= 0.18 ? 2 : 1; }
+    const count = (id: string) => { const t = worldMatcher(id, ctx.schoolMap); return { stories: news.filter((n) => t({ news: n })).length, lines: ul.filter((l) => t({ line: l })).length, events: upcoming.filter((e) => t({ ev: e })).length }; };
+    const head: WPill[] = [{ id: "all", label: "All", kind: "all", heat: 0, weight: 2, ...count("all") }];
+    if (mySchool) head.push({ id: mySchool, label: ctx.schoolMap.get(mySchool)?.short ?? "Your Campus", kind: "campus", heat: 0, weight: 2, ...count(mySchool) });
+    else if (homePlace && homePlace !== "all") head.push({ id: homePlace, label: WORLD_LABEL(homePlace, ctx.schoolMap), kind: "campus", heat: 0, weight: 2, ...count(homePlace) });
+    return [...head, ...top];
+  }, [news, ul, upcoming, mySchool, homePlace, ctx.schoolMap, ctx.now]);
+  const active = pills.find((p) => p.id === world) ?? pills[0];
+  const test = useMemo(() => worldMatcher(active.id, ctx.schoolMap), [active.id, ctx.schoolMap]);
+  const wNews = useMemo(() => {
+    const l = news.filter((n) => test({ news: n }));
+    if (active.id === "all") return [...l].sort((a, b) => Number(b.schoolId === mySchool || LOCAL.has(b.schoolId)) - Number(a.schoolId === mySchool || LOCAL.has(a.schoolId)) || b.publishedAt.localeCompare(a.publishedAt));
+    return [...l].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  }, [news, test, active.id, mySchool]);
+  const wLines = useMemo(() => ul.filter((l) => test({ line: l })).sort((a, b) => lineHeat(b) - lineHeat(a)), [ul, test]);
+  const wEvents = useMemo(() => diverse(byScore(upcoming.filter((e) => test({ ev: e }))), active.id === "all" ? 8 : 10, active.kind === "place" || active.kind === "campus" ? 4 : 2), [upcoming, test, active.id, active.kind]);
+  const act = lineActs(token, onSignIn, [setAllLines], flash);
+  const card = (l: Line) => <LineCard key={l.id} line={l} ctx={ctx} user={user} onLike={() => act(l, "like")} onSave={() => act(l, "save")} onChain={() => onChain(l)}
+    onAddon={() => onDrop({ parent: l, addon: true })} onSeal={() => onChain(l)} onFork={() => onDrop({ fork: l, world: user?.school || l.world })} />;
+  const n = (k: number, one: string, many: string) => k + " " + (k === 1 ? one : many);
+  const parts = [active.stories ? n(active.stories, "story", "stories") : "", active.lines ? n(active.lines, "Line", "Lines") : "", active.events ? n(active.events, "event", "events") : ""].filter(Boolean);
+  const summary = parts.length ? parts.join(" · ") + " trending" : "nothing trending right now";
+  const title = active.id === "all" ? "All Worlds" : active.kind === "campus" ? active.label + (mySchool ? " · Your Campus" : " · Near You") : active.label;
+  return (
+    <>
+      <section className={"wpills" + (ready ? " is-ready" : "") + (active.id !== "all" ? " has-focus" : "")} aria-label="Trending worlds">
+        <p className="wpills-lede">Trending now · tap a pill to open its world</p>
+        <div className="wpill-cloud" role="tablist" aria-label="Trending pills">
+          {pills.map((p, i) => {
+            const on = p.id === active.id;
+            const cnt = p.stories + p.lines + p.events;
+            return (
+              <button key={p.id} role="tab" aria-selected={on} className={"wpill is-w" + p.weight + (on ? " is-on" : "") + (p.kind === "campus" ? " is-mine" : "")} style={{ ["--pill-i" as string]: i }}
+                onClick={() => { setWorld(on && p.id !== "all" ? "all" : p.id); setMore(false); }}>
+                {p.kind === "campus" && <i className="wpill-pin" aria-hidden>{I.pin}</i>}
+                <span className="wpill-text">{p.label}</span>
+                {p.kind !== "all" && p.weight >= 3 && <i className="wpill-hot" aria-hidden>▲</i>}
+                <small className="wpill-n">{cnt}</small>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      <div className="ii1-line-worlds__head wsum"><p className="ii1-line-worlds__tag"><b>{title}</b> · {summary}</p></div>
+      {wNews.slice(0, more ? 30 : 4).map((x) => <NewsCard key={x.id} n={x} onReact={react} />)}
+      {wNews.length > 4 && <button className="link center more-news" onClick={() => setMore(!more)}>{more ? "Fewer stories" : "More from " + title + " (" + wNews.length + ")"}</button>}
+      {wEvents.length > 0 && (
+        <section className="wevents">
+          <h2 className="page-h">Trending events{active.id === "all" ? "" : " · " + active.label}</h2>
+          <div className="wevents-row">{wEvents.map((e) => <EvTile key={e.id} ev={e} ctx={ctx} />)}</div>
+        </section>
+      )}
+      <h2 className="page-h">Lines{active.id === "all" ? "" : " in " + active.label}</h2>
+      {!allLines && <div className="boot sm"><div className="spinner" /></div>}
+      {allLines && (wLines.length ? wLines.map(card) : <div className="line-empty">{I.drop}<p>No Lines here yet. Drop the first one — plans, afterparties, study groups, game-day meetups.</p></div>)}
+    </>
   );
 }
 
@@ -1332,7 +1520,7 @@ function NewsCard({ n, onReact }: { n: News; onReact: (n: News) => void }) {
 
 function DropSheet({ ctx, token, user, feed, schoolMap, onClose, onDone }: { ctx: DropCtx; token: string; user: User; feed: Feed; schoolMap: Map<string, School>; onClose: () => void; onDone: () => void }) {
   const [body, setBody] = useState("");
-  const [world, setWorld] = useState(ctx.world || (ctx.event ? ctx.event.school : user.school !== "other" ? user.school : "all"));
+  const [world, setWorld] = useState(ctx.world || (ctx.event ? ctx.event.school : homeWorld(user)));
   const [expiry, setExpiry] = useState<"keep" | "24h">("keep");
   const [photo, setPhoto] = useState<string | null>(null);
   const [event, setEvent] = useState<Ev | null>(ctx.event ?? null);
@@ -1340,7 +1528,7 @@ function DropSheet({ ctx, token, user, feed, schoolMap, onClose, onDone }: { ctx
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const mode = ctx.fork ? "Fork" : ctx.addon ? "Add on" : ctx.parent ? "Seal" : "Drop";
-  const worlds = [...new Set([ctx.world, user.school, ...BASE_WORLDS, "all"].filter((w): w is string => Boolean(w) && w !== "other"))];
+  const worlds = [...new Set([ctx.world, homeWorld(user), user.school, ...BASE_WORLDS, "all"].filter((w): w is string => Boolean(w) && w !== "other" && w !== "local"))];
   const submit = async () => {
     setBusy(true); setError("");
     try {
@@ -1362,19 +1550,19 @@ function DropSheet({ ctx, token, user, feed, schoolMap, onClose, onDone }: { ctx
         {photo && <div className="drop-photo"><img src={photo} alt="" /><button onClick={() => setPhoto(null)} aria-label="Remove photo">{I.close}</button></div>}
         {event && <div className="lev static">{(event.img || event.imageUrl) && <img src={evImg(event)} alt="" />}<span><b>{event.title}</b><small>{schoolMap.get(event.school)?.short} · {badge(event)}</small></span><button onClick={() => setEvent(null)} aria-label="Remove event">{I.close}</button></div>}
         {news && <div className="lnews static">{news.image && <img src={news.image} alt="" referrerPolicy="no-referrer" />}<span><small>{news.source} · {news.schoolName}</small><b>{decode(news.title)}</b></span><button onClick={() => setNews(null)} aria-label="Remove story">{I.close}</button></div>}
-        {!ctx.parent && (
-          <>
-            <p className="drop-label">World</p>
-            <div className="pills tight wrap">{worlds.map((w) => <button key={w} className={"pill" + (world === w ? " on" : "")} onClick={() => setWorld(w)}>{w === user.school ? "Your Campus" : WORLD_LABEL(w, schoolMap)}</button>)}</div>
-            <p className="drop-label">Lasts</p>
-            <div className="seg mini"><button className={expiry === "keep" ? "on" : ""} onClick={() => setExpiry("keep")}>Until archived</button><button className={expiry === "24h" ? "on" : ""} onClick={() => setExpiry("24h")}>24h · LIVE</button></div>
-          </>
-        )}
         <div className="drop-tools">
           <button onClick={() => fileRef.current?.click()}>{I.photo} Photo</button>
           {!event && !news && <EventAttach feed={feed} onPick={setEvent} />}
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPhoto(await shrink(f, 900, 130000)); } catch (x) { setError((x as Error).message); } }} />
         </div>
+        {!ctx.parent && (
+          <>
+            <p className="drop-label">World</p>
+            <div className="pills tight drop-worlds">{worlds.map((w) => <button key={w} type="button" className={"pill" + (world === w ? " on" : "")} onClick={() => setWorld(w)}>{w === user.school ? "Your Campus" : WORLD_LABEL(w, schoolMap)}</button>)}</div>
+            <p className="drop-label">Lasts</p>
+            <div className="seg mini"><button type="button" className={expiry === "keep" ? "on" : ""} onClick={() => setExpiry("keep")}>Until archived</button><button type="button" className={expiry === "24h" ? "on" : ""} onClick={() => setExpiry("24h")}>24h · LIVE</button></div>
+          </>
+        )}
         {error && <p className="form-err">{error}</p>}
       </div>
     </div>
@@ -1461,7 +1649,7 @@ function MyEvents({ ctx, user, onSignIn, onLocation }: { ctx: Ctx; user: User | 
       {saved.length ? <div className="rail soft">{saved.map((e) => <Poster key={e.id} ev={e} school={ctx.schoolMap.get(e.school)} onOpen={() => ctx.open(e)} />)}</div> : <p className="empty">Tap the heart on any card to pin it here.</p>}
       <section className="curated">
         <div className="curated-hd">
-          <div><h2 className="page-h">Curated for you in {ctx.locName || "your area"}</h2><p className="page-sub">Campus events, city nights, parties, workshops and local college basketball, picked from {ctx.loc ? localSchools(ctx.loc).length : 0} nearby calendars.</p></div>
+          <div><h2 className="page-h">Events Near You{ctx.locShort ? " · " + ctx.locShort : ""}</h2><p className="page-sub">Campus events, city nights, parties, workshops and local college basketball, picked from {ctx.loc ? localSchools(ctx.loc).length : 0} nearby calendars.</p></div>
           <button className="chip-btn" onClick={onLocation}>{I.pin} {ctx.loc ? "Change" : "Set location"}</button>
         </div>
         {!ctx.loc && <button className="loc-cta" onClick={onLocation}>{I.locate}<span><b>Where are you?</b><small>Pick a campus or city, or use your current location</small></span><i>›</i></button>}
@@ -1495,13 +1683,13 @@ function TrendingView({ ctx, onLocation }: { ctx: Ctx; onLocation: () => void })
   const { feed, now, schoolMap } = ctx;
   // Live cutoff: the 60s clock in App re-runs this, so an event leaves Trending the minute it starts (or ends).
   const ranked = useMemo(() => byScore(feed.events.filter((e) => Date.parse(e.start) > now && endMs(e) > now && Date.parse(e.start) < now + 7 * 864e5 && !DULL.test(e.title))), [feed, now]);
-  const near = ranked.filter((e) => LOCAL.has(e.school));
+  const near = [...ranked, ...feed.events.filter((e) => e.school.endsWith("-city") && LOCAL.has(e.school) && Date.parse(e.start) <= now && endMs(e) > now && !DULL.test(e.title))].filter((e) => LOCAL.has(e.school));
   const today = ranked.filter((e) => dayKey(new Date(e.start)) === dayKey(new Date(now)));
   const top = diverse(ranked, 30, 2);
   return (
     <main className="page trending">
       <header className="page-hd"><h1 className="page-title">Trending</h1><p className="page-sub"><span className="live-dot sm">LIVE</span> Events leave the moment they start or end · {fmtTime(new Date(now))} ET</p></header>
-      {ctx.loc ? (near.length > 0 && <Row title={"Trending near " + ctx.locShort} events={diverse(near, 16, 5)} ctx={ctx} hot />)
+      {ctx.loc ? (near.length > 0 && <Row title={"Events Near You · " + ctx.locShort} events={diverse(near, 16, 5)} ctx={ctx} hot />)
         : <button className="loc-cta" onClick={onLocation}>{I.locate}<span><b>See what’s trending near you</b><small>Set your campus or city</small></span><i>›</i></button>}
       {today.length > 0 && <Row title="Later Today" events={diverse(today, 16, 3)} ctx={ctx} />}
       <h2 className="page-h">Top this week on the East Coast</h2>
@@ -1568,10 +1756,10 @@ function GeoNote({ g, schools, onUse }: { g: Geo; schools: School[]; onUse: (id:
   const m = g.metro ? metroById(g.metro) : undefined;
   return (
     <div className="geo-hit">
-      <p>{g.km > 250 ? "You’re " + g.km + " km from our closest campus:" : "Nearest campus · " + g.km + " km away"}</p>
+      <p>{g.km > 250 ? "You’re " + g.km + " km from our closest East Coast city:" : "Nearest" + (m ? " city & campus" : " campus") + " · " + g.km + " km away"}</p>
       <div className="pills tight wrap">
-        <button type="button" className="pill on" onClick={() => onUse(g.campus)}>{name(g.campus)}</button>
-        {m && <button type="button" className="pill" onClick={() => onUse(m.id)}>{m.name}</button>}
+        {m && <button type="button" className="pill on" onClick={() => onUse(m.id)}>{m.name}</button>}
+        <button type="button" className={"pill" + (m ? "" : " on")} onClick={() => onUse(g.campus)}>{name(g.campus)}</button>
       </div>
     </div>
   );
@@ -1583,7 +1771,7 @@ function LocationPicker({ schools, value, onClose, onPick }: { schools: School[]
       <div className="sheet locsheet" role="dialog" aria-modal="true" aria-label="Your location" onClick={(e) => e.stopPropagation()}>
         <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
         <h2>Where are you?</h2>
-        <p className="signin-sub">Fiveshare curates Events, Trending, My List and Rooms to your campus and the schools around it. Browse all 35 anytime.</p>
+        <p className="signin-sub">Fiveshare curates Events Near You, Trending, My List and Rooms to your city and the campuses around it. Browse all 35 anytime.</p>
         <button className="btn-geo" onClick={run} disabled={g.state === "busy"}>{I.locate} {g.state === "busy" ? "Locating…" : "Use my current location"}</button>
         <GeoNote g={g} schools={schools} onUse={onPick} />
         <p className="region-h">Cities &amp; areas</p>
@@ -1625,7 +1813,7 @@ function Account({ compact, ctx, user, goingCount, savedCount, mySchool, theme, 
           <Avatar p={user} cls="av big" />
           <div>
             <h2>{user.name} {user.isAdmin && <span className="admin-badge">{I.shield} Admin</span>}</h2>
-            <p>{user.username ? "@" + user.username + " · " : ""}{schoolMap.get(user.school)?.name ?? "Visitor"}</p>
+            <p>{user.username ? "@" + user.username + " · " : ""}{schoolMap.get(user.school)?.name ?? (user.school === "local" ? (user.location ? locLabel(user.location, (id) => schoolMap.get(id)?.name, true) + " local" : "East Coast local") : "Visitor")}</p>
             <p className="mute">{user.email}</p>
             <button className="link" onClick={onEdit}>Edit profile, @username &amp; photo</button>
           </div>
@@ -1754,7 +1942,7 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
   const going = goingIds.map((id) => byId.get(id)).filter((e): e is Ev => Boolean(e)).sort((a, b) => a.start.localeCompare(b.start));
   const hosted = (data.hostedEvents ?? []).filter((e) => endMs(e) > now - 864e5);
   const photos = data.lines.filter((l) => l.imageUrl);
-  const schoolName = ctx.schoolMap.get(p.school)?.name ?? (p.school && p.school !== "other" ? CAMPUS_NAMES[p.school] ?? "" : "");
+  const schoolName = ctx.schoolMap.get(p.school)?.name ?? (p.school === "local" ? (p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name, true) + " local" : "East Coast local") : p.school && p.school !== "other" ? CAMPUS_NAMES[p.school] ?? "" : "");
   const where = p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name ?? CAMPUS_NAMES[id]) : "";
   const joined = p.createdAt ? new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(p.createdAt)) : "";
   const shareProfile = async () => {
@@ -1998,7 +2186,7 @@ function ShareSheet({ ev, user, school, isGoing, onClose, flash }: { ev: Ev; use
 const CATS = ["Party", "Meetup", "Workshop", "Talk", "Sports", "Study", "Music", "Other"];
 function CreateEventSheet({ schools, user, token, onClose, onCreated }: { schools: School[]; user: User; token: string; onClose: () => void; onCreated: (e: Ev) => void }) {
   const [title, setTitle] = useState(""); const [start, setStart] = useState(""); const [endT, setEndT] = useState("");
-  const [school, setSchool] = useState(user.school && user.school !== "other" ? user.school : "");
+  const [school, setSchool] = useState(user.school && user.school !== "other" && user.school !== "local" ? user.school : "local");
   const [venueText, setVenueText] = useState(""); const [cat, setCat] = useState("Party"); const [paid, setPaid] = useState(false); const [price, setPrice] = useState("");
   const [desc, setDesc] = useState(""); const [link, setLink] = useState(""); const [poster, setPoster] = useState<string | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
@@ -2010,7 +2198,7 @@ function CreateEventSheet({ schools, user, token, onClose, onCreated }: { school
     if (endT) { const [h, m] = endT.split(":").map(Number); const d = new Date(st); d.setHours(h, m, 0, 0); if (d <= st) d.setDate(d.getDate() + 1); end = d.toISOString(); }
     setBusy(true);
     try {
-      const r = await api<{ event: Ev }>("/api/events", { method: "POST", token, body: JSON.stringify({ title, start: st.toISOString(), end, school: school || undefined, venue: venueText, locationLabel: schools.find((x) => x.id === school)?.town, category: cat, price: paid && price ? "$" + price : "Free", description: desc, url: link || undefined, image: poster || undefined }) });
+      const r = await api<{ event: Ev }>("/api/events", { method: "POST", token, body: JSON.stringify({ title, start: st.toISOString(), end, school: school && school !== "other" ? school : "local", venue: venueText, locationLabel: schools.find((x) => x.id === school)?.town ?? (user.location ? locLabel(user.location, (id) => schools.find((x) => x.id === id)?.name, true) : undefined), category: cat, price: paid && price ? "$" + price : "Free", description: desc, url: link || undefined, image: poster || undefined }) });
       tel("event_create", { targetId: r.event.id, title });
       onCreated(r.event);
     } catch (x) { setError((x as Error).message); }
@@ -2031,7 +2219,7 @@ function CreateEventSheet({ schools, user, token, onClose, onCreated }: { school
             <label><span>Starts</span><input required type="datetime-local" min={minStart} value={start} onChange={(e) => setStart(e.target.value)} aria-label="Starts" /></label>
             <label><span>Ends (optional)</span><input type="time" value={endT} onChange={(e) => setEndT(e.target.value)} aria-label="Ends" /></label>
           </div>
-          <SchoolSelect schools={schools} value={school} onChange={setSchool} />
+          <SchoolSelect optional schools={schools} value={school || "local"} onChange={setSchool} />
           <input value={venueText} onChange={(e) => setVenueText(e.target.value.slice(0, 140))} placeholder="Venue or address (e.g. Lamont Library, 3rd floor)" aria-label="Venue" />
           <p className="drop-label">Category</p>
           <div className="pills tight wrap">{CATS.map((c) => <button type="button" key={c} className={"pill" + (cat === c ? " on" : "")} onClick={() => setCat(c)}>{c}</button>)}</div>
