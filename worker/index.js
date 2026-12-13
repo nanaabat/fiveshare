@@ -2,6 +2,8 @@
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
 // Cloudflare Worker bound to D1 database "fiveshare-db" as env.DB.
 const SCHOOL_RE = /^[a-z0-9-]{2,32}$/;
+const LOC_RE = /^[a-z0-9:-]{2,48}$/; // "mit" (campus) or "metro:boston" (city / area)
+const cleanLoc = (v) => (v === null || v === "" ? null : typeof v === "string" && LOC_RE.test(v.trim().toLowerCase()) ? v.trim().toLowerCase() : undefined);
 const ADMIN_EMAILS = new Set(["turkson.nanaabaa@gmail.com", "nanaabaaturkson@gmail.com"]);
 const ITER = 100000; // Workers' PBKDF2 maximum
 const SESSION_DAYS = 30;
@@ -22,7 +24,7 @@ function headers(req, extra = {}) {
   const o = corsOrigin(req.headers.get("Origin"));
   if (o) {
     h["Access-Control-Allow-Origin"] = o;
-    h["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+    h["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS";
     h["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
     h["Access-Control-Max-Age"] = "86400";
   }
@@ -62,8 +64,42 @@ async function body(req, max = 8192) {
   if (len > max) return null;
   try { const t = await req.text(); if (t.length > max) return null; const v = JSON.parse(t); return v && typeof v === "object" ? v : null; } catch { return null; }
 }
+/* ------------------------------------------------ user-created events (Create Event station) */
+const UE_SELECT = "SELECT e.*, u.name AS host_name, u.username AS host_username, u.avatar_url AS host_avatar, u.school AS host_school FROM user_events e JOIN users u ON u.id = e.user_id ";
+const shapeUE = (origin) => (r) => ({
+  id: r.id, title: r.title, school: r.school_id || r.host_school || "other", sub: null, start: r.start_iso, end: r.end_iso || null, allDay: false,
+  location: [r.venue, r.location_label].filter(Boolean).join(" · ") || null, category: r.category || "Student event", snippet: r.description || "", url: r.url || null, img: null,
+  imageUrl: imgUrl(origin, "event-image", r.id, r.image_url), own: true, userEvent: true, price: r.price || null, createdAt: r.created_at,
+  host: { name: r.host_name, username: r.host_username, avatarUrl: imgUrl(origin, "avatar", r.user_id, r.host_avatar), school: r.host_school },
+});
+async function createUserEvent(req, env, user, origin) {
+  const b = await body(req, 420000);
+  if (!b) return fail(req, 400, "Invalid JSON body (poster must be under ~300KB)");
+  const title = cleanText(b.title, 140);
+  if (title.length < 3 || title.length > 140) return fail(req, 400, "Give your event a title (3–140 characters)");
+  const st = Date.parse(b.start);
+  if (isNaN(st)) return fail(req, 400, "Pick a date and time");
+  if (st < Date.now() - 3600e3 || st > Date.now() + 400 * 864e5) return fail(req, 400, "Pick an upcoming date (within a year)");
+  let en = b.end ? Date.parse(b.end) : NaN;
+  if (b.end && (isNaN(en) || en <= st)) return fail(req, 400, "End time must be after the start");
+  const school = typeof b.school === "string" && /^[a-z0-9-]{2,32}$/.test(b.school) ? b.school : user.school || null;
+  const url = typeof b.url === "string" && b.url.trim() ? b.url.trim().slice(0, 500) : null;
+  if (url && !/^https:\/\/[^\s<>"]+$/.test(url)) return fail(req, 400, "Links must start with https://");
+  const image = cleanImage(b.image ?? null, 300000);
+  if (image === undefined) return fail(req, 400, "Poster must be a JPEG/PNG/WebP under ~300KB");
+  if (limited("ue:" + user.id, 6)) return fail(req, 429, "Slow down a little");
+  const id = "ue-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+  await env.DB.prepare("INSERT INTO user_events (id, user_id, title, start_iso, end_iso, school_id, location_label, venue, category, price, description, url, image_url, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)")
+    .bind(id, user.id, title, new Date(st).toISOString(), isNaN(en) ? null : new Date(en).toISOString(), school, cleanText(b.locationLabel, 80) || null, cleanText(b.venue, 140) || null,
+      cleanText(b.category, 40) || null, cleanText(b.price, 20) || null, cleanText(b.description, 2000) || null, url, image, nowIso()).run();
+  await logActivity(env, "event_create", user, id, { title, school });
+  const r = await env.DB.prepare(UE_SELECT + "WHERE e.id = ?1").bind(id).first();
+  return json(req, { event: shapeUE(origin)(r) }, 201);
+}
+
 const cleanEmail = (v) => (typeof v === "string" ? v.trim().toLowerCase() : "");
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
+const cleanBio = (v) => (v === null || v === "" ? null : typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 161) : undefined);
 const cleanName = (v) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim() : "");
 const cleanText = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, n + 1) : "");
 const EVENT_ID = /^[A-Za-z0-9_:-]{1,64}$/;
@@ -79,7 +115,7 @@ function cleanImage(v, limit) {
   try { const u = new URL(v); return u.protocol === "https:" && v.length <= 600 ? v : undefined; } catch { return undefined; }
 }
 const imgUrl = (origin, kind, id, v) => (!v ? null : v.startsWith("data:") ? origin + "/api/" + kind + "/" + encodeURIComponent(id) + "?v=" + v.length.toString(36) + v.slice(-8).replace(/[^A-Za-z0-9]/g, "") : v);
-const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), createdAt: u.created_at, isAdmin: isAdminEmail(u.email) });
+const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email) });
 
 async function newSession(env, userId) {
   const token = randomToken(32);
@@ -90,7 +126,7 @@ async function newSession(env, userId) {
 async function currentUser(req, env) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("Authorization") || "");
   if (!m) return null;
-  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
+  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.location, u.bio, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
   if (!row) return null;
   if (row.expires_at < nowIso()) {
     await env.DB.prepare("DELETE FROM sessions WHERE token = ?1").bind(m[1]).run();
@@ -175,7 +211,8 @@ async function dropLine(req, env, user, origin) {
   const b = await body(req, 200000);
   if (!b) return fail(req, 400, "Invalid JSON body (images must be under ~140KB)");
   const text = cleanText(b.body, 280);
-  if (!text) return fail(req, 400, "Write something to drop");
+  const hasImg = Boolean(b.image ?? b.imageUrl);
+  if (!text && !hasImg) return fail(req, 400, "Write something or add a photo");
   if (text.length > 280) return fail(req, 400, "A Line is 280 characters or fewer");
   if (limited("line:" + user.id, 10)) return fail(req, 429, "Slow down a little");
   const image = cleanImage(b.image ?? b.imageUrl ?? null, 140000);
@@ -212,7 +249,7 @@ async function dropLine(req, env, user, origin) {
 }
 
 /* ----------------------------------------------------------------- admin */
-const TELEMETRY = new Set(["event_view", "event_click_official", "search", "filter", "follow", "get_there_maps", "get_there_uber", "get_there_lyft", "split_venmo", "share", "drop_to_line", "room_open", "board_view"]);
+const TELEMETRY = new Set(["event_view", "event_click_official", "search", "filter", "follow", "get_there_maps", "get_there_uber", "get_there_lyft", "split_venmo", "share", "drop_to_line", "room_open", "board_view", "share_open", "tap_open", "tap_in", "profile_view", "profile_share", "news_click", "news_react", "line_share", "event_line_drop", "get_there_venmo", "get_there_cashapp", "split_cashapp", "event_create", "photo_post", "profile_update"]);
 async function adminOverview(env, origin) {
   const q = (s) => env.DB.prepare(s);
   const [c, bySchool, topEvents, users, msgs, lines, act, byType] = await env.DB.batch([
@@ -244,18 +281,95 @@ async function adminExport(env) {
   return out.map((r) => JSON.stringify(r)).join("\n") + "\n";
 }
 
+/* ------------------------------------------------------------ Tap In share pages */
+// /tap/<eventId>?from=<handle>: real OG / Twitter card tags for social crawlers (live RSVP count from D1),
+// then an instant redirect for people into the app's Tap In view.
+// Production API (fiveshare-api.*) -> https://fiveshare.pages.dev. Only a "-preview" Worker host points at the preview app.
+const PROD_APP = "https://fiveshare.pages.dev", PREVIEW_APP = "https://nana-preview.fiveshare.pages.dev";
+const appOrigin = (url, env) => (env && typeof env.APP_ORIGIN === "string" && /^https:\/\//.test(env.APP_ORIGIN) ? env.APP_ORIGIN.replace(/\/+$/, "") : /-preview\./.test(url.hostname) ? PREVIEW_APP : PROD_APP);
+const TZ = "America/New_York";
+let feedMem = null; // { at, origin, events: Map, schools: Map }
+async function loadFeed(ctx, origin) {
+  if (feedMem && feedMem.origin === origin && Date.now() - feedMem.at < 10 * 60000) return feedMem;
+  const url = origin + "/data/v1/feed.json";
+  const cache = caches.default;
+  let res = await cache.match(url);
+  if (!res) {
+    res = await fetch(url, { cf: { cacheTtl: 600, cacheEverything: true } });
+    if (!res.ok) throw new Error("feed " + res.status);
+    const copy = new Response(res.clone().body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } });
+    if (ctx) ctx.waitUntil(cache.put(url, copy)); else await cache.put(url, copy);
+  }
+  const f = await res.json();
+  feedMem = { at: Date.now(), origin, events: new Map(f.events.map((e) => [e.id, e])), schools: new Map(f.schools.map((s) => [s.id, s])) };
+  return feedMem;
+}
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const deEnt = (s) => String(s || "").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
+function whenText(e) {
+  const d = new Date(e.start);
+  const day = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" }).format(d);
+  if (e.allDay) return day;
+  return day + " · " + new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "") + " ET";
+}
+async function tapPage(req, env, ctx, eventId, url) {
+  const APP_ORIGIN = appOrigin(url, env);
+  const fromRaw = (url.searchParams.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = /^[a-z0-9_.]{1,20}$/.test(fromRaw) ? fromRaw : "";
+  let ev = null, school = null;
+  let ueImage = null;
+  try { const f = await loadFeed(ctx, APP_ORIGIN); ev = f.events.get(eventId) || null; school = ev ? f.schools.get(ev.school) : null;
+    if (!ev && eventId.startsWith("ue-")) { const r = await env.DB.prepare(UE_SELECT + "WHERE e.id = ?1").bind(eventId).first(); if (r) { ev = shapeUE(url.origin)(r); ueImage = ev.imageUrl; school = f.schools.get(ev.school) || null; } } } catch {}
+  const [cnt, inviter] = await env.DB.batch([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM rsvps WHERE event_id = ?1").bind(eventId),
+    env.DB.prepare("SELECT u.name, u.username, EXISTS(SELECT 1 FROM rsvps r WHERE r.user_id = u.id AND r.event_id = ?2) AS going FROM users u WHERE u.username = ?1").bind(from || "-", eventId),
+  ]);
+  const n = cnt.results[0]?.n ?? 0;
+  const inv = inviter.results[0] || null;
+  const handle = from ? "@" + from : "";
+  const target = APP_ORIGIN + "/?tap=" + encodeURIComponent(eventId) + (from ? "&from=" + encodeURIComponent(from) : "");
+  const title = (ev ? deEnt(ev.title) : "An event") + " · Tap In on Fiveshare";
+  const venue = ev ? [deEnt(ev.location).split(" · ")[0], school ? (school.city ? school.town : school.short) : ""].filter(Boolean).join(", ") : "";
+  const lead = handle ? handle + (inv && inv.going ? " is going" : " invited you") : "";
+  const tapped = n === 0 ? "Be the first to tap in" : n === 1 ? "1 tapped in" : n + " tapped in";
+  const desc = [lead, tapped, ev ? whenText(ev) : "", venue].filter(Boolean).join(" · ") + ". Tap in to see who’s going.";
+  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : APP_ORIGIN + "/logo.svg";
+  const canonical = url.origin + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
+  const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
+    "<title>" + esc(title) + "</title>" +
+    "<meta name=\"description\" content=\"" + esc(desc) + "\">" +
+    "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"Fiveshare\">" +
+    "<meta property=\"og:title\" content=\"" + esc(title) + "\">" +
+    "<meta property=\"og:description\" content=\"" + esc(desc) + "\">" +
+    "<meta property=\"og:image\" content=\"" + esc(image) + "\"><meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"800\">" +
+    "<meta property=\"og:url\" content=\"" + esc(canonical) + "\">" +
+    "<meta name=\"twitter:card\" content=\"summary_large_image\">" +
+    "<meta name=\"twitter:title\" content=\"" + esc(title) + "\">" +
+    "<meta name=\"twitter:description\" content=\"" + esc(desc) + "\">" +
+    "<meta name=\"twitter:image\" content=\"" + esc(image) + "\">" +
+    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+    "<meta http-equiv=\"refresh\" content=\"0;url=" + esc(target) + "\">" +
+    "<link rel=\"canonical\" href=\"" + esc(canonical) + "\">" +
+    "<style>body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#121212;color:#f5f5f7;display:grid;place-items:center;min-height:100vh}a{color:#ff5722}</style>" +
+    "</head><body><p>Opening <a href=\"" + esc(target) + "\">" + esc(ev ? deEnt(ev.title) : "Fiveshare") + "</a>…</p>" +
+    "<script>location.replace(" + JSON.stringify(target).replace(/</g, "\\u003c") + ")<\/script></body></html>";
+  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60", "X-Content-Type-Options": "nosniff" } });
+}
+
 /* ---------------------------------------------------------------- router */
-async function handle(req, env) {
+async function handle(req, env, ctx) {
   const url = new URL(req.url);
   const origin = url.origin;
   const p = url.pathname.replace(/\/+$/, "") || "/";
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(req) });
-  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "telemetry", "admin"] });
+  const tm = /^\/tap\/([A-Za-z0-9_:-]{1,64})$/.exec(p);
+  if (tm && (req.method === "GET" || req.method === "HEAD")) return tapPage(req, env, ctx, tm[1], url);
+  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts"] });
 
   // Small images stored as data URLs are served as real images (keeps JSON lean).
-  const im = /^\/api\/(avatar|line-image)\/([A-Za-z0-9_-]{1,64})$/.exec(p);
+  const im = /^\/api\/(avatar|line-image|event-image)\/([A-Za-z0-9_-]{1,64})$/.exec(p);
   if (im && req.method === "GET") {
-    const row = im[1] === "avatar" ? await env.DB.prepare("SELECT avatar_url AS v FROM users WHERE id = ?1").bind(im[2]).first() : await env.DB.prepare("SELECT image_url AS v FROM line_posts WHERE id = ?1").bind(im[2]).first();
+    const row = im[1] === "avatar" ? await env.DB.prepare("SELECT avatar_url AS v FROM users WHERE id = ?1").bind(im[2]).first() : im[1] === "event-image" ? await env.DB.prepare("SELECT image_url AS v FROM user_events WHERE id = ?1").bind(im[2]).first() : await env.DB.prepare("SELECT image_url AS v FROM line_posts WHERE id = ?1").bind(im[2]).first();
     const m = row && /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(row.v || "");
     if (!m) return new Response("Not found", { status: 404 });
     return new Response(unb64(m[2]), { headers: { "Content-Type": m[1], "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
@@ -268,6 +382,10 @@ async function handle(req, env) {
     const password = typeof b.password === "string" ? b.password : "";
     const username = typeof b.username === "string" && b.username.trim() ? b.username.trim().replace(/^@/, "").toLowerCase() : null;
     const avatar = cleanImage(b.avatarUrl ?? b.avatar ?? null, 110000);
+    const location = cleanLoc(b.location ?? null);
+    const bio = cleanBio(b.bio ?? null);
+    if (bio === undefined || (bio && bio.length > 160)) return fail(req, 400, "Bio is 160 characters or fewer");
+    if (location === undefined) return fail(req, 400, "Pick a campus or city for your location");
     if (!EMAIL.test(email) || email.length > 254) return fail(req, 400, "Enter a valid email");
     if (name.length < 1 || name.length > 60) return fail(req, 400, "Name must be 1-60 characters");
     if (!SCHOOL_RE.test(school)) return fail(req, 400, "Pick your school");
@@ -282,22 +400,26 @@ async function handle(req, env) {
     const hash = await hashPassword(password);
     const created = nowIso();
     try {
-      await env.DB.prepare("INSERT INTO users (id, email, name, school, password_hash, created_at, username, avatar_url) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").bind(id, email, name, school, hash, created, username, avatar).run();
+      await env.DB.prepare("INSERT INTO users (id, email, name, school, password_hash, created_at, username, avatar_url, location, bio) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)").bind(id, email, name, school, hash, created, username, avatar, location, bio).run();
     } catch { return fail(req, 409, "An account with that email or username already exists"); }
     const s = await newSession(env, id);
-    const u = { id, email, name, school, username, avatar_url: avatar, created_at: created };
-    await logActivity(env, "signup", u, null, { hasUsername: Boolean(username), hasAvatar: Boolean(avatar) });
+    const u = { id, email, name, school, username, avatar_url: avatar, location, bio, created_at: created };
+    await logActivity(env, "signup", u, null, { hasUsername: Boolean(username), hasAvatar: Boolean(avatar), location });
     return json(req, { token: s.token, expiresAt: s.expiresAt, user: profile(u, origin) }, 201);
   }
 
   if (p === "/api/auth/login" && req.method === "POST") {
     const b = await body(req);
     if (!b) return fail(req, 400, "Invalid JSON body");
-    const email = cleanEmail(b.email), password = typeof b.password === "string" ? b.password : "";
-    if (!email || !password || password.length > 200) return fail(req, 400, "Email and password are required");
-    if (limited("login:" + email, 10)) return fail(req, 429, "Too many tries. Wait a minute.");
-    const u = await env.DB.prepare("SELECT * FROM users WHERE email = ?1").bind(email).first();
-    if (!u || !(await verifyPassword(password, u.password_hash))) return fail(req, 401, "Wrong email or password");
+    // Sign in with an email or an @username (backward compatible: { email, password } still works).
+    const idRaw = String(b.identifier ?? b.login ?? b.email ?? b.username ?? "").trim().toLowerCase();
+    const password = typeof b.password === "string" ? b.password : "";
+    const email = idRaw.includes("@") && !idRaw.startsWith("@") ? cleanEmail(idRaw) : null;
+    const uname = !email ? idRaw.replace(/^@+/, "") : null;
+    if ((!email && !(uname && /^[a-z0-9_.]{3,20}$/.test(uname))) || !password || password.length > 200) return fail(req, 400, "Email or @username and password are required");
+    if (limited("login:" + (email || uname), 10)) return fail(req, 429, "Too many tries. Wait a minute.");
+    const u = email ? await env.DB.prepare("SELECT * FROM users WHERE email = ?1").bind(email).first() : await env.DB.prepare("SELECT * FROM users WHERE username = ?1").bind(uname).first();
+    if (!u || !(await verifyPassword(password, u.password_hash))) return fail(req, 401, email ? "Wrong email or password" : "Wrong @username or password");
     const s = await newSession(env, u.id);
     await logActivity(env, "login", u, null, null);
     return json(req, { token: s.token, expiresAt: s.expiresAt, user: profile(u, origin) });
@@ -310,12 +432,14 @@ async function handle(req, env) {
     return json(req, { user: profile(u, origin), going: r.results.map((x) => x.event_id) });
   }
 
-  if (p === "/api/auth/profile" && req.method === "POST") {
+  if (p === "/api/auth/profile" && (req.method === "POST" || req.method === "PATCH")) {
     const u = await currentUser(req, env);
     if (!u) return fail(req, 401, "Not signed in");
     const b = await body(req, 120000);
     if (!b) return fail(req, 400, "Invalid JSON body (photo must be under 80KB)");
-    const next = { name: u.name, school: u.school, username: u.username, avatar_url: u.avatar_url };
+    const next = { name: u.name, school: u.school, username: u.username, avatar_url: u.avatar_url, location: u.location || null, bio: u.bio || null };
+    if (b.bio !== undefined) { const bi = cleanBio(b.bio); if (bi === undefined || (bi && bi.length > 160)) return fail(req, 400, "Bio is 160 characters or fewer"); next.bio = bi; }
+    if (b.location !== undefined) { const l = cleanLoc(b.location); if (l === undefined) return fail(req, 400, "Pick a campus or city for your location"); next.location = l; }
     if (b.name !== undefined) { const n = cleanName(b.name); if (n.length < 1 || n.length > 60) return fail(req, 400, "Name must be 1-60 characters"); next.name = n; }
     if (b.school !== undefined) { const s = String(b.school).trim().toLowerCase(); if (!SCHOOL_RE.test(s)) return fail(req, 400, "Pick your school"); next.school = s; }
     if (b.username !== undefined) {
@@ -325,8 +449,8 @@ async function handle(req, env) {
       next.username = un;
     }
     if (b.avatarUrl !== undefined || b.avatar !== undefined) { const a = cleanImage(b.avatarUrl ?? b.avatar, 110000); if (a === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link"); next.avatar_url = a; }
-    await env.DB.prepare("UPDATE users SET name = ?1, school = ?2, username = ?3, avatar_url = ?4 WHERE id = ?5").bind(next.name, next.school, next.username, next.avatar_url, u.id).run();
-    await logActivity(env, "profile_update", { ...u, school: next.school }, null, { fields: Object.keys(b).filter((k) => ["name", "school", "username", "avatarUrl", "avatar"].includes(k)) });
+    await env.DB.prepare("UPDATE users SET name = ?1, school = ?2, username = ?3, avatar_url = ?4, location = ?5, bio = ?7 WHERE id = ?6").bind(next.name, next.school, next.username, next.avatar_url, next.location, u.id, next.bio).run();
+    await logActivity(env, "profile_update", { ...u, school: next.school }, null, { fields: Object.keys(b).filter((k) => ["name", "school", "username", "avatarUrl", "avatar", "location", "bio"].includes(k)) });
     return json(req, { user: profile({ ...u, ...next }, origin) });
   }
 
@@ -359,6 +483,48 @@ async function handle(req, env) {
     const text = await adminExport(env);
     const h = headers(req, { "Content-Type": "application/x-ndjson; charset=utf-8", "Content-Disposition": 'attachment; filename="fiveshare-training-data.jsonl"' });
     return new Response(text, { status: 200, headers: h });
+  }
+
+  // Public @username profile: safe fields only (never email, password hash or tokens).
+  const um = /^\/api\/users\/@?([A-Za-z0-9_.]{3,20})$/.exec(p);
+  if (um && req.method === "GET") {
+    const viewer = await currentUser(req, env);
+    const row = await env.DB.prepare("SELECT id, name, username, school, avatar_url, location, bio, created_at FROM users WHERE username = lower(?1)").bind(um[1]).first();
+    if (!row) return fail(req, 404, "No one on Fiveshare goes by @" + um[1].toLowerCase());
+    const [lines, cnt, going, hosted] = await env.DB.batch([
+      env.DB.prepare(LINE_SELECT + "AND p.user_id = ?3 ORDER BY p.created_at DESC LIMIT 50").bind(viewer ? viewer.id : "", nowIso(), row.id),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE user_id = ?1 AND (expires_at IS NULL OR expires_at > ?2)").bind(row.id, nowIso()),
+      env.DB.prepare("SELECT event_id FROM rsvps WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 200").bind(row.id),
+      env.DB.prepare(UE_SELECT + "WHERE e.user_id = ?1 ORDER BY e.start_iso ASC LIMIT 100").bind(row.id),
+    ]);
+    const av = imgUrl(origin, "avatar", row.id, row.avatar_url), lc = cnt.results[0]?.n ?? 0, gi = going.results.map((g) => g.event_id), he = hosted.results.map(shapeUE(origin));
+    return json(req, { user: { name: row.name, username: row.username, avatarUrl: av, avatar_url: av, school: row.school, location: row.location || null, bio: row.bio || null, createdAt: row.created_at, created_at: row.created_at, isYou: Boolean(viewer && viewer.id === row.id) },
+      lines: lines.results.map(shapeLine(origin)), lineCount: lc, line_count: lc, goingEventIds: gi, going_event_ids: gi, hostedEvents: he, hosted_events: he });
+  }
+
+  if (p === "/api/events" && req.method === "GET") {
+    const host = (url.searchParams.get("host") || "").replace(/^@/, "").toLowerCase();
+    const r = host
+      ? await env.DB.prepare(UE_SELECT + "WHERE u.username = ?1 ORDER BY e.start_iso ASC LIMIT 200").bind(host).all()
+      : await env.DB.prepare(UE_SELECT + "WHERE COALESCE(e.end_iso, e.start_iso) > ?1 ORDER BY e.start_iso ASC LIMIT 300").bind(new Date(Date.now() - 3 * 3600e3).toISOString()).all();
+    return json(req, { events: r.results.map(shapeUE(origin)) });
+  }
+  if (p === "/api/events" && req.method === "POST") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in to create an event");
+    return createUserEvent(req, env, u, origin);
+  }
+  const de = /^\/api\/events\/(ue-[a-z0-9]{8,32})$/.exec(p);
+  if (de && (req.method === "DELETE" || req.method === "GET")) {
+    if (req.method === "GET") { const r = await env.DB.prepare(UE_SELECT + "WHERE e.id = ?1").bind(de[1]).first(); return r ? json(req, { event: shapeUE(origin)(r) }) : fail(req, 404, "That event is gone"); }
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in first");
+    const r = await env.DB.prepare("SELECT user_id FROM user_events WHERE id = ?1").bind(de[1]).first();
+    if (!r) return fail(req, 404, "That event is gone");
+    if (r.user_id !== u.id) return fail(req, 403, "Only the host can delete this event");
+    await env.DB.batch([env.DB.prepare("DELETE FROM user_events WHERE id = ?1").bind(de[1]), env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1").bind(de[1])]);
+    await logActivity(env, "event_delete", u, de[1], null);
+    return json(req, { ok: true });
   }
 
   if (p === "/api/line" && req.method === "GET") {
@@ -436,8 +602,8 @@ async function handle(req, env) {
 }
 
 export default {
-  async fetch(req, env) {
-    try { return await handle(req, env); }
+  async fetch(req, env, ctx) {
+    try { return await handle(req, env, ctx); }
     catch (e) { return fail(req, 500, "Server error"); }
   },
 };

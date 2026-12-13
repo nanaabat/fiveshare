@@ -22,3 +22,14 @@ CREATE INDEX IF NOT EXISTS idx_line_saves_user ON line_saves(user_id);
 CREATE TABLE IF NOT EXISTS activity_log (id TEXT PRIMARY KEY, event_type TEXT NOT NULL, user_id TEXT, school TEXT, target_id TEXT, metadata_json TEXT, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_log(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_activity_target ON activity_log(target_id);
+
+-- 2026-12-12 location on signup (nana preview)
+ALTER TABLE users ADD COLUMN location TEXT; -- run once
+
+-- 2026-12-12 Create Event station (nana preview)
+CREATE TABLE IF NOT EXISTS user_events (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL, start_iso TEXT NOT NULL, end_iso TEXT, school_id TEXT, location_label TEXT, venue TEXT, category TEXT, price TEXT, description TEXT, url TEXT, image_url TEXT, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_user_events_start ON user_events (start_iso);
+CREATE INDEX IF NOT EXISTS idx_user_events_user ON user_events (user_id);
+
+-- 2026-12-13 bio on profiles (nana preview)
+ALTER TABLE users ADD COLUMN bio TEXT; -- run once

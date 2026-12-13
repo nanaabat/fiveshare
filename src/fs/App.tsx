@@ -1,15 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { METROS, CAMPUS, campusOf, localSchools, locLabel, metroById, metroOf, nearest } from "./location";
 
 /* ------------------------------------------------------------------ types */
 type School = { id: string; name: string; short: string; region: string; town: string; color: string; ivy: boolean; city: boolean; count: number; pool: string[] };
 type Ev = {
   id: string; title: string; school: string; sub?: string; start: string; end: string | null; allDay: boolean;
   location: string | null; category: string | null; snippet: string; url: string | null; reg?: string; img: string | null; own: boolean; tags?: string[];
+  imageUrl?: string | null; userEvent?: boolean; price?: string | null; host?: Person | null;
 };
 type Feed = { generatedAt: string; schools: School[]; harvardSchools: Record<string, number>; events: Ev[] };
-type User = { id: string; email: string; name: string; school: string; username: string | null; avatarUrl: string | null; isAdmin: boolean; createdAt?: string };
+type User = { id: string; email: string; name: string; school: string; username: string | null; avatarUrl: string | null; isAdmin: boolean; createdAt?: string; location?: string | null; bio?: string | null };
 type Person = { id?: string; userId?: string; name: string; school: string; username?: string | null; avatarUrl?: string | null };
 type Msg = Person & { id: string; userId: string; body: string; createdAt: string };
 type Social = { goingCount: number; attendees: Person[]; messages: Msg[]; isGoing: boolean };
@@ -18,18 +20,33 @@ type Line = {
   forkFromId: string | null; isAddon: boolean; expiresAt: string | null; name: string; username: string | null; school: string; avatarUrl: string | null;
   likes: number; seals: number; addons: number; forks: number; liked: boolean; saved: boolean; forkHandle: string | null; forkName: string | null;
 };
-type Tab = "home" | "line" | "search" | "my" | "account";
-type Overlay = null | "schools" | "signin" | "admin" | "profile";
-type DropCtx = { event?: Ev | null; parent?: Line | null; addon?: boolean; fork?: Line | null; world?: string };
+type News = { id: string; title: string; summary: string; url: string; source: string; schoolId: string; schoolName: string; publishedAt: string; image: string | null };
+type PublicProfile = { user: { bio?: string | null; name: string; username: string; avatarUrl: string | null; school: string; location: string | null; createdAt: string; isYou: boolean }; lines: Line[]; lineCount: number; goingEventIds: string[]; hostedEvents?: Ev[] };
+type Tab = "home" | "trending" | "line" | "rooms" | "my" | "search" | "account";
+type Overlay = null | "schools" | "signin" | "admin" | "profile" | "location";
+type Theme = "light" | "dark";
+type DropCtx = { news?: News | null; event?: Ev | null; parent?: Line | null; addon?: boolean; fork?: Line | null; world?: string };
 
 const API = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const SITE = "https://fiveshare.pages.dev";
 const TZ = "America/New_York";
-const TOKEN_KEY = "fs_token", SAVED_KEY = "fs_saved", FOLLOW_KEY = "fs_follows", MYSCHOOL_KEY = "fs_myschool";
+const TOKEN_KEY = "fs_token", SAVED_KEY = "fs_saved", FOLLOW_KEY = "fs_follows", MYSCHOOL_KEY = "fs_myschool", LOC_KEY = "fs_location", THEME_KEY = "fs_theme";
+/** Schools that count as local for the current location (set by App, read by matches("near")). */
+let LOCAL: Set<string> = new Set();
+const CAMPUS_NAMES: Record<string, string> = {};
+/** Opens a public @username profile (set by App). Any @handle in the app can call it. */
+let PROFILE: (handle: string) => void = () => {};
+/** Tap-In share links are served by the API Worker (OG cards + redirect into the app). */
+const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
+const tapUrl = (e: Ev, from?: string | null) => TAP_BASE + "/tap/" + encodeURIComponent(e.id) + (from ? "?from=" + encodeURIComponent(from) : "");
+/** First dollar amount in a string: "$15 general" -> "15". Free / no price -> "". */
+const priceOf = (...parts: (string | null | undefined)[]) => { const m = /\$\s?(\d{1,4}(?:\.\d{1,2})?)(?!\d)/.exec(parts.filter(Boolean).join(" ")); return m && Number(m[1]) > 0 ? m[1].replace(/\.00$/, "") : ""; };
 
 /* ---------------------------------------------------------------- helpers */
 const img = (key: string | null, size: "p" | "h" = "p") => (key ? BASE + "/media/fs/" + size + "/" + key + ".jpg" : "");
+/** Poster for any event: our resized feed image, or a host-uploaded poster for user-created events. */
+const evImg = (e: Ev, size: "p" | "h" = "p") => e.imageUrl || img(e.img, size);
 const decode = (s: string | null | undefined) =>
   (s || "").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
 const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
@@ -115,6 +132,15 @@ const endMs = (e: Ev) => {
   return Date.parse(e.start); // timed event with no end: over once it starts
 };
 const byScore = (l: Ev[]) => [...l].sort((a, b) => score(b) - score(a));
+/** "Curated for you in [Location]": best upcoming (not yet started) events at the user's campus, its metro and nearby schools. */
+function curate(events: Ev[], now: number, loc: string | null | undefined, n = 18): Ev[] {
+  if (!loc) return [];
+  const local = new Set(localSchools(loc));
+  const camp = campusOf(loc);
+  const sc = (e: Ev) => score(e) + (e.school === camp ? 2.5 : 0) + (isParty(e) || isWorkshop(e) ? 1.2 : 0) + (isBasketball(e) ? 1 : 0) + ((e.img || e.imageUrl) ? 0.5 : 0);
+  const pool = events.filter((e) => local.has(e.school) && Date.parse(e.start) > now && endMs(e) > now && !DULL.test(e.title));
+  return diverse(pool.sort((a, b) => sc(b) - sc(a)), n, camp ? 8 : 4);
+}
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 const hashN = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
 const venue = (e: Ev, s?: School) => [decode(e.location).split(" · ")[0], s?.city ? s.town : (s?.name ?? "") + ", " + (s?.town ?? "")].filter(Boolean).join(", ");
@@ -188,6 +214,14 @@ const I = {
   shield: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z" /></svg>,
   chat: <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M4 5h16v11H9l-5 4z" /></svg>,
   download: <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>,
+  sun: <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>,
+  moon: <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>,
+  flame: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.4-5.4 3.6-8.3.5 1.9 1.4 3 2.6 3.6C12 7.4 12.8 5 15 3c.2 3.4 3.5 5.7 3.5 11.1C18.5 18.2 15.9 21 12 21z" /></svg>,
+  rooms: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16" /></svg>,
+  locate: <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>,
+  grid: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" /></svg>,
+  cal: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>,
+  link: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>,
   photo: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><circle cx="9" cy="10" r="1.7" /><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" /></svg>,
 };
 
@@ -205,6 +239,7 @@ function matches(f: string, e: Ev, sm: Map<string, School>, follows: Follows): b
   const s = sm.get(e.school);
   switch (f) {
     case "all": return true;
+    case "near": return LOCAL.has(e.school);
     case "following": return follows.has("school:" + e.school) || (follows.has("basketball") && isBasketball(e)) || (follows.has("sports") && genre(e) === "Sports");
     case "basketball": return isBasketball(e);
     case "parties": return isParty(e);
@@ -219,28 +254,38 @@ function matches(f: string, e: Ev, sm: Map<string, School>, follows: Follows): b
     default: return e.school === f;
   }
 }
-const ROOMS = (my: string | null, sm: Map<string, School>): { id: string; name: string; sub: string }[] => [
-  ...(my && sm.get(my) ? [{ id: "room:campus:" + my, name: "#" + sm.get(my)!.short, sub: "Your campus" }] : []),
-  { id: "room:city:nyc", name: "#New York", sub: "City" }, { id: "room:city:boston", name: "#Boston", sub: "City" },
-  { id: "room:topic:parties", name: "#Parties", sub: "Topic" }, { id: "room:topic:workshops", name: "#Workshops", sub: "Topic" }, { id: "room:topic:basketball", name: "#Basketball", sub: "Topic" },
-];
+type Room = { id: string; name: string; sub: string; local?: boolean };
+/** Rooms, with the user's campus and city/area Room pinned to the top. */
+const ROOMS = (my: string | null, sm: Map<string, School>, loc?: string | null): Room[] => {
+  const metro = loc ? metroById(loc) ?? metroOf(loc) : my ? metroOf(my) : undefined;
+  const local: Room[] = [];
+  if (my && sm.get(my)) local.push({ id: "room:campus:" + my, name: "#" + sm.get(my)!.short, sub: "Your campus", local: true });
+  if (metro) local.push({ id: metro.room ?? "room:area:" + metro.id.slice(6), name: "#" + metro.short, sub: "Your city · " + metro.name, local: true });
+  const base: Room[] = [{ id: "room:city:nyc", name: "#New York", sub: "City" }, { id: "room:city:boston", name: "#Boston", sub: "City" },
+    { id: "room:topic:parties", name: "#Parties", sub: "Topic" }, { id: "room:topic:workshops", name: "#Workshops", sub: "Topic" }, { id: "room:topic:basketball", name: "#Basketball", sub: "Topic" }];
+  return [...local, ...base.filter((b) => !local.some((l) => l.id === b.id))];
+};
 const WORLD_LABEL = (w: string, sm: Map<string, School>) => (({ nyc: "New York", boston: "Boston", parties: "Parties", workshops: "Workshops", basketball: "Basketball", all: "All Worlds" } as Record<string, string>)[w] || sm.get(w)?.short || w);
 
 /* -------------------------------------------------------------- the app */
 export default function App() {
   const [rawFeed, setFeed] = useState<Feed | null>(null);
+  const [userEvents, setUserEvents] = useState<Ev[]>([]);
+  const loadUserEvents = useCallback(() => { if (API) api<{ events: Ev[] }>("/api/events").then((d) => setUserEvents(d.events || [])).catch(() => {}); }, []);
+  useEffect(() => { loadUserEvents(); }, [loadUserEvents]);
   // Live clock: ended events disappear, started events leave Trending, without a reload.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 60000); return () => window.clearInterval(t); }, []);
   const feed = useMemo<Feed | null>(() => {
     if (!rawFeed) return null;
-    const events = rawFeed.events.filter((e) => endMs(e) > now);
+    const ids = new Set(rawFeed.events.map((e) => e.id));
+    const events = [...rawFeed.events, ...userEvents.filter((e) => !ids.has(e.id))].filter((e) => endMs(e) > now).sort((a, b) => a.start.localeCompare(b.start));
     const n = new Map<string, number>();
     for (const e of events) n.set(e.school, (n.get(e.school) ?? 0) + 1);
     const hs: Record<string, number> = {};
     for (const e of events) if (e.school === "harvard" && e.sub) hs[e.sub] = (hs[e.sub] ?? 0) + 1;
     return { ...rawFeed, events, harvardSchools: hs, schools: rawFeed.schools.map((s) => ({ ...s, count: n.get(s.id) ?? 0 })).filter((s) => s.count > 0) };
-  }, [rawFeed, now]);
+  }, [rawFeed, userEvents, now]);
   const [err, setErr] = useState("");
   const [filter, setFilterRaw] = useState<string>("all");
   const [board, setBoard] = useState(false);
@@ -259,14 +304,36 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [lineTick, setLineTick] = useState(0);
+  const [theme, setThemeRaw] = useState<Theme>("dark");
+  const [guestLoc, setGuestLoc] = useState<string | null>(null);
+  const [news, setNews] = useState<News[]>([]);
+  const [tap, setTap] = useState<{ ev: Ev; from: string | null } | null>(null);
+  const [shareEv, setShareEv] = useState<Ev | null>(null);
+  const [profile, setProfile] = useState<string | null>(null);
+  const [signinNote, setSigninNote] = useState("");
+  const [creating, setCreating] = useState(false);
+  PROFILE = (h: string) => { const v = h.replace(/^@/, "").toLowerCase(); if (v) { setProfile(v); tel("profile_view", { value: v }); } };
+  useEffect(() => {
+    const t = document.documentElement.getAttribute("data-esi-theme");
+    setThemeRaw(t === "light" ? "light" : "dark");
+    const saved = localStorage.getItem(THEME_KEY);
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onOs = () => { if (!localStorage.getItem(THEME_KEY)) { const v: Theme = mq.matches ? "light" : "dark"; document.documentElement.setAttribute("data-esi-theme", v); setThemeRaw(v); } };
+    if (!saved) onOs();
+    mq.addEventListener("change", onOs);
+    return () => mq.removeEventListener("change", onOs);
+  }, []);
+  const setTheme = useCallback((t: Theme) => { localStorage.setItem(THEME_KEY, t); document.documentElement.setAttribute("data-esi-theme", t); setThemeRaw(t); }, []);
   const afterSignIn = useRef<null | (() => void)>(null);
   telToken = token;
 
   useEffect(() => {
     fetch(BASE + "/data/v1/feed.json").then((r) => r.json()).then((f: Feed) => { colorMap = { other: "#555", ...Object.fromEntries(f.schools.map((s) => [s.id, s.color])) }; setFeed(f); }).catch(() => setErr("Couldn't load events. Pull to refresh."));
+    fetch(BASE + "/data/v1/campus-news.json").then((r) => r.json()).then((d: { items: News[] }) => setNews(d.items || [])).catch(() => {});
     try { setSaved(new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"))); } catch {}
     try { setFollows(new Set(JSON.parse(localStorage.getItem(FOLLOW_KEY) || "[]"))); } catch {}
     setMySchoolLocal(localStorage.getItem(MYSCHOOL_KEY));
+    setGuestLoc(localStorage.getItem(LOC_KEY));
     const t = localStorage.getItem(TOKEN_KEY);
     if (t && API) {
       setToken(t);
@@ -283,16 +350,35 @@ export default function App() {
     const s = q.get("school"); if (s && feed.schools.some((x) => x.id === s)) setFilterRaw(s);
     const f = q.get("filter"); if (f && FILTER_NAMES[f]) setFilterRaw(f);
     const e = q.get("event") || q.get("e"); if (e) { const hit = feed.events.find((x) => x.id === e); if (hit) setOpen(hit); }
+    const tq = q.get("tap"); if (tq) { const hit = feed.events.find((x) => x.id === tq); const fr = (q.get("from") || "").replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20); if (hit) { setTap({ ev: hit, from: fr || null }); tel("tap_open", { targetId: hit.id, value: fr }); } }
+    const pq = q.get("u"); if (pq) PROFILE(pq);
     if (q.get("signin")) setOverlay("signin");
-    const t = q.get("tab"); if (t === "line" || t === "search" || t === "my" || t === "account") setTab(t);
+    const t = q.get("tab"); if (t === "line" || t === "search" || t === "my" || t === "account" || t === "trending" || t === "rooms") setTab(t);
+    const th = q.get("theme"); if (th === "light" || th === "dark") setTheme(th);
+    const lq = q.get("loc"); if (lq && (CAMPUS[lq] || metroById(lq))) { setGuestLoc(lq); localStorage.setItem(LOC_KEY, lq); }
     if (q.get("board")) setBoard(true);
   }, [feed]);
 
-  useEffect(() => { document.body.style.overflow = open || overlay || drop || chainRoot ? "hidden" : ""; }, [open, overlay, drop, chainRoot]);
+  useEffect(() => { document.body.style.overflow = open || overlay || drop || chainRoot || tap || shareEv || profile || creating ? "hidden" : ""; }, [open, overlay, drop, chainRoot, tap, shareEv, profile, creating]);
 
   const flash = useCallback((m: string) => { setToast(m); window.setTimeout(() => setToast(""), 2200); }, []);
   const schoolMap = useMemo(() => new Map((feed?.schools ?? []).map((s) => [s.id, s])), [feed]);
-  const mySchool = user?.school && user.school !== "other" ? user.school : mySchoolLocal;
+  const userSchool = user?.school && user.school !== "other" ? user.school : mySchoolLocal;
+  /** Where the user is: signup location, else a guest pick, else their school. */
+  const loc = (user?.location || guestLoc || userSchool || null) as string | null;
+  const mySchool = userSchool ?? campusOf(loc);
+  LOCAL = useMemo(() => new Set(localSchools(loc)), [loc]);
+  const locName = loc ? locLabel(loc, (id) => schoolMap.get(id)?.name ?? CAMPUS_NAMES[id]) : "";
+  const locShort = loc ? locLabel(loc, (id) => schoolMap.get(id)?.short ?? CAMPUS_NAMES[id], true) : "";
+  const setLocation = useCallback(async (l: string) => {
+    localStorage.setItem(LOC_KEY, l); setGuestLoc(l); setOverlay(null);
+    const label = locLabel(l, (id) => schoolMap.get(id)?.short ?? CAMPUS_NAMES[id], true);
+    if (token && user) {
+      try { const r = await api<{ user: User }>("/api/auth/profile", { method: "PATCH", token, body: JSON.stringify({ location: l }) }); setUser(r.user); } catch (x) { flash((x as Error).message); return; }
+    }
+    flash("Curating for " + label);
+    tel("filter", { filter: "location:" + l });
+  }, [token, user, schoolMap, flash]);
   const setFilter = useCallback((f: string) => { setFilterRaw(f); setHsub("all"); window.scrollTo({ top: 0, behavior: "smooth" }); if (f !== "all") tel("filter", { filter: f }); }, []);
 
   const toggleFollow = useCallback((key: string, label?: string) => {
@@ -350,59 +436,77 @@ export default function App() {
     });
   }, [flash]);
 
-  const share = useCallback(async (e: Ev) => {
-    const url = SITE + BASE + "/?event=" + encodeURIComponent(e.id);
-    tel("share", { targetId: e.id, title: e.title });
-    try {
-      if (navigator.share) await navigator.share({ title: e.title, text: e.title + " — " + badge(e) + " on Fiveshare", url });
-      else { await navigator.clipboard.writeText(url); flash("Link copied"); }
-    } catch {}
-  }, [flash]);
+  const share = useCallback((e: Ev) => { setShareEv(e); tel("share_open", { targetId: e.id, title: e.title }); }, []);
+  /** Tap In = RSVP Going. Signed out: sign up / in first, then the RSVP completes on its own. */
+  const tapIn = useCallback(async (e: Ev) => {
+    if (!token) { setSigninNote("Sign up to tap in to " + e.title); requireSignIn(() => tapInRef.current?.(e)); return; }
+    if (going.has(e.id)) return;
+    const r = await toggleGoing(e);
+    if (r) { flash("You’re tapped in 🎉"); tel("tap_in", { targetId: e.id, title: e.title }); }
+  }, [token, going, toggleGoing, requireSignIn, flash]);
+  const tapInRef = useRef(tapIn);
+  tapInRef.current = tapIn;
   const openEvent = useCallback((e: Ev) => { setOpen(e); tel("event_view", { targetId: e.id, title: e.title, school: e.school }); }, []);
   const startDrop = useCallback((ctx: DropCtx) => { if (!token) { requireSignIn(() => setDrop(ctx)); return; } setDrop(ctx); }, [token, requireSignIn]);
 
   if (!feed) {
-    return (<div className="app"><TopBar scrolled={false} user={null} onSearch={() => {}} onAccount={() => {}} /><div className="boot">{err || <div className="spinner" />}</div></div>);
+    return (<div className="app"><TopBar scrolled={false} user={null} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort="" onLocation={() => {}} onSearch={() => {}} onAccount={() => {}} /><div className="boot">{err || <div className="spinner" />}</div></div>);
   }
-  const ctx: Ctx = { feed, now, schoolMap, open: openEvent, going, saved, follows, toggleFollow, toggleSave };
+  const startCreate = () => { if (!token) { requireSignIn(() => setCreating(true)); return; } setCreating(true); };
+  const ctx: Ctx = { onEventsChanged: loadUserEvents, news, feed, now, schoolMap, open: openEvent, going, saved, follows, toggleFollow, toggleSave, loc, locName, locShort, toggleGoing };
 
   return (
     <div className="app">
-      <TopBar scrolled={scrolled || tab !== "home"} user={user} onSearch={() => { setTab("search"); window.scrollTo(0, 0); }} onAccount={() => (user ? setTab("account") : setOverlay("signin"))} />
-      {tab === "home" && <Home ctx={ctx} filter={filter} setFilter={setFilter} board={board} setBoard={setBoard} hsub={hsub} setHsub={setHsub} user={user} mySchool={mySchool} openSchools={() => setOverlay("schools")} toggleGoing={toggleGoing} />}
-      {tab === "line" && <LineTab ctx={ctx} token={token} user={user} mySchool={mySchool} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onChain={setChainRoot} flash={flash} />}
+      <TopBar scrolled={scrolled || tab !== "home"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
+        onSearch={() => { setTab("search"); window.scrollTo(0, 0); }} onAccount={() => { setTab("account"); window.scrollTo(0, 0); }} />
+      {tab === "home" && <Home ctx={ctx} filter={filter} setFilter={setFilter} board={board} setBoard={setBoard} hsub={hsub} setHsub={setHsub} user={user} mySchool={mySchool} openSchools={() => setOverlay("schools")} toggleGoing={toggleGoing} onLocation={() => setOverlay("location")} />}
+      {tab === "trending" && <TrendingView ctx={ctx} onLocation={() => setOverlay("location")} />}
+      {tab === "line" && <LineTab ctx={ctx} token={token} user={user} mySchool={mySchool} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onChain={setChainRoot} flash={flash} onEdit={() => setOverlay("profile")} onCreate={startCreate} />}
+      {tab === "rooms" && <RoomsView ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} />}
       {tab === "search" && <SearchView ctx={ctx} />}
-      {tab === "my" && <MyEvents ctx={ctx} user={user} onSignIn={() => setOverlay("signin")} />}
-      {tab === "account" && <Account ctx={ctx} user={user} goingCount={going.size} savedCount={saved.size} mySchool={mySchool} onSignIn={() => setOverlay("signin")} onSignOut={signOut} onEdit={() => setOverlay("profile")} onAdmin={() => setOverlay("admin")}
+      {tab === "my" && <MyEvents ctx={ctx} user={user} onSignIn={() => setOverlay("signin")} onLocation={() => setOverlay("location")} />}
+      {tab === "account" && (user ? (
+        <main className="page prof-page"><ProfileView handle={user.username} ctx={ctx} token={token} user={user} onEdit={() => setOverlay("profile")} onCreate={startCreate} tick={lineTick} /></main>
+      ) : (
+        <main className="page prof-page"><SignIn inline schools={feed.schools} initialLoc={guestLoc} note={signinNote} onClose={() => {}} onDone={(t, u, g) => { setSigninNote(""); signedIn(t, u, g); }} /></main>
+      ))}
+      {tab === "account" && <Account compact ctx={ctx} user={user} goingCount={going.size} savedCount={saved.size} mySchool={mySchool} theme={theme} onTheme={setTheme} onLocation={() => setOverlay("location")} onSignIn={() => setOverlay("signin")} onSignOut={signOut} onEdit={() => setOverlay("profile")} onAdmin={() => setOverlay("admin")}
         onPickSchool={(s) => { localStorage.setItem(MYSCHOOL_KEY, s); setMySchoolLocal(s); flash("Home now trends " + (schoolMap.get(s)?.short ?? s)); }} />}
 
       {tab === "line" && <button className="drop-fab" onClick={() => startDrop({})} aria-label="Drop a Line">{I.drop}<span>Drop</span></button>}
-      <nav className="tabs" aria-label="Main">
-        {([["home", "Home", I.home], ["line", "Line", I.line], ["search", "Search", I.search], ["my", "My Events", I.my], ["account", "Account", I.user]] as const).map(([id, label, icon]) => (
-          <button key={id} className={tab === id ? "on" : ""} onClick={() => { setTab(id); window.scrollTo(0, 0); }} aria-current={tab === id ? "page" : undefined}>
-            {id === "account" && user ? <Avatar p={user} cls="tab-av" /> : icon}
+      <nav className="tabs ii1-line-dock" aria-label="Main">
+        {([["home", "Events", I.home], ["trending", "Trending", I.flame], ["line", "Line", I.line], ["my", "My List", I.my], ["account", user ? (user.username ? "@" + user.username : "Profile") : "Sign in", I.user]] as const).map(([id, label, icon]) => (
+          <button key={id} className={(tab === id ? "on" : "") + (id === "account" ? " dock-me" : "")} onClick={() => { setTab(id); window.scrollTo(0, 0); }} aria-current={tab === id ? "page" : undefined} aria-label={id === "account" ? "Profile" : label}>
+            {id === "account" && user ? <Avatar p={user} cls="face dock-av" /> : icon}
             <span>{label}</span>
             {id === "my" && going.size + saved.size > 0 && <i className="dot" />}
           </button>
         ))}
       </nav>
 
+      {tap && <TapInSheet key={"tap" + tap.ev.id} ev={tap.ev} from={tap.from} ctx={ctx} token={token} user={user} isGoing={going.has(tap.ev.id)} onTapIn={tapIn} onClose={() => setTap(null)} onShare={share}
+        onOpenLine={() => { const e = tap.ev; setTap(null); openEvent(e); }} />}
       {open && (
-        <Detail key={open.id} ev={open} school={schoolMap.get(open.school)} schools={schoolMap} token={token} user={user} isGoing={going.has(open.id)} isSaved={saved.has(open.id)}
-          onClose={() => setOpen(null)} onGoing={toggleGoing} onSave={toggleSave} onShare={share} onSignIn={requireSignIn} onDrop={(e) => { setOpen(null); startDrop({ event: e, world: e.school }); tel("drop_to_line", { targetId: e.id }); }} />
+        <Detail key={open.id} ctx={ctx} ev={open} school={schoolMap.get(open.school)} schools={schoolMap} token={token} user={user} isGoing={going.has(open.id)} isSaved={saved.has(open.id)}
+          onClose={() => setOpen(null)} onGoing={toggleGoing} onSave={toggleSave} onShare={share} onSignIn={requireSignIn} flash={flash} onDrop={(e) => { setOpen(null); startDrop({ event: e, world: e.school }); tel("drop_to_line", { targetId: e.id }); }} />
       )}
       {overlay === "schools" && <SchoolPicker feed={feed} filter={filter} follows={follows} onFollow={toggleFollow} onPick={(f) => { setFilter(f); setTab("home"); setOverlay(null); }} onClose={() => setOverlay(null)} />}
-      {overlay === "signin" && <SignIn schools={feed.schools} onClose={() => { afterSignIn.current = null; setOverlay(null); }} onDone={signedIn} />}
+      {overlay === "location" && <LocationPicker schools={feed.schools} value={loc} onClose={() => setOverlay(null)} onPick={setLocation} />}
+      {overlay === "signin" && <SignIn schools={feed.schools} initialLoc={guestLoc} note={signinNote} onClose={() => { afterSignIn.current = null; setSigninNote(""); setOverlay(null); }} onDone={(t, u, g) => { setSigninNote(""); signedIn(t, u, g); }} />}
       {overlay === "profile" && user && token && <ProfileEdit user={user} token={token} schools={feed.schools} onClose={() => setOverlay(null)} onSaved={(u) => { setUser(u); setOverlay(null); flash("Profile updated"); }} />}
       {overlay === "admin" && user?.isAdmin && token && <AdminDash token={token} schools={schoolMap} events={feed.events} onClose={() => setOverlay(null)} />}
       {drop && token && user && <DropSheet ctx={drop} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setDrop(null)} onDone={() => { setDrop(null); setLineTick((t) => t + 1); setTab("line"); flash("Dropped on the Line 💧"); }} />}
       {chainRoot && <ChainView root={chainRoot} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setChainRoot(null)} onDrop={startDrop} onOpenEvent={openEvent} tick={lineTick} />}
+      {shareEv && <ShareSheet ev={shareEv} isGoing={going.has(shareEv.id)} user={user} school={schoolMap.get(shareEv.school)} onClose={() => setShareEv(null)} flash={flash} />}
+      {profile && <ProfileSheet key={profile} handle={profile} ctx={{ ...ctx, open: (e: Ev) => { setProfile(null); setTap(null); openEvent(e); } }} token={token} user={user} onClose={() => setProfile(null)} onEdit={() => { setProfile(null); setOverlay("profile"); }} onCreate={() => { setProfile(null); startCreate(); }} />}
+      {creating && token && user && <CreateEventSheet schools={feed.schools} user={user} token={token} onClose={() => setCreating(false)} onCreated={(e) => { setCreating(false); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("Event created · share your Tap In link"); openEvent(e); }} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
 }
 
-type Ctx = { feed: Feed; now: number; schoolMap: Map<string, School>; open: (e: Ev) => void; going: Set<string>; saved: Set<string>; follows: Follows; toggleFollow: (k: string, label?: string) => void; toggleSave: (e: Ev) => void };
+type Ctx = { onEventsChanged?: () => void; news?: News[]; feed: Feed; now: number; schoolMap: Map<string, School>; open: (e: Ev) => void; going: Set<string>; saved: Set<string>; follows: Follows; toggleFollow: (k: string, label?: string) => void; toggleSave: (e: Ev) => void;
+  loc?: string | null; locName?: string; locShort?: string; toggleGoing?: (e: Ev) => Promise<Social | null> };
 
 function Avatar({ p, cls = "face" }: { p: Person | User; cls?: string }) {
   return p.avatarUrl ? <img className={cls + " has-img"} src={p.avatarUrl} alt="" /> : <span className={cls} style={{ background: hue(p.school) }}>{initials(p.name)}</span>;
@@ -412,11 +516,13 @@ function FollowBtn({ on, onClick, small }: { on: boolean; onClick: () => void; s
 }
 
 /* ---------------------------------------------------------------- top bar */
-function TopBar({ scrolled, user, onSearch, onAccount }: { scrolled: boolean; user: User | null; onSearch: () => void; onAccount: () => void }) {
+function TopBar({ scrolled, user, theme, onTheme, locShort, onLocation, onSearch, onAccount }: { scrolled: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort: string; onLocation: () => void; onSearch: () => void; onAccount: () => void }) {
   return (
     <header className={"top" + (scrolled ? " solid" : "")}>
       <a href={BASE + "/"} className="brand" aria-label="Fiveshare home"><img src={BASE + "/logo.svg"} alt="fiveshare" /></a>
+      <button className="loc-pill" onClick={onLocation} aria-label="Change location">{I.pin}<span>{locShort || "Set location"}</span>{I.chev}</button>
       <div className="top-actions">
+        <button className="icon-btn" onClick={onTheme} aria-label={theme === "dark" ? "Switch to Light" : "Switch to Dark"} title={theme === "dark" ? "Light" : "Dark"}>{theme === "dark" ? I.sun : I.moon}</button>
         <button className="icon-btn" onClick={onSearch} aria-label="Search">{I.search}</button>
         {user ? <button className="avatar-pill" onClick={onAccount} aria-label="Account"><Avatar p={user} cls="av" /></button> : <button className="signin-pill" onClick={onAccount}>Sign in</button>}
       </div>
@@ -425,9 +531,9 @@ function TopBar({ scrolled, user, onSearch, onAccount }: { scrolled: boolean; us
 }
 
 /* ------------------------------------------------------------------- home */
-function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, mySchool, openSchools, toggleGoing }: {
+function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, mySchool, openSchools, toggleGoing, onLocation }: {
   ctx: Ctx; filter: string; setFilter: (f: string) => void; board: boolean; setBoard: (b: boolean) => void; hsub: string; setHsub: (s: string) => void; user: User | null; mySchool: string | null;
-  openSchools: () => void; toggleGoing: (e: Ev) => Promise<Social | null>;
+  openSchools: () => void; toggleGoing: (e: Ev) => Promise<Social | null>; onLocation: () => void;
 }) {
   const { feed, schoolMap, follows, now } = ctx;
   const single = schoolMap.get(filter) ?? null;
@@ -446,6 +552,7 @@ function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, my
     <>
       <div className="pills" role="tablist" aria-label="Filter">
         {filter !== "all" && <button className="pill x" onClick={() => setFilter("all")} aria-label="Clear filter">{I.close}</button>}
+        {ctx.loc && <button className={"pill near" + (filter === "near" ? " on" : "")} onClick={() => setFilter("near")}>{I.pin} Near {ctx.locShort}</button>}
         {FILTERS.map(([id, label]) => (
           <button key={id} className={"pill" + (filter === id ? " on" : "") + (id === "basketball" ? " hoop" : "")} onClick={() => setFilter(id)}>{id === "following" && follows.size > 0 ? label + " · " + follows.size : label}</button>
         ))}
@@ -474,7 +581,7 @@ function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, my
   );
 
   if (!netflix) {
-    const title = single ? single.name : FILTER_NAMES[filter] || "Board";
+    const title = single ? single.name : filter === "near" ? "Near " + (ctx.locName || "you") : FILTER_NAMES[filter] || "Board";
     const list = filter === "harvard" && hsub !== "all" ? ranked.filter((e) => e.sub === hsub) : ranked;
     const followKey = single ? "school:" + single.id : filter === "basketball" ? "basketball" : null;
     const sorted = filter === "basketball" ? [...list].sort((a, b) => Date.parse(a.start) - Date.parse(b.start)) : list;
@@ -493,7 +600,9 @@ function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, my
     );
   }
 
-  const hero = ranked.find((e) => fresh(e) && e.own && !DULL.test(e.title) && !isBasketball(e)) ?? ranked.find(fresh) ?? ranked[0];
+  const near = curate(feed.events, now, ctx.loc, 18);
+  const nearHoops = ctx.loc ? feed.events.filter((e) => isBasketball(e) && LOCAL.has(e.school) && Date.parse(e.start) > now).sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).slice(0, 16) : [];
+  const hero = near.find((e) => (e.img || e.imageUrl) && !isBasketball(e)) ?? ranked.find((e) => fresh(e) && e.own && !DULL.test(e.title) && !isBasketball(e)) ?? ranked.find(fresh) ?? ranked[0];
   const weekEnd = now + 7 * 864e5;
   const trending = diverse(ranked.filter((e) => fresh(e) && Date.parse(e.start) < weekEnd && e !== hero), 16, 2);
   const top10 = diverse(ranked.filter((e) => fresh(e) && e !== hero && !DULL.test(e.title)), 10, 1);
@@ -516,6 +625,9 @@ function Home({ ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, my
     <main className="home">
       {pills}
       {hero ? <Hero ev={hero} school={schoolMap.get(hero.school)} isGoing={ctx.going.has(hero.id)} onOpen={() => ctx.open(hero)} onGoing={() => toggleGoing(hero)} /> : <p className="empty">No upcoming events here yet.</p>}
+      {near.length > 0 ? <Row title={"Curated for you in " + ctx.locShort} sub="See all" events={near.filter((e) => e !== hero)} ctx={ctx} onMore={() => setFilter("near")} hot />
+        : <button className="loc-cta" onClick={onLocation}>{I.locate}<span><b>Curate Fiveshare to where you are</b><small>Pick your campus or city, or use your current location</small></span><i>›</i></button>}
+      {nearHoops.length > 0 && <Row title={"College Basketball near " + ctx.locShort} events={nearHoops} ctx={ctx} onMore={() => setFilter("basketball")} sub="All games" />}
       {followed.length > 0 && <Row title="From Schools & Sports You Follow" events={followed} ctx={ctx} onMore={() => setFilter("following")} sub="See all" />}
       {mine && mineList.length > 0 && <Row title={"Trending on " + mine.name} events={mineList} ctx={ctx} onMore={() => setFilter(mine.id)} sub={mine.count + " events"} hot />}
       {mySchool === "harvard" && subRows.slice(0, 6).map(([k, l]) => <Row key={k} title={HARVARD_NAMES[k] || k} sub={l.length + " events"} events={diverse(l, 16, 99)} ctx={ctx} onMore={() => { setFilter("harvard"); window.setTimeout(() => setHsub(k), 0); }} />)}
@@ -564,7 +676,7 @@ function useAmbient(src: string): string {
 
 
 function Hero({ ev, school, isGoing, onOpen, onGoing }: { ev: Ev; school?: School; isGoing: boolean; onOpen: () => void; onGoing: () => void }) {
-  const src = img(ev.img, "h");
+  const src = evImg(ev, "h");
   const glow = useAmbient(src);
   return (
     <section className="hero-wrap" style={{ ["--glow" as string]: glow }}>
@@ -591,7 +703,7 @@ function Poster({ ev, school, onOpen, going, rank }: { ev: Ev; school?: School; 
     <button className={"poster" + (rank ? " ranked" : "")} onClick={onOpen} aria-label={ev.title}>
       {rank ? <span className="rank" aria-hidden>{rank}</span> : null}
       <span className="poster-card">
-        {ev.img ? <img src={img(ev.img)} alt="" loading="lazy" decoding="async" /> : <span className="ph" />}
+        {(ev.img || ev.imageUrl) ? <img src={evImg(ev)} alt="" loading="lazy" decoding="async" /> : <span className="ph" />}
         <span className="p-scrim" />
         <span className="p-school" style={{ background: hue(ev.school) }}>{ev.sub && ev.sub !== "Harvard College" && ev.sub !== "Harvard University" ? ev.sub : school?.short}</span>
         {going && <span className="p-going">{I.check}</span>}
@@ -643,7 +755,7 @@ function Pin({ ev, ctx }: { ev: Ev; ctx: Ctx }) {
   return (
     <article className="pin" onClick={() => ctx.open(ev)}>
       <div className="pin-img" style={{ aspectRatio: isBasketball(ev) ? "3 / 4" : RATIOS[hashN(ev.id) % RATIOS.length] }}>
-        {ev.img ? <img src={img(ev.img)} alt="" loading="lazy" decoding="async" /> : <span className="ph" />}
+        {(ev.img || ev.imageUrl) ? <img src={evImg(ev)} alt="" loading="lazy" decoding="async" /> : <span className="ph" />}
         <span className="pin-scrim" />
         <button className={"pin-save" + (saved ? " on" : "")} onClick={(e) => { e.stopPropagation(); ctx.toggleSave(ev); }} aria-label={saved ? "Unsave" : "Save"}>{saved ? I.heartOn : I.heart}</button>
         <span className={"pin-live" + (going ? " on" : "")}>{going ? <>{I.check} Going</> : <>{I.chat} Chat</>}</span>
@@ -694,15 +806,16 @@ function loadDesc(school: string): Promise<Record<string, string>> {
   if (!descCache.has(school)) descCache.set(school, fetch(BASE + "/data/v1/d/" + school + ".json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
   return descCache.get(school)!;
 }
-function Detail({ ev, school, schools, token, user, isGoing, isSaved, onClose, onGoing, onSave, onShare, onSignIn, onDrop }: {
-  ev: Ev; school?: School; schools: Map<string, School>; token: string | null; user: User | null; isGoing: boolean; isSaved: boolean; onClose: () => void;
-  onGoing: (e: Ev) => Promise<Social | null>; onSave: (e: Ev) => void; onShare: (e: Ev) => void; onSignIn: (then?: () => void) => void; onDrop: (e: Ev) => void;
+function Detail({ ctx, ev, school, schools, token, user, isGoing, isSaved, onClose, onGoing, onSave, onShare, onSignIn, onDrop, flash }: {
+  ctx: Ctx; ev: Ev; school?: School; schools: Map<string, School>; token: string | null; user: User | null; isGoing: boolean; isSaved: boolean; onClose: () => void;
+  onGoing: (e: Ev) => Promise<Social | null>; onSave: (e: Ev) => void; onShare: (e: Ev) => void; onSignIn: (then?: () => void) => void; onDrop: (e: Ev) => void; flash: (m: string) => void;
 }) {
   const [social, setSocial] = useState<Social | null>(null);
   const [desc, setDesc] = useState(ev.snippet);
   const [more, setMore] = useState(false);
-  useEffect(() => { loadDesc(ev.school).then((d) => { if (d[ev.id]) setDesc(d[ev.id]); }); }, [ev.id, ev.school]);
-  const load = useCallback(() => { if (API) api<Social>("/api/events/" + ev.id + "/social", { token }).then(setSocial).catch(() => {}); }, [ev.id, token]);
+  const [pay, setPay] = useState<null | "venmo" | "cash">(null);
+  useEffect(() => { if (!ev.userEvent) loadDesc(ev.school).then((d) => { if (d[ev.id]) setDesc(d[ev.id]); }); }, [ev.id, ev.school, ev.userEvent]);
+  const load = useCallback(() => { if (API) api<Social>("/api/events/" + encodeURIComponent(ev.id) + "/social", { token }).then(setSocial).catch(() => {}); }, [ev.id, token]);
   useEffect(() => { load(); const t = window.setInterval(load, 5000); return () => window.clearInterval(t); }, [load]);
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   useEffect(() => { load(); }, [isGoing]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -710,36 +823,41 @@ function Detail({ ev, school, schools, token, user, isGoing, isSaved, onClose, o
   const official = ev.url || ev.reg;
   const place = venue(ev, school);
   const q = encodeURIComponent(place);
+  const ll = school && !school.city ? CAMPUS[ev.school] : undefined;
+  const nick = encodeURIComponent((decode(ev.location).split(" · ")[0] || ev.title).slice(0, 60));
+  const price = ev.price ? priceOf(ev.price) : priceOf(ev.title, ev.snippet, desc, ev.category);
   const links = {
     maps: "https://www.google.com/maps/search/?api=1&query=" + q,
-    uber: "https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=" + q + "&dropoff[nickname]=" + encodeURIComponent(ev.title.slice(0, 60)),
-    lyft: "https://ride.lyft.com/ridetype?destination[address]=" + q,
-    venmo: "https://venmo.com/?txn=pay&note=" + encodeURIComponent("Fiveshare: " + ev.title),
+    uber: "https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=" + q + "&dropoff[nickname]=" + nick + (ll ? "&dropoff[latitude]=" + ll[0] + "&dropoff[longitude]=" + ll[1] : ""),
+    lyft: "https://ride.lyft.com/ridetype?id=lyft&destination[address]=" + q + (ll ? "&destination[latitude]=" + ll[0] + "&destination[longitude]=" + ll[1] : ""),
   };
-  const go = (k: keyof typeof links) => tel(k === "venmo" ? "split_venmo" : "get_there_" + k, { targetId: ev.id, title: ev.title });
+  const go = (k: string) => tel("get_there_" + k, { targetId: ev.id, title: ev.title });
   const text = desc || "No description was posted for this event. Open the official event page for details.";
-  const names = (social?.attendees ?? []).slice(0, 3).map((a) => (a.username ? "@" + a.username : a.name.split(" ")[0]) + " (" + (schools.get(a.school)?.short ?? "Guest") + ")");
+  const people = social?.attendees ?? [];
+  const names = people.slice(0, 3).map((a) => (a.username ? "@" + a.username : a.name.split(" ")[0]));
+  const hero = evImg(ev, "h");
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={ev.title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-hero">
-          {ev.img ? <img src={img(ev.img, "h")} alt="" /> : <div className="ph" />}
+          {hero ? <img src={hero} alt="" /> : <div className="ph" style={{ background: hue(ev.school) }} />}
           <div className="sheet-hero-scrim" />
           <button className="sheet-x" onClick={onClose} aria-label="Close">{I.close}</button>
-          <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
+          <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name ?? "Campus"}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
         </div>
         <div className="sheet-body">
           <h2 className="sheet-title">{ev.title}</h2>
           <div className="meta">
             <p>{I.clock}<span>{longWhen(ev)}</span></p>
-            <a className="meta-link" href={links.maps} target="_blank" rel="noopener noreferrer" onClick={() => go("maps")}>{I.pin}<span>{ev.location ? decode(ev.location) : school?.town + " · see official page for venue"}</span></a>
-            <p>{I.tag}<span>{decode(ev.category) || genre(ev)}{isBasketball(ev) ? " · NCAA Division I" : ""}</span></p>
+            <a className="meta-link" href={links.maps} target="_blank" rel="noopener noreferrer" onClick={() => go("maps")}>{I.pin}<span>{ev.location ? decode(ev.location) : (school?.town ?? "") + " · see official page for venue"}</span></a>
+            <p>{I.tag}<span>{decode(ev.category) || genre(ev)}{isBasketball(ev) ? " · NCAA Division I" : ""}{price ? " · $" + price : ev.price ? " · " + ev.price : ""}</span></p>
+            {ev.host && <p>{I.user}<span>Hosted by <button className="inline-handle" onClick={() => ev.host?.username && PROFILE(ev.host.username)}>{ev.host.username ? "@" + ev.host.username : ev.host.name}</button></span></p>}
           </div>
-          {official && <a className="btn-official" href={official} target="_blank" rel="noopener noreferrer" onClick={() => tel("event_click_official", { targetId: ev.id, title: ev.title })}>{isBasketball(ev) ? "Open Game on ESPN" : "Open Official Event"} {I.ext}</a>}
+          {official && <a className="btn-official" href={official} target="_blank" rel="noopener noreferrer" onClick={() => tel("event_click_official", { targetId: ev.id, title: ev.title })}>{isBasketball(ev) ? "Open Game on ESPN" : ev.userEvent ? "Open Event Link" : "Open Official Event"} {I.ext}</a>}
           <div className="actions">
             <button className={isGoing ? "on" : ""} onClick={() => onGoing(ev)}>{isGoing ? I.check : I.plus}<span>{isGoing ? "Going" : "I’m Going"}</span><small>{count} going</small></button>
             <button className={isSaved ? "on" : ""} onClick={() => onSave(ev)}>{isSaved ? I.bookmarkOn : I.bookmark}<span>{isSaved ? "Saved" : "Save"}</span></button>
-            <button onClick={() => onShare(ev)}>{I.share}<span>Share</span></button>
+            <button onClick={() => onShare(ev)}>{I.share}<span>Tap In Share</span></button>
           </div>
           <div className="getthere">
             <h4>Get There &amp; Split</h4>
@@ -747,27 +865,96 @@ function Detail({ ev, school, schools, token, user, isGoing, isSaved, onClose, o
               <a href={links.maps} target="_blank" rel="noopener noreferrer" onClick={() => go("maps")} className="gt maps">{I.map}<span>Maps</span></a>
               <a href={links.uber} target="_blank" rel="noopener noreferrer" onClick={() => go("uber")} className="gt uber">{I.car}<span>Uber</span></a>
               <a href={links.lyft} target="_blank" rel="noopener noreferrer" onClick={() => go("lyft")} className="gt lyft">{I.car}<span>Lyft</span></a>
-              <a href={links.venmo} target="_blank" rel="noopener noreferrer" onClick={() => go("venmo")} className="gt venmo">{I.money}<span>Venmo</span></a>
+              <button onClick={() => { setPay(pay === "venmo" ? null : "venmo"); go("venmo"); }} className={"gt venmo" + (pay === "venmo" ? " on" : "")}>{I.money}<span>Venmo</span></button>
+              <button onClick={() => { setPay(pay === "cash" ? null : "cash"); go("cashapp"); }} className={"gt cash" + (pay === "cash" ? " on" : "")}>{I.money}<span>Cash App</span></button>
               <button onClick={() => onShare(ev)} className="gt share">{I.share}<span>Share</span></button>
               <button onClick={() => onDrop(ev)} className="gt drop">{I.drop}<span>Drop to Line</span></button>
             </div>
+            {pay && <PayDrawer app={pay} ev={ev} price={price} onApp={setPay} flash={flash} />}
           </div>
           <p className={"desc" + (more || text.length < 260 ? "" : " clamp")}>{decode(text)}</p>
           {text.length >= 260 && <button className="link" onClick={() => setMore(!more)}>{more ? "Show less" : "Read more"}</button>}
           <section className="social">
-            <h3>Who’s Going</h3>
+            <h3>Who’s Going <small>{count}</small></h3>
             <div className="going-row">
               <div className="faces">
-                {(social?.attendees ?? []).slice(0, 6).map((a) => <Avatar key={a.id} p={a} />)}
+                {people.slice(0, 6).map((a) => <button key={(a.id || a.userId || a.name) + "f"} className="face-btn" onClick={() => a.username && PROFILE(a.username)} aria-label={a.username ? "@" + a.username : a.name}><Avatar p={a} /></button>)}
                 {count > 6 && <span className="face more">+{count - 6}</span>}
                 {count === 0 && <span className="face empty">{I.user}</span>}
               </div>
               <p>{count === 0 ? "Be the first to say you’re going." : count + (count === 1 ? " person" : " people") + " going: " + names.join(", ") + (count > 3 ? " and " + (count - 3) + " more" : "")}</p>
             </div>
-            <ChatBox roomId={ev.id} title="Event Chat" token={token} user={user} schools={schools} onSignIn={() => onSignIn()} initial={social} />
+            {people.length > 0 && <div className="who-list">{people.slice(0, 12).map((a) => <WhoChip key={a.id || a.userId || a.name} p={a} schools={schools} />)}</div>}
+            <EventLine ev={ev} ctx={ctx} token={token} user={user} onSignIn={() => onSignIn()} />
           </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+function WhoChip({ p, schools }: { p: Person; schools: Map<string, School> }) {
+  return (
+    <button className="who-chip" onClick={() => p.username && PROFILE(p.username)} disabled={!p.username}>
+      <Avatar p={p} cls="face sm" /><span><b>{p.username ? "@" + p.username : p.name.split(" ")[0]}</b><small>{schools.get(p.school)?.short ?? "Guest"}</small></span>
+    </button>
+  );
+}
+
+/** Venmo / Cash App: optional recipient + amount, prefilled with the ticket price. */
+function PayDrawer({ app, ev, price, onApp, flash }: { app: "venmo" | "cash"; ev: Ev; price: string; onApp: (a: "venmo" | "cash" | null) => void; flash: (m: string) => void }) {
+  const [who, setWho] = useState(""); const [amt, setAmt] = useState(price);
+  const h = who.trim().replace(/^[@$]+/, "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 30);
+  const a = amt.replace(/[^0-9.]/g, "").slice(0, 7);
+  const note = "Fiveshare · " + decode(ev.title).slice(0, 80);
+  const href = app === "venmo" ? "https://venmo.com/" + h + "?txn=pay" + (a ? "&amount=" + a : "") + "&note=" + encodeURIComponent(note) : h ? "https://cash.app/$" + h + (a ? "/" + a : "") : "https://cash.app/";
+  const chips = [...(price ? [price] : []), "10", "15", "20"].filter((v, i, arr) => arr.indexOf(v) === i);
+  return (
+    <div className="pay">
+      <div className="seg mini pay-seg"><button className={app === "venmo" ? "on" : ""} onClick={() => onApp("venmo")}>Venmo</button><button className={app === "cash" ? "on" : ""} onClick={() => onApp("cash")}>Cash App</button><button className="pay-x" onClick={() => onApp(null)} aria-label="Close pay">{I.close}</button></div>
+      <div className="pay-row">
+        <label className="pay-in"><span>{app === "venmo" ? "@" : "$"}</span><input value={who} onChange={(e) => setWho(e.target.value)} placeholder={app === "venmo" ? "venmo username (optional)" : "cashtag (optional)"} aria-label="Recipient" autoCapitalize="none" autoCorrect="off" /></label>
+        <label className="pay-in amt"><span>$</span><input value={a} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" placeholder="0" aria-label="Amount" /></label>
+      </div>
+      <div className="pay-chips">{chips.map((c) => <button key={c} className={"pill" + (a === c ? " on" : "")} onClick={() => setAmt(c)}>{(c === price ? "Ticket $" : "$") + c}</button>)}</div>
+      <a className="btn-primary big pay-go" href={href} target="_blank" rel="noopener noreferrer"
+        onClick={() => { tel(app === "venmo" ? "split_venmo" : "split_cashapp", { targetId: ev.id, value: a }); if (app === "cash") navigator.clipboard?.writeText(note).then(() => flash("Note copied · paste it in Cash App")).catch(() => {}); }}>
+        {app === "venmo" ? "Open Venmo" : "Open Cash App"}{a ? " · $" + a : ""}
+      </a>
+      <p className="fine">{app === "venmo" ? "Opens Venmo with " + (a ? "$" + a + " and " : "") + "the note “" + note + "” filled in." : "Opens Cash App" + (h ? " to $" + h : "") + ". The event note is copied so you can paste it."}</p>
+    </div>
+  );
+}
+
+/** The event's Line: line_posts tagged with this event. Drops here also show on the main Line with the event attached. */
+function EventLine({ ev, ctx, token, user, onSignIn }: { ev: Ev; ctx: Ctx; token: string | null; user: User | null; onSignIn: () => void }) {
+  const { lines, setLines } = useLines("/api/line?event=" + encodeURIComponent(ev.id) + "&limit=50", token, 0);
+  const [draft, setDraft] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  const send = async () => {
+    const body = draft.trim(); if (!body) return;
+    if (!token) { onSignIn(); return; }
+    setBusy(true); setErr("");
+    try {
+      const r = await api<{ line: Line }>("/api/line", { method: "POST", token, body: JSON.stringify({ body, world: /^[a-z0-9-]{2,32}$/.test(ev.school) ? ev.school : "all", eventId: ev.id }) });
+      setDraft(""); setLines((l) => [r.line, ...(l ?? [])]); tel("event_line_drop", { targetId: ev.id });
+    } catch (x) { setErr((x as Error).message); }
+    setBusy(false);
+  };
+  const act = lineActs(token, onSignIn, [setLines]);
+  return (
+    <div className="ev-line">
+      <h3>Line <small>{lines ? lines.length : 0}</small></h3>
+      <p className="fine">Lines dropped here also flow into the main Line with this event attached.</p>
+      {user ? (
+        <form className="composer ev-line-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
+          <input value={draft} onChange={(e) => setDraft(e.target.value.slice(0, 280))} placeholder="Drop a Line about this…" aria-label="Drop a Line about this event" maxLength={280} />
+          <button disabled={busy || !draft.trim()} aria-label="Drop">{I.drop}</button>
+        </form>
+      ) : <button className="btn-signin-chat" onClick={onSignIn}>Sign in to drop a Line</button>}
+      {err && <p className="form-err">{err}</p>}
+      {!lines && API && <div className="boot sm"><div className="spinner" /></div>}
+      {lines && lines.length === 0 && <p className="chat-empty">No Lines here yet — drop a Line about what’s happening, reactions, or plans.</p>}
+      {lines?.map((l) => <LineCard key={l.id} line={l} ctx={ctx} user={user} hideEvent lite onLike={() => act(l, "like")} onSave={() => act(l, "save")} onChain={() => {}} onAddon={() => {}} onSeal={() => {}} onFork={() => {}} />)}
     </div>
   );
 }
@@ -799,22 +986,22 @@ function ChatBox({ roomId, title, token, user, schools, onSignIn, initial, tall 
     <>
       <h3>{title} <small>{msgs ? msgs.length : 0}</small></h3>
       <div className={"chat" + (tall ? " tall" : "")}>
-        {msgs && msgs.length === 0 && <p className="chat-empty">No messages yet. Ask who’s heading over, share a ride, or say hi.</p>}
-        {!msgs && <p className="chat-empty">Loading chat…</p>}
+        {msgs && msgs.length === 0 && <p className="chat-empty">No Lines in this room yet — drop a Line about what’s happening, reactions, or plans.</p>}
+        {!msgs && <p className="chat-empty">Loading the Line…</p>}
         {msgs?.map((m) => (
           <div key={m.id} className={"msg" + (user && m.userId === user.id ? " me" : "")}>
-            <Avatar p={m} cls="face sm" />
-            <div><b>{m.username ? "@" + m.username : m.name}</b> <time>{schools.get(m.school)?.short ?? "Guest"} · {fmtTime(new Date(m.createdAt))}</time><p>{m.body}</p></div>
+            <button className="face-btn" onClick={() => m.username && PROFILE(m.username)} aria-label={m.username ? "@" + m.username : m.name}><Avatar p={m} cls="face sm" /></button>
+            <div><button className="inline-handle" disabled={!m.username} onClick={() => m.username && PROFILE(m.username)}>{m.username ? "@" + m.username : m.name}</button> <time>{schools.get(m.school)?.short ?? "Guest"} · {fmtTime(new Date(m.createdAt))}</time><p>{m.body}</p></div>
           </div>
         ))}
         <div ref={end} />
       </div>
       {user ? (
         <form className="composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
-          <input value={draft} onChange={(e) => setDraft(e.target.value.slice(0, 500))} placeholder={"Message as " + (user.username ? "@" + user.username : user.name.split(" ")[0]) + "…"} maxLength={500} aria-label="Message" />
+          <input value={draft} onChange={(e) => setDraft(e.target.value.slice(0, 500))} placeholder="Drop a Line…" maxLength={500} aria-label="Drop a Line" />
           <button disabled={sending || !draft.trim()} aria-label="Send">{I.send}</button>
         </form>
-      ) : <button className="btn-signin-chat" onClick={onSignIn}>Sign in to join the chat</button>}
+      ) : <button className="btn-signin-chat" onClick={onSignIn}>Sign in to drop a Line</button>}
     </>
   );
 }
@@ -847,7 +1034,8 @@ function AvatarPicker({ value, name, school, onChange }: { value: string | null;
 }
 
 /* --------------------------------------------------------------- sign in */
-function SignIn({ schools, onClose, onDone }: { schools: School[]; onClose: () => void; onDone: (t: string, u: User, g?: string[]) => void }) {
+function SignIn({ schools, initialLoc, note, inline, onClose, onDone }: { schools: School[]; initialLoc?: string | null; note?: string; inline?: boolean; onClose: () => void; onDone: (t: string, u: User, g?: string[]) => void }) {
+  const [location, setLocation] = useState(initialLoc || "");
   const [mode, setMode] = useState<"in" | "up">("up");
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [name, setName] = useState(""), [school, setSchool] = useState(""), [username, setUsername] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -857,10 +1045,10 @@ function SignIn({ schools, onClose, onDone }: { schools: School[]; onClose: () =
     e.preventDefault(); setError(""); setBusy(true);
     try {
       if (mode === "up") {
-        const r = await api<{ token: string; user: User }>("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password, name, school, username: username || undefined, avatarUrl: avatar || undefined }) });
+        const r = await api<{ token: string; user: User }>("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password, name, school, username: username || undefined, avatarUrl: avatar || undefined, location: location || undefined }) });
         onDone(r.token, r.user, []);
       } else {
-        const r = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+        const r = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ identifier: email.trim(), password }) });
         const me = await api<{ user: User; going: string[] }>("/api/auth/me", { token: r.token }).catch(() => ({ user: r.user, going: [] as string[] }));
         onDone(r.token, me.user, me.going);
       }
@@ -868,12 +1056,12 @@ function SignIn({ schools, onClose, onDone }: { schools: School[]; onClose: () =
     setBusy(false);
   };
   return (
-    <div className="sheet-back" onClick={onClose}>
-      <div className="sheet signin" role="dialog" aria-modal="true" aria-label="Sign in" onClick={(e) => e.stopPropagation()}>
-        <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
+    <Wrap inline={inline} onClose={onClose}>
+        {!inline && <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>}
         <img src={BASE + "/logo.svg"} alt="fiveshare" className="signin-logo" />
-        <h2>{mode === "up" ? "Join Fiveshare" : "Welcome back"}</h2>
-        <p className="signin-sub">RSVP, drop Lines, and chat with students heading to the same events across {campusCount} East Coast campuses, New York and Boston.</p>
+        {note && <p className="signin-note">{I.drop}<span>{note}</span></p>}
+        <h2>{mode === "up" ? "Join Fiveshare" : "Sign in with @username or email"}</h2>
+        <p className="signin-sub">RSVP, tap in, and drop Lines with students heading to the same events across {campusCount} East Coast campuses, New York and Boston.</p>
         <div className="seg">
           <button className={mode === "up" ? "on" : ""} onClick={() => setMode("up")} type="button">Create account</button>
           <button className={mode === "in" ? "on" : ""} onClick={() => setMode("in")} type="button">Sign in</button>
@@ -882,45 +1070,70 @@ function SignIn({ schools, onClose, onDone }: { schools: School[]; onClose: () =
           {mode === "up" && <AvatarPicker value={avatar} name={name} school={school} onChange={setAvatar} />}
           {mode === "up" && <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" maxLength={60} aria-label="Name" />}
           {mode === "up" && <div className="at-input"><span>@</span><input value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20))} placeholder="username (for the Line)" aria-label="Username" /></div>}
-          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" aria-label="Email" />
+          {mode === "up" ? <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" aria-label="Email" />
+            : <input required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="@username or email" autoComplete="username" autoCapitalize="none" autoCorrect="off" aria-label="Username or email" />}
           <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "up" ? "Password (8+ characters)" : "Password"} minLength={mode === "up" ? 8 : 1} autoComplete={mode === "up" ? "new-password" : "current-password"} aria-label="Password" />
-          {mode === "up" && <SchoolSelect schools={schools} value={school} onChange={setSchool} />}
+          {mode === "up" && <SchoolSelect schools={schools} value={school} onChange={(v) => { setSchool(v); if (!location && v && v !== "other") setLocation(v); }} />}
+          {mode === "up" && <LocationSelect schools={schools} value={location} onChange={(v) => { setLocation(v); if (!school && CAMPUS[v] && !v.endsWith("-city")) setSchool(v); }} />}
           {mode === "up" && school === "harvard" && <p className="fine hl">Harvard: your Home gets the Harvard Schools view (College, HBS, HKS, HSPH, HDS, Radcliffe and more).</p>}
           {error && <p className="form-err" role="alert">{error}</p>}
           <button className="btn-primary big" disabled={busy}>{busy ? "One sec…" : mode === "up" ? "Create account" : "Sign in"}</button>
         </form>
         <p className="fine">Passwords are hashed with PBKDF2-SHA256. People see your name or @username, photo and school.</p>
-      </div>
+    </Wrap>
+  );
+}
+function Wrap({ inline, onClose, children }: { inline?: boolean; onClose: () => void; children: React.ReactNode }) {
+  if (inline) return <div className="signin signin-inline">{children}</div>;
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet signin" role="dialog" aria-modal="true" aria-label="Sign in" onClick={(e) => e.stopPropagation()}>{children}</div>
     </div>
   );
 }
 
 function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; token: string; schools: School[]; onClose: () => void; onSaved: (u: User) => void }) {
   const [name, setName] = useState(user.name), [username, setUsername] = useState(user.username || ""), [school, setSchool] = useState(user.school);
+  const [bio, setBio] = useState(user.bio || "");
   const [avatar, setAvatar] = useState<string | null>(user.avatarUrl);
-  const [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true); setError("");
+  const [location, setLocation] = useState(user.location || "");
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [resizing, setResizing] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const dirty = name !== user.name || (username || "") !== (user.username || "") || school !== user.school || bio !== (user.bio || "") || avatar !== user.avatarUrl || location !== (user.location || "");
+  const save = async (e?: React.FormEvent) => {
+    e?.preventDefault(); if (busy || !name.trim()) return; setBusy(true); setError("");
     try {
-      const body: Record<string, unknown> = { name, username: username || null, school };
+      const body: Record<string, unknown> = { name, username: username || null, school, location: location || null, bio: bio.trim() || null };
       if (avatar !== user.avatarUrl) body.avatarUrl = avatar;
-      const r = await api<{ user: User }>("/api/auth/profile", { method: "POST", token, body: JSON.stringify(body) });
+      const r = await api<{ user: User }>("/api/auth/profile", { method: "PATCH", token, body: JSON.stringify(body) });
+      tel("profile_update", {});
       onSaved(r.user);
     } catch (x) { setError((x as Error).message); }
     setBusy(false);
   };
   return (
     <div className="sheet-back" onClick={onClose}>
-      <div className="sheet signin" role="dialog" aria-modal="true" aria-label="Edit profile" onClick={(e) => e.stopPropagation()}>
-        <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
-        <h2>Edit profile</h2>
-        <form onSubmit={save} className="form">
-          <AvatarPicker value={avatar} name={name} school={school} onChange={setAvatar} />
-          <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" maxLength={60} aria-label="Name" />
-          <div className="at-input"><span>@</span><input value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20))} placeholder="username" aria-label="Username" /></div>
-          <SchoolSelect schools={schools} value={school} onChange={setSchool} />
+      <div className="sheet editsheet" role="dialog" aria-modal="true" aria-label="Edit profile" onClick={(e) => e.stopPropagation()}>
+        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">Edit profile</b><button className="ig-save" disabled={busy || !name.trim() || !dirty} onClick={() => save()}>{busy ? "Saving…" : "Save"}</button></div>
+        <form onSubmit={save} className="edit-form form">
+          <div className="edit-av">
+            <button type="button" className="edit-av-btn" onClick={() => fileRef.current?.click()} aria-label="Change profile picture">
+              {avatar ? <img src={avatar} alt="" className="face has-img" /> : <span className="face" style={{ background: hue(school) }}>{initials(name || "?")}</span>}
+              <i>{I.photo}</i>
+            </button>
+            <div className="edit-av-actions">
+              <button type="button" className="link" onClick={() => fileRef.current?.click()}>{resizing ? "Resizing…" : "Edit picture"}</button>
+              {avatar && <button type="button" className="link danger" onClick={() => setAvatar(null)}>Remove</button>}
+            </div>
+            <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setResizing(true); try { setAvatar(await shrink(f, 400, 82000)); } catch (x) { setError((x as Error).message); } setResizing(false); }} />
+          </div>
+          <label className="edit-row"><span>Name</span><input required value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder="Name" aria-label="Name" /></label>
+          <label className="edit-row"><span>Username</span><div className="at-input"><span>@</span><input value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20))} placeholder="username" aria-label="Username" autoCapitalize="none" autoCorrect="off" /></div></label>
+          <label className="edit-row top"><span>Bio</span><div className="bio-wrap"><textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Tell people what you’re into" rows={3} aria-label="Bio" /><small className={bio.length > 150 ? "warn" : ""}>{bio.length}/160</small></div></label>
+          <div className="edit-row top"><span>School</span><div><SchoolSelect schools={schools} value={school} onChange={setSchool} /></div></div>
+          <div className="edit-row top"><span>Location</span><div><LocationSelect schools={schools} value={location} onChange={setLocation} /></div></div>
           {error && <p className="form-err" role="alert">{error}</p>}
-          <button className="btn-primary big" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button>
+          <button className="btn-primary big" disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button>
         </form>
       </div>
     </div>
@@ -940,38 +1153,57 @@ function useLines(path: string | null, token: string | null, tick: number) {
   useEffect(() => { setLines(null); reload(); const t = window.setInterval(reload, 15000); return () => window.clearInterval(t); }, [reload, tick]);
   return { lines, setLines, error, reload };
 }
-function LineTab({ ctx, token, user, mySchool, tick, onSignIn, onDrop, onChain, flash }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; tick: number; onSignIn: () => void; onDrop: (c: DropCtx) => void; onChain: (l: Line) => void; flash: (m: string) => void }) {
-  const [view, setView] = useState<LineView>("ladder");
-  const [scope, setScope] = useState("all");
-  const [world, setWorld] = useState(mySchool || "all");
-  const [room, setRoom] = useState<string | null>(null);
-  const [worldCounts, setWorldCounts] = useState<{ world: string; lines: number }[]>([]);
-  useEffect(() => { if (view === "worlds" && API) api<{ worlds: { world: string; lines: number }[] }>("/api/line/worlds").then((d) => setWorldCounts(d.worlds)).catch(() => {}); }, [view, tick]);
-  const path = view === "ladder" ? "/api/line?scope=" + (scope === "campus" ? (user ? "campus" : mySchool || "all") : "all") : view === "worlds" ? "/api/line?scope=" + world : view === "yours" ? (user ? "/api/line?view=yours" : null) : null;
-  const { lines, setLines, error } = useLines(path, token, tick);
-  const saved = useLines(view === "yours" && user ? "/api/line?view=saved" : null, token, tick);
-  const worlds = [...new Set([...(mySchool ? [mySchool] : []), "all", ...BASE_WORLDS, ...worldCounts.map((w) => w.world)])];
-  const countOf = (w: string) => worldCounts.find((x) => x.world === w)?.lines ?? 0;
-  const rooms = ROOMS(mySchool, ctx.schoolMap);
-  const act = async (l: Line, kind: "like" | "save") => {
+type LineSetter = (f: (a: Line[] | null) => Line[] | null) => void;
+/** Like / save a Line and patch every list that shows it. */
+function lineActs(token: string | null, onSignIn: () => void, setters: LineSetter[], flash?: (m: string) => void) {
+  return async (l: Line, kind: "like" | "save") => {
     if (!token) { onSignIn(); return; }
     try {
       const r = await api<{ on: boolean; count: number }>("/api/line/" + l.id + "/" + kind, { method: "POST", token });
       const patch = (arr: Line[] | null) => arr?.map((x) => (x.id === l.id ? (kind === "like" ? { ...x, liked: r.on, likes: r.count } : { ...x, saved: r.on }) : x)) ?? null;
-      setLines(patch); saved.setLines(patch);
-      if (kind === "save") flash(r.on ? "Saved to Yours" : "Removed from saved");
-    } catch (x) { flash((x as Error).message); }
+      setters.forEach((set) => set(patch));
+      if (kind === "save") flash?.(r.on ? "Saved to Yours" : "Removed from saved");
+    } catch (x) { if (flash) flash((x as Error).message); }
   };
+}
+function LineTab({ ctx, token, user, mySchool, tick, onSignIn, onDrop, onChain, flash, onEdit, onCreate }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; tick: number; onSignIn: () => void; onDrop: (c: DropCtx) => void; onChain: (l: Line) => void; flash: (m: string) => void; onEdit: () => void; onCreate: () => void }) {
+  const [view, setView] = useState<LineView>("ladder");
+  const [scope, setScope] = useState("all");
+  const [world, setWorld] = useState(mySchool || "all");
+  const [room, setRoom] = useState<string | null>(null);
+  const [moreNews, setMoreNews] = useState(false);
+  const pickedWorld = useRef(false);
+  useEffect(() => { if (mySchool && !pickedWorld.current) setWorld(mySchool); }, [mySchool]);
+  const [worldCounts, setWorldCounts] = useState<{ world: string; lines: number }[]>([]);
+  useEffect(() => { if (view === "worlds" && API) api<{ worlds: { world: string; lines: number }[] }>("/api/line/worlds").then((d) => setWorldCounts(d.worlds)).catch(() => {}); }, [view, tick]);
+  const path = view === "ladder" ? "/api/line?scope=" + (scope === "campus" ? (user ? "campus" : mySchool || "all") : "all") : view === "worlds" ? "/api/line?scope=" + world : null;
+  const { lines, setLines, error } = useLines(path, token, tick);
+  const news = useMemo(() => ctx.news ?? [], [ctx.news]);
+  const ranked = useMemo(() => [...news].sort((a, b) => Number(b.schoolId === mySchool || LOCAL.has(b.schoolId)) - Number(a.schoolId === mySchool || LOCAL.has(a.schoolId)) || b.publishedAt.localeCompare(a.publishedAt)), [news, mySchool]);
+  const newsCount = useMemo(() => { const m = new Map<string, number>(); for (const n of news) m.set(n.schoolId, (m.get(n.schoolId) ?? 0) + 1); return m; }, [news]);
+  const newsFor = (w: string) => (w === "all" ? ranked : w === "nyc" || w === "boston" ? ranked.filter((n) => metroOf(n.schoolId)?.id === "metro:" + w) : ranked.filter((n) => n.schoolId === w));
+  const newsSchools = [...newsCount.keys()].sort((a, b) => Number(LOCAL.has(b)) - Number(LOCAL.has(a)) || (newsCount.get(b) ?? 0) - (newsCount.get(a) ?? 0));
+  const worlds = [...new Set([...(mySchool ? [mySchool] : []), "all", ...newsSchools, ...BASE_WORLDS, ...worldCounts.map((w) => w.world)])];
+  const countOf = (w: string) => worldCounts.find((x) => x.world === w)?.lines ?? 0;
+  const rooms = ROOMS(mySchool, ctx.schoolMap, ctx.loc);
+  const act = lineActs(token, onSignIn, [setLines], flash);
+  const react = (n: News) => { tel("news_react", { targetId: n.id, value: n.source }); onDrop({ news: n, world: n.schoolId }); };
   const card = (l: Line) => <LineCard key={l.id} line={l} ctx={ctx} user={user} onLike={() => act(l, "like")} onSave={() => act(l, "save")} onChain={() => onChain(l)}
     onAddon={() => onDrop({ parent: l, addon: true })} onSeal={() => onChain(l)} onFork={() => onDrop({ fork: l, world: user?.school || l.world })} />;
+  const pool = (scope === "campus" && mySchool ? newsFor(mySchool) : ranked).slice(0, 16);
+  const blended: (Line | News)[] = [];
+  if (lines) { let j = 0; lines.forEach((l, i) => { blended.push(l); if (i % 2 === 1 && j < pool.length) blended.push(pool[j++]); }); while (blended.length < 12 && j < pool.length) blended.push(pool[j++]); }
+  const item = (x: Line | News) => ("url" in x ? <NewsCard key={x.id} n={x} onReact={react} /> : card(x));
+  const wNews = newsFor(world);
+  const wLabel = world === "all" ? "Every World" : ctx.schoolMap.get(world)?.name ?? WORLD_LABEL(world, ctx.schoolMap);
   const empty = <div className="line-empty">{I.drop}<p>No Lines here yet. Drop the first one — plans, afterparties, study groups, game-day meetups.</p></div>;
   return (
     <main className="page line-page">
-      <div className="line-head"><h1 className="page-title">Line</h1><span className="line-tag">Drop · Ladder · Worlds · Yours · Chains</span></div>
+      <div className="line-head"><h1 className="page-title">Line</h1><span className="line-tag">Ladder · Worlds · Yours · Rooms</span></div>
       <div className="seg line-seg">
-        {(["ladder", "worlds", "yours", "chains"] as LineView[]).map((v) => <button key={v} className={view === v ? "on" : ""} onClick={() => { setView(v); setRoom(null); }}>{v === "chains" ? "Chains" : v[0].toUpperCase() + v.slice(1)}</button>)}
+        {(["ladder", "worlds", "yours", "chains"] as LineView[]).map((v) => <button key={v} className={view === v ? "on" : ""} onClick={() => { setView(v); setRoom(null); }}>{v === "chains" ? "Rooms" : v[0].toUpperCase() + v.slice(1)}</button>)}
       </div>
-      {view !== "chains" && (user ? (
+      {(view === "ladder" || view === "worlds") && (user ? (
         <button className="drop-bar" onClick={() => onDrop({ world: view === "worlds" && world !== "all" ? world : user.school })}><Avatar p={user} cls="face" /><span>Drop a Line…</span><i>{I.drop}</i></button>
       ) : <button className="drop-bar out" onClick={onSignIn}><span className="face empty">{I.user}</span><span>Sign in to drop on the Line</span><i>{I.drop}</i></button>)}
       {view === "ladder" && (
@@ -982,71 +1214,117 @@ function LineTab({ ctx, token, user, mySchool, tick, onSignIn, onDrop, onChain, 
           </div>
           {error && <p className="empty">{error}</p>}
           {!lines && !error && <div className="boot sm"><div className="spinner" /></div>}
-          {lines && (lines.length ? lines.map(card) : empty)}
+          {lines && (blended.length ? blended.map(item) : empty)}
         </>
       )}
       {view === "worlds" && (
         <>
           <div className="worlds">
-            {worlds.map((w) => <button key={w} className={"world" + (world === w ? " on" : "")} onClick={() => setWorld(w)} style={ctx.schoolMap.get(w) ? { ["--wc" as string]: hue(w) } : undefined}>
-              <b>{w === mySchool ? "Your Campus" : WORLD_LABEL(w, ctx.schoolMap)}</b><small>{w === "all" ? "Every Line" : countOf(w) + " Lines"}</small></button>)}
+            {worlds.map((w) => { const nc = w === "all" ? news.length : newsFor(w).length; return (
+              <button key={w} className={"world" + (world === w ? " on" : "")} onClick={() => { pickedWorld.current = true; setWorld(w); setMoreNews(false); }}>
+                <b>{w === mySchool ? "Your Campus" : WORLD_LABEL(w, ctx.schoolMap)}</b><small>{[nc ? nc + " stories" : "", w === "all" ? "" : countOf(w) + " Lines"].filter(Boolean).join(" · ") || "Every Line"}</small></button>); })}
           </div>
+          <div className="ii1-line-worlds__head"><p className="ii1-line-worlds__tag"><b>{wLabel}</b> · real stories from campus newsrooms and student papers, plus Lines dropped in this World.</p></div>
+          {wNews.slice(0, moreNews ? 30 : 4).map((n) => <NewsCard key={n.id} n={n} onReact={react} />)}
+          {wNews.length > 4 && <button className="link center more-news" onClick={() => setMoreNews(!moreNews)}>{moreNews ? "Fewer stories" : "More from " + wLabel + " (" + wNews.length + ")"}</button>}
+          <h2 className="page-h">Lines in {wLabel}</h2>
           {!lines && !error && <div className="boot sm"><div className="spinner" /></div>}
           {lines && (lines.length ? lines.map(card) : empty)}
         </>
       )}
-      {view === "yours" && (!user ? <div className="cta"><p>Yours keeps your Lines, chains, forks and saved Lines together.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div> : (
-        <>
-          <div className="yours-stats"><div><b>{lines?.filter((l) => !l.parentId).length ?? 0}</b><span>Lines</span></div><div><b>{lines?.filter((l) => l.parentId).length ?? 0}</b><span>Seals &amp; add-ons</span></div><div><b>{lines?.filter((l) => l.forkFromId).length ?? 0}</b><span>Forks on your Ladder</span></div><div><b>{saved.lines?.length ?? 0}</b><span>Saved</span></div></div>
-          <h2 className="page-h">Your Ladder</h2>
-          {lines && (lines.length ? lines.map(card) : <p className="empty">No posts yet. Drop a Line.</p>)}
-          <h2 className="page-h">Saved Lines</h2>
-          {saved.lines && (saved.lines.length ? saved.lines.map(card) : <p className="empty">Tap the bookmark on any Line to keep it here.</p>)}
-        </>
+      {view === "yours" && (!user ? <div className="cta"><p>Yours is your profile on the Line: your Lines, event photos, hosted events and everything you’re going to.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div> : (
+        <ProfileView handle={user.username} ctx={ctx} token={token} user={user} onEdit={onEdit} onCreate={onCreate} withSaved tick={tick} />
       ))}
       {view === "chains" && (room ? (
         <section className="room">
-          <button className="link back" onClick={() => setRoom(null)}>‹ All chains</button>
+          <button className="link back" onClick={() => setRoom(null)}>‹ All rooms</button>
           <ChatBox roomId={room} title={rooms.find((r) => r.id === room)?.name ?? "Room"} token={token} user={user} schools={ctx.schoolMap} onSignIn={onSignIn} tall />
         </section>
       ) : (
         <div className="rooms">
-          <p className="fine">Chains are live group rooms. Campus, city and topic — jump in and connect.</p>
-          {rooms.map((r) => <button key={r.id} className="room-card" onClick={() => { setRoom(r.id); tel("room_open", { value: r.id }); }}><span className="room-ic">#</span><span><b>{r.name.replace("#", "")}</b><small>{r.sub} chain · live</small></span><i>›</i></button>)}
+          <p className="fine">Rooms are live Lines for your campus, your city and the things you’re into. Jump in and drop a Line.</p>
+          {rooms.map((r) => <button key={r.id} className="room-card" onClick={() => { setRoom(r.id); tel("room_open", { value: r.id }); }}><span className="room-ic">#</span><span><b>{r.name.replace("#", "")}</b><small>{r.sub} Line · live</small></span><i>›</i></button>)}
         </div>
       ))}
     </main>
   );
 }
 
-function LineCard({ line, ctx, user, onLike, onSave, onChain, onAddon, onSeal, onFork, compact }: { line: Line; ctx: Ctx; user: User | null; onLike: () => void; onSave: () => void; onChain: () => void; onAddon: () => void; onSeal: () => void; onFork: () => void; compact?: boolean }) {
-  const ev = line.eventId ? ctx.feed.events.find((e) => e.id === line.eventId) : null;
+function LineCard({ line, ctx, user, onLike, onSave, onChain, onAddon, onSeal, onFork, compact, hideEvent, lite }: { line: Line; ctx: Ctx; user: User | null; onLike: () => void; onSave: () => void; onChain: () => void; onAddon: () => void; onSeal: () => void; onFork: () => void; compact?: boolean; hideEvent?: boolean; lite?: boolean }) {
+  const isNews = Boolean(line.eventId && line.eventId.startsWith("news-"));
+  const ev = line.eventId && !isNews && !hideEvent ? ctx.feed.events.find((e) => e.id === line.eventId) : null;
+  const nw = isNews ? ctx.news?.find((n) => n.id === line.eventId) : null;
   const mine = user && user.id === line.userId;
   const s = ctx.schoolMap.get(line.school);
+  const worldLabel = line.world === line.school ? s?.short ?? WORLD_LABEL(line.world, ctx.schoolMap) : WORLD_LABEL(line.world, ctx.schoolMap);
+  const shareLine = async () => {
+    const url = SITE + BASE + "/?tab=line" + (line.username ? "&u=" + line.username : "");
+    const t = "“" + line.body.slice(0, 120) + "” — " + (line.username ? "@" + line.username : line.name) + " on the Fiveshare Line";
+    tel("line_share", { targetId: line.id });
+    try { if (navigator.share) await navigator.share({ text: t, url }); else await navigator.clipboard.writeText(t + " " + url); } catch {}
+  };
+  const evSrc = ev ? evImg(ev) : "";
   return (
-    <article className={"lcard" + (compact ? " compact" : "") + (line.isAddon ? " addon" : "")}>
-      <Avatar p={line} cls="face lav" />
-      <div className="lbody">
-        <header>
-          <b>{line.name}</b>{line.username && <span className="handle">@{line.username}</span>}<span className="sbadge" style={{ background: hue(line.school) }}>{s?.short ?? "Guest"}</span><time>· {ago(line.createdAt)}</time>
-          {!line.parentId && <span className="wchip">{WORLD_LABEL(line.world, ctx.schoolMap)}</span>}
-          {line.expiresAt && <span className="live24">24h</span>}
-          {line.isAddon && <span className="wchip add">Add on</span>}
-        </header>
-        {line.forkFromId && <p className="forked">{I.fork} Forked from {line.forkHandle ? "@" + line.forkHandle : line.forkName}</p>}
-        <p className="ltext">{line.body}</p>
-        {line.imageUrl && <img className="limg" src={line.imageUrl} alt="" loading="lazy" />}
-        {ev && <button className="lev" onClick={() => ctx.open(ev)}>{ev.img && <img src={img(ev.img)} alt="" />}<span><b>{ev.title}</b><small>{ctx.schoolMap.get(ev.school)?.short} · {badge(ev)}</small></span></button>}
-        {!compact && (
-          <div className="lrail">
-            <button className={line.liked ? "on" : ""} onClick={onLike} aria-label="Like">{line.liked ? I.heartOn : I.heart}<span>{line.likes || ""}</span></button>
-            <button onClick={onSeal} aria-label="Seal (reply)">{I.seal}<span>{line.seals || ""}</span></button>
-            {mine && !line.parentId && <button onClick={onAddon} aria-label="Add on">{I.addon}<span>{line.addons || ""}</span></button>}
-            <button onClick={onFork} aria-label="Fork to your Ladder">{I.fork}<span>{line.forks || ""}</span></button>
-            <button className={line.saved ? "on" : ""} onClick={onSave} aria-label="Save">{line.saved ? I.bookmarkOn : I.bookmark}</button>
-          </div>
-        )}
-        {!compact && !line.parentId && line.seals + line.addons > 0 && <button className="chainlink" onClick={onChain}>Chain · {line.seals} {line.seals === 1 ? "seal" : "seals"}{line.addons ? " · " + line.addons + " add-on" + (line.addons > 1 ? "s" : "") : ""} ›</button>}
+    <article className={"ii1-line-card" + (compact ? " is-compact" : "") + (line.isAddon ? " has-work" : "")}>
+      {!compact && <div className="ii1-line-card__brand" aria-hidden>Line</div>}
+      <header className="ii1-line-card__head">
+        <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) PROFILE(line.username); }} aria-label={line.username ? line.name + ", view profile" : line.name}>
+          <Avatar p={line} cls="face lav" />
+          <span className="ii1-line-card__identity">
+            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{line.name}</strong></span>
+            <span className="ii1-line-card__meta-row">{line.username && <span className="ii1-line-card__handle">@{line.username}</span>}<time className="ii1-line-card__time" dateTime={line.createdAt}>{ago(line.createdAt)}</time></span>
+          </span>
+        </button>
+        <span className="ii1-line-card__badges">
+          {line.expiresAt && <span className="ii1-line-card__live">Live 24h</span>}
+          {line.isAddon && <span className="ii1-line-card__work-badge">Add on</span>}
+          {!line.parentId && <span className="ii1-line-card__work-badge">{worldLabel}</span>}
+        </span>
+      </header>
+      {line.forkFromId && <p className="ii1-line-card__fork">{I.fork} Forked from {line.forkHandle ? "@" + line.forkHandle : line.forkName}</p>}
+      <p className={"ii1-line-card__body" + (compact ? " is-compact" : "")}>{line.body}</p>
+      {line.imageUrl && <img className="ii1-line-card__photo" src={line.imageUrl} alt="" loading="lazy" />}
+      {ev && <button className="lev" onClick={() => ctx.open(ev)}>{evSrc && <img src={evSrc} alt="" />}<span><b>{ev.title}</b><small>{ctx.schoolMap.get(ev.school)?.short ?? "Campus"} · {badge(ev)}</small></span></button>}
+      {nw && <a className="lnews" href={nw.url} target="_blank" rel="noopener noreferrer">{nw.image && <img src={nw.image} alt="" referrerPolicy="no-referrer" loading="lazy" />}<span><small>{nw.source} · {nw.schoolName}</small><b>{nw.title}</b></span><i>{I.ext}</i></a>}
+      {!compact && (
+        <div className="ii1-line-rail"><div className="ii1-line-rail__actions">
+          <span className="ii1-line-rail__pair"><button className={"ii1-post__action" + (line.liked ? " is-on" : "")} onClick={onLike} aria-label="Love" aria-pressed={line.liked}>{line.liked ? I.heartOn : I.heart}</button>{line.likes > 0 && <span className="ii1-post__count">{line.likes}</span>}</span>
+          {!lite && <span className="ii1-line-rail__pair"><button className="ii1-post__action" onClick={onSeal} aria-label="Seal (reply)">{I.seal}</button>{line.seals > 0 && <span className="ii1-post__count">{line.seals}</span>}</span>}
+          {!lite && mine && !line.parentId && <span className="ii1-line-rail__pair"><button className="ii1-post__action" onClick={onAddon} aria-label="Add on">{I.addon}</button>{line.addons > 0 && <span className="ii1-post__count">{line.addons}</span>}</span>}
+          {!lite && <span className="ii1-line-rail__pair"><button className="ii1-post__action" onClick={onFork} aria-label="Fork to your Ladder">{I.fork}</button>{line.forks > 0 && <span className="ii1-post__count">{line.forks}</span>}</span>}
+          <span className="ii1-line-rail__pair"><button className={"ii1-post__action" + (line.saved ? " is-on" : "")} onClick={onSave} aria-label="Save" aria-pressed={line.saved}>{line.saved ? I.bookmarkOn : I.bookmark}</button></span>
+          <span className="ii1-line-rail__pair"><button className="ii1-post__action" onClick={shareLine} aria-label="Share">{I.share}</button></span>
+        </div></div>
+      )}
+      {!compact && !lite && !line.parentId && line.seals + line.addons > 0 && <button className="ii1-line-card__tm-teaser" onClick={onChain}>Chain · {line.seals} {line.seals === 1 ? "seal" : "seals"}{line.addons ? " · " + line.addons + " add-on" + (line.addons > 1 ? "s" : "") : ""} ›</button>}
+    </article>
+  );
+}
+
+/** A real campus news story (from campus-news.json), shown on the Line with attribution + external link. */
+function NewsCard({ n, onReact }: { n: News; onReact: (n: News) => void }) {
+  const [imgOk, setImgOk] = useState(Boolean(n.image));
+  return (
+    <article className="ii1-line-card news-card">
+      <div className="ii1-line-card__brand">Campus News</div>
+      <header className="ii1-line-card__head">
+        <span className="ii1-line-card__profile">
+          <span className="face lav news-mark" style={{ background: hue(n.schoolId) }}>{initials(n.source.replace(/^The\s+/i, ""))}</span>
+          <span className="ii1-line-card__identity">
+            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{n.source}</strong></span>
+            <span className="ii1-line-card__meta-row"><span className="ii1-line-card__handle">{n.schoolName}</span><time className="ii1-line-card__time" dateTime={n.publishedAt}>{ago(n.publishedAt)}</time></span>
+          </span>
+        </span>
+        <span className="ii1-line-card__badges"><span className="ii1-line-card__work-badge">News</span></span>
+      </header>
+      <a className="news-link" href={n.url} target="_blank" rel="noopener noreferrer" onClick={() => tel("news_click", { targetId: n.id, value: n.source })}>
+        {imgOk && n.image && <img className="ii1-line-card__photo news-img" src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImgOk(false)} />}
+        <b className="news-title">{decode(n.title)}</b>
+        {n.summary && <span className="news-sum">{decode(n.summary)}</span>}
+      </a>
+      <div className="ii1-line-card__actions">
+        <a className="ii1-line-card__action" href={n.url} target="_blank" rel="noopener noreferrer">Read on {n.source} {I.ext}</a>
+        <button className="ii1-line-card__action is-drop" onClick={() => onReact(n)}>{I.drop} React · Drop a Line</button>
       </div>
     </article>
   );
@@ -1058,14 +1336,15 @@ function DropSheet({ ctx, token, user, feed, schoolMap, onClose, onDone }: { ctx
   const [expiry, setExpiry] = useState<"keep" | "24h">("keep");
   const [photo, setPhoto] = useState<string | null>(null);
   const [event, setEvent] = useState<Ev | null>(ctx.event ?? null);
+  const [news, setNews] = useState<News | null>(ctx.news ?? null);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const mode = ctx.fork ? "Fork" : ctx.addon ? "Add on" : ctx.parent ? "Seal" : "Drop";
-  const worlds = [...new Set([user.school, ...BASE_WORLDS, "all"].filter((w) => w && w !== "other"))];
+  const worlds = [...new Set([ctx.world, user.school, ...BASE_WORLDS, "all"].filter((w): w is string => Boolean(w) && w !== "other"))];
   const submit = async () => {
     setBusy(true); setError("");
     try {
-      await api("/api/line", { method: "POST", token, body: JSON.stringify({ body, world, expiry, image: photo, eventId: event?.id, parentId: ctx.parent?.id, isAddon: ctx.addon || undefined, forkFromId: ctx.fork?.id }) });
+      await api("/api/line", { method: "POST", token, body: JSON.stringify({ body, world, expiry, image: photo, eventId: event?.id ?? news?.id, parentId: ctx.parent?.id, isAddon: ctx.addon || undefined, forkFromId: ctx.fork?.id }) });
       onDone();
     } catch (x) { setError((x as Error).message); }
     setBusy(false);
@@ -1077,11 +1356,12 @@ function DropSheet({ ctx, token, user, feed, schoolMap, onClose, onDone }: { ctx
         {(ctx.parent || ctx.fork) && <div className="drop-ctx">{mode === "Fork" ? "Forking to your Ladder from" : mode === "Add on" ? "Adding on to your Line" : "Sealing a chain by"} <b>@{(ctx.fork || ctx.parent)!.username || (ctx.fork || ctx.parent)!.name}</b>: “{(ctx.fork || ctx.parent)!.body.slice(0, 90)}”</div>}
         <div className="drop-compose">
           <Avatar p={user} cls="face lav" />
-          <textarea autoFocus value={body} onChange={(e) => setBody(e.target.value.slice(0, 300))} placeholder={mode === "Seal" ? "Seal this chain…" : mode === "Add on" ? "Add on to this Line…" : mode === "Fork" ? "Fork it with your take…" : "Drop a Line… plans, afterparties, study groups, who’s going?"} rows={4} />
+          <textarea autoFocus value={body} onChange={(e) => setBody(e.target.value.slice(0, 300))} placeholder={mode === "Seal" ? "Seal this chain…" : mode === "Add on" ? "Add on to this Line…" : mode === "Fork" ? "Fork it with your take…" : news ? "Your take on this story…" : "Drop a Line… plans, afterparties, study groups, event photos, who’s going?"} rows={4} />
         </div>
         <div className={"count" + (body.length > 280 ? " over" : "")}>{280 - body.length}</div>
         {photo && <div className="drop-photo"><img src={photo} alt="" /><button onClick={() => setPhoto(null)} aria-label="Remove photo">{I.close}</button></div>}
-        {event && <div className="lev static">{event.img && <img src={img(event.img)} alt="" />}<span><b>{event.title}</b><small>{schoolMap.get(event.school)?.short} · {badge(event)}</small></span><button onClick={() => setEvent(null)} aria-label="Remove event">{I.close}</button></div>}
+        {event && <div className="lev static">{(event.img || event.imageUrl) && <img src={evImg(event)} alt="" />}<span><b>{event.title}</b><small>{schoolMap.get(event.school)?.short} · {badge(event)}</small></span><button onClick={() => setEvent(null)} aria-label="Remove event">{I.close}</button></div>}
+        {news && <div className="lnews static">{news.image && <img src={news.image} alt="" referrerPolicy="no-referrer" />}<span><small>{news.source} · {news.schoolName}</small><b>{decode(news.title)}</b></span><button onClick={() => setNews(null)} aria-label="Remove story">{I.close}</button></div>}
         {!ctx.parent && (
           <>
             <p className="drop-label">World</p>
@@ -1092,8 +1372,8 @@ function DropSheet({ ctx, token, user, feed, schoolMap, onClose, onDone }: { ctx
         )}
         <div className="drop-tools">
           <button onClick={() => fileRef.current?.click()}>{I.photo} Photo</button>
-          {!event && <EventAttach feed={feed} onPick={setEvent} />}
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPhoto(await shrink(f, 1080, 130000)); } catch (x) { setError((x as Error).message); } }} />
+          {!event && !news && <EventAttach feed={feed} onPick={setEvent} />}
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPhoto(await shrink(f, 900, 130000)); } catch (x) { setError((x as Error).message); } }} />
         </div>
         {error && <p className="form-err">{error}</p>}
       </div>
@@ -1167,27 +1447,180 @@ function SearchView({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function MyEvents({ ctx, user, onSignIn }: { ctx: Ctx; user: User | null; onSignIn: () => void }) {
+function MyEvents({ ctx, user, onSignIn, onLocation }: { ctx: Ctx; user: User | null; onSignIn: () => void; onLocation: () => void }) {
   const going = ctx.feed.events.filter((e) => ctx.going.has(e.id));
   const saved = ctx.feed.events.filter((e) => ctx.saved.has(e.id) && !ctx.going.has(e.id));
+  const curated = curate(ctx.feed.events, ctx.now, ctx.loc, 12);
   return (
     <main className="page">
-      <h1 className="page-title">My Events</h1>
-      {!user && <div className="cta"><p>Sign in to RSVP, see who else is going, and chat before the event.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div>}
+      <header className="page-hd"><h1 className="page-title">My List</h1><p className="page-sub">{going.length} going · {saved.length} saved{ctx.loc ? " · curated for " + ctx.locShort : ""}</p></header>
+      {!user && <div className="cta"><p>Sign in to RSVP, see who else is going, and drop Lines before the event.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div>}
       <h2 className="page-h">Going <small>{going.length}</small></h2>
-      {going.length ? <Masonry events={going} ctx={ctx} /> : <p className="empty">Tap “I’m Going” on any event and it lands here.</p>}
+      {going.length ? <div className="rail soft">{going.map((e) => <Poster key={e.id} ev={e} school={ctx.schoolMap.get(e.school)} going onOpen={() => ctx.open(e)} />)}</div> : <p className="empty">Tap “I’m Going” on any event and it lands here.</p>}
       <h2 className="page-h">Saved <small>{saved.length}</small></h2>
-      {saved.length ? <Masonry events={saved} ctx={ctx} /> : <p className="empty">Tap the heart on any card to pin it here.</p>}
+      {saved.length ? <div className="rail soft">{saved.map((e) => <Poster key={e.id} ev={e} school={ctx.schoolMap.get(e.school)} onOpen={() => ctx.open(e)} />)}</div> : <p className="empty">Tap the heart on any card to pin it here.</p>}
+      <section className="curated">
+        <div className="curated-hd">
+          <div><h2 className="page-h">Curated for you in {ctx.locName || "your area"}</h2><p className="page-sub">Campus events, city nights, parties, workshops and local college basketball, picked from {ctx.loc ? localSchools(ctx.loc).length : 0} nearby calendars.</p></div>
+          <button className="chip-btn" onClick={onLocation}>{I.pin} {ctx.loc ? "Change" : "Set location"}</button>
+        </div>
+        {!ctx.loc && <button className="loc-cta" onClick={onLocation}>{I.locate}<span><b>Where are you?</b><small>Pick a campus or city, or use your current location</small></span><i>›</i></button>}
+        {ctx.loc && !curated.length && <p className="empty">Nothing upcoming near you right now. New events land every weekday morning.</p>}
+        <div className="ccards">{curated.map((e) => <CuratedCard key={e.id} ev={e} ctx={ctx} />)}</div>
+      </section>
+    </main>
+  );
+}
+function CuratedCard({ ev, ctx }: { ev: Ev; ctx: Ctx }) {
+  const s = ctx.schoolMap.get(ev.school);
+  const saved = ctx.saved.has(ev.id), going = ctx.going.has(ev.id);
+  return (
+    <article className="ccard" onClick={() => ctx.open(ev)}>
+      <div className="ccard-img">{(ev.img || ev.imageUrl) ? <img src={evImg(ev)} alt="" loading="lazy" decoding="async" /> : <span className="ph" />}</div>
+      <div className="ccard-body">
+        <p className="ccard-meta"><i style={{ background: hue(ev.school) }} />{s?.short} · {badge(ev)}</p>
+        <h3>{ev.title}</h3>
+        <p className="ccard-sub">{genre(ev)}{ev.location ? " · " + decode(ev.location).split(/[,·]/)[0] : ""}</p>
+        <div className="ccard-act" onClick={(x) => x.stopPropagation()}>
+          <button className={"mini-btn" + (going ? " on" : "")} onClick={() => ctx.toggleGoing?.(ev)}>{going ? I.check : I.plus}{going ? "Going" : "Going?"}</button>
+          <button className={"mini-btn ghost" + (saved ? " on" : "")} onClick={() => ctx.toggleSave(ev)}>{saved ? I.heartOn : I.heart}{saved ? "Saved" : "Save"}</button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ------------------------------------------------------------ trending */
+function TrendingView({ ctx, onLocation }: { ctx: Ctx; onLocation: () => void }) {
+  const { feed, now, schoolMap } = ctx;
+  // Live cutoff: the 60s clock in App re-runs this, so an event leaves Trending the minute it starts (or ends).
+  const ranked = useMemo(() => byScore(feed.events.filter((e) => Date.parse(e.start) > now && endMs(e) > now && Date.parse(e.start) < now + 7 * 864e5 && !DULL.test(e.title))), [feed, now]);
+  const near = ranked.filter((e) => LOCAL.has(e.school));
+  const today = ranked.filter((e) => dayKey(new Date(e.start)) === dayKey(new Date(now)));
+  const top = diverse(ranked, 30, 2);
+  return (
+    <main className="page trending">
+      <header className="page-hd"><h1 className="page-title">Trending</h1><p className="page-sub"><span className="live-dot sm">LIVE</span> Events leave the moment they start or end · {fmtTime(new Date(now))} ET</p></header>
+      {ctx.loc ? (near.length > 0 && <Row title={"Trending near " + ctx.locShort} events={diverse(near, 16, 5)} ctx={ctx} hot />)
+        : <button className="loc-cta" onClick={onLocation}>{I.locate}<span><b>See what’s trending near you</b><small>Set your campus or city</small></span><i>›</i></button>}
+      {today.length > 0 && <Row title="Later Today" events={diverse(today, 16, 3)} ctx={ctx} />}
+      <h2 className="page-h">Top this week on the East Coast</h2>
+      <ol className="trend-list">
+        {top.map((e, i) => (
+          <li key={e.id} onClick={() => ctx.open(e)}>
+            <span className="tr-rank">{i + 1}</span>
+            <span className="tr-img">{(e.img || e.imageUrl) ? <img src={evImg(e)} alt="" loading="lazy" /> : <span className="ph" />}</span>
+            <span className="tr-body"><b>{e.title}</b><small><i style={{ background: hue(e.school) }} />{schoolMap.get(e.school)?.short} · {badge(e)}</small></span>
+            <button className={"tr-save" + (ctx.saved.has(e.id) ? " on" : "")} onClick={(x) => { x.stopPropagation(); ctx.toggleSave(e); }} aria-label="Save">{ctx.saved.has(e.id) ? I.heartOn : I.heart}</button>
+          </li>
+        ))}
+      </ol>
     </main>
   );
 }
 
-function Account({ ctx, user, goingCount, savedCount, mySchool, onSignIn, onSignOut, onEdit, onAdmin, onPickSchool }: { ctx: Ctx; user: User | null; goingCount: number; savedCount: number; mySchool: string | null; onSignIn: () => void; onSignOut: () => void; onEdit: () => void; onAdmin: () => void; onPickSchool: (s: string) => void }) {
-  const { feed, schoolMap, follows } = ctx;
+/* --------------------------------------------------------------- rooms */
+function RoomsView({ ctx, token, user, mySchool, onSignIn, onLocation }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; onSignIn: () => void; onLocation: () => void }) {
+  const [room, setRoom] = useState<string | null>(null);
+  const rooms = ROOMS(mySchool, ctx.schoolMap, ctx.loc);
+  const local = rooms.filter((r) => r.local), rest = rooms.filter((r) => !r.local);
+  const card = (r: Room) => <button key={r.id} className={"room-card" + (r.local ? " local" : "")} onClick={() => { setRoom(r.id); tel("room_open", { value: r.id }); }}><span className="room-ic">#</span><span><b>{r.name.replace("#", "")}</b><small>{r.sub} · live</small></span><i>›</i></button>;
   return (
     <main className="page">
-      <h1 className="page-title">Account</h1>
-      {user ? (
+      <header className="page-hd"><h1 className="page-title">Rooms</h1><p className="page-sub">Live Lines for your campus, your city and the things you’re into.</p></header>
+      {room ? (
+        <section className="room">
+          <button className="link back" onClick={() => setRoom(null)}>‹ All rooms</button>
+          <ChatBox roomId={room} title={rooms.find((r) => r.id === room)?.name ?? "Room"} token={token} user={user} schools={ctx.schoolMap} onSignIn={onSignIn} tall />
+        </section>
+      ) : (
+        <div className="rooms">
+          {local.length ? <><p className="region-h">Near you · {ctx.locShort}</p>{local.map(card)}</> : <button className="loc-cta" onClick={onLocation}>{I.locate}<span><b>Get your campus & city Rooms</b><small>Set your location</small></span><i>›</i></button>}
+          <p className="region-h">Everywhere</p>
+          {rest.map(card)}
+        </div>
+      )}
+    </main>
+  );
+}
+
+/* ------------------------------------------------------ location picker */
+type Geo = { state: "idle" | "busy" | "denied" | "error" } | { state: "found"; campus: string; metro?: string; km: number };
+function useGeo(): [Geo, () => void] {
+  const [g, setG] = useState<Geo>({ state: "idle" });
+  const run = () => {
+    if (!("geolocation" in navigator)) { setG({ state: "error" }); return; }
+    setG({ state: "busy" });
+    navigator.geolocation.getCurrentPosition(
+      (p) => { const n = nearest([p.coords.latitude, p.coords.longitude]); setG({ state: "found", campus: n.campus, metro: n.metro?.id, km: Math.round(n.distanceKm) }); },
+      (e) => setG({ state: e.code === 1 ? "denied" : "error" }),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+    );
+  };
+  return [g, run];
+}
+function GeoNote({ g, schools, onUse }: { g: Geo; schools: School[]; onUse: (id: string) => void }) {
+  const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
+  if (g.state === "busy") return <p className="fine">Finding the nearest campus…</p>;
+  if (g.state === "denied") return <p className="fine warn">Location permission was denied. Pick your campus or city below instead.</p>;
+  if (g.state === "error") return <p className="fine warn">Couldn’t get your location. Pick your campus or city below.</p>;
+  if (g.state !== "found") return null;
+  const m = g.metro ? metroById(g.metro) : undefined;
+  return (
+    <div className="geo-hit">
+      <p>{g.km > 250 ? "You’re " + g.km + " km from our closest campus:" : "Nearest campus · " + g.km + " km away"}</p>
+      <div className="pills tight wrap">
+        <button type="button" className="pill on" onClick={() => onUse(g.campus)}>{name(g.campus)}</button>
+        {m && <button type="button" className="pill" onClick={() => onUse(m.id)}>{m.name}</button>}
+      </div>
+    </div>
+  );
+}
+function LocationPicker({ schools, value, onClose, onPick }: { schools: School[]; value: string | null; onClose: () => void; onPick: (l: string) => void }) {
+  const [g, run] = useGeo();
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet locsheet" role="dialog" aria-modal="true" aria-label="Your location" onClick={(e) => e.stopPropagation()}>
+        <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
+        <h2>Where are you?</h2>
+        <p className="signin-sub">Fiveshare curates Events, Trending, My List and Rooms to your campus and the schools around it. Browse all 35 anytime.</p>
+        <button className="btn-geo" onClick={run} disabled={g.state === "busy"}>{I.locate} {g.state === "busy" ? "Locating…" : "Use my current location"}</button>
+        <GeoNote g={g} schools={schools} onUse={onPick} />
+        <p className="region-h">Cities &amp; areas</p>
+        <div className="loc-grid">{METROS.map((m) => <button key={m.id} className={"loc-chip" + (value === m.id ? " on" : "")} onClick={() => onPick(m.id)}><b>{m.short}</b><small>{m.schools.filter((s) => !s.endsWith("-city")).length} campuses</small></button>)}</div>
+        {REGION_GROUPS.filter(([r]) => r !== "city").map(([r, label]) => {
+          const list = schools.filter((s) => s.region === r);
+          return list.length ? <div key={r}><p className="region-h">{label}</p><div className="loc-grid">{list.map((s) => <button key={s.id} className={"loc-chip" + (value === s.id ? " on" : "")} onClick={() => onPick(s.id)}><i style={{ background: s.color }} /><b>{s.short}</b><small>{s.town}</small></button>)}</div></div> : null;
+        })}
+      </div>
+    </div>
+  );
+}
+/** Compact location field for Signup / Edit profile: campus or city select + GPS detect. */
+function LocationSelect({ schools, value, onChange }: { schools: School[]; value: string; onChange: (v: string) => void }) {
+  const [g, run] = useGeo();
+  return (
+    <div className="locfield">
+      <label className="field-l">Location <small>curates My List, Events &amp; Rooms</small></label>
+      <div className="loc-row">
+        <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Location">
+          <option value="">Pick your campus or city</option>
+          <optgroup label="Cities & areas">{METROS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</optgroup>
+          {REGION_GROUPS.filter(([r]) => r !== "city").map(([r, label]) => <optgroup key={r} label={label}>{schools.filter((s) => s.region === r).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</optgroup>)}
+        </select>
+        <button type="button" className="btn-geo sm" onClick={run} aria-label="Use my current location">{I.locate}<span>{g.state === "busy" ? "…" : "GPS"}</span></button>
+      </div>
+      <GeoNote g={g} schools={schools} onUse={onChange} />
+    </div>
+  );
+}
+
+function Account({ compact, ctx, user, goingCount, savedCount, mySchool, theme, onTheme, onLocation, onSignIn, onSignOut, onEdit, onAdmin, onPickSchool }: { compact?: boolean; ctx: Ctx; user: User | null; goingCount: number; savedCount: number; mySchool: string | null; theme: Theme; onTheme: (t: Theme) => void; onLocation: () => void; onSignIn: () => void; onSignOut: () => void; onEdit: () => void; onAdmin: () => void; onPickSchool: (s: string) => void }) {
+  const { feed, schoolMap, follows } = ctx;
+  return (
+    <main className={"page" + (compact ? " acct-compact" : "")}>
+      {compact ? <h2 className="page-h">Settings</h2> : <h1 className="page-title">Account</h1>}
+      {compact ? null : user ? (
         <div className="profile">
           <Avatar p={user} cls="av big" />
           <div>
@@ -1201,7 +1634,12 @@ function Account({ ctx, user, goingCount, savedCount, mySchool, onSignIn, onSign
         <div className="cta"><p>One account for every campus: RSVP, drop Lines and chat with people going to the same events.</p><button className="btn-primary" onClick={onSignIn}>Sign in or create account</button></div>
       )}
       {user?.isAdmin && <button className="admin-open" onClick={onAdmin}>{I.shield}<span><b>Admin Dashboard</b><small>Live KPIs, activity feed &amp; AI training export</small></span><i>›</i></button>}
-      {user && <div className="stats"><div><b>{goingCount}</b><span>Going</span></div><div><b>{savedCount}</b><span>Saved</span></div><div><b>{follows.size}</b><span>Following</span></div></div>}
+      <div className="set-card">
+        <div className="set-row"><span><b>Location</b><small>{ctx.locName || "Not set · pick a campus or city"}</small></span><button className="chip-btn" onClick={onLocation}>{I.pin} {ctx.loc ? "Change" : "Set"}</button></div>
+        <div className="set-row"><span><b>Appearance</b><small>Follows your device until you pick</small></span>
+          <div className="seg mini theme-seg"><button className={theme === "light" ? "on" : ""} onClick={() => onTheme("light")}>{I.sun} Light</button><button className={theme === "dark" ? "on" : ""} onClick={() => onTheme("dark")}>{I.moon} Dark</button></div></div>
+      </div>
+      {user && !compact && <div className="stats"><div><b>{goingCount}</b><span>Going</span></div><div><b>{savedCount}</b><span>Saved</span></div><div><b>{follows.size}</b><span>Following</span></div></div>}
       {!user && (
         <>
           <h2 className="page-h">Your school</h2>
@@ -1283,6 +1721,413 @@ function AdminDash({ token, schools, events, onClose }: { token: string; schools
             <p className="fine">Exports are anonymized (hashed user ids) and never include emails, passwords, password hashes or session tokens.</p>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------- Instagram-style profiles (yours + any @username) */
+type PTab = "posts" | "events" | "lines" | "saved";
+function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, tick = 0 }: { handle: string | null; ctx: Ctx; token: string | null; user: User | null; onEdit?: () => void; onCreate?: () => void; withSaved?: boolean; tick?: number }) {
+  const self = Boolean(user && (!handle || user.username === handle));
+  const [data, setData] = useState<PublicProfile | null>(null);
+  const [err, setErr] = useState("");
+  const [tab, setTab] = useState<PTab>("posts");
+  const [view, setView] = useState<Line | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (!API) return;
+    const h = handle || (self ? user?.username : null);
+    if (h) { api<PublicProfile>("/api/users/" + encodeURIComponent(h), { token }).then((d) => { setData(d); setErr(""); }).catch((x) => setErr((x as Error).message)); return; }
+    if (user && token) api<{ lines: Line[] }>("/api/line?view=yours", { token }).then((d) => setData({ user: { name: user.name, username: "", avatarUrl: user.avatarUrl, school: user.school, location: user.location ?? null, createdAt: user.createdAt ?? "", isYou: true }, lines: d.lines, lineCount: d.lines.length, goingEventIds: [], hostedEvents: [] })).catch((x) => setErr((x as Error).message));
+  }, [handle, self, user, token, t, tick]);
+  const saved = useLines(withSaved && self ? "/api/line?view=saved" : null, token, tick + t);
+  const setLines: LineSetter = (f) => setData((d) => (d ? { ...d, lines: f(d.lines) ?? [] } : d));
+  const act = lineActs(token, () => {}, [setLines, saved.setLines]);
+  if (err) return <div className="cta"><p>{err}</p></div>;
+  if (!data) return <div className="boot sm"><div className="spinner" /></div>;
+  const p = data.user;
+  const now = Date.now();
+  const byId = new Map(ctx.feed.events.map((e) => [e.id, e]));
+  const goingIds = self ? [...ctx.going] : data.goingEventIds;
+  const going = goingIds.map((id) => byId.get(id)).filter((e): e is Ev => Boolean(e)).sort((a, b) => a.start.localeCompare(b.start));
+  const hosted = (data.hostedEvents ?? []).filter((e) => endMs(e) > now - 864e5);
+  const photos = data.lines.filter((l) => l.imageUrl);
+  const schoolName = ctx.schoolMap.get(p.school)?.name ?? (p.school && p.school !== "other" ? CAMPUS_NAMES[p.school] ?? "" : "");
+  const where = p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name ?? CAMPUS_NAMES[id]) : "";
+  const joined = p.createdAt ? new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(p.createdAt)) : "";
+  const shareProfile = async () => {
+    const url = SITE + BASE + "/?u=" + p.username;
+    tel("profile_share", { value: p.username });
+    try { if (navigator.share) await navigator.share({ title: p.name + " on Fiveshare", url }); else { await navigator.clipboard.writeText(url); alert("Profile link copied"); } } catch {}
+  };
+  const del = async (e: Ev) => {
+    if (!token || !confirm("Delete “" + e.title + "”? Tap-In links stop working.")) return;
+    try { await api("/api/events/" + e.id, { method: "DELETE", token }); setT((x) => x + 1); ctx.onEventsChanged?.(); } catch (x) { alert((x as Error).message); }
+  };
+  const tabs: [PTab, string, React.ReactNode][] = [["posts", "Posts", I.grid], ["events", "Events", I.cal], ["lines", "Lines", I.line]];
+  if (withSaved && self) tabs.push(["saved", "Saved", I.bookmark]);
+  const noop = () => {};
+  const lc = (l: Line) => <LineCard key={l.id} line={l} ctx={ctx} user={user} lite onLike={() => act(l, "like")} onSave={() => act(l, "save")} onChain={noop} onAddon={noop} onSeal={noop} onFork={noop} />;
+  return (
+    <section className="ig">
+      <div className="ig-head">
+        {self ? <button className="ig-av-btn" onClick={onEdit} aria-label="Edit profile picture"><Avatar p={p} cls="face ig-av" /><i>{I.plus}</i></button> : <Avatar p={p} cls="face ig-av" />}
+        <div className="ig-stats">
+          <button onClick={() => setTab("events")}><b>{hosted.length}</b><span>Hosted</span></button>
+          <button onClick={() => setTab("events")}><b>{going.length}</b><span>Going</span></button>
+          <button onClick={() => setTab("lines")}><b>{data.lineCount}</b><span>Lines</span></button>
+        </div>
+      </div>
+      <div className="ig-id">
+        <h2>{p.name}</h2>
+        {p.username ? <span className="ig-handle">@{p.username}</span> : self && <button className="link" onClick={onEdit}>Pick your @username</button>}
+        {p.bio && <p className="ig-bio ig-bio-text">{p.bio}</p>}
+        <p className="ig-bio mute">{[schoolName, where && where !== schoolName ? where : ""].filter(Boolean).join(" · ") || "On Fiveshare"}</p>
+        <p className="ig-bio mute">{photos.length} event {photos.length === 1 ? "photo" : "photos"}{joined ? " · Joined " + joined : ""}</p>
+      </div>
+      <div className="ig-actions">
+        {self && <button className="ig-btn" onClick={onEdit}>Edit profile</button>}
+        {self && <button className="ig-btn" onClick={() => setAdding(true)}>{I.photo} Photo</button>}
+        {self && <button className="ig-btn primary" onClick={onCreate}>{I.plus} Event</button>}
+        {p.username && <button className="ig-btn" onClick={shareProfile}>Share profile</button>}
+      </div>
+      <div className="ig-tabs" role="tablist">
+        {tabs.map(([k, label, icon]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{icon}<span>{label}</span></button>)}
+      </div>
+      {tab === "posts" && (photos.length ? <div className="ig-grid">{photos.map((l) => <button key={l.id} onClick={() => setView(l)} aria-label="Open post"><img src={l.imageUrl || ""} alt="" loading="lazy" /></button>)}</div>
+        : self ? <div className="ig-empty"><span>{I.photo}</span><b>Add your first event photo</b><p>Share moments from events you go to or host. They land here.</p><button className="btn-primary" onClick={() => setAdding(true)}>{I.plus} Add photo</button></div> : <p className="empty">No event photos yet.</p>)}
+      {tab === "posts" && photos.length > 0 && self && <button className="ig-add-tile" onClick={() => setAdding(true)}>{I.plus} Add photo</button>}
+      {tab === "events" && (
+        <>
+          <h3 className="ig-h">Hosted by {p.username ? "@" + p.username : p.name.split(" ")[0]}</h3>
+          {hosted.length ? <div className="ig-evs">{hosted.map((e) => <EvTile key={e.id} ev={byId.get(e.id) ?? e} ctx={ctx} onDelete={self ? () => del(e) : undefined} />)}</div>
+            : <p className="empty sm">{self ? "Host something: tap + Create Event." : "No hosted events yet."}</p>}
+          <h3 className="ig-h">Going</h3>
+          {going.length ? <div className="ig-evs">{going.map((e) => <EvTile key={e.id} ev={e} ctx={ctx} />)}</div>
+            : <p className="empty sm">{self ? "Tap I’m Going on any event and it shows up here." : "Not tapped in to anything yet."}</p>}
+        </>
+      )}
+      {tab === "lines" && (data.lines.length ? data.lines.map(lc) : <p className="empty">No Lines yet.</p>)}
+      {tab === "saved" && (saved.lines?.length ? saved.lines.map(lc) : <p className="empty">Tap the bookmark on any Line to keep it here.</p>)}
+      {view && <PhotoView line={data.lines.find((l) => l.id === view.id) ?? view} ctx={ctx} user={user} mine={Boolean(user && view.userId === user.id)}
+        onClose={() => setView(null)} onLike={() => act(view, "like")} onSave={() => act(view, "save")}
+        onDelete={async () => { if (!token || !confirm("Delete this post?")) return; try { await api("/api/line/" + view.id + "/delete", { method: "POST", token }); setView(null); setT((x) => x + 1); } catch (x) { alert((x as Error).message); } }} />}
+      {adding && token && user && <NewPhotoSheet ctx={ctx} user={user} token={token} onClose={() => setAdding(false)} onPosted={() => { setAdding(false); setTab("posts"); setT((x) => x + 1); }} />}
+    </section>
+  );
+}
+function EvTile({ ev, ctx, onDelete }: { ev: Ev; ctx: Ctx; onDelete?: () => void }) {
+  const src = evImg(ev);
+  return (
+    <div className="ev-tile">
+      <button className="ev-tile-main" onClick={() => ctx.open(ev)}>
+        {src ? <img src={src} alt="" loading="lazy" /> : <span className="ev-ph" style={{ background: hue(ev.school) }}>{I.cal}</span>}
+        <span className="ev-tile-txt"><b>{decode(ev.title)}</b><small>{badge(ev)} · {ctx.schoolMap.get(ev.school)?.short ?? "Campus"}</small></span>
+        {ctx.going.has(ev.id) && <i className="ev-tile-going">{I.check}</i>}
+      </button>
+      {onDelete && <button className="ev-tile-del" onClick={onDelete} aria-label="Delete event">{I.close}</button>}
+    </div>
+  );
+}
+function ProfileSheet({ handle, ctx, token, user, onClose, onEdit, onCreate }: { handle: string; ctx: Ctx; token: string | null; user: User | null; onClose: () => void; onEdit: () => void; onCreate: () => void }) {
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  return (
+    <div className="sheet-back prof-back" onClick={onClose}>
+      <div className="sheet profsheet" role="dialog" aria-modal="true" aria-label={"@" + handle} onClick={(e) => e.stopPropagation()}>
+        <div className="drop-top"><button className="link" onClick={onClose}>‹ Back</button><b className="drop-title">@{handle}</b><span /></div>
+        <ProfileView handle={handle} ctx={ctx} token={token} user={user} onEdit={onEdit} onCreate={onCreate} />
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Tap In */
+function TapInSheet({ ev, from, ctx, token, user, isGoing, onTapIn, onClose, onShare, onOpenLine }: { ev: Ev; from: string | null; ctx: Ctx; token: string | null; user: User | null; isGoing: boolean; onTapIn: (e: Ev) => void; onClose: () => void; onShare: (e: Ev) => void; onOpenLine: () => void }) {
+  const [social, setSocial] = useState<Social | null>(null);
+  const load = useCallback(() => { if (API) api<Social>("/api/events/" + encodeURIComponent(ev.id) + "/social", { token }).then(setSocial).catch(() => {}); }, [ev.id, token]);
+  useEffect(() => { load(); const t = window.setInterval(load, 5000); return () => window.clearInterval(t); }, [load]);
+  useEffect(() => { load(); }, [isGoing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const school = ctx.schoolMap.get(ev.school);
+  const count = social?.goingCount ?? 0;
+  const people = social?.attendees ?? [];
+  const src = evImg(ev, "h");
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet tapsheet" role="dialog" aria-modal="true" aria-label={"Tap in to " + ev.title} onClick={(e) => e.stopPropagation()}>
+        <div className="tap-poster">
+          {src ? <img src={src} alt="" /> : <div className="ph" style={{ background: hue(ev.school) }} />}
+          <div className="sheet-hero-scrim" />
+          <button className="sheet-x" onClick={onClose} aria-label="Close">{I.close}</button>
+          {from && <button className="tap-invite" onClick={() => PROFILE(from)}><span className="tap-dot" />@{from} invited you to tap in</button>}
+          <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name ?? "Campus"}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
+        </div>
+        <div className="sheet-body tap-body">
+          <p className="tap-kicker">Tap In</p>
+          <h2 className="sheet-title">{decode(ev.title)}</h2>
+          <div className="meta">
+            <p>{I.clock}<span>{longWhen(ev)}</span></p>
+            <p>{I.pin}<span>{venue(ev, school) || school?.town || "See event details"}</span></p>
+            {ev.host && <p>{I.user}<span>Hosted by {ev.host.username ? "@" + ev.host.username : ev.host.name}</span></p>}
+          </div>
+          <section className="tap-who">
+            <div className="tap-who-hd"><h3>Who’s Going</h3><span className="tap-count">{count === 0 ? "Be the first" : count + " tapped in"}</span></div>
+            {people.length > 0 ? (
+              <>
+                <div className="faces big">{people.slice(0, 7).map((a) => <button key={(a.id || a.userId || a.name) + "f"} className="face-btn" onClick={() => a.username && PROFILE(a.username)} aria-label={a.username ? "@" + a.username : a.name}><Avatar p={a} /></button>)}{count > 7 && <span className="face more">+{count - 7}</span>}</div>
+                <div className="who-list">{people.slice(0, 12).map((a) => <WhoChip key={a.id || a.userId || a.name} p={a} schools={ctx.schoolMap} />)}</div>
+              </>
+            ) : <p className="fine">Nobody has tapped in yet. Be the first and bring your people.</p>}
+          </section>
+          {isGoing ? (
+            <div className="tapped">
+              <p className="tapped-hd">{I.check}<span>You’re tapped in</span></p>
+              <div className="tapped-actions">
+                <button className="btn-primary" onClick={() => onShare(ev)}>{I.share} Share your Tap-In link</button>
+                <button className="btn-soft" onClick={onOpenLine}>{I.line} Open the event Line</button>
+              </div>
+            </div>
+          ) : <button className="btn-tapin" onClick={() => onTapIn(ev)}>Tap In · I’m Going</button>}
+          {!user && !isGoing && <p className="fine center">New here? Sign up in seconds — your Tap In completes automatically.</p>}
+          <div className="tap-foot"><button className="link" onClick={onOpenLine}>Details, rides, split &amp; the Line ›</button><button className="link" onClick={() => onShare(ev)}>Share</button></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 1080×1920 story card for Instagram / Snap / TikTok stories. */
+async function storyCard(ev: Ev, school: School | undefined, count: number, tagline: string): Promise<Blob> {
+  const W = 1080, H = 1920;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  if (!g) throw new Error("Canvas isn’t available");
+  const font = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1c1c1e"); bg.addColorStop(1, "#0b0b0c"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const rr = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const px = 60, py = 190, pw = W - 120, ph = 1040;
+  const src = evImg(ev, "h");
+  g.save(); rr(px, py, pw, ph, 56); g.clip();
+  g.fillStyle = hue(ev.school); g.fillRect(px, py, pw, ph);
+  if (src) {
+    try {
+      const im = new Image(); im.crossOrigin = "anonymous"; im.src = src; await im.decode();
+      const k = Math.max(pw / im.naturalWidth, ph / im.naturalHeight); const iw = im.naturalWidth * k, ih = im.naturalHeight * k;
+      g.drawImage(im, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih);
+    } catch { /* poster unavailable: keep the soft color block */ }
+  }
+  const sc = g.createLinearGradient(0, py + ph * 0.5, 0, py + ph); sc.addColorStop(0, "rgba(0,0,0,0)"); sc.addColorStop(1, "rgba(0,0,0,0.5)"); g.fillStyle = sc; g.fillRect(px, py, pw, ph);
+  g.restore();
+  g.textBaseline = "alphabetic";
+  g.fillStyle = "#f5f5f7"; g.font = "800 46px " + font; g.fillText("fiveshare", px, 124);
+  g.font = "800 34px " + font; g.fillStyle = "#ff5722"; const tl = "TAP IN"; g.fillText(tl, W - px - g.measureText(tl).width, 122);
+  let y = py + ph + 96;
+  g.font = "700 32px " + font;
+  const sn = (school?.name ?? "Campus") + (ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : "");
+  const sw = Math.min(pw, g.measureText(sn).width + 56);
+  g.fillStyle = hue(ev.school); rr(px, y - 46, sw, 64, 32); g.fill(); g.fillStyle = "#fff"; g.fillText(sn, px + 28, y - 3, sw - 56);
+  y += 104;
+  g.fillStyle = "#f5f5f7"; g.font = "800 70px " + font;
+  const words = decode(ev.title).split(/\s+/); const out: string[] = []; let cur = "";
+  for (const wd of words) { const t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > pw && cur) { out.push(cur); cur = wd; } else cur = t; }
+  if (cur) out.push(cur);
+  const shown = out.slice(0, 3); if (out.length > 3) shown[2] = shown[2].replace(/\s*\S*$/, "") + "…";
+  for (const l of shown) { g.fillText(l, px, y, pw); y += 82; }
+  y += 8;
+  g.font = "500 38px " + font; g.fillStyle = "rgba(245,245,247,0.74)"; g.fillText(badge(ev), px, y, pw); y += 54;
+  const v = venue(ev, school); if (v) g.fillText(v, px, y, pw);
+  const pill = "TAP IN · " + (count === 1 ? "1 GOING" : count + " GOING");
+  g.font = "800 42px " + font; const pwid = g.measureText(pill).width + 80;
+  g.fillStyle = "#ff5722"; rr(px, H - 252, pwid, 92, 46); g.fill(); g.fillStyle = "#fff"; g.fillText(pill, px + 40, H - 191);
+  if (tagline) { g.font = "600 34px " + font; g.fillStyle = "#f5f5f7"; g.fillText(tagline, px + pwid + 28, H - 193, W - px * 2 - pwid - 28); }
+  g.font = "600 32px " + font; g.fillStyle = "rgba(245,245,247,0.6)"; g.fillText("fiveshare.pages.dev", px, H - 82);
+  const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/png"));
+  if (!blob) throw new Error("Couldn’t render the story card");
+  (window as unknown as { __fsStory?: unknown }).__fsStory = { w: W, h: H, bytes: blob.size };
+  return blob;
+}
+
+function ShareSheet({ ev, user, school, isGoing, onClose, flash }: { ev: Ev; user: User | null; school?: School; isGoing: boolean; onClose: () => void; flash: (m: string) => void }) {
+  const me = user?.username || null;
+  const url = tapUrl(ev, me);
+  const text = (isGoing ? "Going to " : "Check out ") + decode(ev.title) + " — tap in to see who’s going:";
+  const [count, setCount] = useState(0); const [copied, setCopied] = useState(false); const [busy, setBusy] = useState(false);
+  useEffect(() => { if (API) api<Social>("/api/events/" + encodeURIComponent(ev.id) + "/social").then((x) => setCount(x.goingCount)).catch(() => {}); }, [ev.id]);
+  const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); flash("Tap-In link copied"); window.setTimeout(() => setCopied(false), 1800); } catch { flash(url); } tel("share", { targetId: ev.id, value: "copy" }); };
+  const shareLink = async () => {
+    tel("share", { targetId: ev.id, value: "tap_link" });
+    if (navigator.share) { try { await navigator.share({ title: decode(ev.title), text, url }); return; } catch (x) { if ((x as Error).name === "AbortError") return; } }
+    copy();
+  };
+  const story = async () => {
+    setBusy(true); tel("share", { targetId: ev.id, value: "story_card" });
+    try {
+      const blob = await storyCard(ev, school, count, me ? "@" + me + (isGoing ? " is going" : " invited you") : "");
+      const file = new File([blob], "fiveshare-tap-in.png", { type: "image/png" });
+      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+      if (nav.canShare && nav.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file], title: decode(ev.title), text: url }); } catch {} }
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "fiveshare-tap-in.png"; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash("Story card saved"); }
+    } catch (x) { flash((x as Error).message); }
+    setBusy(false);
+  };
+  const xUrl = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
+  const thumb = evImg(ev);
+  return (
+    <div className="sheet-back share-back" onClick={onClose}>
+      <div className="sheet sharesheet" role="dialog" aria-modal="true" aria-label="Tap In Share" onClick={(e) => e.stopPropagation()}>
+        <div className="share-hd">
+          {thumb ? <img src={thumb} alt="" /> : <span className="ev-ph" style={{ background: hue(ev.school) }}>{I.cal}</span>}
+          <div><p className="tap-kicker">Tap In Share</p><b>{decode(ev.title)}</b><small>{badge(ev)} · {count} tapped in</small></div>
+          <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
+        </div>
+        <div className="share-grid">
+          <button onClick={shareLink}><i>{I.share}</i><span>Share Tap-In Link</span></button>
+          <button onClick={copy}><i>{copied ? I.check : I.link}</i><span>{copied ? "Copied" : "Copy Link"}</span></button>
+          <button onClick={story} disabled={busy}><i>{I.download}</i><span>{busy ? "Rendering…" : "Save Story Card"}</span></button>
+          <a href={xUrl} target="_blank" rel="noopener noreferrer" onClick={() => tel("share", { targetId: ev.id, value: "x" })}><i className="x-ic">𝕏</i><span>Share to X</span></a>
+        </div>
+        <p className="share-url">{url.replace(/^https:\/\//, "")}</p>
+        {user && !me && <p className="fine">Add a @username in your profile so your links say who invited them.</p>}
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------- Create Event station */
+const CATS = ["Party", "Meetup", "Workshop", "Talk", "Sports", "Study", "Music", "Other"];
+function CreateEventSheet({ schools, user, token, onClose, onCreated }: { schools: School[]; user: User; token: string; onClose: () => void; onCreated: (e: Ev) => void }) {
+  const [title, setTitle] = useState(""); const [start, setStart] = useState(""); const [endT, setEndT] = useState("");
+  const [school, setSchool] = useState(user.school && user.school !== "other" ? user.school : "");
+  const [venueText, setVenueText] = useState(""); const [cat, setCat] = useState("Party"); const [paid, setPaid] = useState(false); const [price, setPrice] = useState("");
+  const [desc, setDesc] = useState(""); const [link, setLink] = useState(""); const [poster, setPoster] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setError("");
+    const st = new Date(start); if (isNaN(st.getTime())) { setError("Pick a date and time"); return; }
+    let end: string | undefined;
+    if (endT) { const [h, m] = endT.split(":").map(Number); const d = new Date(st); d.setHours(h, m, 0, 0); if (d <= st) d.setDate(d.getDate() + 1); end = d.toISOString(); }
+    setBusy(true);
+    try {
+      const r = await api<{ event: Ev }>("/api/events", { method: "POST", token, body: JSON.stringify({ title, start: st.toISOString(), end, school: school || undefined, venue: venueText, locationLabel: schools.find((x) => x.id === school)?.town, category: cat, price: paid && price ? "$" + price : "Free", description: desc, url: link || undefined, image: poster || undefined }) });
+      tel("event_create", { targetId: r.event.id, title });
+      onCreated(r.event);
+    } catch (x) { setError((x as Error).message); }
+    setBusy(false);
+  };
+  const minStart = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet createsheet" role="dialog" aria-modal="true" aria-label="Create an event" onClick={(e) => e.stopPropagation()}>
+        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">{I.cal} Create Event</b><span /></div>
+        <form className="form ce-form" onSubmit={submit}>
+          <button type="button" className={"ce-poster" + (poster ? " has" : "")} onClick={() => fileRef.current?.click()}>
+            {poster ? <img src={poster} alt="" /> : <span>{I.photo}<b>Add a poster</b><small>We shrink it for you</small></span>}
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPoster(await shrink(f, 1080, 260000)); } catch (x) { setError((x as Error).message); } }} />
+          <input required value={title} onChange={(e) => setTitle(e.target.value.slice(0, 140))} placeholder="Event title" aria-label="Event title" />
+          <div className="ce-two">
+            <label><span>Starts</span><input required type="datetime-local" min={minStart} value={start} onChange={(e) => setStart(e.target.value)} aria-label="Starts" /></label>
+            <label><span>Ends (optional)</span><input type="time" value={endT} onChange={(e) => setEndT(e.target.value)} aria-label="Ends" /></label>
+          </div>
+          <SchoolSelect schools={schools} value={school} onChange={setSchool} />
+          <input value={venueText} onChange={(e) => setVenueText(e.target.value.slice(0, 140))} placeholder="Venue or address (e.g. Lamont Library, 3rd floor)" aria-label="Venue" />
+          <p className="drop-label">Category</p>
+          <div className="pills tight wrap">{CATS.map((c) => <button type="button" key={c} className={"pill" + (cat === c ? " on" : "")} onClick={() => setCat(c)}>{c}</button>)}</div>
+          <p className="drop-label">Tickets</p>
+          <div className="ce-two">
+            <div className="seg mini"><button type="button" className={!paid ? "on" : ""} onClick={() => setPaid(false)}>Free</button><button type="button" className={paid ? "on" : ""} onClick={() => setPaid(true)}>Paid</button></div>
+            {paid && <label className="pay-in amt"><span>$</span><input value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, "").slice(0, 7))} inputMode="decimal" placeholder="15" aria-label="Price" /></label>}
+          </div>
+          <textarea value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 2000))} placeholder="What’s happening? Who should come?" rows={4} aria-label="Description" />
+          <input value={link} onChange={(e) => setLink(e.target.value.trim())} placeholder="Link (optional, https://…)" type="url" aria-label="Link" />
+          {error && <p className="form-err" role="alert">{error}</p>}
+          <button className="btn-primary big" disabled={busy || title.trim().length < 3 || !start}>{busy ? "Creating…" : "Create Event"}</button>
+          <p className="fine">Your event lands on your profile and in Events, with its own Tap In link, Who’s Going and Line.</p>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+
+/* --------------------------------------------- Instagram-style photo posts */
+function PhotoView({ line, ctx, user, mine, onClose, onLike, onSave, onDelete }: { line: Line; ctx: Ctx; user: User | null; mine: boolean; onClose: () => void; onLike: () => void; onSave: () => void; onDelete: () => void }) {
+  const ev = line.eventId && !line.eventId.startsWith("news-") ? ctx.feed.events.find((e) => e.id === line.eventId) : null;
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  const src = ev ? evImg(ev) : "";
+  return (
+    <div className="ig-view" onClick={onClose}>
+      <article className="ig-photo" role="dialog" aria-modal="true" aria-label="Photo post" onClick={(e) => e.stopPropagation()}>
+        <header>
+          <button className="ig-photo-who" onClick={() => line.username && PROFILE(line.username)}><Avatar p={line} cls="face sm" /><span><b>{line.username ? "@" + line.username : line.name}</b><small>{ago(line.createdAt)} ago</small></span></button>
+          <div className="ig-photo-tools">
+            {mine && <button className="ig-del" onClick={onDelete} aria-label="Delete post">Delete</button>}
+            <button className="ig-x" onClick={onClose} aria-label="Close">{I.close}</button>
+          </div>
+        </header>
+        {line.imageUrl && <img className="ig-photo-img" src={line.imageUrl} alt="" />}
+        <div className="ig-photo-rail">
+          <button className={line.liked ? "on" : ""} onClick={onLike} aria-label="Like">{line.liked ? I.heartOn : I.heart}{line.likes > 0 && <span>{line.likes}</span>}</button>
+          <button className={line.saved ? "on" : ""} onClick={onSave} aria-label="Save">{line.saved ? I.bookmarkOn : I.bookmark}</button>
+        </div>
+        {line.body && <p className="ig-photo-cap"><b>{line.username ? line.username : line.name}</b> {line.body}</p>}
+        {ev && <button className="lev" onClick={() => ctx.open(ev)}>{src && <img src={src} alt="" />}<span><b>{decode(ev.title)}</b><small>{ctx.schoolMap.get(ev.school)?.short ?? "Campus"} · {badge(ev)}</small></span></button>}
+        {!user && <p className="fine">Sign in to like or save.</p>}
+      </article>
+    </div>
+  );
+}
+
+function NewPhotoSheet({ ctx, user, token, onClose, onPosted }: { ctx: Ctx; user: User; token: string; onClose: () => void; onPosted: () => void }) {
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [caption, setCaption] = useState("");
+  const [ev, setEv] = useState<Ev | null>(null);
+  const [pick, setPick] = useState(false);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [resizing, setResizing] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const mine = useMemo(() => {
+    const seen = new Set<string>(); const out: { e: Ev; tag: string }[] = [];
+    for (const e of ctx.feed.events) if (ctx.going.has(e.id) && !seen.has(e.id)) { seen.add(e.id); out.push({ e, tag: e.host?.username === user.username && e.userEvent ? "Hosting" : "Going" }); }
+    for (const e of ctx.feed.events) if (e.userEvent && e.host?.username && e.host.username === user.username && !seen.has(e.id)) { seen.add(e.id); out.push({ e, tag: "Hosting" }); }
+    return out.sort((a, b) => a.e.start.localeCompare(b.e.start));
+  }, [ctx.feed.events, ctx.going, user.username]);
+  const choose = async (f: File | undefined) => { if (!f) return; setResizing(true); setError(""); try { setPhoto(await shrink(f, 1080, 135000)); } catch (x) { setError((x as Error).message); } setResizing(false); };
+  const share = async () => {
+    if (!photo || busy) return; setBusy(true); setError("");
+    try {
+      await api("/api/line", { method: "POST", token, body: JSON.stringify({ body: caption.trim(), image: photo, eventId: ev?.id, world: ev && /^[a-z0-9-]{2,32}$/.test(ev.school) ? ev.school : user.school && user.school !== "other" ? user.school : "all" }) });
+      tel("photo_post", { targetId: ev?.id }); onPosted();
+    } catch (x) { setError((x as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet photosheet" role="dialog" aria-modal="true" aria-label="New photo post" onClick={(e) => e.stopPropagation()}>
+        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">New photo post</b><button className="ig-save" disabled={!photo || busy} onClick={share}>{busy ? "Sharing…" : "Share"}</button></div>
+        <div className="photo-body">
+          <button type="button" className={"photo-pick" + (photo ? " has" : "")} onClick={() => fileRef.current?.click()} aria-label="Choose a photo">
+            {photo ? <img src={photo} alt="Preview" /> : <span>{I.photo}<b>{resizing ? "Resizing…" : "Choose a photo"}</b><small>From your camera roll. We shrink it so it’s fast.</small></span>}
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; choose(f); }} />
+          {photo && <button className="link center" onClick={() => fileRef.current?.click()}>Change photo</button>}
+          <div className="photo-cap">
+            <Avatar p={user} cls="face sm" />
+            <textarea value={caption} onChange={(e) => setCaption(e.target.value.slice(0, 280))} placeholder="Write a caption..." rows={3} aria-label="Caption" />
+          </div>
+          <p className="drop-label">Tag an event</p>
+          {ev ? <div className="lev static">{evImg(ev) && <img src={evImg(ev)} alt="" />}<span><b>{decode(ev.title)}</b><small>{ctx.schoolMap.get(ev.school)?.short ?? "Campus"} · {badge(ev)}</small></span><button onClick={() => setEv(null)} aria-label="Remove tag">{I.close}</button></div>
+            : <>
+              <div className="pills tight wrap">
+                {mine.slice(0, 8).map(({ e, tag }) => <button key={e.id} className="pill" onClick={() => setEv(e)}>{tag} · {decode(e.title).slice(0, 26)}{e.title.length > 26 ? "…" : ""}</button>)}
+                {!mine.length && <span className="fine">Tap I’m Going on an event to tag it quickly.</span>}
+                <button className="pill" onClick={() => setPick(!pick)}>{I.tag} Search events</button>
+              </div>
+              {pick && <EventAttach feed={ctx.feed} onPick={(e) => { setEv(e); setPick(false); }} />}
+            </>}
+          {error && <p className="form-err" role="alert">{error}</p>}
+        </div>
       </div>
     </div>
   );
