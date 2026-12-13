@@ -33,3 +33,18 @@ CREATE INDEX IF NOT EXISTS idx_user_events_user ON user_events (user_id);
 
 -- 2026-12-13 bio on profiles (nana preview)
 ALTER TABLE users ADD COLUMN bio TEXT; -- run once
+
+-- 2026-12-13 nana Line parity (preview Worker only; additive)
+CREATE TABLE IF NOT EXISTS line_omg (post_id TEXT NOT NULL, user_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post_id, user_id));
+CREATE TABLE IF NOT EXISTS line_reposts (post_id TEXT NOT NULL, user_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post_id, user_id));
+CREATE INDEX IF NOT EXISTS idx_line_reposts_user ON line_reposts(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS line_views (post_id TEXT NOT NULL, viewer TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post_id, viewer));
+CREATE TABLE IF NOT EXISTS user_follows (follower_id TEXT NOT NULL, followee_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (follower_id, followee_id));
+CREATE INDEX IF NOT EXISTS idx_follows_followee ON user_follows(followee_id);
+ALTER TABLE line_posts ADD COLUMN quote_of TEXT; -- run once
+CREATE INDEX IF NOT EXISTS idx_line_quote ON line_posts(quote_of);
+
+CREATE TABLE IF NOT EXISTS cart_items (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, event_id TEXT, list TEXT NOT NULL DEFAULT 'tonight', label TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 1, store_name TEXT, store_kind TEXT, store_lat REAL, store_lon REAL, store_site TEXT, source TEXT NOT NULL DEFAULT 'user', note TEXT, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS cart_user ON cart_items (user_id, created_at);
+
+CREATE TABLE IF NOT EXISTS tapin_meta (event_id TEXT PRIMARY KEY, kind TEXT NOT NULL, provider TEXT, media_type TEXT, media_id TEXT, media_url TEXT, embed_url TEXT, art_url TEXT, title_src TEXT, game TEXT, platform TEXT, crew TEXT, invite_code TEXT, link TEXT, chain_root TEXT);

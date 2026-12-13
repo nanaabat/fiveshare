@@ -1,20 +1,28 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "./nana-line.css";
+import "./five.css";
 
 // Same font load as nanaabat/nana (new/esi/app/layout.tsx): Inter via next/font, exposed as --esi-font-inter.
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--esi-font-inter" });
 
 export const metadata: Metadata = {
-  title: "Fiveshare · Campus events near you",
+  title: "five · what’s happening, near you",
   description: "Verified events from 33 East Coast campuses, New York and Boston, curated to where you are, with RSVPs, the Line and live Rooms.",
-  icons: { icon: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/icon.svg" },
+  icons: {
+    icon: [{ url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/icon.svg", type: "image/svg+xml" }, { url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/favicon-48.png", sizes: "48x48", type: "image/png" }],
+    apple: [{ url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/manifest.webmanifest",
+  openGraph: { title: "five", description: "What’s happening, near you. Tap in.", siteName: "five", images: [{ url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/og.png", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", title: "five", images: [(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/og.png"] },
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f5f5f7" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f7f7f5" }, { media: "(prefers-color-scheme: dark)", color: "#161616" }],
 };
 
 // Resolve the theme before first paint: saved choice, else the OS (prefers-color-scheme). Same attribute nana uses.

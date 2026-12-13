@@ -65,12 +65,13 @@ async function body(req, max = 8192) {
   try { const t = await req.text(); if (t.length > max) return null; const v = JSON.parse(t); return v && typeof v === "object" ? v : null; } catch { return null; }
 }
 /* ------------------------------------------------ user-created events (Create Event station) */
-const UE_SELECT = "SELECT e.*, u.name AS host_name, u.username AS host_username, u.avatar_url AS host_avatar, u.school AS host_school FROM user_events e JOIN users u ON u.id = e.user_id ";
+const UE_SELECT = "SELECT e.*, u.name AS host_name, u.username AS host_username, u.avatar_url AS host_avatar, u.school AS host_school, tm.kind AS tm_kind, tm.provider AS tm_provider, tm.media_type AS tm_media_type, tm.media_url AS tm_media_url, tm.embed_url AS tm_embed_url, tm.art_url AS tm_art, tm.game AS tm_game, tm.platform AS tm_platform, tm.crew AS tm_crew, tm.invite_code AS tm_code, tm.link AS tm_link, tm.chain_root AS tm_root FROM user_events e JOIN users u ON u.id = e.user_id LEFT JOIN tapin_meta tm ON tm.event_id = e.id ";
 const shapeUE = (origin) => (r) => ({
   id: r.id, title: r.title, school: r.school_id || r.host_school || "other", sub: null, start: r.start_iso, end: r.end_iso || null, allDay: false,
   location: [r.venue, r.location_label].filter(Boolean).join(" · ") || null, category: r.category || "Student event", snippet: r.description || "", url: r.url || null, img: null,
   imageUrl: imgUrl(origin, "event-image", r.id, r.image_url), own: true, userEvent: true, price: r.price || null, createdAt: r.created_at,
   host: { name: r.host_name, username: r.host_username, avatarUrl: imgUrl(origin, "avatar", r.user_id, r.host_avatar), school: r.host_school },
+  tapin: r.tm_kind ? { kind: r.tm_kind, provider: r.tm_provider, mediaType: r.tm_media_type, mediaUrl: r.tm_media_url, embedUrl: r.tm_embed_url, art: r.tm_art, game: r.tm_game, platform: r.tm_platform, crew: r.tm_crew, inviteCode: r.tm_code, link: r.tm_link, chainRoot: r.tm_root } : null,
 });
 async function createUserEvent(req, env, user, origin) {
   const b = await body(req, 420000);
@@ -115,7 +116,7 @@ function cleanImage(v, limit) {
   try { const u = new URL(v); return u.protocol === "https:" && v.length <= 600 ? v : undefined; } catch { return undefined; }
 }
 const imgUrl = (origin, kind, id, v) => (!v ? null : v.startsWith("data:") ? origin + "/api/" + kind + "/" + encodeURIComponent(id) + "?v=" + v.length.toString(36) + v.slice(-8).replace(/[^A-Za-z0-9]/g, "") : v);
-const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email) });
+const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email), verified: Boolean(u.verified), verifiedType: u.verified ? (u.verified_type || "school") : null });
 
 async function newSession(env, userId) {
   const token = randomToken(32);
@@ -126,7 +127,7 @@ async function newSession(env, userId) {
 async function currentUser(req, env) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("Authorization") || "");
   if (!m) return null;
-  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.location, u.bio, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
+  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.verified, u.verified_type, u.location, u.bio, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
   if (!row) return null;
   if (row.expires_at < nowIso()) {
     await env.DB.prepare("DELETE FROM sessions WHERE token = ?1").bind(m[1]).run();
@@ -164,20 +165,36 @@ async function social(env, eventId, user, origin) {
 }
 
 /* ------------------------------------------------------------------ the Line */
+async function lineEngagement(env, id, user) {
+  const me = user ? user.id : "";
+  const r = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM line_likes WHERE post_id = ?1) AS loves, (SELECT COUNT(*) FROM line_omg WHERE post_id = ?1) AS omg, (SELECT COUNT(*) FROM line_reposts WHERE post_id = ?1) + (SELECT COUNT(*) FROM line_posts WHERE quote_of = ?1) AS reposts, (SELECT COUNT(*) FROM line_views WHERE post_id = ?1) AS views, (SELECT COUNT(*) FROM line_saves WHERE post_id = ?1) AS saves, (SELECT COUNT(*) FROM line_posts WHERE root_id = ?1 AND is_addon = 0) AS seals, EXISTS(SELECT 1 FROM line_likes WHERE post_id = ?1 AND user_id = ?2) AS lovedByMe, EXISTS(SELECT 1 FROM line_omg WHERE post_id = ?1 AND user_id = ?2) AS omgByMe, EXISTS(SELECT 1 FROM line_reposts WHERE post_id = ?1 AND user_id = ?2) AS repostedByMe, EXISTS(SELECT 1 FROM line_saves WHERE post_id = ?1 AND user_id = ?2) AS savedByMe").bind(id, me).first();
+  return { loves: r.loves, omg: r.omg, reposts: r.reposts, views: r.views, saves: r.saves, seals: r.seals, lovedByMe: Boolean(r.lovedByMe), verified: Boolean(r.verified), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), savedByMe: Boolean(r.savedByMe) };
+}
+async function followCounts(env, id) {
+  const r = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM user_follows WHERE followee_id = ?1) AS followers, (SELECT COUNT(*) FROM user_follows WHERE follower_id = ?1) AS following").bind(id).first();
+  return { followers: r.followers, following: r.following };
+}
 const LINE_SELECT = "SELECT p.id, p.user_id AS userId, p.world, p.event_id AS eventId, p.body, p.image_url, p.created_at AS createdAt, p.parent_id AS parentId, p.root_id AS rootId, " +
-  "p.fork_from_id AS forkFromId, p.is_addon AS isAddon, p.expires_at AS expiresAt, u.name, u.username, u.school, u.avatar_url, " +
+  "p.fork_from_id AS forkFromId, p.is_addon AS isAddon, p.expires_at AS expiresAt, u.name, u.username, u.school, u.avatar_url, (u.verified = 1 OR lower(u.email) IN ('turkson.nanaabaa@gmail.com','nanaabaaturkson@gmail.com')) AS verified, (CASE WHEN u.verified = 1 OR lower(u.email) IN ('turkson.nanaabaa@gmail.com','nanaabaaturkson@gmail.com') THEN COALESCE(u.verified_type, 'school') END) AS verifiedType, " +
   "(SELECT COUNT(*) FROM line_likes l WHERE l.post_id = p.id) AS likes, " +
   "(SELECT COUNT(*) FROM line_posts c WHERE c.root_id = p.id AND c.is_addon = 0) AS seals, " +
   "(SELECT COUNT(*) FROM line_posts c WHERE c.root_id = p.id AND c.is_addon = 1) AS addons, " +
   "(SELECT COUNT(*) FROM line_posts f WHERE f.fork_from_id = p.id) AS forks, " +
   "EXISTS(SELECT 1 FROM line_likes l WHERE l.post_id = p.id AND l.user_id = ?1) AS liked, " +
   "EXISTS(SELECT 1 FROM line_saves s WHERE s.post_id = p.id AND s.user_id = ?1) AS saved, " +
+  "(SELECT COUNT(*) FROM line_omg o WHERE o.post_id = p.id) AS omg, " +
+  "(SELECT COUNT(*) FROM line_reposts rp WHERE rp.post_id = p.id) + (SELECT COUNT(*) FROM line_posts q WHERE q.quote_of = p.id) AS reposts, " +
+  "(SELECT COUNT(*) FROM line_views v WHERE v.post_id = p.id) AS views, " +
+  "EXISTS(SELECT 1 FROM line_omg o WHERE o.post_id = p.id AND o.user_id = ?1) AS omgByMe, " +
+  "EXISTS(SELECT 1 FROM line_reposts rp WHERE rp.post_id = p.id AND rp.user_id = ?1) AS repostedByMe, " +
+  "p.quote_of AS quoteOf, qp.body AS quoteBody, qp.created_at AS quoteAt, qu.name AS quoteName, qu.username AS quoteHandle, " +
   "fu.username AS forkHandle, fu.name AS forkName " +
   "FROM line_posts p JOIN users u ON u.id = p.user_id LEFT JOIN line_posts fp ON fp.id = p.fork_from_id LEFT JOIN users fu ON fu.id = fp.user_id " +
+  "LEFT JOIN line_posts qp ON qp.id = p.quote_of LEFT JOIN users qu ON qu.id = qp.user_id " +
   "WHERE (p.expires_at IS NULL OR p.expires_at > ?2) ";
 const shapeLine = (origin) => (r) => {
   const { image_url, avatar_url, ...rest } = r;
-  return { ...rest, isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
+  return { ...rest, isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), quote: r.quoteOf && r.quoteBody != null ? { id: r.quoteOf, body: r.quoteBody, name: r.quoteName, username: r.quoteHandle, createdAt: r.quoteAt } : null, imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
 };
 
 async function listLines(env, url, user, origin) {
@@ -196,11 +213,27 @@ async function listLines(env, url, user, origin) {
     if (!user) return { error: "Sign in to see Yours", status: 401 };
     where = view === "yours" ? "AND p.user_id = ?3 " : "AND EXISTS(SELECT 1 FROM line_saves s2 WHERE s2.post_id = p.id AND s2.user_id = ?3) ";
     binds.push(me);
+  } else if (view === "reposts") {
+    const h = (url.searchParams.get("handle") || "").replace(/^@/, "").toLowerCase();
+    const who = h ? await env.DB.prepare("SELECT id FROM users WHERE username = ?1").bind(h).first() : user ? { id: user.id } : null;
+    if (!who) return { error: "Sign in to see reposts", status: 401 };
+    where = "AND (EXISTS(SELECT 1 FROM line_reposts rp2 WHERE rp2.post_id = p.id AND rp2.user_id = ?3)) ";
+    binds.push(who.id);
+  } else if (view === "chains") {
+    if (!user) return { error: "Sign in to see your Chains", status: 401 };
+    where = "AND p.parent_id IS NULL AND EXISTS(SELECT 1 FROM line_posts c2 WHERE c2.root_id = p.id) AND (p.user_id = ?3 OR EXISTS(SELECT 1 FROM line_posts c WHERE c.root_id = p.id AND c.user_id = ?3)) ";
+    binds.push(me);
+    const rr = await env.DB.prepare(LINE_SELECT.replace("p.expires_at AS expiresAt,", "p.expires_at AS expiresAt, (SELECT MAX(c3.created_at) FROM line_posts c3 WHERE c3.root_id = p.id) AS lastAt, (SELECT c4.body FROM line_posts c4 WHERE c4.root_id = p.id ORDER BY c4.created_at DESC LIMIT 1) AS lastBody, (SELECT u4.username FROM line_posts c5 JOIN users u4 ON u4.id = c5.user_id WHERE c5.root_id = p.id ORDER BY c5.created_at DESC LIMIT 1) AS lastHandle,") + where + "ORDER BY lastAt DESC LIMIT " + limit).bind(...binds).all();
+    return { view, lines: rr.results.map(shapeLine(origin)) };
   } else {
     where = "AND p.parent_id IS NULL ";
+    if ((url.searchParams.get("tip") || "") === "following") { if (!user) return { error: "Sign in to see who you follow", status: 401 }; where += "AND p.user_id IN (SELECT followee_id FROM user_follows WHERE follower_id = ?1) "; }
+    const since = url.searchParams.get("since"); if (since && /^[0-9T:.\-Z+]{10,40}$/.test(since)) { where += "AND p.created_at > '" + since + "' "; }
     if (scope === "campus") { if (!user) return { error: "Sign in to see your campus", status: 401 }; where += "AND p.world = ?3 "; binds.push(user.school); }
     else if (scope !== "all") { if (!WORLD.test(scope)) return { error: "Bad scope" }; where += "AND p.world = ?3 "; binds.push(scope); }
   }
+  const qs = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/[^a-z0-9_@.# ]/g, "").slice(0, 40);
+  if (qs.length >= 2) { where += "AND (lower(p.body) LIKE ?" + (binds.length + 1) + " OR lower(u.username) LIKE ?" + (binds.length + 1) + ") "; binds.push("%" + qs.replace(/^@/, "") + "%"); }
   const ev = url.searchParams.get("event");
   if (ev && EVENT_ID.test(ev)) { where += "AND p.event_id = ?" + (binds.length + 1) + " "; binds.push(ev); }
   const r = await env.DB.prepare(LINE_SELECT + where + "ORDER BY p.created_at DESC LIMIT " + limit).bind(...binds).all();
@@ -227,6 +260,8 @@ async function dropLine(req, env, user, origin) {
     const parent = await env.DB.prepare("SELECT id, root_id, user_id, world FROM line_posts WHERE id = ?1").bind(String(b.parentId)).first();
     if (!parent) return fail(req, 404, "That Line is gone");
     parentId = parent.id; rootId = parent.root_id || parent.id; world = parent.world;
+    const rootRow = await env.DB.prepare("SELECT expires_at FROM line_posts WHERE id = ?1").bind(rootId).first();
+    if (rootRow && rootRow.expires_at) b.expiry = "24h";
     if (b.isAddon) {
       const root = await env.DB.prepare("SELECT user_id FROM line_posts WHERE id = ?1").bind(rootId).first();
       if (!root || root.user_id !== user.id) return fail(req, 403, "Only the author can Add on to their Line");
@@ -239,17 +274,24 @@ async function dropLine(req, env, user, origin) {
     if (!src) return fail(req, 404, "That Line is gone");
     forkFrom = src.id;
   }
-  const expiresAt = b.expiry === "24h" ? new Date(Date.now() + 864e5).toISOString() : null;
+  let quoteOf = null;
+  if (b.quoteOfId) {
+    if (!EVENT_ID.test(String(b.quoteOfId))) return fail(req, 400, "Bad quote");
+    const qsrc = await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.quoteOfId)).first();
+    if (!qsrc) return fail(req, 404, "That Line is gone");
+    quoteOf = qsrc.id;
+  }
+  const expiresAt = (b.expiry === "24h" || b.expiryMode === "24h") ? new Date(Date.now() + 864e5).toISOString() : null;
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO line_posts (id, user_id, scope, world, event_id, body, image_url, created_at, parent_id, root_id, fork_from_id, is_addon, expires_at) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)")
-    .bind(id, user.id, world, eventId, text, image, nowIso(), parentId, rootId, forkFrom, isAddon, expiresAt).run();
+  await env.DB.prepare("INSERT INTO line_posts (id, user_id, scope, world, event_id, body, image_url, created_at, parent_id, root_id, fork_from_id, is_addon, expires_at, quote_of) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)")
+    .bind(id, user.id, world, eventId, text, image, nowIso(), parentId, rootId, forkFrom, isAddon, expiresAt, quoteOf).run();
   await logActivity(env, "line_post", user, id, { world, eventId, kind: forkFrom ? "fork" : isAddon ? "addon" : parentId ? "seal" : "drop", length: text.length, hasImage: Boolean(image) });
   const r = await env.DB.prepare(LINE_SELECT + "AND p.id = ?3").bind(user.id, nowIso(), id).first();
   return json(req, { line: shapeLine(origin)(r) }, 201);
 }
 
 /* ----------------------------------------------------------------- admin */
-const TELEMETRY = new Set(["event_view", "event_click_official", "search", "filter", "follow", "get_there_maps", "get_there_uber", "get_there_lyft", "split_venmo", "share", "drop_to_line", "room_open", "board_view", "share_open", "tap_open", "tap_in", "profile_view", "profile_share", "news_click", "news_react", "line_share", "event_line_drop", "get_there_venmo", "get_there_cashapp", "split_cashapp", "event_create", "photo_post", "profile_update"]);
+const TELEMETRY = new Set(["event_view", "event_click_official", "search", "filter", "follow", "get_there_maps", "get_there_uber", "get_there_lyft", "split_venmo", "share", "drop_to_line", "room_open", "board_view", "share_open", "tap_open", "tap_in", "profile_view", "profile_share", "news_click", "news_react", "line_share", "event_line_drop", "get_there_venmo", "get_there_cashapp", "split_cashapp", "dine_reserve", "dine_directions", "dine_ride", "dine_trip", "cart_checkout", "order_for_event", "event_create", "photo_post", "profile_update"]);
 async function adminOverview(env, origin) {
   const q = (s) => env.DB.prepare(s);
   const [c, bySchool, topEvents, users, msgs, lines, act, byType] = await env.DB.batch([
@@ -340,33 +382,199 @@ async function tapPage(req, env, ctx, eventId, url) {
   const inv = inviter.results[0] || null;
   const handle = from ? "@" + from : "";
   const target = APP_ORIGIN + "/?tap=" + encodeURIComponent(eventId) + (from ? "&from=" + encodeURIComponent(from) : "");
-  const title = (ev ? deEnt(ev.title) : "An event") + " · Tap In on Fiveshare";
+  const title = (ev ? deEnt(ev.title) : "An event") + " · Tap In on five";
   const venue = ev ? venueText(ev, school) : "";
   const lead = handle ? handle + (inv && inv.going ? " is going" : " invited you") : "";
   const tapped = n === 0 ? "Be the first to tap in" : n === 1 ? "1 tapped in" : n + " tapped in";
   const desc = [lead, tapped, ev ? whenText(ev) : "", venue].filter(Boolean).join(" · ") + ". Tap in to see who’s going.";
-  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : APP_ORIGIN + "/logo.svg";
+  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : APP_ORIGIN + "/og.png";
   const canonical = url.origin + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
   const bot = BOT_UA.test(req.headers.get("User-Agent") || "");
   const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
     "<title>" + esc(title) + "</title>" +
     "<meta name=\"description\" content=\"" + esc(desc) + "\">" +
-    "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"Fiveshare\">" +
+    "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"five\">" +
     "<meta property=\"og:title\" content=\"" + esc(title) + "\">" +
     "<meta property=\"og:description\" content=\"" + esc(desc) + "\">" +
-    "<meta property=\"og:image\" content=\"" + esc(image) + "\"><meta property=\"og:image:secure_url\" content=\"" + esc(image) + "\">" + (ev && ev.img ? "<meta property=\"og:image:width\" content=\"1080\"><meta property=\"og:image:height\" content=\"1440\"><meta property=\"og:image:type\" content=\"image/jpeg\">" : "") + "<meta property=\"og:image:alt\" content=\"" + esc(ev ? deEnt(ev.title) : "Fiveshare") + "\"><meta property=\"og:locale\" content=\"en_US\">" +
+    "<meta property=\"og:image\" content=\"" + esc(image) + "\"><meta property=\"og:image:secure_url\" content=\"" + esc(image) + "\">" + (ev && ev.img ? "<meta property=\"og:image:width\" content=\"1080\"><meta property=\"og:image:height\" content=\"1440\"><meta property=\"og:image:type\" content=\"image/jpeg\">" : "") + "<meta property=\"og:image:alt\" content=\"" + esc(ev ? deEnt(ev.title) : "five") + "\"><meta property=\"og:locale\" content=\"en_US\">" +
     "<meta property=\"og:url\" content=\"" + esc(canonical) + "\">" +
     "<meta name=\"twitter:card\" content=\"summary_large_image\">" +
     "<meta name=\"twitter:title\" content=\"" + esc(title) + "\">" +
     "<meta name=\"twitter:description\" content=\"" + esc(desc) + "\">" +
-    "<meta name=\"twitter:image\" content=\"" + esc(image) + "\"><meta name=\"twitter:image:alt\" content=\"" + esc(ev ? deEnt(ev.title) : "Fiveshare") + "\"><meta name=\"twitter:site\" content=\"@fiveshare\"><meta name=\"theme-color\" content=\"#121212\">" +
+    "<meta name=\"twitter:image\" content=\"" + esc(image) + "\"><meta name=\"twitter:image:alt\" content=\"" + esc(ev ? deEnt(ev.title) : "five") + "\"><meta name=\"twitter:site\" content=\"@fiveshare\"><meta name=\"theme-color\" content=\"#f7f7f5\">" +
     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
     (bot ? "" : "<meta http-equiv=\"refresh\" content=\"0;url=" + esc(target) + "\">") +
     "<link rel=\"canonical\" href=\"" + esc(canonical) + "\">" +
-    "<style>body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#121212;color:#f5f5f7;display:grid;place-items:center;min-height:100vh}a{color:#ff5722}</style>" +
-    "</head><body><p>Opening <a href=\"" + esc(target) + "\">" + esc(ev ? deEnt(ev.title) : "Fiveshare") + "</a>…</p>" +
+    "<style>body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#f7f7f5;color:#161616;display:grid;place-items:center;min-height:100vh}a{color:#161616;font-weight:700}</style>" +
+    "</head><body><p>Opening <a href=\"" + esc(target) + "\">" + esc(ev ? deEnt(ev.title) : "five") + "</a>…</p>" +
     (bot ? "" : "<script>location.replace(" + JSON.stringify(target).replace(/</g, "\\u003c") + ")<\/script>") + "</body></html>";
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60", "Vary": "User-Agent", "X-Content-Type-Options": "nosniff" } });
+}
+
+
+/* --------------------------------------------- Dine: nearby places (OpenStreetMap Overpass) + cart */
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const hav = (a, b, c, d) => { const R = 6371000, t = (x) => (x * Math.PI) / 180, dl = t(c - a), dg = t(d - b); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(dg / 2) ** 2; return Math.round(2 * R * Math.asin(Math.sqrt(h))); };
+const KINDS = {
+  eat: 'nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|biergarten)$"]["name"]',
+  shop: 'nwr["shop"~"^(alcohol|wine|beverages|supermarket|convenience|bakery|deli|greengrocer|party|confectionery)$"]["name"]',
+};
+async function overpass(query) {
+  let last = "";
+  for (const ep of OVERPASS) {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+      const res = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "fiveshare-preview/1.0 (https://fiveshare.pages.dev)" }, body: "data=" + encodeURIComponent(query), signal: ctl.signal });
+      clearTimeout(t);
+      if (!res.ok) { last = ep + " " + res.status; continue; }
+      const j = await res.json();
+      if (j && Array.isArray(j.elements)) return { ok: true, elements: j.elements, via: new URL(ep).hostname };
+      last = ep + " bad body";
+    } catch (e) { last = ep + " " + (e && e.name === "AbortError" ? "timeout" : "error"); }
+  }
+  return { ok: false, error: last };
+}
+const shapePlace = (e, kind) => {
+  const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+  if (!t.name || lat == null || lon == null) return null;
+  const addr = [[t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "), t["addr:city"]].filter(Boolean).join(", ") || null;
+  const type = t.amenity || t.shop || "place";
+  return { id: e.type[0] + e.id, name: t.name, kind, type, cuisine: t.cuisine ? String(t.cuisine).split(";").slice(0, 2).map((s) => s.replace(/_/g, " ")).join(", ") : null, lat, lon, address: addr, website: /^https?:\/\//.test(t.website || t["contact:website"] || "") ? (t.website || t["contact:website"]) : null, phone: t.phone || t["contact:phone"] || null, hours: t.opening_hours || null, delivery: t.delivery === "yes" || t.takeaway === "yes" || null };
+};
+async function nearby(req, env, ctx, url) {
+  const lat = Number(url.searchParams.get("lat")), lon = Number(url.searchParams.get("lon"));
+  const kind = url.searchParams.get("kind") === "shop" ? "shop" : "eat";
+  const radius = Math.min(Math.max(Number(url.searchParams.get("radius")) || 1500, 300), 4000);
+  if (!(lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) || (lat === 0 && lon === 0)) return fail(req, 400, "lat and lon required");
+  const rl = Math.round(lat * 100) / 100, ro = Math.round(lon * 100) / 100, r = Math.round(radius / 250) * 250;
+  const cache = caches.default, key = new Request("https://cache.fiveshare.internal/nearby/" + kind + "/" + rl + "/" + ro + "/" + r);
+  let hit = await cache.match(key), data, cached = true;
+  if (hit) data = await hit.json();
+  else {
+    cached = false;
+    const q = "[out:json][timeout:12];(" + KINDS[kind] + "(around:" + r + "," + rl + "," + ro + "););out center tags 120;";
+    const res = await overpass(q);
+    if (!res.ok) return fail(req, 502, "OpenStreetMap Overpass is not answering right now (" + res.error + "). No places shown rather than made-up ones.");
+    data = { via: res.via, at: nowIso(), places: res.elements.map((e) => shapePlace(e, kind)).filter(Boolean) };
+    ctx.waitUntil(cache.put(key, new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=21600" } })));
+  }
+  const seen = new Set(), items = [];
+  for (const p of data.places) { const k = p.name.toLowerCase() + "|" + Math.round(p.lat * 1000) + "|" + Math.round(p.lon * 1000); if (seen.has(k)) continue; seen.add(k); items.push({ ...p, distanceM: hav(lat, lon, p.lat, p.lon) }); }
+  items.sort((a, b) => a.distanceM - b.distanceM);
+  return json(req, { source: "OpenStreetMap contributors via Overpass (" + data.via + ")", fetchedAt: data.at, cached, kind, radius: r, items: items.slice(0, 40) });
+}
+async function geocode(req, ctx, url) {
+  const q = (url.searchParams.get("q") || "").trim().slice(0, 140);
+  if (q.length < 3) return fail(req, 400, "q required");
+  const cache = caches.default, key = new Request("https://cache.fiveshare.internal/geocode/" + encodeURIComponent(q.toLowerCase()));
+  const hit = await cache.match(key);
+  if (hit) return json(req, { ...(await hit.json()), cached: true });
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q), { headers: { "User-Agent": "fiveshare-preview/1.0 (https://fiveshare.pages.dev)" }, signal: ctl.signal });
+    clearTimeout(t);
+    if (!res.ok) return fail(req, 502, "OpenStreetMap geocoder answered " + res.status);
+    const j = await res.json();
+    const out = j[0] ? { found: true, lat: Number(j[0].lat), lon: Number(j[0].lon), label: j[0].display_name } : { found: false };
+    ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=2592000" } })));
+    return json(req, { ...out, cached: false });
+  } catch { return fail(req, 502, "OpenStreetMap geocoder is not answering"); }
+}
+const CART_SEL = "SELECT id, event_id AS eventId, list, label, qty, store_name AS storeName, store_kind AS storeKind, store_lat AS storeLat, store_lon AS storeLon, store_site AS storeSite, source, note, created_at AS createdAt FROM cart_items WHERE user_id = ?1 ";
+
+
+/* ------------------------------------------- Tap Ins for music + games (user sessions, each with a Chain) */
+const SPOTIFY_RE = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{10,32})(?:[?#].*)?$/;
+const APPLE_RE = /^https:\/\/(?:embed\.)?music\.apple\.com\/([a-z]{2})\/(album|playlist|song|station)\/([^/?#]+)(?:\/([^/?#]+))?(?:[?#].*)?$/;
+const slugTitle = (s) => { try { return decodeURIComponent(s).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim(); } catch { return ""; } };
+const metaTag = (html, prop) => { const m = new RegExp("<meta[^>]+(?:property|name)=[\"']" + prop + "[\"'][^>]*content=[\"']([^\"']*)[\"']", "i").exec(html) || new RegExp("<meta[^>]+content=[\"']([^\"']*)[\"'][^>]*(?:property|name)=[\"']" + prop + "[\"']", "i").exec(html); return m ? m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">") : null; };
+async function timedFetch(u, init = {}, ms = 7000) { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms); try { return await fetch(u, { ...init, signal: ctl.signal }); } finally { clearTimeout(t); } }
+/** Resolve a pasted Spotify / Apple Music link into real title + art. Never invents: returns { error } when it can't. */
+async function resolveMusic(link) {
+  const url = String(link || "").trim();
+  let m = SPOTIFY_RE.exec(url);
+  if (m) {
+    const clean = "https://open.spotify.com/" + m[1] + "/" + m[2];
+    try {
+      const res = await timedFetch("https://open.spotify.com/oembed?url=" + encodeURIComponent(clean));
+      if (!res.ok) return { error: "Spotify didn't recognise that link (" + res.status + ")" };
+      const j = await res.json();
+      if (!j.title) return { error: "Spotify returned no title for that link" };
+      return { provider: "spotify", mediaType: m[1], mediaId: m[2], url: clean, embedUrl: "https://open.spotify.com/embed/" + m[1] + "/" + m[2], title: String(j.title).slice(0, 120), art: typeof j.thumbnail_url === "string" && /^https:\/\//.test(j.thumbnail_url) ? j.thumbnail_url : null, titleSrc: "spotify-oembed" };
+    } catch { return { error: "Spotify's oEmbed isn't answering right now" }; }
+  }
+  m = APPLE_RE.exec(url);
+  if (m) {
+    const path = "/" + m[1] + "/" + m[2] + "/" + m[3] + (m[4] ? "/" + m[4] : "");
+    const q = /[?&]i=(\d+)/.exec(url);
+    const clean = "https://music.apple.com" + path + (q ? "?i=" + q[1] : "");
+    let title = null, art = null, src = "url-slug";
+    try {
+      const res = await timedFetch(clean, { headers: { "User-Agent": "Mozilla/5.0 (compatible; fiveshare-preview/1.0; +https://fiveshare.pages.dev)", "Accept-Language": "en-US,en;q=0.9" } }, 6000);
+      if (res.ok) { const html = (await res.text()).slice(0, 200000); const t = metaTag(html, "og:title"), im = metaTag(html, "og:image"); if (t) { title = t.replace(/\s+on Apple Music$/i, "").slice(0, 120); src = "apple-og"; } if (im && /^https:\/\//.test(im)) art = im.replace(/\{w\}x\{h\}[a-z]*\.\{f\}/, "600x600bb.jpg"); }
+    } catch { /* fall back to the slug */ }
+    if (!title) title = slugTitle(m[3]).slice(0, 120);
+    if (!title) return { error: "Couldn't read a title from that Apple Music link" };
+    return { provider: "apple", mediaType: m[2], mediaId: (m[4] || m[3]).slice(0, 40), url: clean, embedUrl: "https://embed.music.apple.com" + path + (q ? "?i=" + q[1] : ""), title, art, titleSrc: src };
+  }
+  return { error: "Paste a Spotify (open.spotify.com) or Apple Music (music.apple.com) track, album or playlist link" };
+}
+const PLATFORMS = ["PS5", "Xbox", "PC", "Switch", "Mobile", "Other"];
+async function joinChain(env, user, eventId, want) {
+  const meta = await env.DB.prepare("SELECT chain_root FROM tapin_meta WHERE event_id = ?1").bind(eventId).first();
+  if (!meta || !meta.chain_root) return;
+  const root = await env.DB.prepare("SELECT id, user_id, world FROM line_posts WHERE id = ?1").bind(meta.chain_root).first();
+  if (!root || root.user_id === user.id) return;
+  const mine = await env.DB.prepare("SELECT id FROM line_posts WHERE root_id = ?1 AND user_id = ?2 AND scope = 'tapin-join'").bind(root.id, user.id).first();
+  if (want && !mine) await env.DB.prepare("INSERT INTO line_posts (id, user_id, scope, world, event_id, body, created_at, parent_id, root_id, is_addon) VALUES (?1, ?2, 'tapin-join', ?3, ?4, 'Tapped in.', ?5, ?6, ?6, 0)").bind(crypto.randomUUID(), user.id, root.world, eventId, nowIso(), root.id).run();
+  if (!want && mine) await env.DB.prepare("DELETE FROM line_posts WHERE id = ?1").bind(mine.id).run();
+}
+async function createSession(req, env, user, origin) {
+  const b = await body(req, 20000);
+  if (!b) return fail(req, 400, "Invalid JSON body");
+  const kind = b.kind === "game" ? "game" : b.kind === "music" ? "music" : null;
+  if (!kind) return fail(req, 400, "kind must be music or game");
+  const st = b.start ? Date.parse(b.start) : Date.now() + 5 * 60000;
+  if (isNaN(st)) return fail(req, 400, "Pick a time");
+  if (st < Date.now() - 3600e3 || st > Date.now() + 120 * 864e5) return fail(req, 400, "Pick a time within the next few months");
+  if (limited("ue:" + user.id, 6)) return fail(req, 429, "Slow down a little");
+  let title, category, label, desc, image = null, url = null, meta = {}, rootBody;
+  if (kind === "music") {
+    const r = await resolveMusic(b.link);
+    if (r.error) return fail(req, 400, r.error);
+    const custom = cleanText(b.title, 100);
+    title = (custom && custom.length >= 3 ? custom : "Listening: " + r.title).slice(0, 140);
+    category = "Music · Listening"; label = r.provider === "spotify" ? "Spotify" : "Apple Music"; url = r.url; image = r.art;
+    desc = "Listening Tap In for " + r.title + ". Tap in to join the chain.";
+    meta = { provider: r.provider, media_type: r.mediaType, media_id: r.mediaId, media_url: r.url, embed_url: r.embedUrl, art_url: r.art, title_src: r.titleSrc };
+    rootBody = "Listening to " + r.title + ". Tap in and join the chain.";
+  } else {
+    const game = cleanText(b.game, 60); const platform = PLATFORMS.includes(b.platform) ? b.platform : null;
+    if (game.length < 2) return fail(req, 400, "Which game?");
+    if (!platform) return fail(req, 400, "Pick a platform");
+    const link = typeof b.link === "string" && b.link.trim() ? b.link.trim().slice(0, 300) : null;
+    if (link && !/^https:\/\/[^\s<>"]+$/.test(link)) return fail(req, 400, "Links must start with https://");
+    const custom = cleanText(b.title, 100);
+    title = (custom && custom.length >= 3 ? custom : game + " · " + platform).slice(0, 140);
+    category = "Games · " + platform; label = platform; url = link;
+    const crew = cleanText(b.crew, 60) || null, code = cleanText(b.inviteCode, 40) || null;
+    desc = [game + " on " + platform, crew ? "Crew: " + crew : null, code ? "Invite code: " + code : null].filter(Boolean).join(" · ");
+    meta = { game, platform, crew, invite_code: code, link };
+    rootBody = title + (crew ? " (" + crew + ")" : "") + ". Tap in to join the crew.";
+  }
+  const id = "ue-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+  const end = new Date(st + (kind === "music" ? 24 : 8) * 3600e3).toISOString();
+  const rootId = crypto.randomUUID(), now = nowIso();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO user_events (id, user_id, title, start_iso, end_iso, school_id, location_label, venue, category, price, description, url, image_url, created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,NULL,?8,NULL,?9,?10,?11,?12)").bind(id, user.id, title, new Date(st).toISOString(), end, user.school || null, label, category, desc, url, image, now),
+    env.DB.prepare("INSERT INTO tapin_meta (event_id, kind, provider, media_type, media_id, media_url, embed_url, art_url, title_src, game, platform, crew, invite_code, link, chain_root) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)")
+      .bind(id, kind, meta.provider || null, meta.media_type || null, meta.media_id || null, meta.media_url || null, meta.embed_url || null, meta.art_url || null, meta.title_src || null, meta.game || null, meta.platform || null, meta.crew || null, meta.invite_code || null, meta.link || null, rootId),
+    env.DB.prepare("INSERT INTO line_posts (id, user_id, scope, world, event_id, body, created_at, is_addon) VALUES (?1,?2,'tapin-root','all',?3,?4,?5,0)").bind(rootId, user.id, id, rootBody.slice(0, 280), now),
+    env.DB.prepare("INSERT OR IGNORE INTO rsvps (event_id, user_id, created_at) VALUES (?1, ?2, ?3)").bind(id, user.id, now),
+  ]);
+  await logActivity(env, "event_create", user, id, { title, kind });
+  const r = await env.DB.prepare(UE_SELECT + "WHERE e.id = ?1").bind(id).first();
+  return json(req, { event: shapeUE(origin)(r) }, 201);
 }
 
 /* ---------------------------------------------------------------- router */
@@ -383,7 +591,7 @@ async function handle(req, env, ctx) {
     const num = (v) => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; return Number.isFinite(n) ? n : null; };
     return json(req, { city: cf.city || null, region: cf.region || null, regionCode: cf.regionCode || null, country: cf.country || null, latitude: num(cf.latitude), longitude: num(cf.longitude), approximate: true });
   }
-  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo", "activity"] });
+  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "line-omg", "line-repost", "line-views", "follow", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo", "activity", "nearby", "geocode", "cart", "sessions", "music-oembed"] });
 
   // Small images stored as data URLs are served as real images (keeps JSON lean).
   const im = /^\/api\/(avatar|line-image|event-image)\/([A-Za-z0-9_-]{1,64})$/.exec(p);
@@ -496,6 +704,19 @@ async function handle(req, env, ctx) {
     return json(req, { ok: true }, 202);
   }
 
+  // Verified (school accounts only for now): set by an admin, never self-serve.
+  if (p === "/api/admin/verify" && req.method === "POST") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Not signed in");
+    if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
+    const b = (await body(req)) || {};
+    const h = typeof b.username === "string" ? b.username.replace(/^@/, "").toLowerCase() : "";
+    if (!USERNAME.test(h)) return fail(req, 400, "username required");
+    const vt = b.type === "student" ? "student" : "school";
+    const r = await env.DB.prepare("UPDATE users SET verified = ?2, verified_type = ?3 WHERE username = ?1").bind(h, b.verified === false ? 0 : 1, b.verified === false ? null : vt).run();
+    if (!r.meta || !r.meta.changes) return fail(req, 404, "No such user");
+    return json(req, { ok: true, username: h, verified: b.verified !== false, type: b.verified === false ? null : vt });
+  }
   if (p === "/api/admin/overview" || p === "/api/admin/export") {
     const u = await currentUser(req, env);
     if (!u) return fail(req, 401, "Not signed in");
@@ -510,16 +731,18 @@ async function handle(req, env, ctx) {
   const um = /^\/api\/users\/@?([A-Za-z0-9_.]{3,20})$/.exec(p);
   if (um && req.method === "GET") {
     const viewer = await currentUser(req, env);
-    const row = await env.DB.prepare("SELECT id, name, username, school, avatar_url, location, bio, created_at FROM users WHERE username = lower(?1)").bind(um[1]).first();
-    if (!row) return fail(req, 404, "No one on Fiveshare goes by @" + um[1].toLowerCase());
+    const row = await env.DB.prepare("SELECT id, name, username, school, avatar_url, location, bio, created_at, verified, verified_type FROM users WHERE username = lower(?1)").bind(um[1]).first();
+    if (!row) return fail(req, 404, "No one on five goes by @" + um[1].toLowerCase());
     const [lines, cnt, going, hosted] = await env.DB.batch([
       env.DB.prepare(LINE_SELECT + "AND p.user_id = ?3 ORDER BY p.created_at DESC LIMIT 50").bind(viewer ? viewer.id : "", nowIso(), row.id),
       env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE user_id = ?1 AND (expires_at IS NULL OR expires_at > ?2)").bind(row.id, nowIso()),
       env.DB.prepare("SELECT event_id FROM rsvps WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 200").bind(row.id),
       env.DB.prepare(UE_SELECT + "WHERE e.user_id = ?1 ORDER BY e.start_iso ASC LIMIT 100").bind(row.id),
     ]);
+    const fc = await followCounts(env, row.id);
+    const iFollow = viewer ? Boolean(await env.DB.prepare("SELECT 1 AS y FROM user_follows WHERE follower_id = ?1 AND followee_id = ?2").bind(viewer.id, row.id).first()) : false;
     const av = imgUrl(origin, "avatar", row.id, row.avatar_url), lc = cnt.results[0]?.n ?? 0, gi = going.results.map((g) => g.event_id), he = hosted.results.map(shapeUE(origin));
-    return json(req, { user: { name: row.name, username: row.username, avatarUrl: av, avatar_url: av, school: row.school, location: row.location || null, bio: row.bio || null, createdAt: row.created_at, created_at: row.created_at, isYou: Boolean(viewer && viewer.id === row.id) },
+    return json(req, { user: { name: row.name, username: row.username, avatarUrl: av, avatar_url: av, school: row.school, location: row.location || null, bio: row.bio || null, createdAt: row.created_at, created_at: row.created_at, isYou: Boolean(viewer && viewer.id === row.id), verified: Boolean(row.verified), verifiedType: row.verified ? (row.verified_type || "school") : null, followers: fc.followers, following: fc.following, iFollow },
       lines: lines.results.map(shapeLine(origin)), lineCount: lc, line_count: lc, goingEventIds: gi, going_event_ids: gi, hostedEvents: he, hosted_events: he });
   }
 
@@ -560,7 +783,7 @@ async function handle(req, env, ctx) {
     const r = await env.DB.prepare("SELECT user_id FROM user_events WHERE id = ?1").bind(de[1]).first();
     if (!r) return fail(req, 404, "That event is gone");
     if (r.user_id !== u.id) return fail(req, 403, "Only the host can delete this event");
-    await env.DB.batch([env.DB.prepare("DELETE FROM user_events WHERE id = ?1").bind(de[1]), env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1").bind(de[1])]);
+    await env.DB.batch([env.DB.prepare("DELETE FROM user_events WHERE id = ?1").bind(de[1]), env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1").bind(de[1]), env.DB.prepare("DELETE FROM tapin_meta WHERE event_id = ?1").bind(de[1]), env.DB.prepare("DELETE FROM line_posts WHERE event_id = ?1 AND scope IN ('tapin-root','tapin-join')").bind(de[1])]);
     await logActivity(env, "event_delete", u, de[1], null);
     return json(req, { ok: true });
   }
@@ -580,23 +803,111 @@ async function handle(req, env, ctx) {
     const r = await env.DB.prepare("SELECT world, COUNT(*) AS lines, MAX(created_at) AS latest FROM line_posts WHERE (expires_at IS NULL OR expires_at > ?1) GROUP BY world ORDER BY lines DESC LIMIT 80").bind(nowIso()).all();
     return json(req, { worlds: r.results });
   }
-  const lm = /^\/api\/line\/([A-Za-z0-9_-]{1,64})\/(like|save|delete)$/.exec(p);
+  const lm = /^\/api\/line\/([A-Za-z0-9_-]{1,64})\/(like|save|delete|omg|repost|view)$/.exec(p);
   if (lm && req.method === "POST") {
     const u = await currentUser(req, env);
+    if (lm[2] === "view") {
+      const exists = await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
+      if (!exists) return fail(req, 404, "That Line is gone");
+      const viewer = u ? "u:" + u.id : "a:" + (await sha((req.headers.get("CF-Connecting-IP") || "") + "|" + (req.headers.get("User-Agent") || ""))).slice(0, 20);
+      await env.DB.prepare("INSERT OR IGNORE INTO line_views (post_id, viewer, created_at) VALUES (?1, ?2, ?3)").bind(lm[1], viewer, nowIso()).run();
+      return json(req, { engagement: await lineEngagement(env, lm[1], u) });
+    }
     if (!u) return fail(req, 401, "Sign in first");
     const post = await env.DB.prepare("SELECT id, user_id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
     if (!post) return fail(req, 404, "That Line is gone");
     if (lm[2] === "delete") {
       if (post.user_id !== u.id && !isAdminEmail(u.email)) return fail(req, 403, "Not yours");
-      await env.DB.batch([env.DB.prepare("DELETE FROM line_likes WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_saves WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_posts WHERE id = ?1").bind(post.id)]);
+      await env.DB.batch([env.DB.prepare("DELETE FROM line_likes WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_saves WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_omg WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_reposts WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_views WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_posts WHERE id = ?1").bind(post.id)]);
       return json(req, { ok: true });
     }
-    const table = lm[2] === "like" ? "line_likes" : "line_saves";
+    const table = { like: "line_likes", save: "line_saves", omg: "line_omg", repost: "line_reposts" }[lm[2]];
     const has = await env.DB.prepare("SELECT 1 AS y FROM " + table + " WHERE post_id = ?1 AND user_id = ?2").bind(post.id, u.id).first();
     if (has) await env.DB.prepare("DELETE FROM " + table + " WHERE post_id = ?1 AND user_id = ?2").bind(post.id, u.id).run();
     else await env.DB.prepare("INSERT OR IGNORE INTO " + table + " (post_id, user_id, created_at) VALUES (?1, ?2, ?3)").bind(post.id, u.id, nowIso()).run();
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM " + table + " WHERE post_id = ?1").bind(post.id).first();
-    return json(req, { on: !has, count: n?.n ?? 0 });
+    return json(req, { on: !has, count: n?.n ?? 0, engagement: await lineEngagement(env, post.id, u) });
+  }
+  // Follow graph: who you follow decides the Following tab on the Ladder, and the Ours (friends) list.
+  const fm = /^\/api\/users\/@?([A-Za-z0-9_.]{3,20})\/follow$/.exec(p);
+  if (fm && req.method === "POST") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in to follow");
+    const t = await env.DB.prepare("SELECT id, username FROM users WHERE username = lower(?1)").bind(fm[1]).first();
+    if (!t) return fail(req, 404, "No one goes by @" + fm[1].toLowerCase());
+    if (t.id === u.id) return fail(req, 400, "You can't follow yourself");
+    const has = await env.DB.prepare("SELECT 1 AS y FROM user_follows WHERE follower_id = ?1 AND followee_id = ?2").bind(u.id, t.id).first();
+    if (has) await env.DB.prepare("DELETE FROM user_follows WHERE follower_id = ?1 AND followee_id = ?2").bind(u.id, t.id).run();
+    else { await env.DB.prepare("INSERT OR IGNORE INTO user_follows (follower_id, followee_id, created_at) VALUES (?1, ?2, ?3)").bind(u.id, t.id, nowIso()).run(); await logActivity(env, "follow", u, t.id, null); }
+    return json(req, { following: !has, ...(await followCounts(env, t.id)) });
+  }
+  if ((p === "/api/me/following" || p === "/api/me/followers") && req.method === "GET") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in first");
+    const out = p.endsWith("following");
+    const r = await env.DB.prepare("SELECT x.id, x.name, x.username, x.school, x.avatar_url, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = ?1 AND b.followee_id = x.id) AS iFollow, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = x.id AND b.followee_id = ?1) AS followsMe FROM user_follows f JOIN users x ON x.id = " + (out ? "f.followee_id" : "f.follower_id") + " WHERE " + (out ? "f.follower_id" : "f.followee_id") + " = ?1 AND x.username IS NOT NULL ORDER BY f.created_at DESC LIMIT 200").bind(u.id).all();
+    return json(req, { people: r.results.map((x) => ({ id: x.id, name: x.name, username: x.username, school: x.school, avatarUrl: imgUrl(origin, "avatar", x.id, x.avatar_url), iFollow: Boolean(x.iFollow), followsMe: Boolean(x.followsMe) })) });
+  }
+  if (p === "/api/users" && req.method === "GET") {
+    const u = await currentUser(req, env);
+    const q = (url.searchParams.get("q") || "").trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_. ]/g, "").slice(0, 24);
+    if (q.length < 2) return json(req, { people: [] });
+    const r = await env.DB.prepare("SELECT x.id, x.name, x.username, x.school, x.avatar_url, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = ?2 AND b.followee_id = x.id) AS iFollow FROM users x WHERE x.username IS NOT NULL AND x.id != ?2 AND (x.username LIKE ?1 OR lower(x.name) LIKE ?1) ORDER BY x.username LIMIT 20").bind("%" + q + "%", u ? u.id : "").all();
+    return json(req, { people: r.results.map((x) => ({ id: x.id, name: x.name, username: x.username, school: x.school, avatarUrl: imgUrl(origin, "avatar", x.id, x.avatar_url), iFollow: Boolean(x.iFollow), followsMe: false })) });
+  }
+
+
+
+  if (p === "/api/music/resolve" && req.method === "GET") { const r = await resolveMusic(url.searchParams.get("url")); return r.error ? fail(req, 400, r.error) : json(req, { track: r }); }
+  if (p === "/api/sessions" && req.method === "POST") { const u = await currentUser(req, env); if (!u) return fail(req, 401, "Sign in to start a session"); return createSession(req, env, u, origin); }
+  // OAuth hook for live "now playing" account linking. Not configured: needs developer credentials (see "needs").
+  const om = /^\/api\/oauth\/(spotify|apple-music)\/(start|callback)$/.exec(p);
+  if (om) {
+    const sp = om[1] === "spotify";
+    const have = sp ? Boolean(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET) : Boolean(env.APPLE_MUSIC_TEAM_ID && env.APPLE_MUSIC_KEY_ID && env.APPLE_MUSIC_PRIVATE_KEY);
+    return json(req, { configured: have, provider: om[1], status: "not_implemented", message: "Live now-playing linking is not enabled. Link-paste Tap Ins work without it.",
+      needs: sp ? { secrets: ["SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET"], redirectUri: origin + "/api/oauth/spotify/callback", scopes: ["user-read-currently-playing", "user-read-playback-state", "user-read-recently-played"], flow: "Authorization Code with PKCE; store refresh token per user in D1 (oauth_links table)" }
+        : { secrets: ["APPLE_MUSIC_TEAM_ID", "APPLE_MUSIC_KEY_ID", "APPLE_MUSIC_PRIVATE_KEY"], flow: "Sign a MusicKit developer token (ES256 JWT) in the Worker; the user token comes from MusicKit JS in the browser and is stored per user in D1 (oauth_links table)" } }, 501);
+  }
+  if (p === "/api/nearby" && req.method === "GET") return nearby(req, env, ctx, url);
+  if (p === "/api/geocode" && req.method === "GET") return geocode(req, ctx, url);
+  if (p === "/api/cart" || /^\/api\/cart\/[A-Za-z0-9_-]{1,64}\/(delete|qty)$/.test(p) || p === "/api/cart/clear") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in to use your cart");
+    if (p === "/api/cart" && req.method === "GET") { const r = await env.DB.prepare(CART_SEL + "ORDER BY created_at DESC LIMIT 200").bind(u.id).all(); return json(req, { items: r.results }); }
+    if (p === "/api/cart" && req.method === "POST") {
+      const b = await body(req); if (!b) return fail(req, 400, "Invalid JSON body");
+      const label = cleanText(b.label, 80); if (label.length < 2) return fail(req, 400, "Name the item");
+      const eventId = typeof b.eventId === "string" && EVENT_ID.test(b.eventId) ? b.eventId : null;
+      const list = b.list === "tonight" ? "tonight" : eventId ? "event" : "tonight";
+      const qty = Math.min(Math.max(parseInt(b.qty, 10) || 1, 1), 99);
+      const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM cart_items WHERE user_id = ?1").bind(u.id).first();
+      if ((n?.n ?? 0) >= 100) return fail(req, 400, "Your cart is full (100 items)");
+      const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+      const site = typeof b.storeSite === "string" && /^https?:\/\/[^\s<>"]{3,300}$/.test(b.storeSite) ? b.storeSite : null;
+      const source = b.source === "overpass" ? "overpass" : "user";
+      const id = crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO cart_items (id, user_id, event_id, list, label, qty, store_name, store_kind, store_lat, store_lon, store_site, source, note, created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)")
+        .bind(id, u.id, eventId, list, label, qty, cleanText(b.storeName, 80) || null, b.storeKind === "eat" || b.storeKind === "shop" ? b.storeKind : null, num(b.storeLat), num(b.storeLon), site, source, cleanText(b.note, 120) || null, nowIso()).run();
+      await logActivity(env, "cart_add", u, eventId, { source });
+      const row = await env.DB.prepare(CART_SEL + "AND id = ?2").bind(u.id, id).first();
+      return json(req, { item: row }, 201);
+    }
+    if (p === "/api/cart/clear" && req.method === "POST") {
+      const b = (await body(req)) || {};
+      if (typeof b.eventId === "string" && EVENT_ID.test(b.eventId)) await env.DB.prepare("DELETE FROM cart_items WHERE user_id = ?1 AND event_id = ?2").bind(u.id, b.eventId).run();
+      else if (b.list === "tonight") await env.DB.prepare("DELETE FROM cart_items WHERE user_id = ?1 AND event_id IS NULL").bind(u.id).run();
+      else await env.DB.prepare("DELETE FROM cart_items WHERE user_id = ?1").bind(u.id).run();
+      return json(req, { ok: true });
+    }
+    const cm = /^\/api\/cart\/([A-Za-z0-9_-]{1,64})\/(delete|qty)$/.exec(p);
+    if (cm && req.method === "POST") {
+      if (cm[2] === "delete") { await env.DB.prepare("DELETE FROM cart_items WHERE id = ?1 AND user_id = ?2").bind(cm[1], u.id).run(); return json(req, { ok: true }); }
+      const b = (await body(req)) || {}; const qty = Math.min(Math.max(parseInt(b.qty, 10) || 1, 1), 99);
+      await env.DB.prepare("UPDATE cart_items SET qty = ?3 WHERE id = ?1 AND user_id = ?2").bind(cm[1], u.id, qty).run();
+      return json(req, { ok: true, qty });
+    }
+    return fail(req, 405, "Method not allowed");
   }
 
   const m = /^\/api\/events\/([^/]+)\/(social|rsvp|messages)$/.exec(p);
@@ -616,8 +927,8 @@ async function handle(req, env, ctx) {
       const b = (await body(req)) || {};
       const existing = await env.DB.prepare("SELECT 1 AS yes FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).first();
       const want = typeof b.going === "boolean" ? b.going : !existing;
-      if (want && !existing) { await env.DB.prepare("INSERT OR IGNORE INTO rsvps (event_id, user_id, created_at) VALUES (?1, ?2, ?3)").bind(eventId, u.id, nowIso()).run(); await logActivity(env, "rsvp_on", u, eventId, typeof b.title === "string" ? { title: b.title.slice(0, 140) } : null); }
-      if (!want && existing) { await env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).run(); await logActivity(env, "rsvp_off", u, eventId, null); }
+      if (want && !existing) { await env.DB.prepare("INSERT OR IGNORE INTO rsvps (event_id, user_id, created_at) VALUES (?1, ?2, ?3)").bind(eventId, u.id, nowIso()).run(); await joinChain(env, u, eventId, true); await logActivity(env, "rsvp_on", u, eventId, typeof b.title === "string" ? { title: b.title.slice(0, 140) } : null); }
+      if (!want && existing) { await env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).run(); await joinChain(env, u, eventId, false); await logActivity(env, "rsvp_off", u, eventId, null); }
       return json(req, await social(env, eventId, u, origin));
     }
     if (action === "messages" && req.method === "POST") {
