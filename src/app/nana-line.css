@@ -5548,3 +5548,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-post__action,
 .ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-line-rail__origin { min-width: 1.5rem !important; }
 .ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-post__count { font-size: 0.68rem; }
+/* Plan icons share the row's even spacing; their popover anchors to the row. */
+.ii1-line-rail__plan { display: contents; }
+.ii1-line-rail__actions { position: relative; }
