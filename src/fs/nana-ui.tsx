@@ -1,7 +1,7 @@
 "use client";
 /* Dock + icons ported from nanaabat/nana (new/esi): Ii1DesktopShell phone tabs, Ii1LineFloatingDock, Ii1LineDockIcons, Ii1ActionIcons, LineWaterDropIcon. */
 import type { ReactNode } from "react";
-import { defAv } from "./avatar";
+import { lineFallbackAv } from "./avatar";
 
 export const Ico = {
   heart: (filled = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7.5a3.8 3.8 0 0 1 7 3.3C19 15.6 12 20 12 20Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={filled ? "currentColor" : "none"} /></svg>,
@@ -49,8 +49,11 @@ export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
 ];
 
 export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFaces = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; oursFaces?: string[]; dot?: PhoneTabId | null }) {
-  const mineFace = avatarUrl || defAv(avatarFallback || "you");
-  const ours = (oursFaces.filter(Boolean).length >= 2 ? oursFaces.filter(Boolean) : [defAv("a"), defAv("b")]).slice(0, 2);
+  const minePhoto = Boolean(avatarUrl);
+  const mineFace = avatarUrl || lineFallbackAv();
+  const oursPhotos = oursFaces.filter(Boolean);
+  const oursFallback = oursPhotos.length < 2;
+  const ours = (oursFallback ? [lineFallbackAv(), lineFallbackAv()] : oursPhotos).slice(0, 2);
   return (
     <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
       {PHONE_TABS.map((tab) => {
@@ -59,8 +62,8 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFac
           <button key={tab.id} type="button" className={"ii1-phone-tabs__item" + (on ? " is-active" : "") + (tab.id === "mine" ? " ii1-phone-tabs__item--avatar" : "") + (tab.id === "pine" ? " ii1-phone-tabs__item--ours" : "") + (tab.id === "line" ? " ii1-phone-tabs__item--line" : "")}
             aria-label={tab.label} aria-current={on ? "page" : undefined} onClick={() => onSelect(tab.id)}>
             <span className="ii1-phone-tabs__icon">
-              {tab.id === "mine" ? <img src={mineFace} alt="" className="ii1-phone-tabs__avatar" />
-                : tab.id === "pine" ? <span className="ii1-phone-tabs__ours" aria-hidden>{ours.map((s, i) => <img key={s + i} src={s} alt="" className="ii1-phone-tabs__ours-face" />)}</span>
+              {tab.id === "mine" ? <img src={mineFace} alt="" className={"ii1-phone-tabs__avatar" + (minePhoto ? "" : " is-fallback")} />
+                : tab.id === "pine" ? <span className={"ii1-phone-tabs__ours" + (oursFallback ? " is-fallback" : "")} aria-hidden>{ours.map((s, i) => <img key={i} src={s} alt="" className={"ii1-phone-tabs__ours-face" + (oursFallback ? " is-fallback" : "")} />)}</span>
                 : TAB_ICONS[tab.id]}
             </span>
             <span className="ii1-phone-tabs__label">{tab.label}</span>

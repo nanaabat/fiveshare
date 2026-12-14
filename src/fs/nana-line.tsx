@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
-import { defAv } from "./avatar";
+import { lineFallbackAv } from "./avatar";
 
 export type NLine = {
   id: string; userId: string; world: string; eventId: string | null; body: string; imageUrl: string | null; createdAt: string; parentId: string | null; rootId: string | null;
@@ -57,7 +57,8 @@ const topic = (l: NLine, kws: string[]) => { const h = (l.body + " " + (l.userna
 const viewed = new Set<string>();
 
 function Avatar({ src, name }: { src: string | null; name: string }) {
-  return <span className="ii1-msgs__avatar" aria-hidden><img src={src || defAv(name)} alt="" /></span>;
+  const photo = Boolean(src);
+  return <span className={"ii1-msgs__avatar" + (photo ? "" : " is-fallback")} aria-hidden title={name}><img src={src || lineFallbackAv()} alt="" /></span>;
 }
 function Body({ text, env }: { text: string; env: LineEnv }) {
   const parts = text.split(/(@[a-z0-9_]+(?:\.[a-z0-9_]+)*)/gi);
@@ -197,7 +198,7 @@ function ShareSheet({ line, env, onClose }: { line: NLine; env: LineEnv; onClose
         <p className="ii1-line-share__hint">Permalink opens on Fiveshare.</p>
         <div className="ii1-line-share__preview" aria-hidden>
           <span className="ii1-line-share__brand">LINE · FIVESHARE</span>
-          <div className="ii1-line-share__author"><span className="ii1-line-share__avatar">{line.avatarUrl ? <img src={line.avatarUrl} alt="" /> : <span>{(line.name || "?").slice(0, 1).toUpperCase()}</span>}</span><span className="ii1-line-share__identity"><strong>{lineName(line.name) || "someone"}</strong></span></div>
+          <div className="ii1-line-share__author"><span className={"ii1-line-share__avatar" + (line.avatarUrl ? "" : " is-fallback")}>{line.avatarUrl ? <img src={line.avatarUrl} alt="" /> : <img src={lineFallbackAv()} alt="" />}</span><span className="ii1-line-share__identity"><strong>{lineName(line.name) || "someone"}</strong></span></div>
           <p>{line.body.slice(0, 160)}</p>
         </div>
         <ul className="ii1-line-share__actions">
@@ -382,7 +383,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           {!target ? <p className="ii1-line-feed__hint">Sign in to see Yours.</p> : (
             <div className="ii1-line-yours__drop-zone">
               <div className="ii1-line-yours__identity"><div className="ii1-line-yours__profile-link" aria-label="Line profile">
-                <span className="ii1-line-yours__avatar" aria-hidden><img src={prof?.avatarUrl || defAv(prof?.name || target)} alt="" /></span>
+                <span className={"ii1-line-yours__avatar" + (prof?.avatarUrl ? "" : " is-fallback")} aria-hidden><img src={prof?.avatarUrl || lineFallbackAv()} alt="" /></span>
                 <div className="ii1-line-yours__who"><p className="ii1-line-yours__name-row"><span className="ii1-line-yours__name">{lineName(prof?.name, target || "") || "you"}</span></p></div>
               </div></div>
               <ul className="ii1-line-yours__stats" aria-label="Followers and following">
@@ -556,7 +557,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
   const avatar = env.me?.avatarUrl;
   const items = [
     { id: "lines", label: "Ladder", icon: Ico.ladder },
-    { id: "yours", label: "Yours", icon: avatar ? <img src={avatar} alt="" className="ii1-line-dock__avatar" /> : Ico.yours },
+    { id: "yours", label: "Yours", icon: avatar ? <img src={avatar} alt="" className="ii1-line-dock__avatar" /> : <img src={lineFallbackAv()} alt="" className="ii1-line-dock__avatar is-fallback" /> },
     { id: "worlds", label: "Worlds", icon: Ico.worlds },
     { id: "inbox", label: "Chains", icon: Ico.chains },
   ];
