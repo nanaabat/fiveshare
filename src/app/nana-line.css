@@ -5551,3 +5551,10 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 /* Plan icons share the row's even spacing; their popover anchors to the row. */
 .ii1-line-rail__plan { display: contents; }
 .ii1-line-rail__actions { position: relative; }
+
+/* Seeded card overflow: a quiet "…" beside the LIVE pill; Request removal is its only item. */
+.ii1-line-card__badges { position: relative; }
+.ii1-line-card__more .ii1-profile-more__btn { min-width: 1.6rem; height: 1.6rem; padding: 0; border: 0; background: none; font-size: 1rem; line-height: 1; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-card__more .ii1-profile-more__menu { right: 0; left: auto; top: calc(100% + 0.3rem); z-index: 40; }
+.ii1-line-card__more-form { position: absolute; right: 0; top: calc(100% + 0.3rem); z-index: 40; width: min(17rem, 80vw); padding: 0.6rem; border-radius: 0.9rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, #fff); box-shadow: 0 12px 32px rgba(0,0,0,.14); }
+.ii1-line-card__more .ii1-profile-more__menu button { white-space: nowrap; }

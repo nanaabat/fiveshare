@@ -5,7 +5,7 @@
   "posts": [
     {
       "id": "seed-kith-kithmas-mms",
-      "source": "kith",
+      "source": "kithtreats",
       "kind": "popup",
       "category": "brand",
       "caption": "kith treats in manhattan is scooping an m&m's menu through dec 20.",
@@ -24,13 +24,29 @@
       ],
       "image": {
         "file": "seed-kith-kithmas-mms.jpg",
-        "sourceUrl": "https://kith.com/cdn/shop/articles/COVER_e364eb85-75ce-40f7-b7a6-8afd7f19df78.jpg?v=1796450530",
-        "credit": "kith.com"
+        "ig": "DgiTFJzGIrJ",
+        "sourceUrl": "https://www.instagram.com/p/DgiTFJzGIrJ/media/?size=l",
+        "credit": "@kithtreats on instagram",
+        "slide": 4,
+        "crop": {
+          "left": 204,
+          "top": 110,
+          "width": 672,
+          "height": 840
+        }
       },
       "postedAt": "2026-12-14T15:00:00.000Z",
       "expiresAt": "2026-12-21T04:59:00.000Z",
       "actions": [
         "tapin"
+      ],
+      "igPosts": [
+        {
+          "permalink": "https://www.instagram.com/kithtreats/p/DgiTFJzGIrJ/",
+          "handle": "kithtreats",
+          "name": "kith treats",
+          "relation": "official"
+        }
       ]
     },
     {
@@ -61,14 +77,23 @@
       },
       "image": {
         "file": "seed-knicks-spurs-xmas.jpg",
-        "sourceUrl": "https://cdn.nba.com/manage/2026/12/GettyImages-2309234873-e1797269035957.jpg",
-        "credit": "nba.com / Getty Images"
+        "ig": "DgyzaSPkV3S",
+        "sourceUrl": "https://www.instagram.com/p/DgyzaSPkV3S/media/?size=l",
+        "credit": "@nyknicks on instagram"
       },
       "postedAt": "2026-12-14T15:05:00.000Z",
       "expiresAt": "2026-12-25T20:00:00.000Z",
       "actions": [
         "tapin",
         "watch"
+      ],
+      "igPosts": [
+        {
+          "permalink": "https://www.instagram.com/nyknicks/p/DgyzaSPkV3S/",
+          "handle": "nyknicks",
+          "name": "knicks",
+          "relation": "official"
+        }
       ]
     },
     {
@@ -99,14 +124,23 @@
       },
       "image": {
         "file": "seed-celtics-heat-xmas.jpg",
-        "sourceUrl": "https://kubrick.htvapps.com/htv-prod/images/9d73079b-b94d-462e-a1b8-2609ffd1bd30.jpg?resize=1600:*",
-        "credit": "WCVB"
+        "ig": "Dg7ua6Kj0Sd",
+        "sourceUrl": "https://www.instagram.com/p/Dg7ua6Kj0Sd/media/?size=l",
+        "credit": "@celtics on instagram"
       },
       "postedAt": "2026-12-14T15:10:00.000Z",
       "expiresAt": "2026-12-25T22:30:00.000Z",
       "actions": [
         "tapin",
         "watch"
+      ],
+      "igPosts": [
+        {
+          "permalink": "https://www.instagram.com/celtics/p/Dg7ua6Kj0Sd/",
+          "handle": "celtics",
+          "name": "celtics",
+          "relation": "official"
+        }
       ]
     },
     {
@@ -136,14 +170,23 @@
       },
       "image": {
         "file": "seed-pinstripe-bowl-2026.jpg",
-        "sourceUrl": "https://virginiasports.com/imgproxy/p4B-eAK7x7kRyHY8mTYIZjOZ2imDOoblJh2mudSv9kc/rs:fit:1200:630:0:0/g:ce:0:0/q:70/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL3Zpcmdpbmlhc3BvcnRzLWNvbS1wcm9kLzIwMjYvMTIvMDYvZFJoSHl6eldYNmduUm9SZ2JsVGJnbzdCTXJxWXducHNaOUpTZXVJNC5qcGc.jpg",
-        "credit": "virginiasports.com"
+        "ig": "DS0f_QAkgg0",
+        "sourceUrl": "https://www.instagram.com/p/DS0f_QAkgg0/media/?size=l",
+        "credit": "@pinstripebowl on instagram"
       },
       "postedAt": "2026-12-14T15:15:00.000Z",
       "expiresAt": "2026-12-26T20:30:00.000Z",
       "actions": [
         "tapin",
         "watch"
+      ],
+      "igPosts": [
+        {
+          "permalink": "https://www.instagram.com/pinstripebowl/p/DS0f_QAkgg0/",
+          "handle": "pinstripebowl",
+          "name": "pinstripe bowl",
+          "relation": "official"
+        }
       ]
     },
     {
@@ -174,10 +217,18 @@
       ],
       "image": {
         "file": "seed-landbar-tanaka-open.jpg",
-        "sourceUrl": "https://images.getbento.com/accounts/1b88765be73464b305e5bd70ef887fb6/media/images/3851KMS_7920.jpg?w=1800&auto=compress,format",
-        "credit": "tanakanyc.com"
+        "ig": "DgI-809BxjE",
+        "sourceUrl": "https://www.instagram.com/p/DgI-809BxjE/media/?size=l",
+        "credit": "@landbarnyc on instagram"
       },
-      "igPosts": [],
+      "igPosts": [
+        {
+          "permalink": "https://www.instagram.com/landbarnyc/p/DgI-809BxjE/",
+          "handle": "landbarnyc",
+          "name": "land bar",
+          "relation": "official"
+        }
+      ],
       "postedAt": "2026-12-14T15:20:00.000Z",
       "expiresAt": "2027-01-31T04:59:00.000Z",
       "actions": [
@@ -206,12 +257,19 @@
       "reserveUrl": "https://www.opentable.com/r/ci-siamo-boston",
       "image": {
         "file": "seed-cisiamo-boston-open.jpg",
-        "sourceUrl": "https://images.squarespace-cdn.com/content/6af87dd05d1481661186b3bd/84209a47-14c9-471b-8e6a-09bb0b08e192/ci_siamo_spring_1257.jpg",
-        "credit": "cisiamo.com"
+        "ig": "DgvJ64AI9qA",
+        "sourceUrl": "https://www.instagram.com/p/DgvJ64AI9qA/media/?size=l",
+        "credit": "@cisiamonyc on instagram",
+        "crop": {
+          "left": 0,
+          "top": 45,
+          "width": 1080,
+          "height": 1350
+        }
       },
       "igPosts": [
         {
-          "permalink": "https://www.instagram.com/cisiamonyc/reel/DGyEUMXRRCH/",
+          "permalink": "https://www.instagram.com/cisiamonyc/p/DgvJ64AI9qA/",
           "handle": "cisiamonyc",
           "name": "ci siamo",
           "relation": "official"

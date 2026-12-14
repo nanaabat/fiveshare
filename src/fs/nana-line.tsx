@@ -356,18 +356,28 @@ export function OriginTag({ origin }: { origin: Origin }) {
 }
 
 /** Removal for seeded posts: anyone shown or credited can ask, through the existing takedown queue. */
-function CardRemoval({ line, env }: { line: NLine; env: LineEnv }) {
-  const [open, setOpen] = useState(false); const [email, setEmail] = useState(""); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
-  const send = async () => { setBusy(true); try { await env.api("/api/line/" + line.id + "/takedown", { method: "POST", body: JSON.stringify({ email, note }) }); env.flash("Removal request sent"); setOpen(false); } catch (x) { env.flash((x as Error).message); } setBusy(false); };
+/** Quiet overflow menu on a seeded card. Its one item, Request removal, files a takedown (claim/takedown backend unchanged). */
+function CardMore({ line, env }: { line: NLine; env: LineEnv }) {
+  const [open, setOpen] = useState(false); const [form, setForm] = useState(false);
+  const [email, setEmail] = useState(""); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open && !form) return;
+    const f = (e: MouseEvent | TouchEvent) => { if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) { setOpen(false); setForm(false); } };
+    document.addEventListener("mousedown", f); document.addEventListener("touchstart", f);
+    return () => { document.removeEventListener("mousedown", f); document.removeEventListener("touchstart", f); };
+  }, [open, form]);
+  const send = async () => { setBusy(true); try { await env.api("/api/line/" + line.id + "/takedown", { method: "POST", body: JSON.stringify({ email, note }) }); env.flash("Removal request sent"); setForm(false); setNote(""); } catch (x) { env.flash((x as Error).message); } setBusy(false); };
   return (
-    <div className="ii1-line-card__credits" onClick={(e) => e.stopPropagation()}>
-      <span className="ii1-line-card__seed-note">shared until {cuteLineName(line)} claims this profile · <button type="button" className="ii1-line-card__mention" onClick={() => setOpen((v) => !v)}>request removal</button></span>
-      {open && <form className="ii1-profile-more__form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+    <span className="ii1-profile-more ii1-line-card__more" ref={ref} onClick={(e) => e.stopPropagation()}>
+      <button type="button" className="ii1-profile-more__btn" aria-label="More" title="More" aria-expanded={open} aria-haspopup="menu" onClick={() => { setOpen((v) => !v); setForm(false); }}>…</button>
+      {open && <span className="ii1-profile-more__menu" role="menu"><button type="button" role="menuitem" onClick={() => { setOpen(false); setForm(true); }}>Request removal</button></span>}
+      {form && <form className="ii1-profile-more__form ii1-line-card__more-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="Email" aria-label="Email" />
         <textarea value={note} onChange={(e) => setNote(e.target.value)} required placeholder="Who you are and why it should come down" aria-label="Note" />
         <button type="submit" disabled={busy}>{busy ? "Sending…" : "Send"}</button>
       </form>}
-    </div>
+    </span>
   );
 }
 
@@ -540,13 +550,13 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           {line.forkFromId && <span className="ii1-line-card__fork-badge">Fork</span>}
           {inChain && line.isAddon && <span className="ii1-line-card__addon-badge">Add on</span>}
           {live && <span className="ii1-line-card__live" title="24h Line">Live · {live}</span>}
+          {line.seeded && !inChain && <CardMore line={line} env={env} />}
         </span>
       </header>
       {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{cuteLineName({ name: line.quote.name, username: line.quote.username })}</strong><time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}
       {displayBody(line).trim() && <p className={"ii1-line-card__body" + (card ? " is-caption" : "")}><Body text={displayBody(line)} env={env} /></p>}
       {card && !inChain && <CardMedia line={line} card={card} />}
       {!(card && !inChain) && line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" onError={(e) => { const li = e.currentTarget.closest("ul"); if (li) (li as HTMLElement).style.display = "none"; }} /></li></ul>}
-      {line.seeded && !inChain && <CardRemoval line={line} env={env} />}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
         <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add on" : "Seal"}

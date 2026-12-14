@@ -51,6 +51,7 @@ export function validateSeed(cfg, sources, opts = {}) {
     if (!/^https:\/\//.test(p.sourceUrl || "")) at("sourceUrl (https) is required");
     if (!p.image || !p.image.file || !/^https:\/\//.test(p.image.sourceUrl || "")) at("image.file and image.sourceUrl are required");
     if (p.image?.ig && !/^[A-Za-z0-9_-]{9,14}$/.test(p.image.ig)) at("image.ig must be an Instagram post shortcode");
+    if (p.image?.slide != null && !(Number.isInteger(p.image.slide) && p.image.slide >= 1 && p.image.slide <= 20)) at("image.slide must be a carousel position (1-20)");
     if (p.video && !(p.video.provider === "youtube" ? /^[A-Za-z0-9_-]{11}$/.test(p.video.id || "") : /^https:\/\//.test(p.video.url || ""))) at("video needs a YouTube id or an https url");
     for (const a of p.actions || []) if (!ACTIONS.has(a)) at("unknown action " + a);
     if ((p.actions || []).includes("reserve") && !/^https:\/\//.test(p.reserveUrl || "")) at("reserve needs a real reserveUrl");
@@ -63,10 +64,22 @@ export function validateSeed(cfg, sources, opts = {}) {
   return errors;
 }
 
+/** The media route only returns a carousel's first slide; the public embed page lists every slide's image. */
+async function carouselSlide(code, slide) {
+  const res = await fetch("https://www.instagram.com/p/" + code + "/embed/captioned/", { headers: { "User-Agent": "facebookexternalhit/1.1" } });
+  if (!res.ok) throw new Error(code + ": embed " + res.status);
+  const t = (await res.text()).replace(/\\+\//g, "/").replace(/\\"/g, '"').replace(/\\+u0025/g, "%").replace(/\\+u0026/g, "&");
+  const seg = t.slice(Math.max(0, t.indexOf("edge_sidecar_to_children")));
+  const urls = [...seg.matchAll(/"display_url":"([^"]+)"/g)].map((m) => m[1]);
+  if (!urls[slide - 1]) throw new Error(code + ": slide " + slide + " not found in the embed");
+  return urls[slide - 1];
+}
+
 async function fetchImage(p, sharp) {
   const dest = path.join(outDir, p.image.file);
   if (!args.has("--force") && (await exists(dest))) return "kept";
-  const res = await fetch(p.image.sourceUrl, { headers: { "User-Agent": "Mozilla/5.0 (fiveshare seed-line)" } });
+  const url = p.image.ig && p.image.slide > 1 ? await carouselSlide(p.image.ig, p.image.slide) : p.image.sourceUrl;
+  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (fiveshare seed-line)" } });
   if (!res.ok) throw new Error(p.id + ": image fetch " + res.status);
   let img = sharp(Buffer.from(await res.arrayBuffer())).rotate();
   if (p.image.crop) img = img.extract(p.image.crop);
