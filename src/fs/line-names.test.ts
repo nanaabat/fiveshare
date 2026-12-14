@@ -3,7 +3,10 @@ import test from "node:test";
 import { autoShortName, cuteLineName } from "./line-names";
 
 test("official names shorten, and the map can override them", () => {
-  assert.equal(autoShortName("George Washington University"), "gw");
+  assert.equal(autoShortName("George Washington University"), "george washington u");
+  assert.equal(autoShortName("Mount Holyoke College"), "mount holyoke c");
+  assert.equal(autoShortName("University of Georgia"), "georgia u");
+  assert.equal(autoShortName("Massachusetts Institute of Technology"), "massachusetts technology i");
   assert.equal(autoShortName("turkson"), "turkson");
   assert.equal(autoShortName("Nana Aba"), "nana aba");
   assert.equal(cuteLineName({ school: "gwu", name: "George Washington University" }), "gw");

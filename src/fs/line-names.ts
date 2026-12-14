@@ -3,19 +3,28 @@ import names from "../../config/line-names.json";
 type When = { source: string; match: string; name: string };
 type NameMap = { sources: Record<string, string>; when?: When[] };
 
-const DROP = new Set(["university", "college", "the", "of", "at", "and", "for", "institute", "school"]);
+const FILLER = new Set(["the", "of", "at", "and", "for"]);
+/** Long institutional words keep their first letter: university -> u. */
+const SHORT_WORD: Record<string, string> = {
+  university: "u",
+  college: "c",
+  institute: "i",
+  institution: "i",
+  school: "s",
+};
 
-/** Lowercase a personal name as-is. Shorten an official institution name to initials or its one distinctive word. */
+/** Lowercase. Personal names stay whole. Official names keep their words, with university/college/institute shortened to one letter. */
 export function autoShortName(name: string): string {
   const words = name.trim().split(/\s+/).map((w) => w.toLowerCase().replace(/[^a-z0-9']/g, "")).filter(Boolean);
   if (!words.length) return "someone";
-  const institutional = words.some((w) => DROP.has(w));
-  if (!institutional) return words.join(" ");
-  const sig = words.filter((w) => !DROP.has(w));
-  if (sig.length === 0) return words.join(" ");
-  if (sig.length === 1) return sig[0];
-  if (sig.length <= 4) return sig.map((w) => w[0]).join("");
-  return sig[0];
+  const full: string[] = [];
+  const short: string[] = [];
+  for (const w of words) {
+    if (FILLER.has(w)) continue;
+    if (SHORT_WORD[w]) short.push(SHORT_WORD[w]);
+    else full.push(w);
+  }
+  return [...full, ...short].join(" ") || "someone";
 }
 
 /** Cute lowercase display name. The map wins; account records are never written. */
