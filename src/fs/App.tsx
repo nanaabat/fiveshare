@@ -3062,6 +3062,12 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
   const [data, setData] = useState<PublicProfile | null>(null);
   const [people, setPeople] = useState<PeopleRow[]>([]);
   const [fol, setFol] = useState<{ followers: number; following: number }>({ followers: 0, following: 0 });
+  /* Top-bar design options (toggle with ?bar=a|b|c on the URL; no value = the current default bar). */
+  const [bar, setBar] = useState(""), [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("bar"); if (q === "a" || q === "b" || q === "c") setBar(q);
+    const on = () => setScrolled(window.scrollY > 6); on(); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on);
+  }, []);
   const [menu, setMenu] = useState(false), [acctOpen, setAcctOpen] = useState(false), [statsOpen, setStatsOpen] = useState(false), [pinMenu, setPinMenu] = useState<string | null>(null), [photoOpen, setPhotoOpen] = useState(false), [bump, setBump] = useState(0);
   useEffect(() => {
     if (!user?.username || !API) return;
@@ -3091,9 +3097,9 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
   const Thumb = ({ p, cls }: { p: PinItem; cls?: string }) => p.img ? <img className={cls} src={p.img} alt="" loading="lazy" /> : <span className={"five-ph " + (cls || "")}>{p.title}</span>;
   return (
     <main className="five-mine">
-      <header className="five-mine-bar">
+      <header className={"five-mine-bar" + (scrolled ? " is-scrolled" : "")} data-bar={bar || undefined}>
         <button className="five-top-btn" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="4" width="16" height="16" rx="0" stroke="currentColor" strokeWidth="2.15" /><path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg></button>
-        <button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}>@{user.username || user.name.split(" ")[0].toLowerCase()}</button>
+        <button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span className="five-top-at">@{user.username || user.name.split(" ")[0].toLowerCase()}</span>{(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" className="five-top-dial" />}<svg className="five-top-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
         <button className="five-top-btn" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>
       </header>
       {/* Header ported from nanaabat/nana new/esi/components/feed/Ii1ProfileView.tsx (hero, identity, stat grid, icon actions) */}
@@ -3123,7 +3129,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
       {statsOpen && <div className="five-statbox"><p><b>{lines.length}</b> Lines</p><p><b>{lines.reduce((n, l) => n + l.seals, 0)}</b> seals on your Lines</p><p><b>{ctx.going.size}</b> going</p><p><b>{ctx.saved.size}</b> saved</p><p><b>{data?.hostedEvents?.length ?? 0}</b> events hosted</p></div>}
       <div className="ii1-profile ii1-profile--tight five-mine-tabs"><div className="ii1-profile__tabs-row"><nav className="ii1-profile__tabs ii1-profile__tabs--phone" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).map((t) => <button key={t} type="button" className={"ii1-profile__tab" + (tab === t ? " is-active" : "")} aria-label={t} aria-pressed={tab === t} onClick={() => setTab(t)}><span className="ii1-profile__tab--icon">{MINE_ICONS[t]}</span></button>)}</nav></div></div>
       {tab === "grid" && (pins.length ? <div className="ig3">{pins.map((p) => <button key={p.id} className={"g-tile" + (p.img ? "" : " noimg")} onClick={() => open(p)} aria-label={p.title}>{p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="g-type">{p.title}</span>}{p.ev && <span className="g-when">{badge(p.ev)}</span>}</button>)}</div> : <div className="ig3 five-skel" aria-label="Nothing here yet">{[0,1,2,3,4,5,6,7,8].map((i) => <span key={i} className="g-tile sk" />)}</div>)}
-      {tab === "masonry" && (<><h2 className="five-h">Customize your pins</h2>{pins.length ? <div className="five-masonry">{pins.map((p) => (
+      {tab === "masonry" && (<>{pins.length ? <div className="five-masonry">{pins.map((p) => (
         <div key={p.id} className="five-pin"><button className="five-pin-img" onClick={() => open(p)}><Thumb p={p} /></button>
           <div className="five-pin-meta"><span>{p.title}</span><button aria-label="More" onClick={() => setPinMenu(pinMenu === p.id ? null : p.id)}>…</button></div>
           {pinMenu === p.id && <div className="five-menu small" role="menu"><button onClick={() => { setPinMenu(null); open(p); }}>Open</button>{p.ev && <button onClick={() => { setPinMenu(null); ctx.share?.(p.ev!); }}>Share</button>}{p.ev && ctx.saved.has(p.ev.id) && <button onClick={() => { setPinMenu(null); ctx.toggleSave(p.ev!); }}>Unsave</button>}{p.ev && ctx.going.has(p.ev.id) && <button onClick={() => { setPinMenu(null); void ctx.toggleGoing?.(p.ev!); }}>Not going</button>}{p.line && <button onClick={async () => { setPinMenu(null); try { await api("/api/line/" + p.line!.id + "/delete", { method: "POST", token }); setBump((b) => b + 1); } catch (x) { env.flash((x as Error).message); } }}>Delete</button>}</div>}

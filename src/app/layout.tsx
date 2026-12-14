@@ -4,6 +4,7 @@ import "./globals.css";
 import "./nana-line.css";
 import "./five.css";
 import "./nana-profile.css";
+import "./mine-topbar.css";
 
 // Same font load as nanaabat/nana (new/esi/app/layout.tsx): Inter via next/font, exposed as --esi-font-inter.
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--esi-font-inter" });
