@@ -36,3 +36,17 @@ Build: Next.js static export (Node 22), `bash /workspace/five-build.sh prod` (pr
 - **Predictions:** a for-fun prediction game on games and events, points only, no real money (real-money markets are regulated). Optionally link to Kalshi or Polymarket where legal.
 - **Worlds:** restaurants, trips, sports and predictions also appear inside Worlds (Line's Worlds) as their own worlds and pills.
 
+
+## Update 2026-12-13 evening
+- Live: Pages bb8769cf = Wine Verse (first pass) + Worker place-image endpoint (Worker fiveshare-api, deployed with /api/place-image). Previous live was 11e8ecb1 = 036049a (Dine hero).
+- Wine Verse: built from the spec plus the structure of nana's VerseVaultPost (source found in github nanaabat/nana, cloned at /tmp/nana-src; no /nana or "vault" repo on the box). NOT a pixel-exact port.
+  Cards: nearby OSM restaurants (first), trip events, shops. Rail: related event / music Tap In / next spot; tapping a thumb swaps it into the main card. Tap main card opens the place sheet (Reserve, Directions, Order, Site, + Cart) or the event.
+  Actions: stats, heart (saved locally per device only, not in D1), fork (= save for events, local toggle for places), send (native share / copy link).
+  Place photos come from the place website's og:image via /api/place-image; places with no site or no image show a soft grey letter tile.
+  Known issues: some og:images are logos or low quality; one nearby "shop" site (Concord Market area) returned a spam banner image (maha168...) - filter bad og images. Header avatar circle is empty when the place has no image.
+
+## Still left (in order)
+1. Cart and spot-card fixes: real photos or soft neutral image (never category word as cover); one row of small icon buttons; tiny grey "Map data (c) OpenStreetMap"; cart sheet "Done" cut off at left (header padding); center/soften empty state; placeholder "Add an item"; tidy stepper and Add; left padding + scroll snap for "stores & spots near you", photos, tidy "Tag items / + Cart".
+2. Mine exact port from nana's profile code (nanaabat/nana: components/feed/Ii1ProfileView.tsx, Ii1ProfilePostsFeed.tsx, VaultverseProfileView.tsx). Live @nanaaba shows an empty grey area below the tab icons. Every tab must work (posts grid, pins, lines, lists, forks), empty states, pins masonry; +, stats, edit, send must act. Keep default avatar.
+3. Pine: "Post an event" (title, date/time, place, cover upload, school optional, description, link) saved to D1 via Worker; Pine feed lists user-posted events newest/upcoming first with Tap In, Save, share. Real data only; delete test rows.
+4. Make Wine Verse match nana's Verse exactly; apply Verse to Dine if still wanted.
