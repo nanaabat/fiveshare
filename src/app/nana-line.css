@@ -2704,19 +2704,6 @@ a.ii1-profile__btn--square.ii1-profile__btn--primary[aria-label="New post"] {
   border: 1px solid var(--esi-border-subtle, var(--ii1-border));
   background: color-mix(in srgb, var(--esi-bg, var(--ii1-bg)) 65%, var(--esi-surface));
   aspect-ratio: 1;}
-.ii1-line-card__ig {
-  position: absolute;
-  right: 0.45rem;
-  bottom: 0.45rem;
-  padding: 0.15rem 0.45rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #111;
-  font-size: 0.62rem;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  text-decoration: none;}
-.ii1-line-card__media-item { position: relative; }
 .ii1-line-card__media-item img,
 .ii1-line-card__media-item video {
   width: 100%;
