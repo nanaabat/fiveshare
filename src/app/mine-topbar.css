@@ -1,42 +1,21 @@
-/* Mine top bar. Default (no data-bar) = the current band bar. Options are toggled with ?bar=a|b|c. */
-.five-top-dial, .five-top-chev { display: none; }
-.five-mine-bar { transition: background .2s ease, box-shadow .2s ease, border-color .2s ease; border-bottom: 1px solid transparent; }
-.five-top-handle { display: inline-flex; align-items: center; justify-content: center; gap: .32rem; }
-.five-top-handle .five-top-at { overflow: hidden; text-overflow: ellipsis; }
+/* Mine top bar (Option B, picked): + and hamburger are white rounded-square outline buttons, @handle sits in a soft white pill with the dial badge and a chevron.
+   Scrolled: the pill fades up and out, the bar background goes away, and only the two buttons stay pinned in the top corners (floating, with a soft shadow). Back at the top the pill returns. */
+.five-mine-bar { background: var(--esi-bg); border-bottom: 0; grid-template-columns: 36px minmax(0, 1fr) 36px; transition: background-color .28s ease; }
+.five-mine-bar .five-top-btn { width: 36px; height: 36px; border-radius: 12px; border: 1px solid #e1e1e3; background: #fff; color: var(--esi-text); transition: box-shadow .28s ease, border-color .28s ease; }
+.five-mine-bar .five-top-btn svg { width: 18px; height: 18px; }
+.five-mine-bar .five-top-btn[aria-label="Create"] svg { width: 24px; height: 24px; }
+.five-mine-bar .five-top-btn rect { display: none; }
+.five-mine-bar .five-top-btn path { stroke-width: 1.9; }
+.five-mine-bar .five-top-handle { display: inline-flex; align-items: center; justify-content: center; gap: .38rem; height: 34px; padding: 0 .8rem 0 .7rem; border-radius: 999px; background: #fff; border: 1px solid #e1e1e3; font-size: .95rem; font-weight: 700; letter-spacing: -.03em; color: var(--esi-text); opacity: 1; transform: none; visibility: visible; transition: opacity .26s ease, transform .26s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0s; }
+.five-mine-bar .five-top-at { overflow: hidden; text-overflow: ellipsis; }
+.five-mine-bar .five-top-dial { display: block; width: 16px; height: 16px; flex: none; order: -1; }
+.five-mine-bar .five-top-chev { display: block; flex: none; color: var(--esi-text-muted); margin-left: .05rem; }
 
-/* ---------- Option A · Frosted glass: translucent bar that blurs what scrolls under it, hairline appears on scroll; outline-circle buttons like the profile's. ---------- */
-.five-mine-bar[data-bar="a"] { background: color-mix(in srgb, var(--esi-bg) 62%, transparent); -webkit-backdrop-filter: saturate(170%) blur(22px); backdrop-filter: saturate(170%) blur(22px); }
-.five-mine-bar[data-bar="a"].is-scrolled { border-bottom-color: color-mix(in srgb, var(--esi-text) 10%, transparent); }
-.five-mine-bar[data-bar="a"] .five-top-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #dcdcde; background: color-mix(in srgb, var(--esi-bg) 70%, transparent); color: var(--esi-text); }
-.five-mine-bar[data-bar="a"] .five-top-btn svg { width: 18px; height: 18px; }
-.five-mine-bar[data-bar="a"] .five-top-btn rect { display: none; }
-.five-mine-bar[data-bar="a"] .five-top-btn path { stroke-width: 1.9; }
-.five-mine-bar[data-bar="a"] .five-top-handle { font-size: 1.02rem; font-weight: 750; letter-spacing: -.035em; color: var(--esi-text); }
-.five-mine-bar[data-bar="a"] .five-top-dial { display: block; width: 15px; height: 15px; flex: none; }
+/* scrolled: no band, pill gone, buttons float */
+.five-mine-bar.is-scrolled { background: transparent; pointer-events: none; }
+.five-mine-bar.is-scrolled .five-top-btn { pointer-events: auto; border-color: #e1e1e3; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(0, 0, 0, .38); }
+.five-mine-bar.is-scrolled .five-top-handle { opacity: 0; transform: translateY(-10px) scale(.94); visibility: hidden; pointer-events: none; transition: opacity .26s ease, transform .26s cubic-bezier(.2,.8,.2,1), visibility 0s linear .26s; }
+@media (prefers-reduced-motion: reduce) { .five-mine-bar, .five-mine-bar .five-top-btn, .five-mine-bar .five-top-handle { transition: none !important; } }
 
-/* ---------- Option B · Soft chip: solid page-grey bar, handle in a soft white chip with dial + chevron, rounded-square outline buttons. ---------- */
-.five-mine-bar[data-bar="b"] { background: var(--esi-bg); }
-.five-mine-bar[data-bar="b"].is-scrolled { box-shadow: 0 1px 0 color-mix(in srgb, var(--esi-text) 9%, transparent), 0 8px 18px -12px color-mix(in srgb, var(--esi-text) 35%, transparent); }
-.five-mine-bar[data-bar="b"] .five-top-btn { width: 36px; height: 36px; border-radius: 12px; border: 1px solid #e1e1e3; background: #fff; color: var(--esi-text); }
-.five-mine-bar[data-bar="b"] .five-top-btn svg { width: 18px; height: 18px; }
-.five-mine-bar[data-bar="b"] .five-top-btn rect { display: none; }
-.five-mine-bar[data-bar="b"] .five-top-btn path { stroke-width: 1.9; }
-.five-mine-bar[data-bar="b"] .five-top-handle { height: 34px; padding: 0 .8rem 0 .7rem; border-radius: 999px; background: #fff; border: 1px solid #e1e1e3; font-size: .95rem; font-weight: 700; letter-spacing: -.03em; color: var(--esi-text); gap: .38rem; }
-.five-mine-bar[data-bar="b"] .five-top-dial { display: block; width: 16px; height: 16px; flex: none; order: -1; }
-.five-mine-bar[data-bar="b"] .five-top-chev { display: block; flex: none; color: var(--esi-text-muted); margin-left: .05rem; }
-
-/* ---------- Option C · Black pill: keeps the grey band + the sharp square "+" of the reference, handle becomes the black pill used by All/Following, inverted dial inside. ---------- */
-.five-mine-bar[data-bar="c"] { background: var(--esi-rail); }
-.five-mine-bar[data-bar="c"].is-scrolled { border-bottom-color: color-mix(in srgb, var(--esi-text) 10%, transparent); background: color-mix(in srgb, var(--esi-rail) 78%, transparent); -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px); }
-.five-mine-bar[data-bar="c"] .five-top-btn { color: var(--esi-text); }
-.five-mine-bar[data-bar="c"] .five-top-handle { height: 32px; padding: 0 .85rem 0 .9rem; border-radius: 999px; background: var(--esi-text); color: var(--esi-bg); font-size: .9rem; font-weight: 650; letter-spacing: -.02em; gap: .4rem; }
-.five-mine-bar[data-bar="c"] .five-top-dial { display: block; width: 15px; height: 15px; flex: none; }
-.five-mine-bar[data-bar="c"] .five-top-dial .ii1-tm-mark__fill { fill: var(--esi-bg); }
-.five-mine-bar[data-bar="c"] .five-top-dial .ii1-tm-mark__ring, .five-mine-bar[data-bar="c"] .five-top-dial .ii1-tm-mark__tick { stroke: var(--esi-bg); }
-.five-mine-bar[data-bar="c"] .five-top-dial .ii1-tm-mark__check { stroke: var(--esi-text); }
-.five-mine-bar[data-bar="c"] .five-top-chev { display: block; flex: none; opacity: .7; }
-
-/* The page's body has overflow-x:hidden, which turns body into its own scroll container, so a sticky bar never sticks (true for the current default bar as well).
-   Only while an option is on, clip instead of hide so the bar really sticks and blurs what scrolls under it. */
-html:has(.five-mine-bar[data-bar]) body { overflow-x: clip; }
-.five-mine-bar[data-bar="a"] .five-top-btn[aria-label="Create"] svg, .five-mine-bar[data-bar="b"] .five-top-btn[aria-label="Create"] svg { width: 24px; height: 24px; }
+/* The page's body has overflow-x:hidden, which makes body its own scroll container, so a sticky bar never sticks. Scoped to the Mine page (the only one with this bar): clip instead of hide. */
+html:has(.five-mine-bar) body { overflow-x: clip; }
