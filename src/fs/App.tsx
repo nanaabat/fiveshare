@@ -1,6 +1,7 @@
 "use client";
 
 import { defAv } from "./avatar";
+import { LINE_ICON_IDS, type LineIconId } from "./line-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
@@ -395,6 +396,9 @@ export default function App() {
     return out;
   }, [pineItems, rawFeed, userEvents]);
   const [lineTick, setLineTick] = useState(0);
+  /* Preview only: ?lineicon=plumb|hook|fall|note|bend|nib swaps the dock's Line icon (default stays the droplet until one is picked). */
+  const [lineIcon, setLineIcon] = useState<LineIconId | undefined>(undefined);
+  useEffect(() => { const q = new URLSearchParams(window.location.search).get("lineicon"); if (q && LINE_ICON_IDS.includes(q as LineIconId)) setLineIcon(q as LineIconId); }, []);
   useEffect(() => {
     if (!API || !token) { setPineItems([]); return; }
     api<{ items: { key: string; imageUrl: string | null; eventId: string | null }[] }>("/api/me/pine-recent", { token }).then((d) => setPineItems(d.items || [])).catch(() => {});
@@ -608,7 +612,7 @@ export default function App() {
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
       {tab === "search" && <SearchView ctx={ctx} />}
       {tab === "mine" && <MineView ctx={ctx} env={lineEnv} user={user} token={token} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onSettings={() => setSettings(true)} onEdit={() => setOverlay("profile")} onCreateEvent={startCreate} onSession={(k) => START_SESSION(k)} onLine={() => { setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }} />}
-      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} pineTiles={pineTiles} dot={going.size + saved.size > 0 ? "dine" : null} />
+      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} pineTiles={pineTiles} lineIcon={lineIcon} dot={going.size + saved.size > 0 ? "dine" : null} />
 
       {tap && <TapInSheet key={"tap" + tap.ev.id} ev={tap.ev} from={tap.from} ctx={ctx} token={token} user={user} isGoing={going.has(tap.ev.id)} onTapIn={tapIn} onClose={() => setTap(null)} onShare={share}
         onOpenLine={() => openLine(tap.ev)} onDetails={() => { const e = tap.ev; setTap(null); openEvent(e); }} />}

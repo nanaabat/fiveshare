@@ -334,8 +334,6 @@ html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e
 .ii1-line-card__name-row { display: flex; }
 .ii1-line-card__name { min-width: max-content; overflow: visible; text-overflow: clip; white-space: nowrap; flex: none; }
 .ii1-line-card__badges { flex: none; }
-.ii1-phone-tabs__item.is-active .ii1-phone-tabs__label { opacity: 1; color: var(--esi-text); }
-.ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { background: transparent; color: var(--esi-text); }
 .ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { color: var(--esi-text); }
 .ii1-tm-mark__fill,
 html[data-esi-theme="dark"] .ii1-tm-mark__fill { fill: #111111; }
@@ -464,13 +462,13 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 /* Pine */
 .ii1-phone-tabs__item--ours .ii1-phone-tabs__icon { overflow: visible; width: 2rem; }
 .ii1-phone-tabs__pine { position: relative; display: block; width: 32px; height: 26px; }
-/* Three equal tiles (same size, squircle radius, 1.5px white border and shadow). The newest engagement is the front tile; nothing is bigger. */
-.ii1-phone-tabs__pine-face { position: absolute; display: block; box-sizing: border-box; width: 17px; height: 17px; object-fit: cover; border-radius: var(--dock-squircle); border: 1.5px solid var(--esi-surface, #fff); background: var(--esi-surface, #fff); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 1px 3px rgba(0, 0, 0, .3); transition: box-shadow .14s ease; }
-.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(1) { left: 7.5px; top: 9px; z-index: 3; }   /* newest, front, bottom centre */
-.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(2) { left: 0; top: 0; z-index: 2; }        /* top left */
-.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(3) { left: 15px; top: 0; z-index: 1; }      /* top right */
-.ii1-phone-tabs__pine[data-n="2"] .ii1-phone-tabs__pine-face:nth-child(1) { left: 14px; top: 9px; z-index: 2; }
-.ii1-phone-tabs__pine[data-n="2"] .ii1-phone-tabs__pine-face:nth-child(2) { left: 1px; top: 0; z-index: 1; }
+/* Three tiles, v4 sizing: the newest engagement is the larger front tile (bottom centre); two smaller squircles sit behind it. Same radius, 1.5px white border and shadow on all. */
+.ii1-phone-tabs__pine-face { position: absolute; display: block; box-sizing: border-box; object-fit: cover; border-radius: var(--dock-squircle); border: 1.5px solid var(--esi-surface, #fff); background: var(--esi-surface, #fff); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 1px 3px rgba(0, 0, 0, .3); transition: box-shadow .14s ease; }
+.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(1) { width: 18px; height: 18px; left: 6.75px; top: 6.5px; z-index: 3; }   /* newest, front */
+.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(2) { width: 15.5px; height: 15.5px; left: 0; top: 0; z-index: 2; }
+.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(3) { width: 15.5px; height: 15.5px; left: 16px; top: 0; z-index: 1; }
+.ii1-phone-tabs__pine[data-n="2"] .ii1-phone-tabs__pine-face:nth-child(1) { width: 19px; height: 19px; left: 10px; top: 5.5px; z-index: 2; }
+.ii1-phone-tabs__pine[data-n="2"] .ii1-phone-tabs__pine-face:nth-child(2) { width: 17px; height: 17px; left: 3px; top: 0; z-index: 1; }
 .ii1-phone-tabs__pine[data-n="1"] .ii1-phone-tabs__pine-face { width: 22px; height: 22px; left: 5px; top: 2px; }
 /* Pine's front tile wears the same ring as Mine: its 1.5px white border is the gap, then the ink stroke */
 .ii1-phone-tabs__pine-face:nth-child(1) { box-shadow: 0 0 0 var(--dock-ring) var(--esi-text), 0 1px 3px rgba(0, 0, 0, .3); }
@@ -478,14 +476,11 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .ii1-phone-tabs__item { position: relative; }
 .ii1-phone-tabs__item .ii1-phone-tabs__dot { top: .28rem; right: 18%; }
 
-/* ===== Dock selected state (works for all five tabs). Default = dot under the label (.ii1-phone-tabs--active-dot); also --active-pill and --active-lift. Active label is always bold. ===== */
-.ii1-phone-tabs__item.is-active .ii1-phone-tabs__label { font-weight: 800; }
-.ii1-phone-tabs__item { transition: background .16s ease, color .12s ease, transform .12s ease; }
-.ii1-phone-tabs__icon { transition: transform .16s ease, filter .16s ease; }
-/* A: small ink dot under the label */
-.ii1-phone-tabs--active-dot .ii1-phone-tabs__item.is-active::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--esi-text); }
-/* B: soft highlight pill behind icon + label (Apple-style) */
-.ii1-phone-tabs--active-pill .ii1-phone-tabs__item.is-active { background: color-mix(in srgb, var(--esi-text) 8%, transparent); border-radius: .85rem; }
-/* C: gentle lift: icon up ~6%, soft shadow, faint tint */
-.ii1-phone-tabs--active-lift .ii1-phone-tabs__item.is-active { background: color-mix(in srgb, var(--esi-text) 4%, transparent); }
-.ii1-phone-tabs--active-lift .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { transform: translateY(-1px) scale(1.06); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
+/* ===== Dock selected state = nana's own: the active tab's label disappears and its icon becomes the ink (black) circle with a white glyph (same as the Line page's sub-dock). Rules live in nana-line.css (.ii1-phone-tabs__item.is-active ...). ===== */
+/* Mine and Pine keep their always-on ring; selected = a heavier ink ring, no label, no circle behind the photos. */
+.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__icon, .ii1-phone-tabs__item--ours.is-active .ii1-phone-tabs__icon { background: transparent; }
+.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { box-shadow: 0 0 0 var(--dock-gap) var(--esi-surface, #fff), 0 0 0 calc(var(--dock-gap) + var(--dock-ring-on)) var(--esi-text); }
+.ii1-phone-tabs__item--ours.is-active .ii1-phone-tabs__pine-face:nth-child(1) { box-shadow: 0 0 0 var(--dock-ring-on) var(--esi-text), 0 1px 3px rgba(0, 0, 0, .3); }
+.ii1-phone-tabs { --dock-ring-on: 3.5px; }
+/* Inside the ink circle the Dine/Wine glyphs sit inset (they are drawn to the edge of their 24-unit box), so they read as white-on-black rather than cramped. */
+.ii1-phone-tabs__item.is-active:not(.ii1-phone-tabs__item--avatar):not(.ii1-phone-tabs__item--ours) .ii1-phone-tabs__icon svg { width: 19px; height: 19px; }

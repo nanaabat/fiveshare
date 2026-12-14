@@ -2,6 +2,7 @@
 /* Dock + icons ported from nanaabat/nana (new/esi): Ii1DesktopShell phone tabs, Ii1LineFloatingDock, Ii1LineDockIcons, Ii1ActionIcons, LineWaterDropIcon. */
 import type { ReactNode } from "react";
 import { lineFallbackAv } from "./avatar";
+import { LineIcon, type LineIconId } from "./line-icons";
 
 export const Ico = {
   heart: (filled = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7.5a3.8 3.8 0 0 1 7 3.3C19 15.6 12 20 12 20Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={filled ? "currentColor" : "none"} /></svg>,
@@ -48,13 +49,13 @@ export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
   { id: "wine", label: "Dine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Pine" }, { id: "dine", label: "Wine" },
 ];
 
-export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTiles = [], dot, activeStyle = "dot" }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; pineTiles?: string[]; dot?: PhoneTabId | null; activeStyle?: "dot" | "pill" | "lift" }) {
+export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTiles = [], dot, lineIcon }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; pineTiles?: string[]; dot?: PhoneTabId | null; lineIcon?: LineIconId }) {
   const minePhoto = Boolean(avatarUrl);
   const mineFace = avatarUrl || lineFallbackAv();
   /* Pine: up to three equal tiles of what you engaged with most recently (people, event posts). App passes real, deduped images only; with none it falls back to the drawn glyph. */
   const pineShown = pineTiles.filter(Boolean).slice(0, 3);
   return (
-    <nav className={"ii1-phone-tabs ii1-phone-tabs--active-" + activeStyle} aria-label="Fiveshare tabs">
+    <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
       {PHONE_TABS.map((tab) => {
         const on = active === tab.id;
         return (
@@ -63,6 +64,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTil
             <span className="ii1-phone-tabs__icon">
               {tab.id === "mine" ? <img src={mineFace} alt="" className={"ii1-phone-tabs__avatar" + (minePhoto ? "" : " is-fallback")} />
                 : tab.id === "pine" && pineShown.length > 0 ? <span className="ii1-phone-tabs__pine" data-n={pineShown.length} aria-hidden>{pineShown.map((src, i) => <img key={src + i} src={src} alt="" className="ii1-phone-tabs__pine-face" />)}</span>
+                : tab.id === "line" && lineIcon ? <LineIcon id={lineIcon} active={on} />
                 : TAB_ICONS[tab.id]}
             </span>
             <span className="ii1-phone-tabs__label">{tab.label}</span>
