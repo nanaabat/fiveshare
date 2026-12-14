@@ -387,7 +387,7 @@ export default function App() {
   const [mySchoolLocal, setMySchoolLocal] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  /* Pine dock icon: up to three real tiles, newest first, verified to load. Order: things you engaged with (/api/me/pine-recent: follows, replies, likes, saves, Tap Ins), people you follow, then real fill: event previews and photos of real accounts from the public Line feed and the events feed. Signed out gets the public fill (event previews first). Never a placeholder face; the drawn glyph only shows when nothing real loads. */
+  /* Pine dock icon: up to three real tiles, newest first, verified to load. Order: things you engaged with (/api/me/pine-recent: follows, replies, likes, saves, Tap Ins), people you follow, your own photo, then real fill: event previews and photos of real accounts from the public Line feed and the events feed. Signed out gets the public fill (event previews first). Never a placeholder face; the drawn glyph only shows when nothing real loads. */
   const [lineTick, setLineTick] = useState(0);
   const [pineItems, setPineItems] = useState<{ key: string; imageUrl: string | null; eventId: string | null }[]>([]);
   const [pineFollowing, setPineFollowing] = useState<string[]>([]);
@@ -396,11 +396,11 @@ export default function App() {
   useEffect(() => { try { const t = JSON.parse(localStorage.getItem("fs_pine_tiles") || "[]"); if (Array.isArray(t)) setPineTiles((old) => (old.length ? old : t.slice(0, 3))); } catch {} }, []);
   const pineCands = useMemo(() => {
     const evs = new Map<string, Ev>(); for (const e of [...(rawFeed?.events ?? []), ...userEvents]) evs.set(e.id, e);
-    const mine = user?.avatarUrl || "";
     const out: string[] = [];
-    const add = (u?: string | null) => { if (u && u !== mine && !out.includes(u)) out.push(u); };
+    const add = (u?: string | null) => { if (u && !out.includes(u)) out.push(u); };
     for (const it of pineItems) { const ev = it.eventId ? evs.get(it.eventId) : undefined; add(it.imageUrl || (ev ? evImg(ev) : null)); }
     for (const u of pineFollowing) add(u);
+    add(user?.avatarUrl);   /* sparse engagement: your own photo comes first in the fill (it wears Mine's ring in the dock) */
     const feedImgs = (rawFeed?.events ?? []).filter((e) => e.img).slice(0, 24).map((e) => evImg(e));
     for (const u of [...pinePub.events, ...feedImgs]) add(u);
     for (const u of pinePub.people) add(u);

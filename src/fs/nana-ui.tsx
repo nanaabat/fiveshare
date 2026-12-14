@@ -62,7 +62,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTil
             aria-label={tab.label} aria-current={on ? "page" : undefined} onClick={() => onSelect(tab.id)}>
             <span className="ii1-phone-tabs__icon">
               {tab.id === "mine" ? <img src={mineFace} alt="" className={"ii1-phone-tabs__avatar" + (minePhoto ? "" : " is-fallback")} />
-                : tab.id === "pine" && pineShown.length > 0 ? <span className="ii1-phone-tabs__pine" data-n={pineShown.length} aria-hidden>{pineShown.map((src, i) => <img key={src + i} src={src} alt="" className="ii1-phone-tabs__pine-face" />)}</span>
+                : tab.id === "pine" && pineShown.length > 0 ? <span className="ii1-phone-tabs__pine" data-n={pineShown.length} aria-hidden>{pineShown.map((src, i) => <img key={src + i} src={src} alt="" className={"ii1-phone-tabs__pine-face" + (avatarUrl && src === avatarUrl ? " is-own" : "")} />)}</span>
                 : TAB_ICONS[tab.id]}
             </span>
             <span className="ii1-phone-tabs__label">{tab.label}</span>

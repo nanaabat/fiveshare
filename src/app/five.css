@@ -480,6 +480,8 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 /* Mine and Pine keep their always-on ring; selected = a heavier ink ring, no label, no circle behind the photos. */
 .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__icon, .ii1-phone-tabs__item--ours.is-active .ii1-phone-tabs__icon { background: transparent; }
 .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { box-shadow: 0 0 0 var(--dock-gap) var(--esi-surface, #fff), 0 0 0 calc(var(--dock-gap) + var(--dock-ring-on)) var(--esi-text); }
+.ii1-phone-tabs__pine-face.is-own { box-shadow: 0 0 0 var(--dock-ring) var(--esi-text), 0 1px 3px rgba(0, 0, 0, .3); }   /* your own photo wears Mine's ring: white gap (the tile border) + ink stroke */
+.ii1-phone-tabs__item--ours.is-active .ii1-phone-tabs__pine-face.is-own { box-shadow: 0 0 0 var(--dock-ring-on) var(--esi-text), 0 1px 3px rgba(0, 0, 0, .3); }
 .ii1-phone-tabs__item--ours.is-active .ii1-phone-tabs__pine-face:nth-child(1) { box-shadow: 0 0 0 var(--dock-ring-on) var(--esi-text), 0 1px 3px rgba(0, 0, 0, .3); }
 .ii1-phone-tabs { --dock-ring-on: 3.5px; }
 /* Inside the ink circle the Dine/Wine glyphs sit inset (they are drawn to the edge of their 24-unit box), so they read as white-on-black rather than cramped. */
