@@ -47,7 +47,7 @@ export function feedTime(iso: string, now = new Date()) {
   const d = new Date(iso); if (Number.isNaN(d.getTime())) return "";
   const diff = now.getTime() - d.getTime(); if (diff < 60000) return "now";
   const m = Math.floor(diff / 60000); if (m < 60) return m + "m"; const h = Math.floor(m / 60); if (h < 24) return h + "h"; const dd = Math.floor(h / 24); if (dd < 7) return dd + "d";
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }).toLowerCase();
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 /** Line page names are the person's name only, all lowercase. Handles stay off the page. */
 function lineName(name: string | null | undefined, fallback = "") {
@@ -346,10 +346,10 @@ export function originOf(line: { permalink?: string | null; card?: LineCardData 
   return { url, kind: /(^|\.)instagram\.com$/.test(host) ? "instagram" : /(^|\.)pinterest\.[a-z.]+$|(^|\.)pin\.it$/.test(host) ? "pinterest" : "web" };
 }
 const OriginIcon = ({ kind }: { kind: Origin["kind"] }) => kind === "instagram"
-  ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" /></svg>
+  ? <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.55" aria-hidden><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" /></svg>
   : kind === "pinterest"
-  ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><circle cx="12" cy="12" r="8.5" /><path d="M10.6 16.8l1.6-6.3M10.2 12.6c-.5-1.9.6-3.9 2.6-3.9 1.7 0 2.6 1.1 2.6 2.6 0 1.9-1 3.6-2.5 3.6-.8 0-1.4-.6-1.2-1.4" strokeLinecap="round" /></svg>
-  : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M8 16L16 8M10 8h6v6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  ? <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.55" aria-hidden><circle cx="12" cy="12" r="8.5" /><path d="M10.6 16.8l1.6-6.3M10.2 12.6c-.5-1.9.6-3.9 2.6-3.9 1.7 0 2.6 1.1 2.6 2.6 0 1.9-1 3.6-2.5 3.6-.8 0-1.4-.6-1.2-1.4" strokeLinecap="round" /></svg>
+  : <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.55" aria-hidden><path d="M8 16L16 8M10 8h6v6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 export function OriginTag({ origin }: { origin: Origin }) {
   const label = origin.kind === "instagram" ? "Original post on Instagram" : origin.kind === "pinterest" ? "Original pin on Pinterest" : "Original source";
   return <a className="ii1-post__action ii1-line-rail__origin" href={origin.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} onClick={(e) => e.stopPropagation()}><OriginIcon kind={origin.kind} /></a>;
@@ -543,7 +543,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
             <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark title="Verified" /> : null}</span>
-            <span className="ii1-line-card__meta-row">{(line.seeded ? line.handle : line.handle || line.username) ? <span className="ii1-line-card__handle">@{line.seeded ? line.handle : line.handle || line.username} · </span> : null}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
+            <span className="ii1-line-card__meta-row">{(line.seeded ? line.handle : line.handle || line.username) ? <span className="ii1-line-card__handle">@{line.seeded ? line.handle : line.handle || line.username} </span> : null}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
           </span>
         </button>
         <span className="ii1-line-card__badges">

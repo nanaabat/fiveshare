@@ -323,8 +323,8 @@ html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e
 
 /* Line page: Ladder title sits alone (no five wordmark). Name row shrinks so the black tick stays beside the name and the live pill stays whole. */
 .ii1-line-surface--lane .ii1-line-surface__title {
-  font-size: 1.85rem;
-  font-weight: 560;
+  font-size: 1.35rem;
+  font-weight: 750;
   letter-spacing: -0.04em;
   color: color-mix(in srgb, var(--esi-text) 72%, transparent);
 }

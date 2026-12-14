@@ -5383,17 +5383,10 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 
 
 /* ---------------------------------------------------------------- Line: editorial cards (seeded + attached) */
-/* Fork stays on the same row as the other actions at phone width (was wrapping under the heart at 390px). */
-.ii1-line-rail__actions {
-  flex-wrap: nowrap;
-  justify-content: space-between;
-  gap: 0.15rem;
-  min-width: 0;}
-.ii1-line-rail__actions > * { flex: 0 0 auto; }
-@media (max-width: 420px) {
-  .ii1-line-rail__actions { gap: 0.05rem; }
-  .ii1-line-rail__actions .ii1-post__action { padding-left: 0.28rem; padding-right: 0.28rem; }
-}
+/* Fork stays on the same row as the other actions at phone width (was wrapping under the heart at 390px):
+   the row keeps its own spacing and lets its slots give a little when a card has more icons than fit. */
+.ii1-line-rail__actions { flex-wrap: nowrap; min-width: 0; }
+.ii1-line-rail__actions > * { flex: 0 1 auto; min-width: 0; }
 .ii1-line-rail__origin {
   display: inline-flex;
   align-items: center;
@@ -5401,9 +5394,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
   color: var(--esi-text-muted, var(--ii1-muted));
   text-decoration: none;}
 .ii1-line-rail__origin:hover { color: var(--esi-text, var(--ii1-text)); }
-.ii1-line-card.is-seed {
-  padding: 0.7rem 0.7rem 0.6rem;
-  border-radius: 1.15rem;}
 .ii1-line-card__hero {
   position: relative;
   display: block;
@@ -5424,7 +5414,7 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: saturate(0.88) contrast(0.96);}
+}
 .ii1-line-card__hero iframe { width: 100%; height: 100%; border: 0; display: block; }
 .ii1-line-card__play {
   position: absolute;
@@ -5455,12 +5445,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
   background: rgba(17, 17, 17, 0.42);
   backdrop-filter: blur(6px);}
 .ii1-line-card__video-link { display: block; margin: 0.5rem 0; font-size: 0.85rem; color: inherit; }
-.ii1-line-card__body.is-caption {
-  font-size: 0.98rem;
-  line-height: 1.35;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  margin: 0 0.1rem 0.35rem;}
 .ii1-line-card__cta { margin: 0.15rem 0.1rem 0.45rem; }
 .ii1-line-card__when {
   margin: 0 0 0.45rem;
@@ -5517,8 +5501,8 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-card.is-seed-thread .ii1-line-card__body { margin-bottom: 0.1rem; }
 
 /* v2: reference card. Caption first, then a 4:5 image (the II.i portrait frame, II1_ASPECT_RATIO.portrait), then one icon row. */
-.ii1-line-card__hero { margin: 0.5rem -0.1rem 0.15rem; }
-.ii1-line-card__body.is-caption { font-weight: 400; font-size: 0.97rem; line-height: 1.35; margin: 0.15rem 0.1rem 0; }
+/* v4: seeded cards use the app's own card, caption and media look (ref: live Line card); only the frame is 4:5. */
+.ii1-line-card__hero { width: 100%; margin: 0.35rem 0 0.15rem; border-radius: 0.75rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: color-mix(in srgb, var(--esi-bg, var(--ii1-bg)) 65%, var(--esi-surface)); }
 .ii1-line-card__handle { color: var(--esi-text-muted, var(--ii1-muted)); }
 .ii1-line-card__meta-row { color: var(--esi-text-muted, var(--ii1-muted)); }
 .ii1-line-rail__plan { display: inline-flex; align-items: center; position: relative; gap: inherit; }
@@ -5534,20 +5518,10 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-compose__limit { margin: 0.2rem 0.1rem 0; font-size: 0.74rem; color: var(--esi-text-muted, var(--ii1-muted)); }
 .ii1-line-compose__limit.is-over { color: #c62828; }
 .ii1-line-compose__count { font-variant-numeric: tabular-nums; font-weight: 600; }
-@media (max-width: 420px) {
-  .ii1-line-rail__actions .ii1-post__action { padding-left: 0.18rem; padding-right: 0.18rem; }
-}
-/* Icon row fits one line at 390px even with Tap In / Join / Reserve / Watch together and the source tag: every icon 24px, no side padding, space-between. */
-.ii1-line-rail__actions { gap: 0; justify-content: space-between; }
-.ii1-line-rail__actions .ii1-post__action { padding: 0.2rem 0 !important; }
-.ii1-line-rail__actions .ii1-post__action > svg, .ii1-line-rail__origin svg { width: 24px; height: 24px; }
-.ii1-line-rail__actions .ii1-post__action-wrap { gap: 0.12rem; }
-.ii1-line-rail__actions .ii1-post__action, .ii1-line-rail__actions .ii1-line-rail__origin { min-width: 2rem !important; justify-content: center; }
-/* Cards with plan icons drop the view count from the row so counts still fit on one line at 390px. */
-.ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-line-rail__views { display: none; }
-.ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-post__action,
-.ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-line-rail__origin { min-width: 1.5rem !important; }
-.ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-post__count { font-size: 0.68rem; }
+/* Seeded rows carry up to 10 items (7 like the ref + plan icons + source tag): same icons, same sizes, evenly spread so they fit one row at 390px. */
+.ii1-line-card.is-seed .ii1-line-rail__actions { justify-content: space-between; gap: 0; }
+.ii1-line-card.is-seed .ii1-line-rail__actions .ii1-post__action,
+.ii1-line-card.is-seed .ii1-line-rail__actions .ii1-line-rail__origin { min-width: 0 !important; padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
 /* Plan icons share the row's even spacing; their popover anchors to the row. */
 .ii1-line-rail__plan { display: contents; }
 .ii1-line-rail__actions { position: relative; }
