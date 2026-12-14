@@ -11,6 +11,7 @@ export type NLine = {
   forkFromId: string | null; isAddon: boolean; expiresAt: string | null; name: string; username: string | null; school: string; avatarUrl: string | null; verified?: boolean; verifiedType?: "school" | "student" | null;
   likes: number; seals: number; addons: number; forks: number; liked: boolean; saved: boolean; omg: number; reposts: number; views: number; omgByMe: boolean; repostedByMe: boolean;
   curation?: { category: string; score: number; reason: string } | null;
+  imagePermalink?: string | null;
   quote: { id: string; body: string; name: string; username: string | null; createdAt: string } | null; forkHandle: string | null; forkName: string | null;
   lastAt?: string; lastBody?: string; lastHandle?: string;
 };
@@ -272,7 +273,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       </header>
       {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{cuteLineName({ name: line.quote.name, username: line.quote.username })}</strong>{line.quote.username && <span className="ii1-line-quote__handle">@{line.quote.username}</span>}<time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}
       {line.body.trim() && <p className="ii1-line-card__body"><Body text={line.body} env={env} /></p>}
-      {line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" /></li></ul>}
+      {line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" />{line.imagePermalink && /^https:\/\/(www\.)?instagram\.com\//i.test(line.imagePermalink) ? <a className="ii1-line-card__ig" href={line.imagePermalink} target="_blank" rel="noopener noreferrer">instagram</a> : null}</li></ul>}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
         <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add on" : "Seal"}

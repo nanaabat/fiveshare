@@ -1,4 +1,5 @@
 import { curateLadder } from "./line-curate.mjs";
+import { attachInstagramImages } from "./line-instagram.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
@@ -275,6 +276,7 @@ async function listLines(env, url, user, origin) {
     const ranked = curateLadder(rows, { viewer: user, rank: !url.searchParams.get("since") });
     rows = ranked.kept.slice(0, limit).map((item) => ({ ...item.line, curation: item.curation }));
     if (url.searchParams.get("debug") === "1") hidden = ranked.hidden.slice(0, 80);
+    rows = await attachInstagramImages(rows, env);
   } else if (!qs && !ev) {
     rows = rows.slice(0, limit);
   }
