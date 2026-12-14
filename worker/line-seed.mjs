@@ -1,0 +1,117 @@
+/**
+ * Seeded Line posts (config/line-seed.json): brand pop-ups, games, restaurants and trailers, each
+ * authored as an unclaimed source profile, credited, linked to its source, and removable.
+ * Served at request time; nothing is written to D1. Each post carries seeded: true so it is easy to
+ * tell apart from real users' Lines and to phase out (set "enabled": false in the config).
+ */
+import file from "../config/line-seed.json" with { type: "json" };
+import { sourceById } from "./line-sources.mjs";
+
+export const SEED_PREFIX = "seed-";
+export const isSeedId = (id) => typeof id === "string" && id.startsWith(SEED_PREFIX) && /^[a-z0-9-]{1,64}$/.test(id);
+const threadId = (id, i) => id + "-t" + (i + 1);
+
+function posts(config = file) {
+  return config && config.enabled !== false && Array.isArray(config.posts) ? config.posts : [];
+}
+
+function base(post, source) {
+  return {
+    userId: "src-" + post.source,
+    world: source?.id || post.source,
+    school: source?.id || post.source,
+    username: post.source,
+    name: source?.name || post.source,
+    avatar_url: null,
+    eventId: null, event_id: null, forkFromId: null, isAddon: false, expiresAt: post.expiresAt || null,
+    likes: 0, omg: 0, reposts: 0, views: 0, seals: 0, addons: 0, forks: 0,
+    liked: false, saved: false, omgByMe: false, repostedByMe: false,
+    quoteOf: null, quoteBody: null, forkHandle: null, forkName: null,
+    verified: false, verifiedType: null,
+    seeded: true, unclaimed: source ? source.claimed === false : true,
+    adult: Boolean(source?.adult),
+  };
+}
+
+/** Card data the client needs for the action strip, media and credits. */
+export function seedCard(post) {
+  const v = post.video || null;
+  return {
+    kind: post.kind,
+    startsAt: post.startsAt || null,
+    endsAt: post.endsAt || null,
+    place: post.place || null,
+    city: post.city || null,
+    sourceUrl: post.sourceUrl,
+    actions: Array.isArray(post.actions) ? post.actions : [],
+    reserveUrl: post.reserveUrl || null,
+    reserveAlt: Array.isArray(post.reserveAlt) ? post.reserveAlt : [],
+    imageCredit: post.image ? { label: post.image.credit || null, url: post.image.sourceUrl } : null,
+    video: v ? { provider: v.provider, id: v.id || null, url: v.url, title: v.title || null, channel: v.channel || null, lengthSec: v.lengthSec || null } : null,
+    igPosts: (post.igPosts || []).map((p) => ({ permalink: p.permalink, handle: p.handle, name: p.name || p.handle, relation: p.relation || "diner" })),
+    tapinId: "ed:" + post.id,
+    roomId: "room:watch:" + post.id,
+  };
+}
+
+/** Root seed Lines that are live now, minus anything taken down or claimed. */
+export function seedLines(opts = {}) {
+  const now = opts.now ?? Date.now();
+  const hidden = opts.hidden || new Set();
+  const out = [];
+  for (const post of posts(opts.config)) {
+    if (!isSeedId(post.id)) continue;
+    if (post.expiresAt && Date.parse(post.expiresAt) <= now) continue;
+    if (hidden.has(post.id) || hidden.has("src:" + post.source)) continue;
+    const source = sourceById(post.source);
+    const at = post.postedAt || new Date(now).toISOString();
+    out.push({
+      ...base(post, source),
+      id: post.id,
+      body: post.caption,
+      image_url: post.image ? "/line/seed/" + post.image.file : null,
+      createdAt: at, created_at: at,
+      parentId: null, parent_id: null, rootId: null,
+      addons: (post.thread || []).length,
+      permalink: post.sourceUrl,
+      feed: post.category,
+      seedKind: post.kind,
+      card: seedCard(post),
+    });
+  }
+  return out;
+}
+
+export function seedById(id, opts = {}) {
+  if (!isSeedId(id)) return null;
+  return seedLines(opts).find((l) => l.id === id) || null;
+}
+
+/** The author's own follow-up lines, threaded under the root like Add ons. */
+export function seedThread(rootId, opts = {}) {
+  const root = seedById(rootId, opts);
+  if (!root) return [];
+  const post = posts(opts.config).find((p) => p.id === rootId);
+  const t0 = Date.parse(root.createdAt);
+  return (post.thread || []).map((text, i) => {
+    const at = new Date(t0 + (i + 1) * 60000).toISOString();
+    return { ...base(post, sourceById(post.source)), id: threadId(rootId, i), body: text, image_url: null, createdAt: at, created_at: at, parentId: i === 0 ? rootId : threadId(rootId, i - 1), parent_id: null, rootId, isAddon: true, card: null };
+  });
+}
+
+/** Seed ids and sources hidden by an approved takedown or an approved claim. */
+export async function hiddenSeeds(env) {
+  const hidden = new Set();
+  if (!env?.DB) return hidden;
+  try {
+    const r = await env.DB.prepare("SELECT source_id, kind FROM source_claims WHERE status = 'approved' AND kind IN ('claim', 'takedown')").all();
+    for (const row of r.results || []) {
+      const id = String(row.source_id || "");
+      if (id.startsWith("post:")) hidden.add(id.slice(5));
+      else hidden.add("src:" + id);
+    }
+  } catch { /* table missing until the first claim */ }
+  return hidden;
+}
+
+export { file as seedConfig };

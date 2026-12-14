@@ -3,6 +3,8 @@ import { attachSourceAvatars } from "./line-avatars.mjs";
 import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
+import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-seed.mjs";
+import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
@@ -230,8 +232,33 @@ const LINE_SELECT = "SELECT p.id, p.user_id AS userId, p.world, p.event_id AS ev
   "WHERE (p.expires_at IS NULL OR p.expires_at > ?2) ";
 const shapeLine = (origin) => (r) => {
   const { image_url, avatar_url, ...rest } = r;
-  return { ...rest, isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), quote: r.quoteOf && r.quoteBody != null ? { id: r.quoteOf, body: r.quoteBody, name: r.quoteName, username: r.quoteHandle, createdAt: r.quoteAt } : null, imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
+  return { ...rest, card: r.card || null, seeded: Boolean(r.seeded), isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), quote: r.quoteOf && r.quoteBody != null ? { id: r.quoteOf, body: r.quoteBody, name: r.quoteName, username: r.quoteHandle, createdAt: r.quoteAt } : null, imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
 };
+
+/** Loves, saves, seals and views for seeded posts live in D1 under the seed id, like any Line. */
+async function seedEngagement(env, seeds, me) {
+  if (!seeds.length) return seeds;
+  try {
+    const ids = seeds.map((s) => s.id);
+    const ph = ids.map((_, i) => "?" + (i + 2)).join(",");
+    const q = (sql) => env.DB.prepare(sql.replace("IDS", ph)).bind(me, ...ids);
+    const [lk, om, rp, vw, se, mine] = await env.DB.batch([
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_likes WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_omg WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_reposts WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_views WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT root_id AS id, COUNT(*) AS n FROM line_posts WHERE root_id IN (IDS) AND is_addon = 0 AND ?1 = ?1 GROUP BY root_id"),
+      q("SELECT post_id AS id, 'like' AS k FROM line_likes WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'save' FROM line_saves WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'omg' FROM line_omg WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'repost' FROM line_reposts WHERE user_id = ?1 AND post_id IN (IDS)"),
+    ]);
+    const m = (res) => new Map((res.results || []).map((x) => [x.id, x.n]));
+    const L = m(lk), O = m(om), R = m(rp), V = m(vw), S = m(se);
+    const flags = new Set((mine.results || []).map((x) => x.id + ":" + x.k));
+    return seeds.map((s) => ({ ...s, likes: L.get(s.id) || 0, omg: O.get(s.id) || 0, reposts: R.get(s.id) || 0, views: V.get(s.id) || 0, seals: S.get(s.id) || 0,
+      liked: flags.has(s.id + ":like"), saved: flags.has(s.id + ":save"), omgByMe: flags.has(s.id + ":omg"), repostedByMe: flags.has(s.id + ":repost") }));
+  } catch {
+    return seeds;
+  }
+}
 
 async function listLines(env, url, user, origin) {
   const me = user ? user.id : "";
@@ -243,7 +270,15 @@ async function listLines(env, url, user, origin) {
     const root = url.searchParams.get("root") || "";
     if (!EVENT_ID.test(root)) return { error: "Bad root" };
     const r = await env.DB.prepare(LINE_SELECT + "AND (p.id = ?3 OR p.root_id = ?3) ORDER BY p.created_at ASC LIMIT 200").bind(me, nowIso(), root).all();
-    return { view, lines: r.results.map(shapeLine(origin)) };
+    let chain = r.results;
+    if (isSeedId(root)) {
+      const hidden = await hiddenSeeds(env);
+      const head = seedById(root, { hidden });
+      if (!head) return { view, lines: [] };
+      chain = [head, ...seedThread(root, { hidden }), ...chain];
+    }
+    chain = await withAttachments(env, chain);
+    return { view, lines: chain.map(shapeLine(origin)) };
   }
   if (view === "yours" || view === "saved") {
     if (!user) return { error: "Sign in to see Yours", status: 401 };
@@ -279,7 +314,9 @@ async function listLines(env, url, user, origin) {
   let hidden = null;
   if (curate) {
     const mirrored = await mirrorPosts(env).catch(() => []);
-    const ranked = curateLadder(rows.concat(mirrored), { viewer: user, rank: !url.searchParams.get("since") });
+    // Seeded posts (config/line-seed.json): only on the full ladder, not "since" polls or Following.
+    const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : await seedEngagement(env, seedLines({ hidden: await hiddenSeeds(env) }), me);
+    const ranked = curateLadder(rows.concat(mirrored, seeds), { viewer: user, rank: !url.searchParams.get("since") });
     rows = ranked.kept.slice(0, limit).map((item) => ({ ...item.line, curation: item.curation }));
     if (url.searchParams.get("debug") === "1") hidden = ranked.hidden.slice(0, 80);
     rows = await attachSourceAvatars(rows, env);
@@ -287,6 +324,7 @@ async function listLines(env, url, user, origin) {
   } else if (!qs && !ev) {
     rows = rows.slice(0, limit);
   }
+  rows = await withAttachments(env, rows);
   const lines = rows.map((row) => {
     const curation = row.curation;
     const shaped = shapeLine(origin)(row);
@@ -340,14 +378,17 @@ async function dropLine(req, env, user, origin) {
   let world = typeof b.world === "string" ? b.world.toLowerCase() : typeof b.scope === "string" ? b.scope.toLowerCase() : user.school;
   if (world === "campus") world = user.school;
   if (!WORLD.test(world)) return fail(req, 400, "Pick a World");
+  const attach = cleanAttach(b.attach);
+  if (attach === undefined) return fail(req, 400, "Check the attached event, game, restaurant or video (a title, and https links only)");
   const eventId = typeof b.eventId === "string" && EVENT_ID.test(b.eventId) ? b.eventId : typeof b.event_id === "string" && EVENT_ID.test(b.event_id) ? b.event_id : null;
   let parentId = null, rootId = null, isAddon = 0, forkFrom = null;
   if (b.parentId) {
     if (!EVENT_ID.test(String(b.parentId))) return fail(req, 400, "Bad parent");
-    const parent = await env.DB.prepare("SELECT id, root_id, user_id, world FROM line_posts WHERE id = ?1").bind(String(b.parentId)).first();
+    const seedParent = isSeedId(String(b.parentId)) ? seedById(String(b.parentId), { hidden: await hiddenSeeds(env) }) : null;
+    const parent = seedParent ? { id: seedParent.id, root_id: null, user_id: seedParent.userId, world: seedParent.world } : await env.DB.prepare("SELECT id, root_id, user_id, world FROM line_posts WHERE id = ?1").bind(String(b.parentId)).first();
     if (!parent) return fail(req, 404, "That Line is gone");
     parentId = parent.id; rootId = parent.root_id || parent.id; world = parent.world;
-    const rootRow = await env.DB.prepare("SELECT expires_at FROM line_posts WHERE id = ?1").bind(rootId).first();
+    const rootRow = seedParent ? null : await env.DB.prepare("SELECT expires_at FROM line_posts WHERE id = ?1").bind(rootId).first();
     if (rootRow && rootRow.expires_at) b.expiry = "24h";
     if (b.isAddon) {
       const root = await env.DB.prepare("SELECT user_id FROM line_posts WHERE id = ?1").bind(rootId).first();
@@ -357,14 +398,14 @@ async function dropLine(req, env, user, origin) {
   }
   if (b.forkFromId) {
     if (!EVENT_ID.test(String(b.forkFromId))) return fail(req, 400, "Bad fork");
-    const src = await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.forkFromId)).first();
+    const src = isSeedId(String(b.forkFromId)) ? seedById(String(b.forkFromId)) : await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.forkFromId)).first();
     if (!src) return fail(req, 404, "That Line is gone");
     forkFrom = src.id;
   }
   let quoteOf = null;
   if (b.quoteOfId) {
     if (!EVENT_ID.test(String(b.quoteOfId))) return fail(req, 400, "Bad quote");
-    const qsrc = await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.quoteOfId)).first();
+    const qsrc = isSeedId(String(b.quoteOfId)) ? seedById(String(b.quoteOfId)) : await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.quoteOfId)).first();
     if (!qsrc) return fail(req, 404, "That Line is gone");
     quoteOf = qsrc.id;
   }
@@ -372,9 +413,11 @@ async function dropLine(req, env, user, origin) {
   const id = crypto.randomUUID();
   await env.DB.prepare("INSERT INTO line_posts (id, user_id, scope, world, event_id, body, image_url, created_at, parent_id, root_id, fork_from_id, is_addon, expires_at, quote_of) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)")
     .bind(id, user.id, world, eventId, text, image, nowIso(), parentId, rootId, forkFrom, isAddon, expiresAt, quoteOf).run();
-  await logActivity(env, "line_post", user, id, { world, eventId, kind: forkFrom ? "fork" : isAddon ? "addon" : parentId ? "seal" : "drop", length: text.length, hasImage: Boolean(image) });
+  if (attach) await saveAttach(env, id, attach);
+  await logActivity(env, "line_post", user, id, { world, eventId, attach: attach ? attach.kind : null, kind: forkFrom ? "fork" : isAddon ? "addon" : parentId ? "seal" : "drop", length: text.length, hasImage: Boolean(image) });
   const r = await env.DB.prepare(LINE_SELECT + "AND p.id = ?3").bind(user.id, nowIso(), id).first();
-  return json(req, { line: shapeLine(origin)(r) }, 201);
+  const [withCard] = await withAttachments(env, [r]);
+  return json(req, { line: shapeLine(origin)(withCard) }, 201);
 }
 
 /* ----------------------------------------------------------------- admin */
@@ -993,19 +1036,32 @@ async function handle(req, env, ctx) {
     const r = await env.DB.prepare("SELECT world, COUNT(*) AS lines, MAX(created_at) AS latest FROM line_posts WHERE (expires_at IS NULL OR expires_at > ?1) GROUP BY world ORDER BY lines DESC LIMIT 80").bind(nowIso()).all();
     return json(req, { worlds: r.results });
   }
+  // Anyone shown or credited in a seeded post (a brand, a venue, or a person whose public post is featured) can ask for it to come down.
+  const tdm = /^\/api\/line\/(seed-[a-z0-9-]{1,59})\/takedown$/.exec(p);
+  if (tdm && req.method === "POST") {
+    if (!seedById(tdm[1])) return fail(req, 404, "That post is gone");
+    const b = (await body(req)) || {};
+    const built = buildTakedown({ id: "post:" + tdm[1], profile: true }, b);
+    if (built.error) return fail(req, 400, built.error);
+    if (limited("src:" + (req.headers.get("CF-Connecting-IP") || "anon"), 8)) return fail(req, 429, "Slow down a little");
+    try { await saveRequest(env, built.row); } catch { return fail(req, 500, "Couldn't save that request"); }
+    return json(req, { ok: true, status: "pending", id: built.row.id });
+  }
   const lm = /^\/api\/line\/([A-Za-z0-9_-]{1,64})\/(like|save|delete|omg|repost|view)$/.exec(p);
   if (lm && req.method === "POST") {
     const u = await currentUser(req, env);
     if (lm[2] === "view") {
-      const exists = await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
+      const exists = isSeedId(lm[1]) ? seedById(lm[1]) : await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
       if (!exists) return fail(req, 404, "That Line is gone");
       const viewer = u ? "u:" + u.id : "a:" + (await sha((req.headers.get("CF-Connecting-IP") || "") + "|" + (req.headers.get("User-Agent") || ""))).slice(0, 20);
       await env.DB.prepare("INSERT OR IGNORE INTO line_views (post_id, viewer, created_at) VALUES (?1, ?2, ?3)").bind(lm[1], viewer, nowIso()).run();
       return json(req, { engagement: await lineEngagement(env, lm[1], u) });
     }
     if (!u) return fail(req, 401, "Sign in first");
-    const post = await env.DB.prepare("SELECT id, user_id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
+    const seed = isSeedId(lm[1]) ? seedById(lm[1]) : null;
+    const post = seed ? { id: seed.id, user_id: seed.userId, seeded: true } : await env.DB.prepare("SELECT id, user_id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
     if (!post) return fail(req, 404, "That Line is gone");
+    if (lm[2] === "delete" && post.seeded) return fail(req, 403, "Seeded posts come down through Request removal");
     if (lm[2] === "delete") {
       if (post.user_id !== u.id && !isAdminEmail(u.email)) return fail(req, 403, "Not yours");
       await env.DB.batch([env.DB.prepare("DELETE FROM line_likes WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_saves WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_omg WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_reposts WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_views WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_posts WHERE id = ?1").bind(post.id)]);

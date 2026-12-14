@@ -20,6 +20,7 @@ export type NLine = {
   embedHtml?: string | null;
   quote: { id: string; body: string; name: string; username: string | null; createdAt: string } | null; forkHandle: string | null; forkName: string | null;
   lastAt?: string; lastBody?: string; lastHandle?: string;
+  seeded?: boolean; card?: LineCardData | null;
 };
 type Eng = { loves: number; omg: number; reposts: number; views: number; saves: number; seals: number; lovedByMe: boolean; omgByMe: boolean; repostedByMe: boolean; savedByMe: boolean };
 type EvLite = { id: string; title: string; when: string; img: string | null };
@@ -127,7 +128,7 @@ function Body({ text, env }: { text: string; env: LineEnv }) {
 }
 
 /* ------------------------------------------------------------ rail */
-function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSave, onSeal, onSend, onFork }: { eng: Eng; sealCount: number; sealVerb: string; onLove: () => void; onOmg: () => void; onRepost: () => void; onQuote: () => void; onSave: () => void; onSeal: () => void; onSend: () => void; onFork?: () => void }) {
+function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSave, onSeal, onSend, onFork, origin }: { eng: Eng; sealCount: number; sealVerb: string; onLove: () => void; onOmg: () => void; onRepost: () => void; onQuote: () => void; onSave: () => void; onSeal: () => void; onSend: () => void; onFork?: () => void; origin?: Origin | null }) {
   const [menu, setMenu] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -154,6 +155,7 @@ function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSa
         {fmtCount(eng.views) && <span className="ii1-post__action-wrap ii1-line-rail__pair ii1-line-rail__views" aria-label={fmtCount(eng.views) + " views"}><span className="ii1-line-rail__stats-icon" aria-hidden>{Ico.stats}</span><span className="ii1-post__count">{fmtCount(eng.views)}</span></span>}
         <button type="button" className="ii1-post__action" aria-label="Send" title="Send" onClick={onSend}>{Ico.share}</button>
         {onFork && <button type="button" className="ii1-post__action ii1-post__action--fork" aria-label="Fork" title="Fork" onClick={onFork}>{Ico.fork}</button>}
+        {origin && <OriginTag origin={origin} />}
       </div>
     </div>
   );
@@ -168,6 +170,9 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   const [everyone, setEveryone] = useState(true);
   const [event, setEvent] = useState<EvLite | null>(seedEvent ?? null);
   const [evOpen, setEvOpen] = useState(false); const [q, setQ] = useState("");
+  const [attOpen, setAttOpen] = useState(false);
+  const [att, setAtt] = useState<{ kind: "event" | "game" | "restaurant" | "trailer"; title: string; place: string; startsAt: string; link: string; reserveUrl: string; videoUrl: string }>({ kind: "event", title: "", place: "", startsAt: "", link: "", reserveUrl: "", videoUrl: "" });
+  const attOn = attOpen && att.title.trim().length >= 2;
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -191,8 +196,9 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
     try {
       const r = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({
         body, image: photo, expiry: isReply ? undefined : expiry === "24h" ? "24h" : undefined, world: isReply ? undefined : everyone ? "all" : undefined, eventId: event?.id,
-        parentId: mode.reply?.id, isAddon: mode.addon || undefined, forkFromId: mode.fork?.id, quoteOfId: mode.quote?.id }) });
-      setBody(""); setPhoto(null); onDone(r.line);
+        parentId: mode.reply?.id, isAddon: mode.addon || undefined, forkFromId: mode.fork?.id, quoteOfId: mode.quote?.id,
+        attach: attOn ? { kind: att.kind, title: att.title.trim(), place: att.place.trim() || undefined, startsAt: att.startsAt ? new Date(att.startsAt).toISOString() : undefined, link: att.link.trim() || undefined, reserveUrl: att.kind === "restaurant" ? att.reserveUrl.trim() || undefined : undefined, videoUrl: att.videoUrl.trim() || undefined } : undefined }) });
+      setBody(""); setPhoto(null); setAttOpen(false); setAtt({ kind: "event", title: "", place: "", startsAt: "", link: "", reserveUrl: "", videoUrl: "" }); onDone(r.line);
     } catch (x) { setError((x as Error).message); }
     setBusy(false);
   };
@@ -208,12 +214,25 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
       <label className="ii1-line-compose__field"><span className="sr-only">Line text</span>
         <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, MAX))} maxLength={MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" ref={taRef} />
       </label>
+      {attOpen && !isReply && !isQuote && (
+        <div className="ii1-line-compose__attach" role="group" aria-label="Attach a plan">
+          <div className="ii1-line-compose__chips">{(["event", "game", "restaurant", "trailer"] as const).map((k) => <button key={k} type="button" className={"ii1-line-compose__chip" + (att.kind === k ? " is-on" : "")} aria-pressed={att.kind === k} onClick={() => setAtt({ ...att, kind: k })}>{k === "trailer" ? "video" : k}</button>)}</div>
+          <input value={att.title} onChange={(e) => setAtt({ ...att, title: e.target.value.slice(0, 80) })} placeholder={att.kind === "restaurant" ? "restaurant name" : att.kind === "game" ? "who's playing" : att.kind === "trailer" ? "what it is" : "what's happening"} aria-label="Title" />
+          {att.kind !== "trailer" && <input value={att.place} onChange={(e) => setAtt({ ...att, place: e.target.value.slice(0, 80) })} placeholder="where" aria-label="Place" />}
+          {(att.kind === "event" || att.kind === "game") && <input type="datetime-local" value={att.startsAt} onChange={(e) => setAtt({ ...att, startsAt: e.target.value })} aria-label="When" />}
+          <input value={att.link} onChange={(e) => setAtt({ ...att, link: e.target.value })} placeholder="link (https://…)" aria-label="Link" inputMode="url" />
+          {att.kind === "restaurant" && <input value={att.reserveUrl} onChange={(e) => setAtt({ ...att, reserveUrl: e.target.value })} placeholder="reservation link (resy, opentable, tock…)" aria-label="Reservation link" inputMode="url" />}
+          <input value={att.videoUrl} onChange={(e) => setAtt({ ...att, videoUrl: e.target.value })} placeholder={att.kind === "trailer" ? "video link (youtube, instagram, tiktok)" : "video link (optional)"} aria-label="Video link" inputMode="url" />
+          <p className="ii1-line-compose__context">{att.kind === "restaurant" ? "adds Join (pick a day) and Reserve" : att.kind === "trailer" ? "adds Watch together" : "adds a Tap In button"}</p>
+        </div>
+      )}
       {event && <div className="ii1-line-embed ii1-line-embed--link"><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{event.title}</span><span className="ii1-line-embed__cta">{event.when} · <button type="button" className="ii1-line-card__mention" onClick={() => setEvent(null)}>Remove</button></span></span></div>}
       <div className="ii1-line-compose__bar">
         {!isReply && !isQuote && (
           <div className="ii1-line-compose__chips" role="group" aria-label="Line options">
             <button type="button" className="ii1-line-compose__chip" onClick={() => fileRef.current?.click()}>Photo{photo ? " (1)" : ""}</button>
             <button type="button" className={"ii1-line-compose__chip" + (event ? " is-on" : "")} onClick={() => setEvOpen((v) => !v)}>Event</button>
+            <button type="button" className={"ii1-line-compose__chip" + (attOpen ? " is-on" : "")} aria-pressed={attOpen} onClick={() => setAttOpen((v) => !v)}>Attach</button>
             <button type="button" className={"ii1-line-compose__chip" + (expiry === "24h" ? " is-on" : "")} aria-pressed={expiry === "24h"} onClick={() => setExpiry("24h")}>24h</button>
             <button type="button" className={"ii1-line-compose__chip" + (expiry === "keep" ? " is-on" : "")} aria-pressed={expiry === "keep"} onClick={() => setExpiry("keep")}>Keep</button>
             <button type="button" className={"ii1-line-compose__chip" + (everyone ? " is-on" : "")} aria-pressed={everyone} onClick={() => setEveryone(true)}>Everyone</button>
@@ -275,6 +294,171 @@ function ShareSheet({ line, env, onClose }: { line: NLine; env: LineEnv; onClose
 }
 
 /* ------------------------------------------------------------ card */
+
+/* ------------------------------------------------ seeded + attached cards (Tap In, Join, Reserve, Watch together) */
+export type LineCardData = {
+  kind: string; title?: string | null; startsAt: string | null; endsAt: string | null; place: string | null; city: string | null; sourceUrl: string | null;
+  actions: string[]; reserveUrl: string | null; reserveAlt: { label: string; url: string }[]; imageCredit: { label: string | null; url: string } | null;
+  video: { provider: string; id: string | null; url: string; title?: string | null; channel?: string | null; lengthSec?: number | null } | null;
+  igPosts: { permalink: string; handle: string; name: string; relation: string }[]; tapinId: string; roomId: string;
+};
+const ytEmbed = (id: string, start = 0, autoplay = false) => "https://www.youtube-nocookie.com/embed/" + id + "?rel=0&playsinline=1&modestbranding=1" + (start > 0 ? "&start=" + Math.floor(start) : "") + (autoplay ? "&autoplay=1&mute=1" : "");
+const whenLabel = (iso: string | null) => {
+  if (!iso) return null; const d = new Date(iso); if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }).toLowerCase();
+};
+const hostOf = (u: string | null | undefined) => { try { return u ? new URL(u).hostname.replace(/^www\./, "") : ""; } catch { return ""; } };
+
+/** Big, image-first media. A video shows its poster with a play mark; YouTube plays inline, anything else opens the official post. */
+function CardMedia({ line, card }: { line: NLine; card: LineCardData | null }) {
+  const [playing, setPlaying] = useState(false);
+  const [broken, setBroken] = useState(false);
+  const v = card?.video || null;
+  if (playing && v?.provider === "youtube" && v.id) return <div className="ii1-line-card__hero is-video"><iframe src={ytEmbed(v.id, 0, true)} title={v.title || "Video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" /></div>;
+  if (!line.imageUrl || broken) {
+    if (!v) return null;
+    return <a className="ii1-line-card__video-link" href={v.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>▶ {v.title || "watch the clip"}{v.channel ? " · " + v.channel : ""}</a>;
+  }
+  const img = <img src={line.imageUrl} alt="" loading="lazy" onError={() => setBroken(true)} />;
+  if (!v) return <div className="ii1-line-card__hero">{img}</div>;
+  const play = (e: React.MouseEvent) => { e.stopPropagation(); if (v.provider === "youtube" && v.id) setPlaying(true); else window.open(v.url, "_blank", "noopener,noreferrer"); };
+  return (
+    <button type="button" className={"ii1-line-card__hero is-poster" + (card?.kind === "trailer" ? " is-wide" : "")} onClick={play} aria-label={"Play " + (v.title || "video")}>
+      {img}<span className="ii1-line-card__play" aria-hidden>▶</span>
+      {v.channel && <span className="ii1-line-card__hero-tag">{v.channel.toLowerCase()}</span>}
+    </button>
+  );
+}
+
+/** Where a sourced post came from, as a monochrome tag that sits in the action row. The URL stays stored; nothing shows as a link in the post. */
+export type Origin = { url: string; kind: "instagram" | "pinterest" | "web" };
+export function originOf(line: { permalink?: string | null; card?: LineCardData | null }): Origin | null {
+  const url = line.card?.igPosts?.[0]?.permalink || line.permalink || line.card?.sourceUrl || null;
+  if (!url || !/^https:\/\//i.test(url)) return null;
+  const host = hostOf(url);
+  return { url, kind: /(^|\.)instagram\.com$/.test(host) ? "instagram" : /(^|\.)pinterest\.[a-z.]+$|(^|\.)pin\.it$/.test(host) ? "pinterest" : "web" };
+}
+const OriginIcon = ({ kind }: { kind: Origin["kind"] }) => kind === "instagram"
+  ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" /></svg>
+  : kind === "pinterest"
+  ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><circle cx="12" cy="12" r="8.5" /><path d="M10.6 16.8l1.6-6.3M10.2 12.6c-.5-1.9.6-3.9 2.6-3.9 1.7 0 2.6 1.1 2.6 2.6 0 1.9-1 3.6-2.5 3.6-.8 0-1.4-.6-1.2-1.4" strokeLinecap="round" /></svg>
+  : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M8 16L16 8M10 8h6v6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+export function OriginTag({ origin }: { origin: Origin }) {
+  const label = origin.kind === "instagram" ? "Original post on Instagram" : origin.kind === "pinterest" ? "Original pin on Pinterest" : "Original source";
+  return <a className="ii1-post__action ii1-line-rail__origin" href={origin.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} onClick={(e) => e.stopPropagation()}><OriginIcon kind={origin.kind} /></a>;
+}
+
+/** Removal for seeded posts: anyone shown or credited can ask, through the existing takedown queue. */
+function CardRemoval({ line, env }: { line: NLine; env: LineEnv }) {
+  const [open, setOpen] = useState(false); const [email, setEmail] = useState(""); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
+  const send = async () => { setBusy(true); try { await env.api("/api/line/" + line.id + "/takedown", { method: "POST", body: JSON.stringify({ email, note }) }); env.flash("Removal request sent"); setOpen(false); } catch (x) { env.flash((x as Error).message); } setBusy(false); };
+  return (
+    <div className="ii1-line-card__credits" onClick={(e) => e.stopPropagation()}>
+      <span className="ii1-line-card__seed-note">shared until {cuteLineName(line)} claims this profile · <button type="button" className="ii1-line-card__mention" onClick={() => setOpen((v) => !v)}>request removal</button></span>
+      {open && <form className="ii1-profile-more__form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="Email" aria-label="Email" />
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} required placeholder="Who you are and why it should come down" aria-label="Note" />
+        <button type="submit" disabled={busy}>{busy ? "Sending…" : "Send"}</button>
+      </form>}
+    </div>
+  );
+}
+
+type Social = { goingCount: number; isGoing: boolean };
+const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => { const d = new Date(Date.now() + i * 864e5); return { key: d.toLocaleDateString("en-CA", { timeZone: "America/New_York" }), label: i === 0 ? "tonight" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", timeZone: "America/New_York" }).toLowerCase() }; });
+
+/** One row of buttons under the media: Tap In (events, games), Join a day + Reserve (restaurants), Watch together (videos). */
+function CardActions({ line, card, env, onWatch }: { line: NLine; card: LineCardData; env: LineEnv; onWatch: () => void }) {
+  const has = (a: string) => card.actions.includes(a);
+  const [tap, setTap] = useState<Social | null>(null);
+  const [days, setDays] = useState<Record<string, number>>({});
+  const [mine, setMine] = useState<string | null>(null);
+  const [pick, setPick] = useState(false);
+  const opts = useMemo(() => nextDays(7), []);
+  const dayId = (k: string) => card.tapinId + ":" + k;
+  useEffect(() => {
+    if (has("tapin")) env.api<Social>("/api/events/" + encodeURIComponent(card.tapinId) + "/social", { token: env.token }).then((s) => setTap({ goingCount: s.goingCount, isGoing: s.isGoing })).catch(() => {});
+    if (has("join")) env.api<{ items: Record<string, { going: number }> }>("/api/events/activity?ids=" + encodeURIComponent(opts.map((o) => dayId(o.key)).join(",")), { token: env.token }).then((r) => { const m: Record<string, number> = {}; for (const o of opts) m[o.key] = r.items[dayId(o.key)]?.going ?? 0; setDays(m); }).catch(() => {});
+  }, [card.tapinId, env.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tapIn = async () => {
+    if (!env.token) { env.signIn(); return; }
+    try { const s = await env.api<Social>("/api/events/" + encodeURIComponent(card.tapinId) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ title: line.body.slice(0, 120) }) }); setTap({ goingCount: s.goingCount, isGoing: s.isGoing }); env.flash(s.isGoing ? "You're in" : "Removed"); } catch (x) { env.flash((x as Error).message); }
+  };
+  const join = async (k: string) => {
+    if (!env.token) { env.signIn(); return; }
+    try {
+      if (mine && mine !== k) { await env.api("/api/events/" + encodeURIComponent(dayId(mine)) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ going: false }) }); setDays((d) => ({ ...d, [mine]: Math.max(0, (d[mine] || 1) - 1) })); }
+      const s = await env.api<Social>("/api/events/" + encodeURIComponent(dayId(k)) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ going: mine !== k, title: line.body.slice(0, 120) }) });
+      setDays((d) => ({ ...d, [k]: s.goingCount })); setMine(s.isGoing ? k : null); setPick(false); env.flash(s.isGoing ? "Joined " + (opts.find((o) => o.key === k)?.label || k) : "Left the outing");
+    } catch (x) { env.flash((x as Error).message); }
+  };
+  const started = card.startsAt && Date.parse(card.startsAt) < Date.now();
+  const ends = card.endsAt ? new Date(Date.parse(card.endsAt) - 60000) : null;
+  const when = started && ends && ends.getTime() > Date.now() && ends.getTime() - Date.parse(card.startsAt!) > 864e5
+    ? "through " + ends.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" }).toLowerCase()
+    : started && card.kind !== "game" ? null : whenLabel(card.startsAt);
+  return (
+    <div className="ii1-line-card__cta" onClick={(e) => e.stopPropagation()}>
+      {(when || card.place) && <p className="ii1-line-card__when">{[when, card.place?.toLowerCase()].filter(Boolean).join(" · ")}</p>}
+      <div className="ii1-line-card__cta-row">
+        {has("tapin") && <button type="button" className={"ii1-line-card__cta-btn is-primary" + (tap?.isGoing ? " is-on" : "")} aria-pressed={Boolean(tap?.isGoing)} onClick={() => void tapIn()}>{tap?.isGoing ? "✓ Tapped in" : "Tap In"}{tap && tap.goingCount > 0 ? <span className="ii1-line-card__cta-count">{tap.goingCount}</span> : null}</button>}
+        {has("join") && <button type="button" className={"ii1-line-card__cta-btn is-primary" + (mine ? " is-on" : "")} aria-expanded={pick} onClick={() => (env.token ? setPick((v) => !v) : env.signIn())}>{mine ? "✓ " + (opts.find((o) => o.key === mine)?.label || "joined") : "Join"}{Object.values(days).reduce((a, b) => a + b, 0) > 0 ? <span className="ii1-line-card__cta-count">{Object.values(days).reduce((a, b) => a + b, 0)}</span> : null}</button>}
+        {has("reserve") && card.reserveUrl && <a className="ii1-line-card__cta-btn" href={card.reserveUrl} target="_blank" rel="noopener noreferrer">Reserve ↗</a>}
+        {has("watch") && card.video && <button type="button" className="ii1-line-card__cta-btn" onClick={onWatch}>Watch together</button>}
+      </div>
+      {pick && <div className="ii1-line-card__days" role="group" aria-label="Pick a day">{opts.map((o) => <button key={o.key} type="button" className={"ii1-line-compose__chip" + (mine === o.key ? " is-on" : "")} aria-pressed={mine === o.key} onClick={() => void join(o.key)}>{o.label}{days[o.key] ? " · " + days[o.key] : ""}</button>)}</div>}
+      {card.reserveAlt.length > 0 && <p className="ii1-line-card__alt">{card.reserveAlt.map((r) => <a key={r.url} href={r.url} target="_blank" rel="noopener noreferrer">reserve {r.label} ↗</a>)}</p>}
+    </div>
+  );
+}
+
+/**
+ * Watch together: everyone who opens the room is on the same clock. Showings start on a fixed
+ * cycle (video length + 30s, aligned to the minute grid), so each viewer's player starts at the same
+ * second without a server timer. The room chat is a live Room (room:watch:<post>); the Chain is the Line's thread.
+ */
+export function showingClock(lengthSec: number, nowMs = Date.now()) {
+  const period = Math.max(60, Math.ceil((lengthSec + 30) / 15) * 15);
+  const t = Math.floor(nowMs / 1000) % period;
+  return t < lengthSec ? { playing: true, offset: t, nextIn: period - t } : { playing: false, offset: 0, nextIn: period - t };
+}
+type RoomMsg = { id: string; name: string; username: string | null; body: string; createdAt: string };
+function WatchRoom({ line, card, env, onClose, onChain }: { line: NLine; card: LineCardData; env: LineEnv; onClose: () => void; onChain: () => void }) {
+  const v = card.video!; const len = v.lengthSec || 120;
+  const [clock, setClock] = useState(() => showingClock(len));
+  const [mount, setMount] = useState(() => Date.now());
+  const [msgs, setMsgs] = useState<RoomMsg[]>([]); const [here, setHere] = useState(0); const [text, setText] = useState("");
+  const wasPlaying = useRef(clock.playing);
+  useEffect(() => { const t = window.setInterval(() => { const c = showingClock(len); if (c.playing && !wasPlaying.current) setMount(Date.now()); wasPlaying.current = c.playing; setClock(c); }, 1000); return () => window.clearInterval(t); }, [len]);
+  const load = useCallback(async () => { try { const s = await env.api<{ messages: RoomMsg[] }>("/api/events/" + encodeURIComponent(card.roomId) + "/social", { token: env.token }); setMsgs(s.messages.slice(-40)); setHere(new Set(s.messages.slice(-40).map((m) => m.username || m.name)).size); } catch { /* optional */ } }, [env, card.roomId]);
+  useEffect(() => { void load(); const t = window.setInterval(() => void load(), 6000); return () => window.clearInterval(t); }, [load]);
+  const send = async () => { if (!env.token) { env.signIn(); return; } const body = text.trim(); if (!body) return; setText(""); try { await env.api("/api/events/" + encodeURIComponent(card.roomId) + "/messages", { method: "POST", token: env.token, body: JSON.stringify({ body }) }); void load(); } catch (x) { env.flash((x as Error).message); } };
+  const startAt = clock.playing ? showingClock(len, mount).offset : 0;
+  return (
+    <div className="ii1-line-detail ii1-watch" role="dialog" aria-modal="true" aria-label="Watch together"><div className="ii1-line-detail__panel">
+      <header className="ii1-line-detail__bar"><button type="button" className="ii1-line-detail__back" onClick={onClose}>Back</button><span className="ii1-line-detail__title">watch together</span></header>
+      <div className="ii1-line-detail__scroll">
+        <div className="ii1-watch__screen">
+          {v.provider === "youtube" && v.id && clock.playing
+            ? <iframe key={mount} src={ytEmbed(v.id, startAt, true)} title={v.title || "Video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+            : v.provider === "youtube" ? <div className="ii1-watch__wait">{line.imageUrl && <img src={line.imageUrl} alt="" />}<span>next showing in {clock.nextIn}s</span></div>
+            : <a className="ii1-watch__wait" href={v.url} target="_blank" rel="noopener noreferrer"><span>open the official video ↗</span></a>}
+        </div>
+        <p className="ii1-watch__meta">{v.title ? v.title.toLowerCase() : ""}{v.channel ? " · " + v.channel.toLowerCase() : ""} · {clock.playing ? "playing in sync, starts muted" : "everyone starts together"}{here ? " · " + here + " in the room" : ""}</p>
+        <div className="ii1-watch__chat" aria-live="polite">
+          {msgs.length === 0 && <p className="ii1-line-card__chain-hint">no one has said anything yet.</p>}
+          {msgs.map((m) => <p key={m.id} className="ii1-watch__msg"><strong>{lineName(m.name, m.username || "")}</strong> {m.body}</p>)}
+        </div>
+        <form className="ii1-watch__form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+          <input value={text} onChange={(e) => setText(e.target.value.slice(0, 500))} placeholder="say something while it plays…" aria-label="Room message" />
+          <button type="submit">Send</button>
+        </form>
+        <button type="button" className="ii1-watch__chain" onClick={onChain}>open the chain ›</button>
+      </div>
+    </div></div>
+  );
+}
+
 export function LineCard({ line, env, detailEnabled = false, inChain = false, rootAuthorId = null, onChanged, onDeleted }: { line: NLine; env: LineEnv; detailEnabled?: boolean; inChain?: boolean; rootAuthorId?: string | null; onChanged?: () => void; onDeleted?: (id: string) => void }) {
   const [eng, setEng] = useState<Eng>({ loves: line.likes, omg: line.omg, reposts: line.reposts, views: line.views, saves: 0, seals: line.seals, lovedByMe: line.liked, omgByMe: line.omgByMe, repostedByMe: line.repostedByMe, savedByMe: line.saved });
   useEffect(() => { setEng((e) => ({ ...e, loves: line.likes, omg: line.omg, reposts: line.reposts, views: Math.max(line.views, e.views), seals: line.seals, lovedByMe: line.liked, omgByMe: line.omgByMe, repostedByMe: line.repostedByMe, savedByMe: line.saved })); }, [line.likes, line.omg, line.reposts, line.views, line.seals, line.liked, line.omgByMe, line.repostedByMe, line.saved]);
@@ -282,10 +466,13 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const [replies, setReplies] = useState<NLine[]>([]); const [loading, setLoading] = useState(false); const [shareOpen, setShareOpen] = useState(false); const [detailOpen, setDetailOpen] = useState(false);
   const [omgPop, setOmgPop] = useState(false), [lovePop, setLovePop] = useState(false), [now, setNow] = useState(() => new Date());
   const [gone, setGone] = useState(false);
+  const [watchOpen, setWatchOpen] = useState(false);
+  const card = (line.card || null) as LineCardData | null;
+  const hasThread = (line.addons || 0) > 0;
   const art = useRef<HTMLElement>(null);
   const isOwn = Boolean(env.me && env.me.id === line.userId);
   const addonMode = isOwn && (!inChain || (rootAuthorId && rootAuthorId === line.userId));
-  const live = liveLeft(line.expiresAt, now);
+  const live = line.seeded ? null : liveLeft(line.expiresAt, now);
   useEffect(() => { if (!line.expiresAt) return; const t = window.setInterval(() => setNow(new Date()), 30000); return () => window.clearInterval(t); }, [line.expiresAt]);
   const sendView = useCallback(() => {
     if (line.external || viewed.has(line.id)) return; viewed.add(line.id);
@@ -313,7 +500,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     try { const r = await env.api<{ engagement: Eng }>("/api/line/" + line.id + "/" + kind, { method: "POST", token: env.token }); setEng(r.engagement); }
     catch (x) { setEng((e) => ({ ...e, [key]: !on, [cnt]: Math.max(0, (e[cnt] as number) + (on ? -1 : 1)) })); env.flash((x as Error).message); }
   };
-  const openSeal = () => { if (!env.token) { env.signIn(); return; } setReplyOpen((v) => !v); setQuoteOpen(false); setForkOpen(false); setChainOpen(true); if (replies.length === 0 && eng.seals > 0) void loadChain(); };
+  const openSeal = () => { if (!env.token) { env.signIn(); return; } setReplyOpen((v) => !v); setQuoteOpen(false); setForkOpen(false); setChainOpen(true); if (replies.length === 0 && (eng.seals > 0 || hasThread)) void loadChain(); };
   const del = async () => { if (!env.token || !confirm("Delete this Line?")) return; try { await env.api("/api/line/" + line.id + "/delete", { method: "POST", token: env.token }); setGone(true); onDeleted?.(line.id); onChanged?.(); } catch (x) { env.flash((x as Error).message); } };
   if (gone) return null;
   const ev = line.eventId ? env.event(line.eventId) : null;
@@ -337,24 +524,25 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         </span>
       </header>
       {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{cuteLineName({ name: line.quote.name, username: line.quote.username })}</strong><time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}
-      {displayBody(line).trim() && <p className="ii1-line-card__body"><Body text={displayBody(line)} env={env} /></p>}
-      {line.embedHtml && /instagram\.com/i.test(line.embedHtml) ? <IgEmbed html={line.embedHtml} /> : null}
-      {line.permalink && /^https:\/\/(www\.)?instagram\.com\//i.test(line.permalink) ? <a className="ii1-line-card__credit" href={line.permalink} target="_blank" rel="noopener noreferrer">View on Instagram</a> : null}
-      {line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" /></li></ul>}
+      {card && !inChain && <CardMedia line={line} card={card} />}
+      {displayBody(line).trim() && <p className={"ii1-line-card__body" + (card ? " is-caption" : "")}><Body text={displayBody(line)} env={env} /></p>}
+      {!(card && !inChain) && line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" onError={(e) => { const li = e.currentTarget.closest("ul"); if (li) (li as HTMLElement).style.display = "none"; }} /></li></ul>}
+      {card && !inChain && isActive(line) && <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} />}
+      {line.seeded && !inChain && <CardRemoval line={line} env={env} />}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
         <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add on" : "Seal"}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
-          onSeal={openSeal} onSend={() => setShareOpen(true)} onFork={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
+          onSeal={openSeal} onSend={() => setShareOpen(true)} origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onFork={line.seeded ? undefined : () => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
       )}
       {isOwn && !inChain && !detailOpen && <footer className="ii1-line-card__archive"><button type="button" className="ii1-line-card__action ii1-line-card__action--muted" onClick={() => void del()}>Delete</button></footer>}
       {quoteOpen && <div className="ii1-line-card__reply-compose"><Compose env={env} variant="inline" mode={{ quote: line }} onDone={() => { setQuoteOpen(false); onChanged?.(); env.flash("Quoted"); }} /></div>}
       {replyOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--seal"><Compose env={env} variant="inline" mode={{ reply: line, addon: addonMode || undefined }} onDone={() => { setReplyOpen(false); setChainOpen(true); setEng((e) => ({ ...e, seals: e.seals + 1 })); void loadChain(); onChanged?.(); }} /></div>}
       {forkOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--fork"><Compose env={env} variant="inline" mode={{ fork: line }} onDone={() => { setForkOpen(false); onChanged?.(); env.flash("Forked to your Ladder"); }} /></div>}
-      {!inChain && (chainOpen || eng.seals > 0 || detailOpen) && (
+      {!inChain && (chainOpen || eng.seals > 0 || hasThread || detailOpen) && (
         <div className="ii1-line-card__chain ii1-line-seal-timeline" aria-label="Chain">
-          {eng.seals > 0 && !detailOpen && <button type="button" className="ii1-line-card__chain-toggle" onClick={() => { const n = !chainOpen; setChainOpen(n); if (n && replies.length === 0) void loadChain(); }}>{chainOpen ? "Hide" : "Show"} {eng.seals === 1 ? "1 seal" : eng.seals + " seals"}</button>}
+          {(eng.seals > 0 || hasThread) && !detailOpen && <button type="button" className="ii1-line-card__chain-toggle" onClick={() => { const n = !chainOpen; setChainOpen(n); if (n && replies.length === 0) void loadChain(); }}>{chainOpen ? "Hide" : "Show"} {hasThread ? "thread" + (eng.seals > 0 ? " · " + (eng.seals === 1 ? "1 seal" : eng.seals + " seals") : "") : eng.seals === 1 ? "1 seal" : eng.seals + " seals"}</button>}
           {detailOpen && <p className="ii1-line-card__chain-title">Chain{eng.seals > 0 ? " · " + (eng.seals === 1 ? "1 seal" : eng.seals + " seals") : ""}</p>}
           {chainOpen && <>
             {loading && <p className="ii1-line-card__chain-hint">Loading chain…</p>}
@@ -364,11 +552,12 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         </div>
       )}
       {shareOpen && <ShareSheet line={line} env={env} onClose={() => setShareOpen(false)} />}
+      {watchOpen && card?.video && <WatchRoom line={line} card={card} env={env} onClose={() => setWatchOpen(false)} onChain={() => { setWatchOpen(false); setChainOpen(true); if (replies.length === 0) void loadChain(); }} />}
     </>
   );
   return (
     <>
-      <article ref={art} className={"ii1-line-card" + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined}
+      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined}
         onClick={(e) => { if (!detailEnabled || inChain || detailOpen) return; const t = e.target; if (!(t instanceof Element)) return; if (t.closest("button, a, input, textarea, select, label, .ii1-line-rail, .ii1-line-card__reply-compose, .ii1-line-card__chain, .ii1-line-card__archive")) return; setDetailOpen(true); setChainOpen(true); sendView(); if (replies.length === 0) void loadChain(); }}>
         {detailOpen ? <p className="ii1-line-card__detail-placeholder" aria-hidden>Open in detail…</p> : inner}
       </article>

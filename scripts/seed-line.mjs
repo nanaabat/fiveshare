@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+/**
+ * Seeded Line content: validate config/line-seed.json and (re)build its images.
+ *
+ *   node scripts/seed-line.mjs            validate only (CI-safe, no network)
+ *   node scripts/seed-line.mjs --fetch    download each image.sourceUrl into public/line/seed/<file>
+ *                                         (resized to 1600px wide max, JPEG), then validate
+ *   node scripts/seed-line.mjs --fetch --force   re-download even when the file exists
+ *
+ * Seeds are served by the Worker straight from the config (worker/line-seed.mjs). Nothing is written
+ * to D1, so phasing seeds out is a config change: set "enabled": false or delete entries.
+ */
+import { readFile, writeFile, mkdir, access } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const cfgPath = path.join(root, "config/line-seed.json");
+const srcPath = path.join(root, "config/line-sources.json");
+const outDir = path.join(root, "public/line/seed");
+const args = new Set(process.argv.slice(2));
+const KINDS = new Set(["popup", "game", "restaurant", "trailer", "event", "travel", "campus"]);
+const ACTIONS = new Set(["tapin", "join", "reserve", "watch"]);
+
+const exists = (p) => access(p).then(() => true, () => false);
+
+export function validateSeed(cfg, sources, opts = {}) {
+  const errors = [];
+  const ids = new Set();
+  const srcIds = new Set((sources.sources || []).map((s) => String(s.id).toLowerCase()));
+  const now = opts.now ?? Date.now();
+  for (const p of cfg.posts || []) {
+    const at = (m) => errors.push(p.id + ": " + m);
+    if (!/^seed-[a-z0-9-]{3,58}$/.test(p.id || "")) at("id must look like seed-<slug>");
+    if (ids.has(p.id)) at("duplicate id");
+    ids.add(p.id);
+    if (!srcIds.has(String(p.source || "").toLowerCase())) at("source " + p.source + " is not in config/line-sources.json");
+    if (!KINDS.has(p.kind)) at("unknown kind " + p.kind);
+    const cap = String(p.caption || "");
+    if (!cap || cap.length > 140 || /\n/.test(cap)) at("caption must be one line, 140 chars or fewer");
+    if ((cap.match(/[.!?](\s|$)/g) || []).length > 1) at("caption must be one sentence");
+    if (/\btap(ped)?[ -]?in\b/i.test(cap + " " + (p.thread || []).join(" "))) at("copy must not say tap in (the button does that)");
+    if (!Array.isArray(p.thread) || p.thread.some((t) => typeof t !== "string" || !t || t.length > 200)) at("thread must be a list of short lines");
+    if (!/^https:\/\//.test(p.sourceUrl || "")) at("sourceUrl (https) is required");
+    if (!p.image || !p.image.file || !/^https:\/\//.test(p.image.sourceUrl || "")) at("image.file and image.sourceUrl are required");
+    if (p.video && !(p.video.provider === "youtube" ? /^[A-Za-z0-9_-]{11}$/.test(p.video.id || "") : /^https:\/\//.test(p.video.url || ""))) at("video needs a YouTube id or an https url");
+    for (const a of p.actions || []) if (!ACTIONS.has(a)) at("unknown action " + a);
+    if ((p.actions || []).includes("reserve") && !/^https:\/\//.test(p.reserveUrl || "")) at("reserve needs a real reserveUrl");
+    if ((p.actions || []).includes("watch") && !p.video) at("watch needs a video");
+    for (const ig of p.igPosts || []) if (!/^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/(p|reel)\/[A-Za-z0-9_-]+\/?$/.test(ig.permalink || "") || !ig.handle) at("igPosts need a public instagram permalink and the poster's handle");
+    for (const k of ["startsAt", "endsAt", "postedAt", "expiresAt"]) if (p[k] && Number.isNaN(Date.parse(p[k]))) at(k + " is not a date");
+    if (!p.expiresAt) at("expiresAt is required so seeds age out");
+    else if (!opts.allowExpired && Date.parse(p.expiresAt) < now) at("expired on " + p.expiresAt + " (remove it)");
+  }
+  return errors;
+}
+
+async function fetchImage(p, sharp) {
+  const dest = path.join(outDir, p.image.file);
+  if (!args.has("--force") && (await exists(dest))) return "kept";
+  const res = await fetch(p.image.sourceUrl, { headers: { "User-Agent": "Mozilla/5.0 (fiveshare seed-line)" } });
+  if (!res.ok) throw new Error(p.id + ": image fetch " + res.status);
+  let img = sharp(Buffer.from(await res.arrayBuffer())).rotate();
+  if (p.image.crop) img = img.extract(p.image.crop);
+  const buf = await img.resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  await writeFile(dest, buf);
+  return "fetched";
+}
+
+async function main() {
+  const cfg = JSON.parse(await readFile(cfgPath, "utf8"));
+  const sources = JSON.parse(await readFile(srcPath, "utf8"));
+  if (args.has("--fetch")) {
+    const sharp = (await import("sharp")).default;
+    await mkdir(outDir, { recursive: true });
+    for (const p of cfg.posts) console.log(p.id, await fetchImage(p, sharp));
+  }
+  const errors = validateSeed(cfg, sources, { allowExpired: args.has("--allow-expired") });
+  for (const p of cfg.posts || []) if (p.image?.file && !(await exists(path.join(outDir, p.image.file)))) errors.push(p.id + ": missing public/line/seed/" + p.image.file + " (run with --fetch)");
+  if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+  console.log("line seed ok: " + cfg.posts.length + " posts" + (cfg.enabled === false ? " (disabled)" : ""));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });

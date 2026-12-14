@@ -1,0 +1,309 @@
+{
+  "note": "Seeded Line content. Every post here is SEEDED (pulled from a brand's, team's, broadcaster's, or press page; credited and linked; removable by takedown) and fills the Line until real users post the same kinds of things. To phase seeds out: set enabled false, or drop entries. Each post expires on its own at expiresAt. Images live in public/line/seed and are rebuilt by `node scripts/seed-line.mjs --fetch`. Never add an event, date, quote, person, or handle you have not verified from the linked source.",
+  "enabled": true,
+  "checkedAt": "2026-12-14",
+  "posts": [
+    {
+      "id": "seed-kith-kithmas-mms",
+      "source": "kith",
+      "kind": "popup",
+      "category": "brand",
+      "caption": "kithmas got an m&m's menu, and kith treats in manhattan is scooping it through dec 20.",
+      "thread": [
+        "five limited kith treats creations made just for kithmas, plus the sweet & salty by m&m's.",
+        "dec 7–20 at participating kith treats locations in new york city, miami's design district and london.",
+        "the apparel and lifestyle capsule with m&m's is on kith.com."
+      ],
+      "startsAt": "2026-12-07T15:00:00.000Z",
+      "endsAt": "2026-12-21T04:59:00.000Z",
+      "place": "Kith Treats, Manhattan",
+      "city": "nyc",
+      "sourceUrl": "https://kith.com/blogs/discover/kith-treats-for-m-m-s",
+      "sourceAlt": [
+        "https://www.modernluxury.com/kith-treats-m-and-ms-kithmas-collaboration/"
+      ],
+      "image": {
+        "file": "seed-kith-kithmas-mms.jpg",
+        "sourceUrl": "https://kith.com/cdn/shop/articles/COVER_e364eb85-75ce-40f7-b7a6-8afd7f19df78.jpg?v=1796450530",
+        "credit": "kith.com"
+      },
+      "postedAt": "2026-12-14T15:00:00.000Z",
+      "expiresAt": "2026-12-21T04:59:00.000Z",
+      "actions": [
+        "tapin"
+      ]
+    },
+    {
+      "id": "seed-knicks-spurs-xmas",
+      "source": "knicks",
+      "kind": "game",
+      "category": "sports",
+      "caption": "the knicks and spurs run back the finals at the garden on christmas day.",
+      "thread": [
+        "fri, dec 25 · tip-off 12pm et · madison square garden.",
+        "on abc and espn if you can't get in the building.",
+        "watch nba today break down the christmas slate in the clip."
+      ],
+      "startsAt": "2026-12-25T17:00:00.000Z",
+      "endsAt": "2026-12-25T20:00:00.000Z",
+      "place": "Madison Square Garden, New York",
+      "city": "nyc",
+      "sourceUrl": "https://www.nba.com/knicks/game/0022600010-spurs-vs-knicks-new-york-ny-12-25-2026/event-details",
+      "sourceAlt": [
+        "https://www.nba.com/christmas/schedule"
+      ],
+      "video": {
+        "provider": "youtube",
+        "id": "7xCtdPHci7M",
+        "title": "NBA Christmas Day Schedule REVEALED | NBA Today",
+        "channel": "NBA on ESPN",
+        "url": "https://www.youtube.com/watch?v=7xCtdPHci7M"
+      },
+      "image": {
+        "file": "seed-knicks-spurs-xmas.jpg",
+        "sourceUrl": "https://cdn.nba.com/manage/2026/12/GettyImages-2309234873-e1797269035957.jpg",
+        "credit": "nba.com / Getty Images"
+      },
+      "postedAt": "2026-12-14T15:05:00.000Z",
+      "expiresAt": "2026-12-25T20:00:00.000Z",
+      "actions": [
+        "tapin",
+        "watch"
+      ]
+    },
+    {
+      "id": "seed-celtics-heat-xmas",
+      "source": "celtics",
+      "kind": "game",
+      "category": "sports",
+      "caption": "christmas in boston means heat at celtics on the parquet.",
+      "thread": [
+        "fri, dec 25 · 2:30pm et · td garden.",
+        "public doors open at 1:30pm.",
+        "on abc and espn."
+      ],
+      "startsAt": "2026-12-25T19:30:00.000Z",
+      "endsAt": "2026-12-25T22:30:00.000Z",
+      "place": "TD Garden, Boston",
+      "city": "boston",
+      "sourceUrl": "https://www.nba.com/heat/game/0022600011-heat-vs-celtics-boston-ma-12-25-2026",
+      "sourceAlt": [
+        "https://www.tdgarden.com/events/detail/celtics-vs-heat-26-27"
+      ],
+      "video": {
+        "provider": "youtube",
+        "id": "H3pmfC4IHpc",
+        "title": "NBA's Christmas Day schedule includes Celtics home game",
+        "channel": "WCVB Channel 5 Boston",
+        "url": "https://www.youtube.com/watch?v=H3pmfC4IHpc"
+      },
+      "image": {
+        "file": "seed-celtics-heat-xmas.jpg",
+        "sourceUrl": "https://kubrick.htvapps.com/htv-prod/images/9d73079b-b94d-462e-a1b8-2609ffd1bd30.jpg?resize=1600:*",
+        "credit": "WCVB"
+      },
+      "postedAt": "2026-12-14T15:10:00.000Z",
+      "expiresAt": "2026-12-25T22:30:00.000Z",
+      "actions": [
+        "tapin",
+        "watch"
+      ]
+    },
+    {
+      "id": "seed-pinstripe-bowl-2026",
+      "source": "pinstripebowl",
+      "kind": "game",
+      "category": "sports",
+      "caption": "virginia and northwestern bring bowl football to yankee stadium on dec 26.",
+      "thread": [
+        "sat, dec 26 · kickoff 12pm et · yankee stadium, the bronx.",
+        "both teams come in 7-5; the game is on abc.",
+        "the clip is the official pinstripe bowl press conference from dec 8."
+      ],
+      "startsAt": "2026-12-26T17:00:00.000Z",
+      "endsAt": "2026-12-26T20:30:00.000Z",
+      "place": "Yankee Stadium, Bronx",
+      "city": "nyc",
+      "sourceUrl": "https://virginiasports.com/news/2026/12/06/virginia-accepts-invitation-to-pinstripe-bowl",
+      "sourceAlt": [
+        "https://nusports.com/news/2026/12/06/back-to-nyc-wildcats-to-face-virginia-in-2026-pinstripe-bowl-at-yankee-stadium"
+      ],
+      "video": {
+        "provider": "link",
+        "title": "2026 Bad Boy Mowers Pinstripe Bowl Press Conference",
+        "channel": "New York Yankees (MLB.com)",
+        "url": "https://www.mlb.com/yankees/video/2026-pinstripe-bowl-press-conference-251617"
+      },
+      "image": {
+        "file": "seed-pinstripe-bowl-2026.jpg",
+        "sourceUrl": "https://virginiasports.com/imgproxy/p4B-eAK7x7kRyHY8mTYIZjOZ2imDOoblJh2mudSv9kc/rs:fit:1200:630:0:0/g:ce:0:0/q:70/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL3Zpcmdpbmlhc3BvcnRzLWNvbS1wcm9kLzIwMjYvMTIvMDYvZFJoSHl6eldYNmduUm9SZ2JsVGJnbzdCTXJxWXducHNaOUpTZXVJNC5qcGc.jpg",
+        "credit": "virginiasports.com"
+      },
+      "postedAt": "2026-12-14T15:15:00.000Z",
+      "expiresAt": "2026-12-26T20:30:00.000Z",
+      "actions": [
+        "tapin",
+        "watch"
+      ]
+    },
+    {
+      "id": "seed-landbar-tanaka-open",
+      "source": "landbarnyc",
+      "kind": "restaurant",
+      "category": "dinner",
+      "caption": "tokyo's land bar opens its first us bar in tribeca on tuesday.",
+      "thread": [
+        "opens tue, dec 15 · 428 greenwich st, tribeca · reservations only.",
+        "upstairs, tanaka serves wagyu omakase with two seatings a night, 6 and 8:30pm.",
+        "a third spot, tanaka dining, joins the same address in january."
+      ],
+      "startsAt": "2026-12-15T22:00:00.000Z",
+      "place": "428 Greenwich St, New York",
+      "city": "nyc",
+      "sourceUrl": "https://www.timeout.com/newyork/news/a-japanese-cocktail-bar-and-a-400-wagyu-omakase-are-opening-at-the-same-tribeca-address-121426",
+      "sourceAlt": [
+        "https://tribecacitizen.com/2026/12/11/land-bar-and-tanaka-open-next-week-on-greenwich/",
+        "https://www.tanakanyc.com/land-bar/"
+      ],
+      "reserveUrl": "https://www.sevenrooms.com/explore/landbarnyc/reservations/create/search/",
+      "reserveAlt": [
+        {
+          "label": "tanaka",
+          "url": "https://www.sevenrooms.com/explore/tanakanywagyuomakase/reservations/create/search/"
+        }
+      ],
+      "image": {
+        "file": "seed-landbar-tanaka-open.jpg",
+        "sourceUrl": "https://images.getbento.com/accounts/1b88765be73464b305e5bd70ef887fb6/media/images/3851KMS_7920.jpg?w=1800&auto=compress,format",
+        "credit": "tanakanyc.com"
+      },
+      "igPosts": [],
+      "postedAt": "2026-12-14T15:20:00.000Z",
+      "expiresAt": "2027-01-31T04:59:00.000Z",
+      "actions": [
+        "join",
+        "reserve"
+      ]
+    },
+    {
+      "id": "seed-cisiamo-boston-open",
+      "source": "cisiamo",
+      "kind": "restaurant",
+      "category": "dinner",
+      "caption": "ci siamo, the new york italian spot, is now open on the boston seaport.",
+      "thread": [
+        "200 seaport blvd, boston · lunch and dinner.",
+        "chef hillary sterling cooks new england seafood through her brooklyn roots and italy.",
+        "booking is on opentable."
+      ],
+      "place": "200 Seaport Blvd, Boston",
+      "city": "boston",
+      "sourceUrl": "https://www.boston.com/food/restaurants/2026/12/01/ci-siamo-opens-boston-seaport/",
+      "sourceAlt": [
+        "https://www.cisiamo.com/boston",
+        "https://www.bostonglobe.com/2026/12/04/lifestyle/ci-siamo-matsunori-bibim-box/"
+      ],
+      "reserveUrl": "https://www.opentable.com/r/ci-siamo-boston",
+      "image": {
+        "file": "seed-cisiamo-boston-open.jpg",
+        "sourceUrl": "https://images.squarespace-cdn.com/content/6af87dd05d1481661186b3bd/84209a47-14c9-471b-8e6a-09bb0b08e192/ci_siamo_spring_1257.jpg",
+        "credit": "cisiamo.com"
+      },
+      "igPosts": [
+        {
+          "permalink": "https://www.instagram.com/cisiamonyc/reel/DGyEUMXRRCH/",
+          "handle": "cisiamonyc",
+          "name": "ci siamo",
+          "relation": "restaurant"
+        }
+      ],
+      "postedAt": "2026-12-14T15:25:00.000Z",
+      "expiresAt": "2027-01-31T04:59:00.000Z",
+      "actions": [
+        "join",
+        "reserve"
+      ]
+    },
+    {
+      "id": "seed-prime-maxton-hall-s3",
+      "source": "primevideo",
+      "kind": "trailer",
+      "category": "screen",
+      "caption": "maxton hall's final season is here, so press play on the trailer with everyone.",
+      "thread": [
+        "the first two episodes dropped dec 9, with a new one each week after.",
+        "based on mona kasten's novel save us.",
+        "part of obsession is in session, the ya slate prime video showed off at obsessed fest."
+      ],
+      "startsAt": "2026-12-09T08:00:00.000Z",
+      "place": "Prime Video",
+      "city": null,
+      "sourceUrl": "https://deadline.com/2026/11/maxton-hall-world-between-us-trailer-season-3-1237217244/",
+      "sourceAlt": [
+        "https://press.amazonmgmstudios.com/us/en/original-movies/obsessed-fest",
+        "https://www.aboutamazon.com/news/entertainment/prime-video-december-films-shows-sports-2026"
+      ],
+      "video": {
+        "provider": "youtube",
+        "id": "DT_0VPfvDko",
+        "title": "Maxton Hall: Season 3 - Official Trailer | Prime Video",
+        "channel": "Prime Video",
+        "url": "https://www.youtube.com/watch?v=DT_0VPfvDko",
+        "lengthSec": 70
+      },
+      "image": {
+        "file": "seed-prime-maxton-hall-s3.jpg",
+        "sourceUrl": "https://i.ytimg.com/vi/DT_0VPfvDko/maxresdefault.jpg",
+        "credit": "Prime Video (YouTube)",
+        "crop": {
+          "left": 140,
+          "top": 0,
+          "width": 930,
+          "height": 470
+        }
+      },
+      "postedAt": "2026-12-14T15:30:00.000Z",
+      "expiresAt": "2027-01-20T04:59:00.000Z",
+      "actions": [
+        "watch"
+      ]
+    },
+    {
+      "id": "seed-prime-love-hypothesis",
+      "source": "primevideo",
+      "kind": "trailer",
+      "category": "screen",
+      "caption": "the love hypothesis is streaming now, and the trailer plays in sync for everyone in the room.",
+      "thread": [
+        "lili reinhart and tom bateman star in the film, from ali hazelwood's novel.",
+        "it premiered on prime video on sept 23.",
+        "it was one of the obsessed fest titles prime video brought to fans this summer."
+      ],
+      "place": "Prime Video",
+      "city": null,
+      "sourceUrl": "https://press.amazonmgmstudios.com/us/en/press-release/ithe-love-hypothesisi-premieres-september-23-on-pr-1",
+      "sourceAlt": [
+        "https://press.amazonmgmstudios.com/us/en/original-movies/obsessed-fest",
+        "https://deadline.com/2026/06/obsessed-fest-recap-highlights-performances-prime-video-1236968951/"
+      ],
+      "video": {
+        "provider": "youtube",
+        "id": "xwdamnfS6IM",
+        "title": "The Love Hypothesis - Official Trailer | Prime Video",
+        "channel": "Prime Video",
+        "url": "https://www.youtube.com/watch?v=xwdamnfS6IM",
+        "lengthSec": 119
+      },
+      "image": {
+        "file": "seed-prime-love-hypothesis.jpg",
+        "sourceUrl": "https://assets.aboutamazon.com/09/6d/053562024a31a3991c79bc1cbafc/untitled-10-june-2026-at-11-24-37.png",
+        "credit": "Amazon MGM Studios (aboutamazon.com)"
+      },
+      "postedAt": "2026-12-14T15:35:00.000Z",
+      "expiresAt": "2027-01-20T04:59:00.000Z",
+      "actions": [
+        "watch"
+      ]
+    }
+  ]
+}

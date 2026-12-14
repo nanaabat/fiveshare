@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { seedLines, seedThread, seedById, isSeedId } from "./line-seed.mjs";
+import { curateLadder, isSourcePost } from "./line-curate.mjs";
+import { cleanAttach, attachCard, youtubeId } from "./line-attach.mjs";
+import { validateSeed } from "../scripts/seed-line.mjs";
+import seedCfg from "../config/line-seed.json" with { type: "json" };
+import sources from "../config/line-sources.json" with { type: "json" };
+
+const NOW = Date.parse("2026-12-14T20:00:00.000Z");
+
+test("seed config is valid: one-sentence captions, sources, images, real links", () => {
+  assert.deepEqual(validateSeed(seedCfg, sources, { now: NOW }), []);
+});
+
+test("seeded posts are marked, credited, linked and expire on their own", () => {
+  const lines = seedLines({ now: NOW });
+  assert.ok(lines.length >= 6);
+  for (const l of lines) {
+    assert.equal(l.seeded, true);
+    assert.ok(isSeedId(l.id));
+    assert.match(l.permalink, /^https:\/\//);
+    assert.match(l.image_url, /^\/line\/seed\/.+\.jpg$/);
+    assert.ok(l.card.sourceUrl && l.card.imageCredit);
+    assert.equal(isSourcePost(l), true);
+  }
+  const later = seedLines({ now: Date.parse("2027-03-01T00:00:00.000Z") });
+  assert.equal(later.length, 0);
+});
+
+test("a takedown or claim hides a seed by post or by source", () => {
+  const all = seedLines({ now: NOW });
+  const one = all[0];
+  assert.equal(seedLines({ now: NOW, hidden: new Set([one.id]) }).some((l) => l.id === one.id), false);
+  assert.equal(seedLines({ now: NOW, hidden: new Set(["src:" + one.username]) }).some((l) => l.username === one.username), false);
+  assert.equal(seedById(one.id, { now: NOW, hidden: new Set([one.id]) }), null);
+});
+
+test("each seed's details thread under it as the author's add-ons", () => {
+  const root = seedLines({ now: NOW })[0];
+  const thread = seedThread(root.id, { now: NOW });
+  assert.equal(thread.length, root.addons);
+  assert.ok(thread.every((t) => t.isAddon && t.rootId === root.id && t.userId === root.userId));
+});
+
+test("seeded games, pop-ups and trailers outrank campus recitals", () => {
+  const seeds = seedLines({ now: NOW });
+  const recital = { id: "r1", userId: "src-bu", body: "Student Recital\nDec 15 at 7:00 pm", school: "bu", world: "bu", eventId: "bu-9", createdAt: "2026-12-14T19:00:00.000Z", image_url: "https://fiveshare.pages.dev/media/fs/h/x.jpg" };
+  const { kept } = curateLadder([recital, ...seeds]);
+  const top = kept.slice(0, 4).map((k) => k.line.id);
+  assert.equal(top.includes("r1"), false);
+  assert.ok(kept.findIndex((k) => k.line.id === "r1") > 3);
+});
+
+test("a real person's plain Line is never hidden for lacking a date, a link, or the East Coast", () => {
+  const mine = { id: "u1", userId: "8b3f-user", body: "first snow in la, miss the quad", school: "local", world: "all", createdAt: "2026-12-14T19:00:00.000Z" };
+  const { kept, hidden } = curateLadder([mine]);
+  assert.equal(hidden.length, 0);
+  assert.equal(kept[0].line.id, "u1");
+  const school = { ...mine, id: "s1", userId: "src-bu" };
+  assert.equal(curateLadder([school]).hidden.length, 1);
+});
+
+test("attachments: real links only, and they turn into the same buttons", () => {
+  assert.equal(cleanAttach(null), null);
+  assert.equal(cleanAttach({ kind: "restaurant", title: "x" }), undefined);
+  assert.equal(cleanAttach({ kind: "nope", title: "dinner" }), undefined);
+  const r = cleanAttach({ kind: "restaurant", title: "ci siamo", place: "seaport", reserveUrl: "https://www.opentable.com/r/ci-siamo-boston" });
+  assert.deepEqual(attachCard("p1", r).actions, ["join", "reserve"]);
+  const g = cleanAttach({ kind: "game", title: "knicks vs spurs", videoUrl: "https://youtu.be/7xCtdPHci7M", startsAt: "2026-12-25T17:00:00Z" });
+  assert.equal(g.video.id, "7xCtdPHci7M");
+  assert.deepEqual(attachCard("p2", g).actions, ["tapin", "watch"]);
+  assert.equal(cleanAttach({ kind: "game", title: "x game", videoUrl: "javascript:alert(1)" }), undefined);
+  assert.equal(youtubeId("https://www.youtube.com/watch?v=DT_0VPfvDko&t=3"), "DT_0VPfvDko");
+});
