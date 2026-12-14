@@ -457,12 +457,10 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .sheet[aria-label="Settings"] .drop-top, .sheet[aria-label="Settings"] .drop-top { padding-left: 1.1rem; padding-right: 1.1rem; }
 
 
-/* ===== Dock: Mine = squircle photo (ring when active), Pine = three overlapping squircle friend photos ===== */
-.ii1-phone-tabs { --dock-squircle: 30%; }
-/* Mine: inactive is the plain photo (no ring), like the old/live dock. Active = thick ink ring, white gap, photo, all following the squircle shape. */
+/* ===== Dock: Mine = squircle photo, Pine = three overlapping squircle tiles. Both always wear the same ink ring (white gap + ink stroke); "selected" is shown by the active-state option below. ===== */
+.ii1-phone-tabs { --dock-squircle: 30%; --dock-gap: 1.5px; --dock-ring: 2px; }
 .ii1-phone-tabs__item--avatar .ii1-phone-tabs__icon { overflow: visible; }
-.ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.6rem; height: 1.6rem; border: 0; border-radius: var(--dock-squircle); object-fit: cover; box-shadow: none; transition: width .14s ease, height .14s ease, box-shadow .14s ease; }
-.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.45rem; height: 1.45rem; border: 0; box-shadow: 0 0 0 1.5px var(--esi-surface, #fff), 0 0 0 3.5px var(--esi-text); }
+.ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.45rem; height: 1.45rem; border: 0; border-radius: var(--dock-squircle); object-fit: cover; box-shadow: 0 0 0 var(--dock-gap) var(--esi-surface, #fff), 0 0 0 calc(var(--dock-gap) + var(--dock-ring)) var(--esi-text); }
 /* Pine */
 .ii1-phone-tabs__item--ours .ii1-phone-tabs__icon { overflow: visible; width: 2rem; }
 .ii1-phone-tabs__pine { position: relative; display: block; width: 32px; height: 26px; }
@@ -474,8 +472,20 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .ii1-phone-tabs__pine[data-n="2"] .ii1-phone-tabs__pine-face:nth-child(1) { left: 14px; top: 9px; z-index: 2; }
 .ii1-phone-tabs__pine[data-n="2"] .ii1-phone-tabs__pine-face:nth-child(2) { left: 1px; top: 0; z-index: 1; }
 .ii1-phone-tabs__pine[data-n="1"] .ii1-phone-tabs__pine-face { width: 22px; height: 22px; left: 5px; top: 2px; }
-/* Active: bold label (nana default) + the same ink ring as Mine around the front tile, at its normal size */
-.ii1-phone-tabs__item--ours.is-active .ii1-phone-tabs__pine-face:nth-child(1) { box-shadow: 0 0 0 2px var(--esi-text), 0 1px 3px rgba(0, 0, 0, .3); }
+/* Pine's front tile wears the same ring as Mine: its 1.5px white border is the gap, then the ink stroke */
+.ii1-phone-tabs__pine-face:nth-child(1) { box-shadow: 0 0 0 var(--dock-ring) var(--esi-text), 0 1px 3px rgba(0, 0, 0, .3); }
 /* The unread dot is meant to sit on its own tab's top-right; the tab had no positioning context, so it floated over the neighbouring tab (on top of the Pine faces). */
 .ii1-phone-tabs__item { position: relative; }
 .ii1-phone-tabs__item .ii1-phone-tabs__dot { top: .28rem; right: 18%; }
+
+/* ===== Dock selected state (works for all five tabs). Default = dot under the label (.ii1-phone-tabs--active-dot); also --active-pill and --active-lift. Active label is always bold. ===== */
+.ii1-phone-tabs__item.is-active .ii1-phone-tabs__label { font-weight: 800; }
+.ii1-phone-tabs__item { transition: background .16s ease, color .12s ease, transform .12s ease; }
+.ii1-phone-tabs__icon { transition: transform .16s ease, filter .16s ease; }
+/* A: small ink dot under the label */
+.ii1-phone-tabs--active-dot .ii1-phone-tabs__item.is-active::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--esi-text); }
+/* B: soft highlight pill behind icon + label (Apple-style) */
+.ii1-phone-tabs--active-pill .ii1-phone-tabs__item.is-active { background: color-mix(in srgb, var(--esi-text) 8%, transparent); border-radius: .85rem; }
+/* C: gentle lift: icon up ~6%, soft shadow, faint tint */
+.ii1-phone-tabs--active-lift .ii1-phone-tabs__item.is-active { background: color-mix(in srgb, var(--esi-text) 4%, transparent); }
+.ii1-phone-tabs--active-lift .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { transform: translateY(-1px) scale(1.06); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }

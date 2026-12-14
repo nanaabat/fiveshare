@@ -48,13 +48,13 @@ export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
   { id: "wine", label: "Dine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Pine" }, { id: "dine", label: "Wine" },
 ];
 
-export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTiles = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; pineTiles?: string[]; dot?: PhoneTabId | null }) {
+export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTiles = [], dot, activeStyle = "dot" }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; pineTiles?: string[]; dot?: PhoneTabId | null; activeStyle?: "dot" | "pill" | "lift" }) {
   const minePhoto = Boolean(avatarUrl);
   const mineFace = avatarUrl || lineFallbackAv();
   /* Pine: up to three equal tiles of what you engaged with most recently (people, event posts). App passes real, deduped images only; with none it falls back to the drawn glyph. */
   const pineShown = pineTiles.filter(Boolean).slice(0, 3);
   return (
-    <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
+    <nav className={"ii1-phone-tabs ii1-phone-tabs--active-" + activeStyle} aria-label="Fiveshare tabs">
       {PHONE_TABS.map((tab) => {
         const on = active === tab.id;
         return (
