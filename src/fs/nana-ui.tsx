@@ -1,6 +1,7 @@
 "use client";
 /* Dock + icons ported from nanaabat/nana (new/esi): Ii1DesktopShell phone tabs, Ii1LineFloatingDock, Ii1LineDockIcons, Ii1ActionIcons, LineWaterDropIcon. */
 import type { ReactNode } from "react";
+import { defAv } from "./avatar";
 
 export const Ico = {
   heart: (filled = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7.5a3.8 3.8 0 0 1 7 3.3C19 15.6 12 20 12 20Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={filled ? "currentColor" : "none"} /></svg>,
@@ -33,31 +34,33 @@ export const Ico = {
   back: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M14.5 6 9 12l5.5 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 
-/* Bottom phone tabs: Dine / Mine / Line / Pine / Wine (nanaabat/nana #772). */
+/* Bottom phone tabs. Labels match the Line screenshot. Ids still open the existing pages:
+   Here → wine (events), Mine → mine, Line → line, Ours → pine, How → dine (plans). */
 const TAB_ICONS = {
-  wine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3.2" y="3.2" width="9.2" height="9.2" rx="2.2" stroke="currentColor" strokeWidth="2" /><rect x="12.4" y="4.4" width="7.6" height="7.6" rx="2" stroke="currentColor" strokeWidth="2" /><rect x="4.4" y="12.4" width="7.6" height="7.6" rx="2" stroke="currentColor" strokeWidth="2" /><circle cx="16.6" cy="16.6" r="3.7" stroke="currentColor" strokeWidth="2" /></svg>,
+  wine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2.1" stroke="currentColor" strokeWidth="1.8" /><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2.1" stroke="currentColor" strokeWidth="1.8" /><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2.1" stroke="currentColor" strokeWidth="1.8" /><rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2.1" stroke="currentColor" strokeWidth="1.8" /></svg>,
   mine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="8.6" r="3.6" stroke="currentColor" strokeWidth="2.15" /><path d="M4.6 19.6c1.7-2.8 4.1-4.2 7.4-4.2s5.7 1.4 7.4 4.2" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg>,
   line: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 3.1s-5.7 6.6-5.7 10.6a5.7 5.7 0 1 0 11.4 0C17.7 9.7 12 3.1 12 3.1Z" stroke="currentColor" strokeWidth="2.05" strokeLinejoin="round" /></svg>,
   pine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="9.1" cy="12.2" r="5.15" stroke="currentColor" strokeWidth="1.9" /><circle cx="14.9" cy="12.2" r="5.15" stroke="currentColor" strokeWidth="1.9" /></svg>,
-  dine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20.2 3.8 5.8h16.4L12 20.2Z" stroke="currentColor" strokeWidth="2.05" strokeLinejoin="round" /><path d="M12 8.2v5.4" stroke="currentColor" strokeWidth="2.05" strokeLinecap="round" /><path d="M12 13.6 15.1 15.2" stroke="currentColor" strokeWidth="2.05" strokeLinecap="round" /><circle cx="12" cy="13.6" r="1.05" fill="currentColor" /></svg>,
+  dine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="8.1" stroke="currentColor" strokeWidth="1.8" /><path d="M12 7.4V12l3.1 1.9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 export type PhoneTabId = "wine" | "mine" | "line" | "pine" | "dine";
 export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
-  { id: "wine", label: "Dine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Pine" }, { id: "dine", label: "Wine" },
+  { id: "wine", label: "Here" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Ours" }, { id: "dine", label: "How" },
 ];
 
 export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFaces = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; oursFaces?: string[]; dot?: PhoneTabId | null }) {
+  const mineFace = avatarUrl || defAv(avatarFallback || "you");
+  const ours = (oursFaces.filter(Boolean).length >= 2 ? oursFaces.filter(Boolean) : [defAv("a"), defAv("b")]).slice(0, 2);
   return (
     <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
       {PHONE_TABS.map((tab) => {
         const on = active === tab.id;
         return (
-          <button key={tab.id} type="button" className={"ii1-phone-tabs__item" + (on ? " is-active" : "") + (tab.id === "mine" && (avatarUrl || avatarFallback) ? " ii1-phone-tabs__item--avatar" : "") + (tab.id === "pine" ? " ii1-phone-tabs__item--ours" : "") + (tab.id === "line" ? " ii1-phone-tabs__item--line" : "")}
+          <button key={tab.id} type="button" className={"ii1-phone-tabs__item" + (on ? " is-active" : "") + (tab.id === "mine" ? " ii1-phone-tabs__item--avatar" : "") + (tab.id === "pine" ? " ii1-phone-tabs__item--ours" : "") + (tab.id === "line" ? " ii1-phone-tabs__item--line" : "")}
             aria-label={tab.label} aria-current={on ? "page" : undefined} onClick={() => onSelect(tab.id)}>
             <span className="ii1-phone-tabs__icon">
-              {tab.id === "mine" && avatarUrl ? <img src={avatarUrl} alt="" className="ii1-phone-tabs__avatar" />
-                : tab.id === "mine" && avatarFallback ? <span className="ii1-phone-tabs__avatar ii1-phone-tabs__avatar--init">{avatarFallback}</span>
-                : tab.id === "pine" && oursFaces.length > 0 ? <span className="ii1-phone-tabs__ours" aria-hidden>{oursFaces.slice(0, 3).map((s, i) => <img key={s + i} src={s} alt="" className="ii1-phone-tabs__ours-face" />)}</span>
+              {tab.id === "mine" ? <img src={mineFace} alt="" className="ii1-phone-tabs__avatar" />
+                : tab.id === "pine" ? <span className="ii1-phone-tabs__ours" aria-hidden>{ours.map((s, i) => <img key={s + i} src={s} alt="" className="ii1-phone-tabs__ours-face" />)}</span>
                 : TAB_ICONS[tab.id]}
             </span>
             <span className="ii1-phone-tabs__label">{tab.label}</span>

@@ -335,5 +335,18 @@ html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e
 .ii1-line-card__name { min-width: 0; }
 .ii1-line-card__badges { flex: none; }
 .ii1-phone-tabs__item.is-active .ii1-phone-tabs__label { opacity: 1; color: var(--esi-text); }
+.ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { background: transparent; color: var(--esi-text); }
+.ii1-phone-tabs__item--ours .ii1-phone-tabs__icon { overflow: visible; }
+.ii1-phone-tabs__ours { width: 1.85rem; height: 1.35rem; overflow: visible; border-radius: 0; }
+.ii1-phone-tabs__ours-face { width: 1.2rem; height: 1.2rem; border-width: 1.5px; }
+.ii1-phone-tabs__ours-face:nth-child(1) { left: 0; top: 0.05rem; z-index: 1; }
+.ii1-phone-tabs__ours-face:nth-child(2) { left: 0.62rem; right: auto; top: 0.05rem; z-index: 2; }
+.ii1-phone-tabs__ours-face:nth-child(3) { display: none; }
 .ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { color: var(--esi-text); }
+.ii1-tm-mark__fill,
+html[data-esi-theme="dark"] .ii1-tm-mark__fill { fill: #111111; }
+.ii1-tm-mark__check,
+html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
+.ii1-tm-mark { filter: none; }
+.ii1-line-card__name-row .ii1-tm-mark { width: 18px; height: 18px; }
 

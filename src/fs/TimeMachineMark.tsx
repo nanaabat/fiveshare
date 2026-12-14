@@ -3,60 +3,38 @@ type Props = {
   title?: string;
 };
 
+/** Same scalloped seal as five's verified mark (10 gentle lobes), filled solid black. */
+const SEAL_D = (() => {
+  const n = 10, N = 96;
+  let d = "";
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * Math.PI * 2;
+    const r = 9.2 + 0.85 * Math.cos(n * t);
+    d += (i ? "L" : "M") + (12 + r * Math.cos(t)).toFixed(2) + " " + (12 + r * Math.sin(t)).toFixed(2);
+  }
+  return d + "Z";
+})();
+
 /**
- * Paid / beta / admin identity mark. Dial + check in bold brand accent (not orange).
- * Ported from nanaabat/nana new/esi/components/feed/TimeMachineMark.tsx.
+ * Line verified tick. Nana's TimeMachineMark is a clock dial; the Line screenshot is a
+ * solid black scalloped badge with a white check, so this mark uses that badge.
  */
 export function TimeMachineMark({
   className = "",
-  title = "Time Machine",
+  title = "Verified",
 }: Props) {
   return (
     <svg
       className={`ii1-tm-mark ${className}`.trim()}
-      width="18"
-      height="18"
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
       aria-label={title}
       role="img"
     >
       <title>{title}</title>
-      <circle className="ii1-tm-mark__fill" cx="12" cy="12" r="8.2" />
-      <circle
-        className="ii1-tm-mark__ring"
-        cx="12"
-        cy="12"
-        r="9.15"
-        fill="none"
-        strokeWidth="1.35"
-      />
-      {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
-        const rad = ((deg - 90) * Math.PI) / 180;
-        const x1 = 12 + Math.cos(rad) * 10.15;
-        const y1 = 12 + Math.sin(rad) * 10.15;
-        const x2 = 12 + Math.cos(rad) * 11.55;
-        const y2 = 12 + Math.sin(rad) * 11.55;
-        return (
-          <line
-            key={deg}
-            className="ii1-tm-mark__tick"
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            strokeWidth={deg % 90 === 0 ? 1.45 : 1}
-            strokeLinecap="round"
-          />
-        );
-      })}
-      <path
-        className="ii1-tm-mark__check"
-        d="M8.1 12.15 10.7 14.7 15.9 9.2"
-        fill="none"
-        strokeWidth="1.85"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path className="ii1-tm-mark__fill" d={SEAL_D} fill="#111111" />
+      <path className="ii1-tm-mark__check" d="M7.9 12.3l2.8 2.8 5.5-5.8" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
