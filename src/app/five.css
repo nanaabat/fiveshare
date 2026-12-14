@@ -349,6 +349,13 @@ html[data-esi-theme="dark"] .ii1-tm-mark__fill { fill: #111111; }
 html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .ii1-tm-mark { filter: none; }
 .ii1-line-card__name-row .ii1-tm-mark { width: 18px; height: 18px; }
+/* Line verified mark: nana's dial (ink disc, thin ring, 12 ticks, white check), as on the live Line card. */
+.ii1-tm-mark--dial .ii1-tm-mark__fill { fill: #111111; }
+.ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: #111111; fill: none; }
+.ii1-tm-mark--dial .ii1-tm-mark__check { stroke: #ffffff; fill: none; stroke-width: 2.35; }
+html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__fill { fill: var(--esi-text); }
+html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__ring, html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: var(--esi-text); }
+html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: var(--esi-surface); }
 
 /* Line placeholder: solid black person. No disc, ring, or border around it. */
 .ii1-msgs__avatar.is-fallback,
@@ -428,3 +435,4 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .admin-profiles li { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.86rem; }
 .admin-profiles input { font: inherit; font-size: 0.82rem; padding: 0.3rem 0.5rem; border-radius: 0.5rem; border: 1px solid var(--esi-border-subtle, #ddd); }
 
+.ii1-line-card__name-row .ii1-tm-mark--dial { width: 15px; height: 15px; }

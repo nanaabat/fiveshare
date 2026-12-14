@@ -542,7 +542,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) env.onProfile?.(line.username); }} aria-label={line.name + ", view Line profile"}>
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
-            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark title="Verified" /> : null}</span>
+            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark variant="dial" title="Verified" /> : null}</span>
             <span className="ii1-line-card__meta-row">{(line.seeded ? line.handle : line.handle || line.username) ? <span className="ii1-line-card__handle">@{line.seeded ? line.handle : line.handle || line.username} </span> : null}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
           </span>
         </button>
