@@ -308,6 +308,106 @@
 }
 
 
+/* Tabs row ported verbatim from nanaabat/nana new/esi/app/ii1-feed.css: 5532-5559 (tabs-row), 6805-6858 (tabs/tab), 6860-6872 phone media, 7468-7472 (is-active) */
+.ii1-profile__tabs-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  width: 100%;
+  margin: 0 0 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--esi-bg, var(--ii1-bg));
+}
+
+.ii1-profile__tabs-row .ii1-profile__tabs {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  position: static;
+  background: transparent;
+}
+
+.ii1-profile__tab--icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.ii1-profile__tab-label {
+  display: inline;
+}
+
+.ii1-profile__tabs {
+  display: flex;
+  gap: 0.15rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--esi-bg, var(--ii1-bg));
+  scroll-padding-inline: 0.5rem;
+}
+
+.ii1-profile__tabs--phone {
+  display: flex;
+  width: 100%;
+  gap: 0;
+  margin-inline: 0;
+  padding-inline: 0;
+  justify-content: space-between;
+}
+
+.ii1-profile__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ii1-profile__tab {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  padding: 0.7rem 0.85rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--esi-text-muted, var(--ii1-muted));
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ii1-profile__tabs--phone .ii1-profile__tab {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  padding: 0.65rem 0.2rem;
+  font-size: 0.76rem;
+}
+
+
+@media (max-width: 820px) {
+  .ii1-profile__tabs--phone .ii1-profile__tab {
+    flex: 1 1 0;
+    padding: 0.7rem 0.15rem;
+    justify-content: center;
+  }
+}
+
+.ii1-profile__tab.is-active {
+  color: var(--esi-text, var(--ii1-text));
+  font-weight: 650;
+  border-bottom-color: var(--esi-accent, var(--ii1-accent));
+}
+
+
 /* ===== five overrides on top of the nana port ===== */
 .five-mine { background: var(--esi-bg); }
 .five-mine .ii1-profile.five-mine-profile { max-width: none; margin: 0; padding: 0.65rem 0.75rem 0.4rem; background: var(--esi-bg); }
@@ -337,3 +437,53 @@ html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: var
 .five-mine .ig3 .g-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .five-mine .ig3 .g-tile .g-type { display: grid; place-items: center; height: 100%; padding: .5rem; font-size: .72rem; font-weight: 700; text-align: center; }
 .five-mine .ig3 .g-tile .g-when { position: absolute; left: .3rem; bottom: .3rem; font-size: .6rem; font-weight: 700; padding: .1rem .35rem; border-radius: 999px; background: color-mix(in srgb, var(--esi-bg) 85%, transparent); color: var(--esi-text); }
+
+/* ===== v3: spacing, ring and tab row matched against the owner's screenshots (measurements in the commit message) ===== */
+.five-mine .ii1-profile--tight .ii1-profile__avatar { width: 5.5rem; height: 5.5rem; border: 2px solid #cdcdcf; }
+.five-mine .ii1-profile__tabs-row { position: sticky; top: calc(48px + env(safe-area-inset-top, 0px)); }
+.five-mine .ii1-profile__tab { border-bottom: 2px solid transparent; color: var(--esi-text-muted); padding: .65rem .15rem; }
+.five-mine .ii1-profile__tab.is-active { color: var(--esi-text); border-bottom-color: var(--esi-accent); }
+.five-mine .ii1-profile__tab--icon { display: block; line-height: 0; }
+.five-mine .five-mine-tabs.ii1-profile { padding-top: 0; padding-bottom: 0; }
+/* v3 spacing (px values measured from the owner's screenshots, iPhone 393pt wide) */
+.five-mine .ii1-profile.five-mine-profile { padding: 52px 0 0 13.5px; }
+.five-mine .ii1-profile--tight .ii1-profile__hero { gap: 16.5px; margin: 0; padding: 0; }
+.five-mine .ii1-profile--tight .ii1-profile__avatar { width: 85px; height: 85px; }
+.five-mine .ii1-profile--tight .ii1-profile__identity { gap: 0; padding-top: 3px; }
+.five-mine .ii1-profile--tight .ii1-profile__metrics { margin-top: 22px; }
+.five-mine .ii1-profile--tight .ii1-profile__stat-grid { grid-template-columns: 96px 96px auto; column-gap: 0; row-gap: 12px; max-width: none; width: auto; padding: 0; }
+.five-mine .ii1-profile--tight .ii1-profile__actions { margin-top: 22px; }
+/* v3b */
+.five-mine .ii1-profile--tight .ii1-profile__identity { padding-top: 1.5px; }
+.five-mine .ii1-profile--tight .ii1-profile__metrics { margin-top: 21px; }
+.five-mine .ii1-profile__stat-grid .ii1-social__stat { gap: 3.75px; }
+.five-mine .ii1-profile--tight .ii1-profile__stat-grid { row-gap: 7.5px; }
+.five-mine .ii1-profile--tight .ii1-profile__actions { margin-top: 16px; }
+.five-mine .ii1-profile--tight .ii1-profile__btn--circle { width: 36px; height: 36px; min-width: 36px; }
+.five-mine .five-mine-tabs .ii1-profile__tabs-row { margin-top: 18.5px; }
+.five-mine .ii1-profile__tab { padding-bottom: calc(.65rem + 1px); }
+.five-mine .five-h { margin: 0; padding: 0 0 0 21.5px; font-size: 12.2px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--esi-text-muted); }
+/* v3c */
+.five-mine .ii1-profile--tight .ii1-profile__identity { padding-top: 1px; }
+.five-mine .ii1-profile__stat-grid .ii1-social__stat { gap: 4.5px; }
+.five-mine .five-mine-tabs .ii1-profile__tabs-row { margin-top: 21.5px; }
+.five-mine .five-h { margin-top: 9px; font-size: 12.1px; color: #3e3e40; }
+/* v3d */
+.five-mine .ii1-profile--tight .ii1-profile__metrics { margin-top: 21.5px; }
+.five-mine .ii1-profile__stat-grid .ii1-social__stat { gap: 4px; }
+.five-mine .ii1-profile--tight .ii1-profile__stat-grid { row-gap: 8px; }
+.five-mine .ii1-profile--tight .ii1-profile__actions { margin-top: 15.5px; }
+.five-mine .five-h { margin-top: 16.5px; }
+.five-mine .ii1-profile__name-row .ii1-tm-mark--dial { width: 19px; height: 19px; }
+/* v3e */
+.five-mine .ii1-profile--tight .ii1-profile__metrics { margin-top: 21px; }
+.five-mine .ii1-profile__stat-grid .ii1-social__stat { gap: 3.75px; }
+.five-mine .ii1-profile--tight .ii1-profile__stat-grid { row-gap: 7.5px; }
+.five-mine .ii1-profile--tight .ii1-profile__actions { margin-top: 17px; }
+/* v3f */
+.five-mine .ii1-profile--tight .ii1-profile__metrics { margin-top: 21.5px; }
+.five-mine .ii1-profile--tight .ii1-profile__stat-grid { row-gap: 8px; }
+.five-mine .ii1-profile--tight .ii1-profile__actions { margin-top: 16px; }
+.five-mine .five-mine-tabs .ii1-profile__tabs-row { padding-left: 13px; padding-right: 2.5px; }
+/* v3g: bar center -> avatar top = 57.5pt (image 2); image 1 shows a tighter ~41.6pt */
+.five-mine .ii1-profile.five-mine-profile { padding-top: 34px; }
