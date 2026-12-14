@@ -1,23 +1,38 @@
-# five — handoff (2026-12-13)
+# five — handoff (2026-12-13, 7:15 PM ET)
 
-Live: https://fiveshare.pages.dev (Pages project `fiveshare`, prod deploy 3b7858f8; rollback ebf34b5a)
-API: https://fiveshare-api.aprewaturkson.workers.dev (Worker v9 5811a39e; rollback v8 9c8516bc)
-D1: fiveshare-db (0dcc8f77-8390-4f2d-bb66-aacd3c3d7363). Backup: /workspace/five-backups/fiveshare-db-before-five-promote.sql (on the box)
-Live code = branch `master` (fc12a03). This branch `five-wip` = unfinished work on top of it, NOT yet deployed.
+Live: https://fiveshare.pages.dev (Pages `fiveshare`). Production deploy **c40e2dc9** (earlier: 3b7858f8; first five deploy rollback: ebf34b5a). Do not use 8eccb51c (truncated manifest, superseded).
+API: https://fiveshare-api.aprewaturkson.workers.dev. Worker **v11 c665a81f** (v10 92ddc4a2, v9 5811a39e, v8 9c8516bc = rollback).
+D1: fiveshare-db (0dcc8f77-8390-4f2d-bb66-aacd3c3d7363). Pre-promotion backup is on the box: /workspace/five-backups/fiveshare-db-before-five-promote.sql.
+Build: Next.js static export (Node 22), `bash /workspace/five-build.sh prod` (prod guard blocks preview URLs; Top 10 on). Worker = /worker/index.js. Never fabricate data; delete test rows.
 
-Build: Next.js static export (Node 22), `NEXT_PUBLIC_TRENDING=top10`; build guard blocks preview URLs in prod builds. Worker in /worker. Never fabricate data; delete test rows.
+## Done (deployed)
+- five rename + fixed grey-circle logo (clean "fi" spacing, one path, all icons/OG regenerated).
+- Dock labels: **Dine** (events, first/default) / Mine / Line / Pine / **Wine** (plans hub). Internal ids unchanged (tab "wine" = events page, "dine" = plans hub).
+- Dine (events): five logo top-left over a Ken-Burns/crossfade hero (real event images, title + 2 buttons), image-only poster rows, soft grade (saturate .8, contrast .9, cool overlay), grey-outline Top 10 numbers. Logo header also on Line/Pine/Wine.
+- Line = nana Ladder cards, filled with real content: 105 upcoming school events + 30 campus-news stories seeded in D1 as `src-*` posts. Schools post as themselves (33 verified orange-seal school accounts, 9 real Instagram profile photos in /media/ig, others default avatar). Seed logic lives only as a one-off (see Next) — re-run needed to refresh.
+- No-jump composer: body scroll lock + preventScroll focus + 16px inputs + anchor compensation when the feed reloads (tested 390px: card position unchanged through open, typing, photo, post).
+- Verified: signup (stepwise), posting with photo, love/OMG/repost/save, All/Following/Yours/Worlds/Chains render.
+- Auth: X-style landing + Instagram-clean stepwise signup/login; live @username check + suggestions; Instagram-style handles (1–30, a-z 0-9 _ ., no leading/trailing/double period), unique index on lower(username), /api/username/check, /@handle redirect (Pages _redirects) and Worker /@handle OG page.
+- Default avatar = five grey circle + user's first initial (Inter 900 glyph outlines, src/fs/avatar.ts), used in Avatar, Line cards, Yours, dock.
+- Mine header restyled toward nana (ring avatar 95px, 3x2 stats, hairline buttons, new tab icons, grey placeholder tiles); school hidden unless .edu confirmed AND "Show school" on (D1 edu_confirmed, show_school added; PATCH showSchool).
+- Dine/Wine duplicate rows fixed ("Your plans" only when there are plans).
 
-## Still to do (owner: Samuel)
-- Dock labels flipped: Dine = Netflix events page (first, default), Mine, Line, Pine, Wine = restaurants/drinks/cart/trips hub.
-- Mine = copy nana's Mine component + CSS verbatim, wired to five data: grey @handle, thin + in rounded square, plain menu, ~95px ringed avatar, name + seal right of avatar, 3x2 stats (followers/following/forks, friends/haters/lovers), small black + and hairline stats/edit/send buttons, nana tab icons, edge-to-edge 3-col grid (2px), "Customize your pins" masonry; grey placeholder tiles when empty.
-- School name only shows if .edu confirmed AND user turns on "show school" (D1: edu_confirmed, show_school).
-- Default avatar: mini five logo (grey circle, user's initial in white bold lowercase five lettering).
-- Verified seal: orange = schools (auto for official school sources), black = confirmed students.
-- Line feed: fill with real existing content as nana Line cards; schools post under their real Instagram avatar; screen must not jump when dropping a Line.
-- Dine (events): five logo top-left over a trailer-like hero, image-only rows, Top 10, then nana Verse feed (big image + related rail + engagement). Uniform soft cool Rhode-style image grade; prefer real photos (school IG / og:image) over flyers.
-- Wine (plans): nana Verse feed as main layout; cart hands off to DoorDash/Uber Eats/Instacart/Drizly/GoPuff via deep links.
-- Usernames like Instagram (unique, lowercase, live availability check, /@handle, @mentions).
-- Sign up/in: X-style landing ("what's happening, near you", Create account / Sign in pills) + Instagram-clean forms, stepwise signup.
-- Logo: fix the "fi" join in five-logo.svg (dot collides with f hook, seam at crossbar).
-- Restyle Worker-rendered share pages; remove leftover old colors.
+## Still to do
+- **Mine is NOT a verbatim port of nana's Mine** — nana's Mine source is not on the box (only Line files in /workspace/fiveshare-nana-ref). Need the source to copy exactly.
+- **Verse feed** (nana, both Dine and Wine pages): not built.
+- Cover scoring (prefer real photos over flyers, cache chosen cover in D1): not built; only the uniform CSS grade shipped.
+- .edu confirm flow (sets edu_confirmed) not built; black student check is admin-granted via /api/admin/verify.
+- Mention autocomplete in composer; username search UI (API /api/users?q= exists).
+- Seed the school/news Line posts automatically (cron or ingest hook); posts expire at event start+3h so the feed empties without re-seeding. IG profile pics were fetched once with a Twitterbot UA.
+- Remaining schools without IG handle show the default avatar; fill handles/pics.
+- Reply (Seal) flow and Share sheet were not fully exercised in the last automated run.
+- Restyle Worker-rendered Tap share pages; audit leftover old colors; before/after screenshots.
 - Spotify/Apple Music now-playing needs SPOTIFY_CLIENT_ID/SECRET, APPLE_MUSIC_TEAM_ID/KEY_ID/PRIVATE_KEY.
+
+## Next (ideas, not started)
+- **Trips:** airplane trips to places. Flight deep links (Google Flights, Kayak) for out-of-town events and destinations.
+- **Restaurants:** popular/"popping" restaurants with a Reserve button (Resy, OpenTable deep links).
+- **Sports:** live college sports scores (ESPN public scoreboard JSON) on game events.
+- **Predictions:** a for-fun prediction game on games and events, points only, no real money (real-money markets are regulated). Optionally link to Kalshi or Polymarket where legal.
+- **Worlds:** restaurants, trips, sports and predictions also appear inside Worlds (Line's Worlds) as their own worlds and pills.
+
