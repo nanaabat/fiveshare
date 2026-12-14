@@ -1,0 +1,339 @@
+/* Mine profile header, ported verbatim from nanaabat/nana  new/esi/app/ii1-feed.css (II.I):
+   .ii1-profile hero + --tight (5284-5464), avatar (5765-5789), name row (5835-5848), stat grid (5963-6010),
+   .ii1-social__stat (6559-6578), actions row (6718-6728). Followed by five-specific overrides at the bottom. */
+.ii1-profile {
+  max-width: 88rem;
+  margin: 0 auto;
+}
+
+.ii1-profile__hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+.ii1-profile--tight .ii1-profile__hero {
+  grid-template-columns: auto 1fr;
+  justify-items: stretch;
+  align-items: start;
+  gap: 0.85rem 1rem;
+  margin-bottom: 0.35rem;
+  padding: 0.15rem 0 0.9rem;
+}
+
+.ii1-profile--tight .ii1-profile__avatar-wrap {
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.ii1-profile--tight .ii1-profile__avatar {
+  width: 5.5rem;
+  height: 5.5rem;
+  font-size: 1.15rem;
+  border: 2px solid color-mix(in srgb, var(--esi-text, var(--ii1-text)) 12%, transparent);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--esi-bg, #000) 16%, transparent);
+}
+
+.ii1-profile--tight .ii1-profile__avatar-actions {
+  gap: 0.25rem 0.45rem;
+  max-width: 6.5rem;
+  justify-content: center;
+}
+
+.ii1-profile--tight .ii1-profile__identity {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.22rem;
+  padding-top: 0.1rem;
+}
+
+.ii1-profile--tight .ii1-profile__name-row {
+  justify-content: flex-start;
+  gap: 0.4rem;
+}
+
+.ii1-profile--tight .ii1-profile__handle-row {
+  justify-content: flex-start;
+  margin-top: 0;
+  gap: 0.4rem 0.55rem;
+}
+
+.ii1-profile--tight .ii1-profile__handle-row--top {
+  order: -1;
+  width: 100%;
+  margin-bottom: 0.1rem;
+}
+
+.ii1-profile--tight .ii1-profile__name {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  color: var(--esi-text, var(--ii1-text));
+}
+
+.ii1-profile--tight .ii1-profile__handle,
+.ii1-profile--tight .ii1-profile__tagline,
+.ii1-profile--tight .ii1-profile__bio {
+  font-size: 0.82rem;
+  margin-top: 0;
+  color: var(--esi-text-muted, var(--ii1-muted));
+}
+
+.ii1-profile--tight .ii1-profile__handle {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--esi-text, var(--ii1-text));
+}
+
+.ii1-profile--tight .ii1-profile__tagline {
+  color: var(--esi-text, var(--ii1-text));
+  line-height: 1.35;
+}
+
+.ii1-profile--tight .ii1-profile__bio {
+  margin-top: 0.15rem;
+  max-width: 28rem;
+  line-height: 1.4;
+}
+
+.ii1-profile--tight .ii1-profile__metrics {
+  width: 100%;
+  margin-top: 0.55rem;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.ii1-profile--tight .ii1-profile__stat-grid {
+  margin-top: 0;
+  width: 100%;
+  max-width: 22rem;
+  justify-items: start;
+  text-align: left;
+  padding-inline: 0;
+}
+
+.ii1-profile--tight .ii1-profile__stat-grid .ii1-social__stat {
+  align-items: flex-start;
+}
+
+.ii1-profile--tight .ii1-profile__stats {
+  gap: 0.5rem 1rem;
+  margin-top: 0;
+  font-size: 0.78rem;
+  justify-content: flex-start;
+  color: var(--esi-text-muted, var(--ii1-muted));
+}
+
+.ii1-profile--tight .ii1-profile__stats strong {
+  color: var(--esi-text, var(--ii1-text));
+  font-weight: 700;
+  margin-right: 0.2rem;
+}
+
+.ii1-profile--tight .ii1-social {
+  margin-top: 0;
+  width: 100%;
+}
+
+.ii1-profile--tight .ii1-social__counts {
+  justify-content: flex-start;
+  gap: 0.5rem 1rem;
+  font-size: 0.78rem;
+}
+
+.ii1-profile--tight .ii1-profile__stat-grid {
+  margin-top: 0;
+}
+
+.ii1-profile--tight .ii1-profile__mark-live {
+  width: 1.15rem;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.ii1-profile--tight .ii1-profile__actions {
+  margin-top: 0.55rem;
+  gap: 0.45rem;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.ii1-profile--tight .ii1-profile__actions--icons {
+  flex-wrap: nowrap;
+}
+
+.ii1-profile--tight .ii1-profile__btn--circle {
+  width: 2.35rem;
+  height: 2.35rem;
+  min-width: 2.35rem;
+}
+
+.ii1-profile--tight .ii1-social__actions {
+  margin-top: 0.45rem;
+  justify-content: flex-start;
+}
+
+.ii1-profile--tight .ii1-profile__tabs-row {
+  margin: 0.15rem 0 0.55rem;
+}
+
+.ii1-profile__avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.ii1-profile__avatar {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ii1-pill);
+  border: 1px solid var(--ii1-border);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--ii1-text, var(--esi-text));
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  clip-path: circle(50%);
+}
+
+
+.ii1-profile__name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.ii1-profile__name {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+
+.ii1-profile__stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem 0.65rem;
+  width: 100%;
+  margin-top: 0.15rem;
+  padding: 0.55rem 0.15rem 0.35rem;
+}
+
+.ii1-profile__stat-grid .ii1-social__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-width: 0;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: var(--esi-text-muted, var(--ii1-muted));
+  letter-spacing: 0.01em;
+}
+
+.ii1-profile__stat-grid .ii1-social__stat strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--esi-text, var(--ii1-text));
+  margin-right: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ii1-profile__stat-grid .ii1-social__stat--static {
+  cursor: default;
+}
+
+.ii1-profile__stat-grid .ii1-social__stat--open strong {
+  text-decoration: none;
+}
+
+.ii1-profile__stat-grid .ii1-social__stat--open:hover,
+.ii1-profile__stat-grid .ii1-social__stat--open:focus-visible {
+  color: var(--esi-text, var(--ii1-text));
+}
+
+.ii1-profile__stat-grid .ii1-social__stat--open:hover strong,
+.ii1-profile__stat-grid .ii1-social__stat--open:focus-visible strong {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.ii1-social__stat {
+  font: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ii1-social__stat:hover,
+.ii1-social__stat--open:hover {
+  color: var(--ii1-text);
+}
+
+.ii1-social__stat--open strong {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.ii1-profile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  align-items: center;
+}
+
+.ii1-profile__actions--icons {
+  gap: 0.5rem;
+}
+
+
+/* ===== five overrides on top of the nana port ===== */
+.five-mine { background: var(--esi-bg); }
+.five-mine .ii1-profile.five-mine-profile { max-width: none; margin: 0; padding: 0.65rem 0.75rem 0.4rem; background: var(--esi-bg); }
+/* Rounded-square avatar (owner's image 1): ~85px, 16px corners, light grey 3px ring. */
+.five-mine .ii1-profile--tight .ii1-profile__avatar { width: 85px; height: 85px; border-radius: 16px; clip-path: none; border: 3px solid color-mix(in srgb, var(--esi-text) 22%, var(--esi-bg)); box-shadow: none; background: var(--esi-bg); }
+.five-mine .ii1-profile__avatar img { border-radius: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Primary + outline buttons: black fill, hairline light-grey outline on the page grey */
+.five-mine .ii1-profile__btn--icon-surface { background: transparent; border: 1px solid var(--esi-border-subtle); color: var(--esi-text); }
+.five-mine .ii1-profile__btn--icon.ii1-profile__btn--primary { background: var(--esi-accent); border-color: var(--esi-accent); color: var(--esi-on-accent); }
+.five-mine .ii1-profile__btn--icon-surface[aria-pressed="true"] { background: color-mix(in srgb, var(--esi-text) 8%, transparent); }
+.five-mine .five-about, .five-mine .five-statbox { background: transparent; }
+/* nana dial check: ink disc, page-coloured check (nana ii1-feed.css 15133-15168) */
+.ii1-tm-mark--dial { color: var(--esi-text); filter: contrast(1.15); }
+.ii1-tm-mark--dial .ii1-tm-mark__fill { fill: var(--esi-text); }
+.ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: var(--esi-text); }
+.ii1-tm-mark--dial .ii1-tm-mark__check { stroke: var(--esi-bg); fill: none; stroke-width: 2.35; }
+html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__fill { fill: var(--esi-text); }
+html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: var(--esi-bg); }
+.ii1-profile__name-row .ii1-tm-mark--dial { width: 18px; height: 18px; }
+/* Top bar: nana .ii1-phone-top--profile (ii1-feed.css 3836-3930), on the rail grey */
+.five-mine-bar { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) 2.4rem; justify-content: stretch; align-items: center; gap: .35rem; padding: calc(.45rem + env(safe-area-inset-top, 0px)) .85rem .35rem; background: var(--esi-rail); position: sticky; top: 0; z-index: 30; }
+.five-top-btn { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: none; border-radius: var(--ii1-radius-sm, .5rem); background: transparent; color: var(--esi-text-muted); cursor: pointer; padding: 0; }
+.five-top-handle { justify-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: .98rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; color: var(--esi-text); background: none; border: 0; padding: .2rem .5rem; text-align: center; cursor: pointer; }
+/* Mine grid: three columns across the full width with 2px gutters (the base .ig3/.g-tile rules were missing, tiles collapsed to 2 columns) */
+.five-mine .ig3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; width: 100%; }
+.five-mine .ig3 .g-tile { position: relative; display: block; aspect-ratio: 1 / 1; width: 100%; padding: 0; border: 0; overflow: hidden; background: var(--pill); }
+.five-mine .ig3 .g-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.five-mine .ig3 .g-tile .g-type { display: grid; place-items: center; height: 100%; padding: .5rem; font-size: .72rem; font-weight: 700; text-align: center; }
+.five-mine .ig3 .g-tile .g-when { position: absolute; left: .3rem; bottom: .3rem; font-size: .6rem; font-weight: 700; padding: .1rem .35rem; border-radius: 999px; background: color-mix(in srgb, var(--esi-bg) 85%, transparent); color: var(--esi-text); }

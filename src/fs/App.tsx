@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
+import { TimeMachineMark } from "./TimeMachineMark";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
 /* ------------------------------------------------------------------ types */
@@ -3049,7 +3050,7 @@ type MineTab = "grid" | "masonry" | "feed" | "list" | "branch";
 type PeopleRow = { id: string; name: string; username: string; school: string; avatarUrl: string | null; iFollow: boolean; followsMe: boolean };
 const IC = (children: React.ReactNode) => <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden>{children}</svg>;
 const MINE_ICONS: Record<MineTab, React.ReactNode> = {
-  grid: IC(<><rect x="3.5" y="3.5" width="7.5" height="10" rx="1.6" stroke="currentColor" strokeWidth="1.7" /><rect x="13" y="3.5" width="7.5" height="6" rx="1.6" stroke="currentColor" strokeWidth="1.7" /><rect x="3.5" y="15" width="7.5" height="5.5" rx="1.6" stroke="currentColor" strokeWidth="1.7" /><rect x="13" y="11.5" width="7.5" height="9" rx="1.6" stroke="currentColor" strokeWidth="1.7" /></>),
+  grid: IC(<><rect x="2" y="2" width="12.9" height="12.9" rx="0.4" fill="currentColor" /><rect x="16.1" y="2" width="5.9" height="5.9" rx="0.4" fill="currentColor" /><rect x="16.1" y="9.1" width="5.9" height="5.9" rx="0.4" fill="currentColor" /><rect x="2" y="16.1" width="5.9" height="5.9" rx="0.4" fill="currentColor" /><rect x="9.1" y="16.1" width="12.9" height="5.9" rx="0.4" fill="currentColor" /></>),
   masonry: IC(<><circle cx="7" cy="7" r="2.1" fill="currentColor" /><circle cx="17" cy="7" r="2.1" fill="currentColor" /><circle cx="7" cy="17" r="2.1" fill="currentColor" /><circle cx="17" cy="17" r="2.1" fill="currentColor" /></>),
   feed: IC(<path d="M4 7h16M4 12h11M4 17h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />),
   list: IC(<><path d="M4 7h10M4 12h16M4 17h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="19" cy="7" r="1.8" fill="currentColor" /></>),
@@ -3090,26 +3091,34 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
   return (
     <main className="five-mine">
       <header className="five-mine-bar">
-        <button className="five-sq" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>{Ico.plus}</button>
-        <button className="five-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span>@{user.username || user.name.split(" ")[0].toLowerCase()}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
-        <button className="five-plain" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
+        <button className="five-top-btn" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="4" width="16" height="16" rx="0" stroke="currentColor" strokeWidth="2.15" /><path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg></button>
+        <button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}>@{user.username || user.name.split(" ")[0].toLowerCase()}</button>
+        <button className="five-top-btn" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>
       </header>
-      <section className="five-id">
-        <Avatar p={user} cls="five-av" />
-        <div className="five-id-main">
-          <h1>{user.name}{(user.verified || data?.user.verified) && <VerifiedSeal size={22} kind="student" title="Verified" />}</h1>
-          <ul className="five-stats" aria-label="Stats">
-            {([["Followers", fol.followers], ["Following", fol.following], ["Forks", forks], ["Friends", friends], ["Haters", 0], ["Lovers", lovers]] as const).map(([k, v]) => <li key={k}><b>{v}</b><span>{k}</span></li>)}
-          </ul>
+      {/* Header ported from nanaabat/nana new/esi/components/feed/Ii1ProfileView.tsx (hero, identity, stat grid, icon actions) */}
+      <section className="ii1-profile ii1-profile--stacked ii1-profile--tight five-mine-profile" aria-label="Profile">
+        <div className="ii1-profile__hero">
+          <div className="ii1-profile__avatar-wrap"><div className="ii1-profile__avatar" aria-hidden><img src={user.avatarUrl || defAv(user.name)} alt="" /></div></div>
+          <div className="ii1-profile__identity">
+            <div className="ii1-profile__name-row">
+              <h1 className="ii1-profile__name">{user.name}</h1>
+              {(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" />}
+            </div>
+            <div className="ii1-profile__metrics"><div className="ii1-social">
+              <div className="ii1-profile__stat-grid" aria-label="Profile stats">
+                {([["followers", fol.followers], ["following", fol.following], ["forks", forks], ["friends", friends], ["haters", 0], ["lovers", lovers]] as const).map(([k, v]) => <span key={k} className="ii1-social__stat ii1-social__stat--static"><strong>{v}</strong><span>{k}</span></span>)}
+              </div>
+            </div></div>
+            <div className="ii1-profile__actions ii1-profile__actions--icons">
+              <button type="button" className="ii1-profile__btn ii1-profile__btn--circle ii1-profile__btn--icon ii1-profile__btn--primary" aria-label="New post" title="New post" onClick={() => setMenu(true)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
+              <button type="button" className="ii1-profile__btn ii1-profile__btn--circle ii1-profile__btn--icon ii1-profile__btn--icon-surface" aria-label="Insights" title="Insights" aria-pressed={statsOpen} onClick={() => setStatsOpen(!statsOpen)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 19V5M4 19h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><path d="M8 15V9M12 17V7M16 13v-2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg></button>
+              <button type="button" className="ii1-profile__btn ii1-profile__btn--circle ii1-profile__btn--icon ii1-profile__btn--icon-surface" aria-label="Edit profile" title="Edit profile" onClick={onEdit}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+              <button type="button" className="ii1-profile__btn ii1-profile__btn--circle ii1-profile__btn--icon ii1-profile__btn--icon-surface" aria-label="Share profile" title="Share profile" onClick={() => void shareProfile()}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+            </div>
+          </div>
         </div>
       </section>
       {(user.bio || (user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school))) && <div className="five-about">{user.bio && <p>{user.bio}</p>}{user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school) && <p className="mute">{ctx.schoolMap.get(user.school)!.name}</p>}</div>}
-      <div className="five-actions">
-        <button className="five-round dark" aria-label="Create event" onClick={onCreateEvent}>{Ico.plus}</button>
-        <button className={"five-round" + (statsOpen ? " on" : "")} aria-label="Stats" aria-pressed={statsOpen} onClick={() => setStatsOpen(!statsOpen)}>{Ico.stats}</button>
-        <button className="five-round" aria-label="Edit profile" onClick={onEdit}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 20h4L19 9l-4-4L4 16v4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg></button>
-        <button className="five-round" aria-label="Share profile" onClick={() => void shareProfile()}>{Ico.share}</button>
-      </div>
       {statsOpen && <div className="five-statbox"><p><b>{lines.length}</b> Lines</p><p><b>{lines.reduce((n, l) => n + l.seals, 0)}</b> seals on your Lines</p><p><b>{ctx.going.size}</b> going</p><p><b>{ctx.saved.size}</b> saved</p><p><b>{data?.hostedEvents?.length ?? 0}</b> events hosted</p></div>}
       <nav className="five-tabs" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).map((t) => <button key={t} className={tab === t ? "on" : ""} aria-label={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{MINE_ICONS[t]}</button>)}</nav>
       {tab === "grid" && (pins.length ? <div className="ig3">{pins.map((p) => <button key={p.id} className={"g-tile" + (p.img ? "" : " noimg")} onClick={() => open(p)} aria-label={p.title}>{p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="g-type">{p.title}</span>}{p.ev && <span className="g-when">{badge(p.ev)}</span>}</button>)}</div> : <div className="ig3 five-skel" aria-label="Nothing here yet">{[0,1,2,3,4,5,6,7,8].map((i) => <span key={i} className="g-tile sk" />)}</div>)}

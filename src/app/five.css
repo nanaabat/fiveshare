@@ -429,27 +429,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .admin-profiles input { font: inherit; font-size: 0.82rem; padding: 0.3rem 0.5rem; border-radius: 0.5rem; border: 1px solid var(--esi-border-subtle, #ddd); }
 
 
-/* ===== Mine header v2: light-grey header, rounded-square avatar, 3x3 stats (matches owner's screenshot) ===== */
-.five-mine { --mine-grey: #f3f3f5; }
-html[data-esi-theme="dark"] .five-mine { --mine-grey: color-mix(in srgb, var(--esi-text) 7%, var(--esi-bg)); }
-@media (prefers-color-scheme: dark) { :root:not([data-esi-theme="light"]) .five-mine { --mine-grey: color-mix(in srgb, var(--esi-text) 7%, var(--esi-bg)); } }
-.five-mine-bar, .five-mine .five-id, .five-mine .five-about, .five-mine .five-actions, .five-mine .five-statbox { background: var(--mine-grey); }
-.five-mine .five-statbox { margin: 0; padding: .7rem 1.2rem .9rem; border-radius: 0; }
-.five-mine-bar { padding-bottom: .55rem; }
-.five-mine .five-handle { color: var(--esi-text); font-weight: 800; font-size: 1.05rem; letter-spacing: -.015em; }
-.five-mine .five-sq { background: transparent; border: 1.6px solid var(--esi-text); border-radius: .55rem; }
-.five-mine .five-id { gap: 1.05rem; align-items: center; padding: .8rem 1.1rem .5rem; }
-.five-mine .five-av, .five-mine .five-id .five-av { width: 85px; height: 85px; border-radius: 14px; box-shadow: none; border: 1px solid color-mix(in srgb, var(--esi-text) 14%, transparent); background: var(--esi-bg); }
-.five-mine .five-id-main { gap: .3rem; padding-top: .05rem; }
-.five-mine .five-id-main h1 { font-size: 1.6rem; font-weight: 800; gap: .35rem; margin-bottom: .1rem; }
-.five-mine .five-id-main .five-stats { gap: .7rem .6rem; margin-top: .35rem; }
-.five-mine .five-id-main .five-stats li { min-width: 0; }
-.five-mine .five-id-main .five-stats b { font-size: 1.02rem; }
-.five-mine .five-id-main .five-stats span { font-size: .7rem; display: block; white-space: nowrap; }
-.five-mine .five-actions { padding: .55rem 1.1rem .8rem; gap: .55rem; }
-.five-mine .five-round { width: 2.5rem; height: 2.5rem; border: 1.3px solid color-mix(in srgb, var(--esi-text) 55%, transparent); color: var(--esi-text); }
-.five-mine .five-round.dark { background: #111; border-color: #111; color: #fff; }
-
 /* Dock: the Mine tab's photo is a small rounded square, not a circle (same shape as the Mine profile photo) */
 .ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.6rem; height: 1.6rem; border-radius: .38rem; object-fit: cover; border: 1px solid color-mix(in srgb, var(--esi-text) 22%, transparent); }
 .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { border: 1.5px solid var(--esi-text); }
