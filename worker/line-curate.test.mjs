@@ -61,6 +61,15 @@ test("southeast campus noise is hidden; east coast arts stay", () => {
   assert.match(hidden.find((h) => h.id === "lights").reason, /East Coast/);
 });
 
+test("a company source ranks with the same rules as a school", () => {
+  const { kept, hidden } = curateLadder([
+    line("Rhode pop-up on Newbury\nSaturday 2pm https://rhode.example", { id: "popup", school: "rhode", world: "rhode", eventId: null }),
+    line("Departmental Ledger Review\nhttps://example.edu", { id: "ledger", school: "rhode", world: "rhode", eventId: null }),
+  ]);
+  assert.equal(kept.some((k) => k.line.id === "popup" && k.curation.category === "brand"), true);
+  assert.equal(hidden.some((h) => h.id === "ledger"), true);
+});
+
 test("a post with no date and no link is hidden", () => {
   const { hidden } = curateLadder([line("Should we talk to chatbots?", { eventId: null, id: "chat", school: "harvard", world: "harvard" })]);
   assert.equal(hidden[0].category, "undated");

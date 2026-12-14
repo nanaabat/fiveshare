@@ -321,3 +321,26 @@ html[data-esi-theme="dark"] .verse-sub{color:#9a9a98}
 html[data-esi-theme="dark"] .verse-card,html[data-esi-theme="dark"] .verse-thumb{background:#2a2a2a}
 html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e2e2e,#262626,#202020)}
 
+/* Line placeholder: solid black person. No disc, ring, or border around it. */
+.ii1-msgs__avatar.is-fallback,
+.ii1-line-yours__avatar.is-fallback,
+.ii1-line-share__avatar.is-fallback,
+.ii1-phone-tabs__icon:has(.is-fallback),
+.ii1-line-dock__icon:has(.is-fallback) {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.ii1-msgs__avatar.is-fallback img,
+.ii1-line-yours__avatar.is-fallback img,
+.ii1-line-share__avatar.is-fallback img,
+.ii1-line-dock__avatar.is-fallback {
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  object-fit: contain;
+}
+

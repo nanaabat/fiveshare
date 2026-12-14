@@ -1,7 +1,18 @@
 import names from "../../config/line-names.json";
+import sourcesFile from "../../config/line-sources.json";
 
 type When = { source: string; match: string; name: string };
 type NameMap = { sources: Record<string, string>; when?: When[] };
+type SourceRow = { id: string; name?: string };
+
+function sourceDisplayName(keys: string[]): string | null {
+  const list = (sourcesFile as { sources?: SourceRow[] }).sources || [];
+  for (const key of keys) {
+    const hit = list.find((s) => String(s.id || "").toLowerCase() === key);
+    if (hit?.name) return hit.name.toLowerCase();
+  }
+  return null;
+}
 
 const FILLER = new Set(["the", "of", "at", "and", "for"]);
 /** Long institutional words: university becomes uni. College and institute keep a single letter. */
@@ -46,5 +57,5 @@ export function cuteLineName(line: {
     const hit = cfg.sources?.[key];
     if (hit) return hit.toLowerCase();
   }
-  return autoShortName(line.name || "someone");
+  return sourceDisplayName(keys) || autoShortName(line.name || "someone");
 }

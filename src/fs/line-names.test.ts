@@ -18,4 +18,6 @@ test("official names shorten, and the map can override them", () => {
   assert.equal(cuteLineName({ school: "uga", name: "University of Georgia" }), "uga");
   assert.equal(cuteLineName({ school: "harvard", name: "Harvard University", body: "Harvard vs. Yale (Men's Basketball)" }), "harvard hoops");
   assert.equal(cuteLineName({ school: "harvard", name: "Harvard University", body: "Oh Yoko!" }), "harvard");
+  assert.equal(cuteLineName({ school: "rhode", name: "Rhode" }), "rhode");
+  assert.equal(cuteLineName({ username: "turkson", name: "Nana Aba" }), "turkson");
 });
