@@ -321,3 +321,59 @@ html[data-esi-theme="dark"] .verse-sub{color:#9a9a98}
 html[data-esi-theme="dark"] .verse-card,html[data-esi-theme="dark"] .verse-thumb{background:#2a2a2a}
 html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e2e2e,#262626,#202020)}
 
+/* Line page: Ladder title sits alone (no five wordmark). Name row shrinks so the black tick stays beside the name and the live pill stays whole. */
+.ii1-line-surface--lane .ii1-line-surface__title {
+  font-size: 1.85rem;
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--esi-text) 72%, transparent);
+}
+.ii1-line-card__profile { flex: 1 1 auto; }
+.ii1-line-card__identity,
+.ii1-line-card__name-row { min-width: 0; max-width: 100%; }
+.ii1-line-card__name-row { display: flex; }
+.ii1-line-card__name { min-width: 0; }
+.ii1-line-card__badges { flex: none; }
+.ii1-phone-tabs__item.is-active .ii1-phone-tabs__label { opacity: 1; color: var(--esi-text); }
+.ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { background: transparent; color: var(--esi-text); }
+.ii1-phone-tabs__item--ours .ii1-phone-tabs__icon { overflow: visible; }
+.ii1-phone-tabs__ours { width: 1.85rem; height: 1.35rem; overflow: visible; border-radius: 0; }
+.ii1-phone-tabs__ours-face { width: 1.2rem; height: 1.2rem; border-width: 1.5px; }
+.ii1-phone-tabs__ours-face:nth-child(1) { left: 0; top: 0.05rem; z-index: 1; }
+.ii1-phone-tabs__ours-face:nth-child(2) { left: 0.62rem; right: auto; top: 0.05rem; z-index: 2; }
+.ii1-phone-tabs__ours-face:nth-child(3) { display: none; }
+.ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { color: var(--esi-text); }
+.ii1-tm-mark__fill,
+html[data-esi-theme="dark"] .ii1-tm-mark__fill { fill: #111111; }
+.ii1-tm-mark__check,
+html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
+.ii1-tm-mark { filter: none; }
+.ii1-line-card__name-row .ii1-tm-mark { width: 18px; height: 18px; }
+
+/* Line placeholder: solid black person. No disc, ring, or border around it. */
+.ii1-msgs__avatar.is-fallback,
+.ii1-line-yours__avatar.is-fallback,
+.ii1-line-share__avatar.is-fallback,
+.ii1-phone-tabs__icon:has(.is-fallback),
+.ii1-line-dock__icon:has(.is-fallback),
+.ii1-phone-tabs__ours.is-fallback {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.ii1-msgs__avatar.is-fallback img,
+.ii1-line-yours__avatar.is-fallback img,
+.ii1-line-share__avatar.is-fallback img,
+.ii1-phone-tabs__avatar.is-fallback,
+.ii1-line-dock__avatar.is-fallback,
+.ii1-phone-tabs__ours-face.is-fallback,
+.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar.is-fallback {
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  object-fit: contain;
+}
+
