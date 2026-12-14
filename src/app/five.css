@@ -240,3 +240,11 @@ html[data-esi-theme="dark"] .five-wm { color: #fff; }
 .top.ov:not(.solid) .five-wm { color: #fff; }
 .top .brand.five-logo img { height: auto; }
 .five-brandbar .five-wm { height: 28px; }
+
+/* Dine tiles: tiny school + title under the image; one grade everywhere */
+.poster { display: flex; flex-direction: column; align-items: stretch; }
+.p-cap { display: flex; flex-direction: column; gap: 1px; padding: 6px 2px 0; text-align: left; min-width: 0; }
+.p-sch { display: flex; align-items: center; gap: 3px; font-size: .64rem; font-weight: 500; color: var(--esi-text-muted); letter-spacing: .01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-ttl { font-size: .76rem; font-weight: 550; line-height: 1.25; letter-spacing: -.005em; color: var(--esi-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rank { bottom: auto; top: 42%; }
+.nf-hero__img, .poster-card > img, .g-tile img, .tc-img img, .t10-poster img, .sheet-hero img, .five-poster img { filter: saturate(.8) contrast(.9) brightness(1.04) !important; }

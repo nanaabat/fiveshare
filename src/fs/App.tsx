@@ -830,7 +830,7 @@ function Hero({ evs, isGoing, onOpen, onGoing }: { evs: Ev[]; isGoing: (e: Ev) =
   );
 }
 
-function Poster({ ev, onOpen, going, rank }: { ev: Ev; school?: School; onOpen: () => void; going?: boolean; rank?: number }) {
+function Poster({ ev, school, onOpen, going, rank }: { ev: Ev; school?: School; onOpen: () => void; going?: boolean; rank?: number }) {
   const has = Boolean(ev.img || ev.imageUrl);
   return (
     <button className={"poster" + (rank ? " ranked" : "")} onClick={onOpen} aria-label={decode(ev.title) + ", " + badge(ev)}>
@@ -838,6 +838,10 @@ function Poster({ ev, onOpen, going, rank }: { ev: Ev; school?: School; onOpen: 
       <span className="poster-card">
         {has ? <img src={evImg(ev)} alt="" loading="lazy" decoding="async" /> : <span className="ph"><span className="ph-t">{decode(ev.title)}</span></span>}
         {going && <span className="p-going">{I.check}</span>}
+      </span>
+      <span className="p-cap">
+        <span className="p-sch">{school?.short || ""}{!ev.userEvent && !ev.tapin && school && !school.city ? <VerifiedSeal size={10} title="Official school source" /> : null}</span>
+        <span className="p-ttl">{decode(ev.title)}</span>
       </span>
     </button>
   );
