@@ -1,0 +1,182 @@
+/**
+ * Rank and filter the public Line ladder at serve time.
+ * Config (the current five, brands, east-coast campuses) is data, not branching.
+ */
+import fiveConfig from "../config/line-five.json" with { type: "json" };
+
+const WEIGHT = {
+  five: 96,
+  sports: 88,
+  brand: 84,
+  celebrity: 82,
+  conference: 76,
+  screen: 74,
+  dinner: 72,
+  arts: 66,
+  social: 58,
+  campus: 44,
+};
+
+const ACADEMIC = /\b(seminars?|grand rounds|lectures?|brown\s?bags?|colloqui(?:um|a)|symposiums?|information sessions?|info sessions?|office hours|drop-in hours|departmental|provost|pharmaceuticals?|policymaking)\b/i;
+const ESSAY = /^(what|why|how|should|study)\b/i;
+const ADMIN = /\b(grades due|grades available|reading days?|ledger review|commencement speaker|wall of encouragement)\b/i;
+const CAREER = /\b(career fair|job fair|internship|peer mentor|recruiting session)\b/i;
+const RELIGIOUS = /\b(worship|bible study|bible|advent|faith feeds|religious service|chapel service|weekly mass)\b/i;
+const FLYER = /\bflyers?\b/i;
+const SPORTS_WORD = /\b(basketball|football|tennis|tailgate|rivalry|watch party|hockey|lacrosse|soccer|heisman|bowl)\b/i;
+const EVENT_SPORT = /\b(basketball|tennis|tailgate|rivalry|watch party|heisman|bowl)\b/i;
+const SPORT_FIXTURE = /\bvs\.?\b|\b(tickets|kickoff|tip-?off)\b/i;
+const CONFERENCE = /\b(pitch night|demo day|startup weekend|business conference|founder meetup)\b/i;
+const SCREEN = /\b(fan fest|premiere|screening|watch party)\b/i;
+const DINNER = /\b(dinner|supper club|restaurant|tasting menu|new eats|girls['’]? night|social dinner)\b/i;
+const ARTS = /\b(recital|quartet|jazz|ensemble|exhibition|gallery|concert|musical|orchestra|theatre|theater|art league)\b/i;
+const SOCIAL = /\b(trivia|bob ross|unwind|breakfast)\b/i;
+const BETTING = /\b(betting|sportsbook|moneyline|parlay|point spread|odds)\b/i;
+const SEASON_ONLY = /^(fall|spring|summer|winter)\s+20\d{2}$/i;
+
+function titleOf(line) {
+  return String(line.body || "").split("\n")[0].trim().slice(0, 140);
+}
+
+function blob(line) {
+  return [line.name, line.username, line.school, line.world, line.body].filter(Boolean).join(" ");
+}
+
+function hasDateOrLink(line) {
+  if (line.eventId || line.event_id) return true;
+  const b = String(line.body || "");
+  if (/https?:\/\//i.test(b)) return true;
+  if (/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b/i.test(b)) return true;
+  if (/\b\d{1,2}:\d{2}\s*(?:a\.?m\.?|p\.?m\.?)\b/i.test(b)) return true;
+  if (/\b20\d{2}-\d{2}-\d{2}\b/.test(b)) return true;
+  return false;
+}
+
+function wordHit(text, phrase) {
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:[^a-z0-9]|$)`, "i").test(text);
+}
+
+function brandHit(text, brand) {
+  if (brand.toLowerCase() === "rhode") return /\brhode\b(?!\s+island)/i.test(text);
+  return wordHit(text, brand);
+}
+
+function matchesEntry(text, school, world, entry) {
+  const id = String(entry.id || "").toLowerCase();
+  if (id && (school === id || world === id)) return true;
+  const names = [entry.name, ...(entry.also || [])].filter(Boolean);
+  return names.some((n) => wordHit(text, n));
+}
+
+/** Signed-in student with a verified student mark or a confirmed .edu. School accounts are not 21+. */
+export function canSee21(viewer) {
+  if (!viewer) return false;
+  if (viewer.eduConfirmed || viewer.edu_confirmed) return true;
+  const type = viewer.verifiedType || viewer.verified_type;
+  const verified = viewer.verified === true || viewer.verified === 1;
+  return verified && type === "student";
+}
+
+function classify(line, cfg) {
+  const text = blob(line);
+  const school = String(line.school || "").toLowerCase();
+  const world = String(line.world || "").toLowerCase();
+  const five = (cfg.current || []).some((e) => matchesEntry(text, school, world, e));
+  const east = (cfg.eastCoast || []).includes(school) || (cfg.eastCoast || []).includes(world)
+    || /\b(boston|new york|nyc|manhattan|cambridge|brooklyn)\b/i.test(text);
+
+  const alcohol = (cfg.alcoholBrands || []).some((b) => wordHit(text, b)) || /\b(tequila|happy hour|open bar|wine tasting)\b/i.test(text);
+  const betting = BETTING.test(text);
+  if ((alcohol || betting) && !canSee21(line.viewer)) {
+    return { hide: true, category: "restricted", reason: alcohol ? "21+ alcohol brand, hidden from unverified viewers" : "21+ betting or odds, hidden from unverified viewers" };
+  }
+  if (RELIGIOUS.test(text)) return { hide: true, category: "religious", reason: "Religious service" };
+  if (CAREER.test(text)) return { hide: true, category: "admin", reason: "Career-office or internship notice" };
+  if (ADMIN.test(text)) return { hide: true, category: "admin", reason: "Campus admin notice" };
+  if (ACADEMIC.test(text)) return { hide: true, category: "academic", reason: "Dry academic or professional panel" };
+  if (!hasDateOrLink(line)) return { hide: true, category: "undated", reason: "No event date and no link" };
+  if (FLYER.test(text) && String(line.body || "").length < 80) return { hide: true, category: "flyer", reason: "Flyer-only post" };
+  if (SEASON_ONLY.test(titleOf(line))) return { hide: true, category: "admin", reason: "Calendar placeholder, not an event" };
+  if (ESSAY.test(titleOf(line))) return { hide: true, category: "academic", reason: "Explainer with no plan to attend" };
+
+  let category = null;
+  const sports = SPORTS_WORD.test(text) && (EVENT_SPORT.test(text) || SPORT_FIXTURE.test(text));
+  if (sports) category = "sports";
+  else if ((cfg.brands || []).some((b) => brandHit(text, b)) || /\b(streetwear|sneaker drop|pop-up|popup)\b/i.test(text)) category = "brand";
+  else if ((cfg.celebrities || []).some((b) => wordHit(text, b)) || /\b(red carpet|meet and greet|appearance)\b/i.test(text)) category = "celebrity";
+  else if (CONFERENCE.test(text)) category = "conference";
+  else if (SCREEN.test(text)) category = "screen";
+  else if (DINNER.test(text)) category = "dinner";
+  else if (ARTS.test(text)) category = "arts";
+  else if (SOCIAL.test(text)) category = "social";
+
+  const nationwide = category && ["sports", "brand", "celebrity", "conference", "screen", "dinner"].includes(category);
+  const news = !line.eventId && !line.event_id;
+  if (news && !nationwide && !five && category !== "arts") {
+    return { hide: true, category: category || "news", reason: "News item with no event to attend" };
+  }
+  if (!nationwide && !five && !east) {
+    return { hide: true, category: category || "other", reason: "Outside the East Coast, and not part of the current five or a nationwide category" };
+  }
+  if (!category) category = five ? "five" : "campus";
+
+  let score = WEIGHT[category] || WEIGHT.campus;
+  const reasons = [];
+  if (five && category !== "five") {
+    score += 22;
+    reasons.push("current five");
+  } else if (category === "five") {
+    reasons.push("from the current five");
+  }
+  if (category === "sports") reasons.push("college sports");
+  else if (category !== "five" && category !== "campus") reasons.push(category);
+  const image = Boolean(line.imageUrl || line.image_url);
+  if (image) {
+    score += 8;
+    reasons.push("has a photo");
+  } else {
+    score -= 10;
+    reasons.push("text only");
+  }
+  const hours = Math.max(0, (Date.now() - Date.parse(line.createdAt || line.created_at || 0)) / 36e5);
+  if (Number.isFinite(hours)) score += Math.max(0, 8 - hours / 18);
+  return { hide: false, category, score, reason: reasons.join(" · ") || category };
+}
+
+/**
+ * @param {object[]} lines raw or shaped Line rows
+ * @param {{ viewer?: object, config?: object, now?: number, rank?: boolean }} [opts]
+ */
+export function curateLadder(lines, opts = {}) {
+  const cfg = opts.config || fiveConfig;
+  const rank = opts.rank !== false;
+  const kept = [];
+  const hidden = [];
+  for (const line of lines) {
+    const judged = classify({ ...line, viewer: opts.viewer }, cfg);
+    const title = titleOf(line);
+    if (judged.hide) {
+      hidden.push({ id: line.id, title, category: judged.category, reason: judged.reason });
+      continue;
+    }
+    kept.push({ line, curation: { category: judged.category, score: Math.round(judged.score * 10) / 10, reason: judged.reason } });
+  }
+  if (rank) {
+    kept.sort((a, b) => b.curation.score - a.curation.score || String(b.line.createdAt || "").localeCompare(String(a.line.createdAt || "")));
+  }
+  const seen = new Set();
+  const unique = [];
+  for (const item of kept) {
+    const key = titleOf(item.line).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (key && seen.has(key)) {
+      hidden.push({ id: item.line.id, title: titleOf(item.line), category: item.curation.category, reason: "Duplicate of a higher-ranked Line" });
+      continue;
+    }
+    if (key) seen.add(key);
+    unique.push(item);
+  }
+  return { kept: unique, hidden };
+}
+
+export { fiveConfig };

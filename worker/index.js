@@ -1,3 +1,5 @@
+import { curateLadder } from "./line-curate.mjs";
+
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
 // Cloudflare Worker bound to D1 database "fiveshare-db" as env.DB.
@@ -264,8 +266,24 @@ async function listLines(env, url, user, origin) {
   if (qs.length >= 2) { where += "AND (lower(p.body) LIKE ?" + (binds.length + 1) + " OR lower(u.username) LIKE ?" + (binds.length + 1) + ") "; binds.push("%" + qs.replace(/^@/, "") + "%"); }
   const ev = url.searchParams.get("event");
   if (ev && EVENT_ID.test(ev)) { where += "AND p.event_id = ?" + (binds.length + 1) + " "; binds.push(ev); }
-  const r = await env.DB.prepare(LINE_SELECT + where + "ORDER BY p.created_at DESC LIMIT " + limit).bind(...binds).all();
-  return { view, scope, lines: r.results.map(shapeLine(origin)) };
+  const curate = scope === "all" && !qs && !ev;
+  const pool = curate ? 200 : limit;
+  const r = await env.DB.prepare(LINE_SELECT + where + "ORDER BY p.created_at DESC LIMIT " + pool).bind(...binds).all();
+  let rows = r.results;
+  let hidden = null;
+  if (curate) {
+    const ranked = curateLadder(rows, { viewer: user, rank: !url.searchParams.get("since") });
+    rows = ranked.kept.slice(0, limit).map((item) => ({ ...item.line, curation: item.curation }));
+    if (url.searchParams.get("debug") === "1") hidden = ranked.hidden.slice(0, 80);
+  } else if (!qs && !ev) {
+    rows = rows.slice(0, limit);
+  }
+  const lines = rows.map((row) => {
+    const curation = row.curation;
+    const shaped = shapeLine(origin)(row);
+    return curation ? { ...shaped, curation } : shaped;
+  });
+  return hidden ? { view, scope, lines, hidden } : { view, scope, lines };
 }
 
 async function dropLine(req, env, user, origin) {
