@@ -3062,11 +3062,6 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
   const [data, setData] = useState<PublicProfile | null>(null);
   const [people, setPeople] = useState<PeopleRow[]>([]);
   const [fol, setFol] = useState<{ followers: number; following: number }>({ followers: 0, following: 0 });
-  /* Mine top bar: after a few px of scroll the @handle pill fades out and only the + / menu buttons stay pinned (see mine-topbar.css). */
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 12); on(); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on);
-  }, []);
   const [menu, setMenu] = useState(false), [acctOpen, setAcctOpen] = useState(false), [statsOpen, setStatsOpen] = useState(false), [pinMenu, setPinMenu] = useState<string | null>(null), [photoOpen, setPhotoOpen] = useState(false), [bump, setBump] = useState(0);
   useEffect(() => {
     if (!user?.username || !API) return;
@@ -3096,7 +3091,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
   const Thumb = ({ p, cls }: { p: PinItem; cls?: string }) => p.img ? <img className={cls} src={p.img} alt="" loading="lazy" /> : <span className={"five-ph " + (cls || "")}>{p.title}</span>;
   return (
     <main className="five-mine">
-      <header className={"five-mine-bar" + (scrolled ? " is-scrolled" : "")}>
+      <header className="five-mine-bar">
         <button className="five-top-btn" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="4" width="16" height="16" rx="0" stroke="currentColor" strokeWidth="2.15" /><path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg></button>
         <button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span className="five-top-at">@{user.username || user.name.split(" ")[0].toLowerCase()}</span>{(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" className="five-top-dial" />}<svg className="five-top-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
         <button className="five-top-btn" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>

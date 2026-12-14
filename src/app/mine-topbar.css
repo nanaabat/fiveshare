@@ -1,21 +1,12 @@
-/* Mine top bar (Option B, picked): + and hamburger are white rounded-square outline buttons, @handle sits in a soft white pill with the dial badge and a chevron.
-   Scrolled: the pill fades up and out, the bar background goes away, and only the two buttons stay pinned in the top corners (floating, with a soft shadow). Back at the top the pill returns. */
-.five-mine-bar { background: var(--esi-bg); border-bottom: 0; grid-template-columns: 36px minmax(0, 1fr) 36px; transition: background-color .28s ease; }
-.five-mine-bar .five-top-btn { width: 36px; height: 36px; border-radius: 12px; border: 1px solid #e1e1e3; background: #fff; color: var(--esi-text); transition: box-shadow .28s ease, border-color .28s ease; }
+/* Mine top bar (Option B): + and hamburger are white rounded-square outline buttons, @handle sits in a soft white pill with the dial badge and a chevron.
+   Not sticky: it is the first thing on the Mine page and scrolls away with the content, like Instagram's profile. */
+.five-mine-bar { position: static; background: var(--esi-bg); border-bottom: 0; grid-template-columns: 36px minmax(0, 1fr) 36px; }
+.five-mine-bar .five-top-btn { width: 36px; height: 36px; border-radius: 12px; border: 1px solid #e1e1e3; background: #fff; color: var(--esi-text); }
 .five-mine-bar .five-top-btn svg { width: 18px; height: 18px; }
 .five-mine-bar .five-top-btn[aria-label="Create"] svg { width: 24px; height: 24px; }
 .five-mine-bar .five-top-btn rect { display: none; }
 .five-mine-bar .five-top-btn path { stroke-width: 1.9; }
-.five-mine-bar .five-top-handle { display: inline-flex; align-items: center; justify-content: center; gap: .38rem; height: 34px; padding: 0 .8rem 0 .7rem; border-radius: 999px; background: #fff; border: 1px solid #e1e1e3; font-size: .95rem; font-weight: 700; letter-spacing: -.03em; color: var(--esi-text); opacity: 1; transform: none; visibility: visible; transition: opacity .26s ease, transform .26s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0s; }
+.five-mine-bar .five-top-handle { display: inline-flex; align-items: center; justify-content: center; gap: .38rem; height: 34px; padding: 0 .8rem 0 .7rem; border-radius: 999px; background: #fff; border: 1px solid #e1e1e3; font-size: .95rem; font-weight: 700; letter-spacing: -.03em; color: var(--esi-text); }
 .five-mine-bar .five-top-at { overflow: hidden; text-overflow: ellipsis; }
 .five-mine-bar .five-top-dial { display: block; width: 16px; height: 16px; flex: none; order: -1; }
 .five-mine-bar .five-top-chev { display: block; flex: none; color: var(--esi-text-muted); margin-left: .05rem; }
-
-/* scrolled: no band, pill gone, buttons float */
-.five-mine-bar.is-scrolled { background: transparent; pointer-events: none; }
-.five-mine-bar.is-scrolled .five-top-btn { pointer-events: auto; border-color: #e1e1e3; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(0, 0, 0, .38); }
-.five-mine-bar.is-scrolled .five-top-handle { opacity: 0; transform: translateY(-10px) scale(.94); visibility: hidden; pointer-events: none; transition: opacity .26s ease, transform .26s cubic-bezier(.2,.8,.2,1), visibility 0s linear .26s; }
-@media (prefers-reduced-motion: reduce) { .five-mine-bar, .five-mine-bar .five-top-btn, .five-mine-bar .five-top-handle { transition: none !important; } }
-
-/* The page's body has overflow-x:hidden, which makes body its own scroll container, so a sticky bar never sticks. Scoped to the Mine page (the only one with this bar): clip instead of hide. */
-html:has(.five-mine-bar) body { overflow-x: clip; }
