@@ -382,7 +382,6 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [lineTick, setLineTick] = useState(0);
-  const [dockFaces, setDockFaces] = useState<string[]>([]);
   const [theme, setThemeRaw] = useState<Theme>("dark");
   const [guestLoc, setGuestLoc] = useState<string | null>(null);
   const [news, setNews] = useState<News[]>([]);
@@ -418,10 +417,6 @@ export default function App() {
       setToken(t);
       api<{ user: User; going: string[] }>("/api/auth/me", { token: t }).then((d) => { setUser(d.user); setGoing(new Set(d.going)); }).catch(() => { localStorage.removeItem(TOKEN_KEY); setToken(null); });
     }
-    if (API) api<{ lines: { avatarUrl?: string | null }[] }>("/api/line?scope=all&limit=40").then((d) => {
-      const faces = [...new Set((d.lines || []).map((l) => l.avatarUrl).filter((u): u is string => Boolean(u)))].slice(0, 2);
-      if (faces.length) setDockFaces(faces);
-    }).catch(() => {});
     const onScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -596,7 +591,7 @@ export default function App() {
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
       {tab === "search" && <SearchView ctx={ctx} />}
       {tab === "mine" && <MineView ctx={ctx} env={lineEnv} user={user} token={token} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onSettings={() => setSettings(true)} onEdit={() => setOverlay("profile")} onCreateEvent={startCreate} onSession={(k) => START_SESSION(k)} onLine={() => { setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }} />}
-      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} oursFaces={dockFaces} dot={going.size + saved.size > 0 ? "dine" : null} />
+      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} dot={going.size + saved.size > 0 ? "dine" : null} />
 
       {tap && <TapInSheet key={"tap" + tap.ev.id} ev={tap.ev} from={tap.from} ctx={ctx} token={token} user={user} isGoing={going.has(tap.ev.id)} onTapIn={tapIn} onClose={() => setTap(null)} onShare={share}
         onOpenLine={() => openLine(tap.ev)} onDetails={() => { const e = tap.ev; setTap(null); openEvent(e); }} />}
