@@ -1,7 +1,6 @@
 "use client";
 
 import { defAv } from "./avatar";
-import { LINE_ICON_IDS, type LineIconId } from "./line-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
@@ -396,9 +395,6 @@ export default function App() {
     return out;
   }, [pineItems, rawFeed, userEvents]);
   const [lineTick, setLineTick] = useState(0);
-  /* Preview only: ?lineicon=plumb|hook|fall|note|bend|nib swaps the dock's Line icon (default stays the droplet until one is picked). */
-  const [lineIcon, setLineIcon] = useState<LineIconId | undefined>(undefined);
-  useEffect(() => { const q = new URLSearchParams(window.location.search).get("lineicon"); if (q && LINE_ICON_IDS.includes(q as LineIconId)) setLineIcon(q as LineIconId); }, []);
   useEffect(() => {
     if (!API || !token) { setPineItems([]); return; }
     api<{ items: { key: string; imageUrl: string | null; eventId: string | null }[] }>("/api/me/pine-recent", { token }).then((d) => setPineItems(d.items || [])).catch(() => {});
@@ -612,7 +608,7 @@ export default function App() {
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
       {tab === "search" && <SearchView ctx={ctx} />}
       {tab === "mine" && <MineView ctx={ctx} env={lineEnv} user={user} token={token} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onSettings={() => setSettings(true)} onEdit={() => setOverlay("profile")} onCreateEvent={startCreate} onSession={(k) => START_SESSION(k)} onLine={() => { setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }} />}
-      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} pineTiles={pineTiles} lineIcon={lineIcon} dot={going.size + saved.size > 0 ? "dine" : null} />
+      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} pineTiles={pineTiles} dot={going.size + saved.size > 0 ? "dine" : null} />
 
       {tap && <TapInSheet key={"tap" + tap.ev.id} ev={tap.ev} from={tap.from} ctx={ctx} token={token} user={user} isGoing={going.has(tap.ev.id)} onTapIn={tapIn} onClose={() => setTap(null)} onShare={share}
         onOpenLine={() => openLine(tap.ev)} onDetails={() => { const e = tap.ev; setTap(null); openEvent(e); }} />}
@@ -3073,8 +3069,6 @@ const MINE_ICONS: Record<MineTab, React.ReactNode> = {
   list: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 6.5h16M4 12h10M4 17.5h13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="18.2" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.6" /></svg>,
   branch: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="6" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /><circle cx="18" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /><circle cx="6" cy="18" r="2" stroke="currentColor" strokeWidth="1.5" /><path d="M6 8v8M18 8v1.25A5 5 0 0 1 13 14.25H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
-/* Mine top bar handle: false = "turkson" (V2, default); true = "@turkson" with tightened @ spacing (V1, adds .five-mine-bar--at). */
-const MINE_BAR_SHOW_AT = false;
 function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, onEdit, onCreateEvent, onSession, onLine }: { ctx: Ctx; env: LineEnv; user: User | null; token: string | null; tick: number; onSignIn: () => void; onDrop: (c: DropCtx) => void; onSettings: () => void; onEdit: () => void; onCreateEvent: () => void; onSession: (k: "music" | "game") => void; onLine: () => void }) {
   const [tab, setTab] = useState<MineTab>("masonry");
   const [data, setData] = useState<PublicProfile | null>(null);
@@ -3109,9 +3103,9 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
   const Thumb = ({ p, cls }: { p: PinItem; cls?: string }) => p.img ? <img className={cls} src={p.img} alt="" loading="lazy" /> : <span className={"five-ph " + (cls || "")}>{p.title}</span>;
   return (
     <main className="five-mine">
-      <header className={"five-mine-bar" + (MINE_BAR_SHOW_AT ? " five-mine-bar--at" : "")}>
+      <header className="five-mine-bar">
         <button className="five-top-btn" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="4" width="16" height="16" rx="0" stroke="currentColor" strokeWidth="2.15" /><path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg></button>
-        <button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span className="five-top-at"><i className="five-top-sign">@</i>{user.username || user.name.split(" ")[0].toLowerCase()}</span>{(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" className="five-top-dial" />}<svg className="five-top-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+        <button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span className="five-top-at">{user.username || user.name.split(" ")[0].toLowerCase()}</span>{(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" className="five-top-dial" />}<svg className="five-top-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
         <button className="five-top-btn" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>
       </header>
       {/* Header ported from nanaabat/nana new/esi/components/feed/Ii1ProfileView.tsx (hero, identity, stat grid, icon actions) */}
