@@ -1,6 +1,6 @@
 "use client";
 
-import { defAv, lineFallbackAv } from "./avatar";
+import { defAv } from "./avatar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
@@ -381,18 +381,24 @@ export default function App() {
   const [mySchoolLocal, setMySchoolLocal] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  const [dockCands, setDockCands] = useState<{ id?: string | null; username?: string | null; url: string }[]>([]);
-  /* Real friends only: uploaded photo, no placeholder, not the signed-in user, no repeats. */
-  const dockFaces = useMemo(() => {
-    const bad = new Set([defAv(), lineFallbackAv(), user?.avatarUrl || ""]); const ids = new Set<string>(); const out: string[] = [];
-    for (const c of dockCands) {
-      if (!c.url || bad.has(c.url) || out.includes(c.url)) continue;
-      if ((user?.id && c.id === user.id) || (user?.username && c.username === user.username)) continue;
-      if (c.id && ids.has(c.id)) continue; if (c.id) ids.add(c.id); out.push(c.url);
+  /* Pine dock icon = the latest things you engaged with (follows, replies, likes, saves, Tap Ins), from /api/me/pine-recent. Posts bring their own media; events use the feed image. Real items only, no repeats. */
+  const [pineItems, setPineItems] = useState<{ key: string; imageUrl: string | null; eventId: string | null }[]>([]);
+  const pineTiles = useMemo(() => {
+    const evs = new Map<string, Ev>(); for (const e of [...(rawFeed?.events ?? []), ...userEvents]) evs.set(e.id, e);
+    const out: string[] = [];
+    for (const it of pineItems) {
+      const ev = it.eventId ? evs.get(it.eventId) : undefined;
+      const url = it.imageUrl || (ev ? evImg(ev) : null);
+      if (url && !out.includes(url)) out.push(url);
+      if (out.length >= 3) break;
     }
     return out;
-  }, [dockCands, user?.id, user?.username, user?.avatarUrl]);
+  }, [pineItems, rawFeed, userEvents]);
   const [lineTick, setLineTick] = useState(0);
+  useEffect(() => {
+    if (!API || !token) { setPineItems([]); return; }
+    api<{ items: { key: string; imageUrl: string | null; eventId: string | null }[] }>("/api/me/pine-recent", { token }).then((d) => setPineItems(d.items || [])).catch(() => {});
+  }, [token, lineTick, going.size, saved.size]);
   const [theme, setThemeRaw] = useState<Theme>("dark");
   const [guestLoc, setGuestLoc] = useState<string | null>(null);
   const [news, setNews] = useState<News[]>([]);
@@ -427,15 +433,6 @@ export default function App() {
     if (t && API) {
       setToken(t);
       api<{ user: User; going: string[] }>("/api/auth/me", { token: t }).then((d) => { setUser(d.user); setGoing(new Set(d.going)); }).catch(() => { localStorage.removeItem(TOKEN_KEY); setToken(null); });
-    }
-    /* Pine dock icon faces: real five users with an uploaded photo. People you follow first, then recent Line authors (the same /api/line source the old Ours icon used). Filtered and deduped at render. */
-    if (API) {
-      type Cand = { id?: string | null; username?: string | null; url: string };
-      const t = localStorage.getItem(TOKEN_KEY);
-      Promise.all([
-        t ? api<{ people: { id: string; username: string; avatarUrl?: string | null }[] }>("/api/me/following", { token: t }).then((d) => d.people.map((p): Cand | null => p.avatarUrl ? { id: p.id, username: p.username, url: p.avatarUrl } : null)).catch(() => [] as (Cand | null)[]) : Promise.resolve([] as (Cand | null)[]),
-        api<{ lines: { userId?: string; username?: string | null; avatarUrl?: string | null }[] }>("/api/line?scope=all&limit=40").then((d) => (d.lines || []).map((l): Cand | null => l.avatarUrl ? { id: l.userId, username: l.username, url: l.avatarUrl } : null)).catch(() => [] as (Cand | null)[]),
-      ]).then(([a, b]) => { const c = [...a, ...b].filter((x): x is Cand => Boolean(x)); if (c.length) setDockCands(c); });
     }
     const onScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -611,7 +608,7 @@ export default function App() {
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
       {tab === "search" && <SearchView ctx={ctx} />}
       {tab === "mine" && <MineView ctx={ctx} env={lineEnv} user={user} token={token} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onSettings={() => setSettings(true)} onEdit={() => setOverlay("profile")} onCreateEvent={startCreate} onSession={(k) => START_SESSION(k)} onLine={() => { setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }} />}
-      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} oursFaces={dockFaces} dot={going.size + saved.size > 0 ? "dine" : null} />
+      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} pineTiles={pineTiles} dot={going.size + saved.size > 0 ? "dine" : null} />
 
       {tap && <TapInSheet key={"tap" + tap.ev.id} ev={tap.ev} from={tap.from} ctx={ctx} token={token} user={user} isGoing={going.has(tap.ev.id)} onTapIn={tapIn} onClose={() => setTap(null)} onShare={share}
         onOpenLine={() => openLine(tap.ev)} onDetails={() => { const e = tap.ev; setTap(null); openEvent(e); }} />}

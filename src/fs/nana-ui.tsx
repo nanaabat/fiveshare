@@ -48,12 +48,11 @@ export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
   { id: "wine", label: "Dine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Pine" }, { id: "dine", label: "Wine" },
 ];
 
-export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFaces = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; oursFaces?: string[]; dot?: PhoneTabId | null }) {
+export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTiles = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; pineTiles?: string[]; dot?: PhoneTabId | null }) {
   const minePhoto = Boolean(avatarUrl);
   const mineFace = avatarUrl || lineFallbackAv();
-  /* Pine: real friends' photos only (App already drops placeholders, repeats and the signed-in user). Your own photo is the front tile; with no friends yet it falls back to the drawn glyph. */
-  const others = oursFaces.filter((u) => u && u !== avatarUrl);
-  const pineTiles = others.length === 0 ? [] : avatarUrl ? [...others.slice(0, 2), avatarUrl] : others.slice(0, 3);
+  /* Pine: up to three equal tiles of what you engaged with most recently (people, event posts). App passes real, deduped images only; with none it falls back to the drawn glyph. */
+  const pineShown = pineTiles.filter(Boolean).slice(0, 3);
   return (
     <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
       {PHONE_TABS.map((tab) => {
@@ -63,7 +62,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFac
             aria-label={tab.label} aria-current={on ? "page" : undefined} onClick={() => onSelect(tab.id)}>
             <span className="ii1-phone-tabs__icon">
               {tab.id === "mine" ? <img src={mineFace} alt="" className={"ii1-phone-tabs__avatar" + (minePhoto ? "" : " is-fallback")} />
-                : tab.id === "pine" && pineTiles.length > 0 ? <span className="ii1-phone-tabs__pine" data-n={pineTiles.length} aria-hidden>{pineTiles.map((src, i) => <img key={src + i} src={src} alt="" className="ii1-phone-tabs__pine-face" />)}</span>
+                : tab.id === "pine" && pineShown.length > 0 ? <span className="ii1-phone-tabs__pine" data-n={pineShown.length} aria-hidden>{pineShown.map((src, i) => <img key={src + i} src={src} alt="" className="ii1-phone-tabs__pine-face" />)}</span>
                 : TAB_ICONS[tab.id]}
             </span>
             <span className="ii1-phone-tabs__label">{tab.label}</span>

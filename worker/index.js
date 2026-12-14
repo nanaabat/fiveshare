@@ -233,6 +233,39 @@ const shapeLine = (origin) => (r) => {
   return { ...rest, isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), quote: r.quoteOf && r.quoteBody != null ? { id: r.quoteOf, body: r.quoteBody, name: r.quoteName, username: r.quoteHandle, createdAt: r.quoteAt } : null, imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
 };
 
+/* Pine dock icon: the most recent things you engaged with, newest first. People you followed or replied to, posts you liked or saved (with the post's media as the preview), and events you tapped in to / RSVP'd to.
+   Real rows only: never yourself, no empty photos, one item per person / post / event. Events come back as ids; the app resolves their image from the feed. (There is no DM table, so DMs are not included.) */
+async function pineRecent(env, user, origin) {
+  const me = user.id, now = nowIso();
+  const postEng = (table, col) => env.DB.prepare("SELECT p.id AS postId, p.event_id AS eventId, p.image_url AS img, u.id AS uid, u.username, u.name, u.avatar_url AS av, e." + col + " AS at FROM " + table + " e JOIN line_posts p ON p.id = e.post_id JOIN users u ON u.id = p.user_id WHERE e.user_id = ?1 AND p.user_id != ?1 AND (p.expires_at IS NULL OR p.expires_at > ?2) ORDER BY e." + col + " DESC LIMIT 12").bind(me, now);
+  const [fol, lik, sav, rep, rsv] = await env.DB.batch([
+    env.DB.prepare("SELECT x.id AS uid, x.username, x.name, x.avatar_url AS av, f.created_at AS at FROM user_follows f JOIN users x ON x.id = f.followee_id WHERE f.follower_id = ?1 AND x.id != ?1 AND x.username IS NOT NULL AND x.avatar_url IS NOT NULL ORDER BY f.created_at DESC LIMIT 12").bind(me),
+    postEng("line_likes", "created_at"),
+    postEng("line_saves", "created_at"),
+    env.DB.prepare("SELECT p.id AS postId, p.event_id AS eventId, p.image_url AS img, u.id AS uid, u.username, u.name, u.avatar_url AS av, c.created_at AS at FROM line_posts c JOIN line_posts p ON p.id = c.parent_id JOIN users u ON u.id = p.user_id WHERE c.user_id = ?1 AND c.parent_id IS NOT NULL AND p.user_id != ?1 AND (p.expires_at IS NULL OR p.expires_at > ?2) ORDER BY c.created_at DESC LIMIT 12").bind(me, now),
+    env.DB.prepare("SELECT event_id AS eventId, created_at AS at FROM rsvps WHERE user_id = ?1 AND event_id NOT LIKE 'room:%' ORDER BY created_at DESC LIMIT 12").bind(me),
+  ]);
+  const raw = [];
+  const person = (r, why) => r.av ? { kind: "user", key: "u:" + r.uid, at: r.at, why, username: r.username, name: r.name, imageUrl: imgUrl(origin, "avatar", r.uid, r.av) } : null;
+  for (const r of fol.results) raw.push(person(r, "follow"));
+  for (const [rows, why] of [[lik.results, "like"], [sav.results, "save"], [rep.results, "reply"]]) {
+    for (const r of rows) {
+      if (r.img) raw.push({ kind: "post", key: r.eventId ? "e:" + r.eventId : "p:" + r.postId, at: r.at, why, eventId: r.eventId || null, username: r.username, name: r.name, imageUrl: imgUrl(origin, "line-image", r.postId, r.img) });
+      else if (r.eventId) raw.push({ kind: "event", key: "e:" + r.eventId, at: r.at, why, eventId: r.eventId });
+      else raw.push(person(r, why));
+    }
+  }
+  for (const r of rsv.results) raw.push({ kind: "event", key: "e:" + r.eventId, at: r.at, why: "tap-in", eventId: r.eventId });
+  const rows = raw.filter(Boolean).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  const out = [], seen = new Map();
+  for (const it of rows) {
+    const prev = seen.get(it.key);
+    if (prev) { if (!prev.imageUrl && it.imageUrl) prev.imageUrl = it.imageUrl; continue; }
+    seen.set(it.key, it); out.push(it);
+  }
+  return out.slice(0, 24).map(({ kind, key, at, why, username, name, imageUrl, eventId }) => ({ kind, key, at, why, username: username || null, name: name || null, imageUrl: imageUrl || null, eventId: eventId || null }));
+}
+
 async function listLines(env, url, user, origin) {
   const me = user ? user.id : "";
   const view = url.searchParams.get("view") || "ladder";
@@ -1037,6 +1070,11 @@ async function handle(req, env, ctx) {
     const out = p.endsWith("following");
     const r = await env.DB.prepare("SELECT x.id, x.name, x.username, x.school, x.avatar_url, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = ?1 AND b.followee_id = x.id) AS iFollow, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = x.id AND b.followee_id = ?1) AS followsMe FROM user_follows f JOIN users x ON x.id = " + (out ? "f.followee_id" : "f.follower_id") + " WHERE " + (out ? "f.follower_id" : "f.followee_id") + " = ?1 AND x.username IS NOT NULL ORDER BY f.created_at DESC LIMIT 200").bind(u.id).all();
     return json(req, { people: r.results.map((x) => ({ id: x.id, name: x.name, username: x.username, school: x.school, avatarUrl: imgUrl(origin, "avatar", x.id, x.avatar_url), iFollow: Boolean(x.iFollow), followsMe: Boolean(x.followsMe) })) });
+  }
+  if (p === "/api/me/pine-recent" && req.method === "GET") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in first");
+    return json(req, { items: await pineRecent(env, u, origin) });
   }
   if (p === "/api/users" && req.method === "GET") {
     const u = await currentUser(req, env);
