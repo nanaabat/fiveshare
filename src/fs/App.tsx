@@ -660,6 +660,7 @@ function Home({ lead, ctx, filter, setFilter, board, setBoard, hsub, setHsub, us
   const pool = useMemo(() => (filter === "all" ? feed.events : feed.events.filter((e) => matches(filter, e, schoolMap, follows))), [feed, filter, schoolMap, follows]);
   const ranked = useMemo(() => byScore(pool), [pool]);
   const netflix = filter === "all" && !board;
+  const [heroChip, setHeroChip] = useState("all");
   const showHarvardBar = filter === "harvard" || (filter === "all" && mySchool === "harvard");
   const subs = HARVARD_ORDER.filter((k) => (feed.harvardSchools[k] ?? 0) > 0);
   const harvardEvents = useMemo(() => feed.events.filter((e) => e.school === "harvard"), [feed]);
@@ -744,7 +745,7 @@ function Home({ lead, ctx, filter, setFilter, board, setBoard, hsub, setHsub, us
 
   return (
     <main className="home nf-home">
-      {heroes.length ? <Hero evs={heroes} isGoing={(e) => ctx.going.has(e.id)} onOpen={(e) => ctx.open(e)} onGoing={(e) => toggleGoing(e)} /> : <p className="empty">No upcoming events here yet.</p>}
+      {(() => { const hs = heroChip === "all" ? heroes : heroes.concat(ranked.filter((e) => fresh(e) && (e.img || e.imageUrl) && !heroes.includes(e))).filter((e) => heroChipMatch(heroChip, e, schoolMap)).slice(0, 5); return hs.length ? <Hero evs={hs} ctx={ctx} chips={<div className="nfh-chips" role="tablist" aria-label="Categories">{HERO_CHIPS.map(([id, label]) => <button key={id} role="tab" aria-selected={heroChip === id} className={"nfh-chip" + (heroChip === id ? " on" : "")} onClick={() => setHeroChip(id)}>{label}</button>)}</div>} /> : <><div className="nfh-chips" role="tablist" aria-label="Categories">{HERO_CHIPS.map(([id, label]) => <button key={id} role="tab" aria-selected={heroChip === id} className={"nfh-chip" + (heroChip === id ? " on" : "")} onClick={() => setHeroChip(id)}>{label}</button>)}</div><p className="empty">Nothing featured here yet.</p></>; })()}
       {lead}
       {pills}
       {near.length > 0 ? <Row title={"Near " + (ctx.locShort || "you")} events={near.filter((e) => !heroes.includes(e))} ctx={ctx} onMore={() => setFilter("near")} hot />
@@ -802,9 +803,19 @@ function useAmbient(src: string): string {
   return c;
 }
 
-function Hero({ evs, isGoing, onOpen, onGoing }: { evs: Ev[]; isGoing: (e: Ev) => boolean; onOpen: (e: Ev) => void; onGoing: (e: Ev) => void }) {
+const HERO_CHIPS: [string, string][] = [["all", "All"], ["sports", "Sports"], ["music", "Music"], ["parties", "Parties"], ["campus", "Campus"]];
+function heroChipMatch(chip: string, e: Ev, sm: Map<string, School>): boolean {
+  if (chip === "all") return true;
+  if (chip === "sports") return genre(e) === "Sports";
+  if (chip === "music") return genre(e) === "Shows & Music";
+  if (chip === "parties") return isParty(e);
+  if (chip === "campus") { const sc = sm.get(e.school); return Boolean(sc && !sc.city); }
+  return true;
+}
+function Hero({ evs, ctx, chips }: { evs: Ev[]; ctx: Ctx; chips?: React.ReactNode }) {
   const [i, setI] = useState(0);
   const n = evs.length;
+  useEffect(() => { setI(0); }, [evs]);
   useEffect(() => {
     if (n < 2) return;
     const t = window.setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % n); }, 7000);
@@ -812,20 +823,26 @@ function Hero({ evs, isGoing, onOpen, onGoing }: { evs: Ev[]; isGoing: (e: Ev) =
   }, [n]);
   const ev = evs[Math.min(i, n - 1)];
   if (!ev) return null;
+  const school = ctx.schoolMap.get(ev.school);
+  const tags = [school?.short, genre(ev), badge(ev).split(" · ")[0]].filter(Boolean) as string[];
+  const going = ctx.going.has(ev.id), saved = ctx.saved.has(ev.id);
   return (
-    <section className="nf-hero" aria-label="Featured">
-      <div className="nf-hero__stage" onClick={() => onOpen(ev)}>
-        {evs.map((e, k) => <img key={e.id} src={evImg(e, "h")} alt="" className={"nf-hero__img" + (k === i ? " is-on" : "")} loading={k === 0 ? "eager" : "lazy"} decoding="async" />)}
-        <div className="nf-hero__scrim" />
-        <div className="nf-hero__body">
+    <section className="nfh" aria-label="Featured">
+      <div className="nfh-bg" aria-hidden>{evs.map((e, k) => <img key={e.id} src={evImg(e, "h")} alt="" className={k === i ? "is-on" : ""} loading={k === 0 ? "eager" : "lazy"} decoding="async" />)}</div>
+      {chips}
+      <div className="nfh-card" onClick={() => ctx.open(ev)} role="button" tabIndex={0} aria-label={decode(ev.title)} onKeyDown={(e) => { if (e.key === "Enter") ctx.open(ev); }}>
+        {evs.map((e, k) => <img key={e.id} src={evImg(e, "h")} alt="" className={"nfh-img" + (k === i ? " is-on" : "")} loading={k === 0 ? "eager" : "lazy"} decoding="async" />)}
+        <div className="nfh-scrim" />
+        <div className="nfh-body">
           <h1>{decode(ev.title)}</h1>
-          <div className="nf-hero__btns" onClick={(e) => e.stopPropagation()}>
-            <button className="nf-btn nf-btn--solid" onClick={() => onOpen(ev)}>Details</button>
-            <button className={"nf-btn" + (isGoing(ev) ? " on" : "")} onClick={() => onGoing(ev)}>{isGoing(ev) ? "Going" : "+ Going"}</button>
+          <p className="nfh-tags">{tags.map((t, k) => <span key={k}>{k > 0 && <i>·</i>}{t}</span>)}</p>
+          <div className="nfh-btns" onClick={(e) => e.stopPropagation()}>
+            <button className={"nfh-btn solid" + (going ? " on" : "")} onClick={() => (going ? ctx.open(ev) : ctx.tapIn ? void ctx.tapIn(ev) : ctx.toggleGoing?.(ev))}>{going ? "✓ Tapped in" : "Tap In"}</button>
+            <button className={"nfh-btn glass" + (saved ? " on" : "")} onClick={() => ctx.toggleSave(ev)}>{saved ? "✓ Saved" : "+ Save"}</button>
           </div>
-          {n > 1 && <div className="nf-hero__dots" aria-hidden>{evs.map((e, k) => <i key={e.id} className={k === i ? "on" : ""} />)}</div>}
         </div>
       </div>
+      {n > 1 && <div className="nf-hero__dots nfh-dots" aria-hidden>{evs.map((e, k) => <i key={e.id} className={k === i ? "on" : ""} />)}</div>}
     </section>
   );
 }
