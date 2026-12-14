@@ -232,3 +232,11 @@ html { overflow-anchor: auto; }
 .five-switch input:checked + i { background: var(--esi-text); } .five-switch input:checked + i::after { transform: translateX(1.1rem); }
 .five-switch input:disabled + i { opacity: .4; }
 
+
+/* header wordmark (no circle): near-black on light, white on dark */
+.five-wm { height: 28px; width: auto; display: block; color: #111; }
+html[data-esi-theme="dark"] .five-wm { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-esi-theme="light"]) .five-wm { color: #fff; } }
+.top.ov:not(.solid) .five-wm { color: #fff; }
+.top .brand.five-logo img { height: auto; }
+.five-brandbar .five-wm { height: 28px; }

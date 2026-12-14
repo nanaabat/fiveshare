@@ -107,14 +107,23 @@ const EVENT_ID = /^[A-Za-z0-9_:-]{1,64}$/;
 // Instagram-style handles: lowercase letters, numbers, periods, underscores; 1-30 chars; no leading/trailing/consecutive periods.
 const USERNAME = /^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9_.]{1,30}$/;
 const USERNAME_MSG = "Usernames use letters, numbers, periods and underscores (max 30), with no leading, trailing or double periods";
-const RESERVED_NAMES = new Set(["admin", "api", "five", "support", "help", "root", "me", "u", "tap", "settings"]);
+const RESERVED_NAMES = new Set(["admin", "api", "five", "support", "help", "root", "me", "u", "tap", "settings", "aba", "turkson", "esi", "doud", "dood", "ooo", "nana", "nanaaba"]);
+// Reserved handles for Samuel. Where an owner is listed, only that account may switch to the handle; the others are closed to everyone except whoever already holds them.
+const SAMUEL = ["turksongroup@gmail.com", "turkson.nanaabaa@gmail.com"];
+const RESERVED_OWNERS = { aba: SAMUEL, nanaaba: SAMUEL, turkson: SAMUEL, esi: SAMUEL, doud: SAMUEL, dood: SAMUEL, ooo: SAMUEL, nana: SAMUEL };
+async function reservedBlocked(env, h, userId) {
+  if (!h || !RESERVED_NAMES.has(h)) return false;
+  if (userId) { const cur = await env.DB.prepare("SELECT lower(username) AS u, lower(email) AS e FROM users WHERE id = ?1").bind(userId).first(); if (cur && (cur.u === h || (RESERVED_OWNERS[h] || []).includes(cur.e))) return false; }
+  return true;
+}
 async function usernameState(env, raw, selfId) {
   const h = String(raw || "").trim().replace(/^@/, "").toLowerCase();
   if (!h) return { valid: false, available: false, reason: "Pick a username" };
   if (!USERNAME.test(h)) return { valid: false, available: false, reason: USERNAME_MSG };
-  if (RESERVED_NAMES.has(h)) return { valid: true, available: false, reason: "@" + h + " is reserved" };
   const row = await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(h).first();
-  const free = !row || (selfId && row.id === selfId);
+  const own = Boolean(row && selfId && row.id === selfId);
+  if (RESERVED_NAMES.has(h) && !own && (await reservedBlocked(env, h, selfId))) return { valid: true, available: false, username: h, reason: "@" + h + " is taken" };
+  const free = !row || own;
   return { valid: true, available: Boolean(free), username: h, reason: free ? null : "@" + h + " is taken" };
 }
 async function usernameSuggestions(env, base) {
@@ -657,6 +666,7 @@ async function handle(req, env, ctx) {
     if (!SCHOOL_RE.test(schoolId)) return fail(req, 400, "Pick your school, or Not on campus");
     if (password.length < 8 || password.length > 200) return fail(req, 400, "Password must be at least 8 characters");
     if (username && !USERNAME.test(username)) return fail(req, 400, USERNAME_MSG);
+    if (username && (await reservedBlocked(env, username, null))) return fail(req, 409, "@" + username + " is taken");
     if (avatar === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link");
     if (limited("signup:" + (req.headers.get("CF-Connecting-IP") || ""), 8)) return fail(req, 429, "Slow down a little");
     const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(email).first();
@@ -711,6 +721,7 @@ async function handle(req, env, ctx) {
     if (b.username !== undefined) {
       const un = b.username ? String(b.username).trim().replace(/^@/, "").toLowerCase() : null;
       if (un && !USERNAME.test(un)) return fail(req, 400, USERNAME_MSG);
+      if (un && un !== u.username && (await reservedBlocked(env, un, u.id))) return fail(req, 409, "@" + un + " is taken");
       if (un && un !== u.username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(un).first())) return fail(req, 409, "@" + un + " is taken");
       next.username = un;
     }

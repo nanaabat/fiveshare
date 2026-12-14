@@ -634,7 +634,7 @@ function FollowBtn({ on, onClick, small }: { on: boolean; onClick: () => void; s
 function TopBar({ scrolled, overlay, user, theme, onTheme, onSearch, onAccount }: { scrolled: boolean; overlay?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
   return (
     <header className={"top" + (scrolled ? " solid" : "") + (overlay ? " ov" : "")}>
-      <a href={BASE + "/"} className="brand five-logo" aria-label="five home"><img src={BASE + "/icon.svg"} alt="five" width={38} height={38} /></a>
+      <a href={BASE + "/"} className="brand five-logo" aria-label="five home"><Wordmark className="five-wm" /></a>
       <div className="top-actions">
         <button className="icon-btn" onClick={onTheme} aria-label={theme === "dark" ? "Switch to Light" : "Switch to Dark"} title={theme === "dark" ? "Light" : "Dark"}>{theme === "dark" ? I.sun : I.moon}</button>
         <button className="icon-btn" onClick={onSearch} aria-label="Search">{I.search}</button>
@@ -643,7 +643,7 @@ function TopBar({ scrolled, overlay, user, theme, onTheme, onSearch, onAccount }
     </header>
   );
 }
-function BrandBar() { return <header className="five-brandbar"><a href={BASE + "/"} aria-label="five home"><img src={BASE + "/icon.svg"} alt="five" width={38} height={38} /></a></header>; }
+function BrandBar() { return <header className="five-brandbar"><a href={BASE + "/"} aria-label="five home"><Wordmark className="five-wm" /></a></header>; }
 
 /* ------------------------------------------------------------------- home */
 function Home({ lead, ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, mySchool, openSchools, toggleGoing, onLocation }: {
