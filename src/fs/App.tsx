@@ -1,6 +1,6 @@
 "use client";
 
-import { defAv } from "./avatar";
+import { defAv, lineFallbackAv } from "./avatar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
@@ -381,7 +381,17 @@ export default function App() {
   const [mySchoolLocal, setMySchoolLocal] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  const [dockFaces, setDockFaces] = useState<string[]>([]);
+  const [dockCands, setDockCands] = useState<{ id?: string | null; username?: string | null; url: string }[]>([]);
+  /* Real friends only: uploaded photo, no placeholder, not the signed-in user, no repeats. */
+  const dockFaces = useMemo(() => {
+    const bad = new Set([defAv(), lineFallbackAv(), user?.avatarUrl || ""]); const ids = new Set<string>(); const out: string[] = [];
+    for (const c of dockCands) {
+      if (!c.url || bad.has(c.url) || out.includes(c.url)) continue;
+      if ((user?.id && c.id === user.id) || (user?.username && c.username === user.username)) continue;
+      if (c.id && ids.has(c.id)) continue; if (c.id) ids.add(c.id); out.push(c.url);
+    }
+    return out;
+  }, [dockCands, user?.id, user?.username, user?.avatarUrl]);
   const [lineTick, setLineTick] = useState(0);
   const [theme, setThemeRaw] = useState<Theme>("dark");
   const [guestLoc, setGuestLoc] = useState<string | null>(null);
@@ -418,13 +428,14 @@ export default function App() {
       setToken(t);
       api<{ user: User; going: string[] }>("/api/auth/me", { token: t }).then((d) => { setUser(d.user); setGoing(new Set(d.going)); }).catch(() => { localStorage.removeItem(TOKEN_KEY); setToken(null); });
     }
-    /* Pine dock icon faces: the people you follow first, then recent Line authors (the same /api/line source the old Ours icon used). */
+    /* Pine dock icon faces: real five users with an uploaded photo. People you follow first, then recent Line authors (the same /api/line source the old Ours icon used). Filtered and deduped at render. */
     if (API) {
+      type Cand = { id?: string | null; username?: string | null; url: string };
       const t = localStorage.getItem(TOKEN_KEY);
       Promise.all([
-        t ? api<{ people: { avatarUrl?: string | null }[] }>("/api/me/following", { token: t }).then((d) => d.people.map((p) => p.avatarUrl)).catch(() => [] as (string | null | undefined)[]) : Promise.resolve([] as (string | null | undefined)[]),
-        api<{ lines: { avatarUrl?: string | null }[] }>("/api/line?scope=all&limit=40").then((d) => (d.lines || []).map((l) => l.avatarUrl)).catch(() => [] as (string | null | undefined)[]),
-      ]).then(([a, b]) => { const faces = [...new Set([...a, ...b].filter((u): u is string => Boolean(u)))].slice(0, 3); if (faces.length) setDockFaces(faces); });
+        t ? api<{ people: { id: string; username: string; avatarUrl?: string | null }[] }>("/api/me/following", { token: t }).then((d) => d.people.map((p): Cand | null => p.avatarUrl ? { id: p.id, username: p.username, url: p.avatarUrl } : null)).catch(() => [] as (Cand | null)[]) : Promise.resolve([] as (Cand | null)[]),
+        api<{ lines: { userId?: string; username?: string | null; avatarUrl?: string | null }[] }>("/api/line?scope=all&limit=40").then((d) => (d.lines || []).map((l): Cand | null => l.avatarUrl ? { id: l.userId, username: l.username, url: l.avatarUrl } : null)).catch(() => [] as (Cand | null)[]),
+      ]).then(([a, b]) => { const c = [...a, ...b].filter((x): x is Cand => Boolean(x)); if (c.length) setDockCands(c); });
     }
     const onScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener("scroll", onScroll, { passive: true });

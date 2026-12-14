@@ -465,11 +465,20 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.45rem; height: 1.45rem; border: 0; box-shadow: 0 0 0 1.5px var(--esi-surface, #fff), 0 0 0 3.5px var(--esi-text); }
 /* Pine */
 .ii1-phone-tabs__item--ours .ii1-phone-tabs__icon { overflow: visible; width: 2rem; }
-.ii1-phone-tabs__pine { position: relative; display: block; width: 32px; height: 30px; }
-.ii1-phone-tabs__pine-face { position: absolute; display: block; object-fit: cover; border-radius: var(--dock-squircle); border: 1.8px solid var(--esi-surface, #fff); background: var(--esi-surface, #fff); box-sizing: content-box; }
-.ii1-phone-tabs__pine-face:nth-child(1) { width: 14px; height: 14px; left: 0; top: 0; z-index: 2; }
-.ii1-phone-tabs__pine-face:nth-child(2) { width: 14px; height: 14px; left: 14px; top: 0; z-index: 1; }
-.ii1-phone-tabs__pine-face:nth-child(3) { width: 17px; height: 17px; left: 5.2px; top: 7.6px; z-index: 3; }
+.ii1-phone-tabs__pine { position: relative; display: block; width: 32px; height: 26px; }
+/* border-box so the squircle radius and the 1.5px white border are consistent on every tile; a soft shadow separates overlapping photos */
+.ii1-phone-tabs__pine-face { position: absolute; display: block; box-sizing: border-box; object-fit: cover; border-radius: var(--dock-squircle); border: 1.5px solid var(--esi-surface, #fff); background: var(--esi-surface, #fff); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 1px 3px rgba(0, 0, 0, .3); transition: box-shadow .14s ease; }
+/* 3 tiles: two behind (top-left over top-right), one larger in front at the bottom centre */
+.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(1) { width: 15.5px; height: 15.5px; left: 0; top: 0; z-index: 2; }
+.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(2) { width: 15.5px; height: 15.5px; left: 16px; top: 0; z-index: 1; }
+.ii1-phone-tabs__pine[data-n="3"] .ii1-phone-tabs__pine-face:nth-child(3) { width: 18px; height: 18px; left: 6.75px; top: 6.5px; z-index: 3; }
+/* 2 tiles: one friend behind at the top-left, the front tile at the bottom-right */
+.ii1-phone-tabs__pine[data-n="2"] .ii1-phone-tabs__pine-face:nth-child(1) { width: 17px; height: 17px; left: 3px; top: 0; z-index: 1; }
+.ii1-phone-tabs__pine[data-n="2"] .ii1-phone-tabs__pine-face:nth-child(2) { width: 19px; height: 19px; left: 10px; top: 5.5px; z-index: 2; }
+/* 1 tile (a friend, no photo of yours): centred, slightly larger */
+.ii1-phone-tabs__pine[data-n="1"] .ii1-phone-tabs__pine-face { width: 22px; height: 22px; left: 5px; top: 2px; }
+/* Active: same ink ring as Mine, around the front tile (the 1.5px white border is the gap) */
+.ii1-phone-tabs__item--ours.is-active .ii1-phone-tabs__pine-face:last-child { box-shadow: 0 0 0 2px var(--esi-text), 0 1px 3px rgba(0, 0, 0, .3); }
 /* The unread dot is meant to sit on its own tab's top-right; the tab had no positioning context, so it floated over the neighbouring tab (on top of the Pine faces). */
 .ii1-phone-tabs__item { position: relative; }
 .ii1-phone-tabs__item .ii1-phone-tabs__dot { top: .28rem; right: 18%; }

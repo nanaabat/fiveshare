@@ -1,7 +1,7 @@
 "use client";
 /* Dock + icons ported from nanaabat/nana (new/esi): Ii1DesktopShell phone tabs, Ii1LineFloatingDock, Ii1LineDockIcons, Ii1ActionIcons, LineWaterDropIcon. */
 import type { ReactNode } from "react";
-import { defAv, lineFallbackAv } from "./avatar";
+import { lineFallbackAv } from "./avatar";
 
 export const Ico = {
   heart: (filled = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7.5a3.8 3.8 0 0 1 7 3.3C19 15.6 12 20 12 20Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={filled ? "currentColor" : "none"} /></svg>,
@@ -51,8 +51,9 @@ export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
 export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFaces = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; oursFaces?: string[]; dot?: PhoneTabId | null }) {
   const minePhoto = Boolean(avatarUrl);
   const mineFace = avatarUrl || lineFallbackAv();
-  /* Pine: three overlapping friend photos (rounded squares), real friends/Line authors first, placeholder to fill. */
-  const pineFaces = [...oursFaces.filter(Boolean), defAv(), defAv(), defAv()].slice(0, 3);
+  /* Pine: real friends' photos only (App already drops placeholders, repeats and the signed-in user). Your own photo is the front tile; with no friends yet it falls back to the drawn glyph. */
+  const others = oursFaces.filter((u) => u && u !== avatarUrl);
+  const pineTiles = others.length === 0 ? [] : avatarUrl ? [...others.slice(0, 2), avatarUrl] : others.slice(0, 3);
   return (
     <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
       {PHONE_TABS.map((tab) => {
@@ -62,7 +63,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFac
             aria-label={tab.label} aria-current={on ? "page" : undefined} onClick={() => onSelect(tab.id)}>
             <span className="ii1-phone-tabs__icon">
               {tab.id === "mine" ? <img src={mineFace} alt="" className={"ii1-phone-tabs__avatar" + (minePhoto ? "" : " is-fallback")} />
-                : tab.id === "pine" ? <span className="ii1-phone-tabs__pine" aria-hidden>{pineFaces.map((src, i) => <img key={i} src={src} alt="" className="ii1-phone-tabs__pine-face" />)}</span>
+                : tab.id === "pine" && pineTiles.length > 0 ? <span className="ii1-phone-tabs__pine" data-n={pineTiles.length} aria-hidden>{pineTiles.map((src, i) => <img key={src + i} src={src} alt="" className="ii1-phone-tabs__pine-face" />)}</span>
                 : TAB_ICONS[tab.id]}
             </span>
             <span className="ii1-phone-tabs__label">{tab.label}</span>
