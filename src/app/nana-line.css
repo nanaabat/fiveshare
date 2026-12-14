@@ -5386,7 +5386,10 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 /* Fork stays on the same row as the other actions at phone width (was wrapping under the heart at 390px):
    the row keeps its own spacing and lets its slots give a little when a card has more icons than fit. */
 .ii1-line-rail__actions { flex-wrap: nowrap; min-width: 0; }
-.ii1-line-rail__actions > * { flex: 0 1 auto; min-width: 0; }
+.ii1-line-rail__actions > * { flex: 0 1 auto; }
+/* Live spacing for the first icons (the buttons keep their own tap width, as on the live feed);
+   only the trailing Fork gives up its extra tap width so it fits on the row instead of wrapping. */
+.ii1-line-rail__actions > .ii1-post__action--fork { min-width: 0; padding-left: 0; padding-right: 0; }
 .ii1-line-rail__origin {
   display: inline-flex;
   align-items: center;

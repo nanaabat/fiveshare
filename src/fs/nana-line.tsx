@@ -57,6 +57,7 @@ function liveLeft(expiresAt: string | null, now = new Date()) {
   if (!expiresAt) return null; const ms = new Date(expiresAt).getTime() - now.getTime(); if (!(ms > 0)) return null;
   const h = Math.ceil(ms / 3600000); return h <= 1 ? "~1h left" : "~" + h + "h left";
 }
+const seedWindow = (l: { createdAt: string; expiresAt: string | null }, now = new Date()) => { const t0 = Date.parse(l.createdAt), d = 24 * 3600000; const day = t0 + Math.max(1, Math.ceil((now.getTime() - t0) / d)) * d; const end = l.expiresAt ? Date.parse(l.expiresAt) : NaN; return new Date(Number.isFinite(end) ? Math.min(day, end) : day).toISOString(); };
 const isActive = (l: { expiresAt: string | null }) => !l.expiresAt || new Date(l.expiresAt).getTime() > Date.now();
 const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 const heat = (l: NLine) => { const age = Math.max(0.25, (Date.now() - Date.parse(l.createdAt)) / 3600000); return (l.likes * 3 + l.omg * 4 + l.reposts * 5 + l.seals * 2 + Math.min(l.views, 200) * 0.02) / Math.pow(age + 2, 1.15); };
@@ -501,7 +502,8 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const art = useRef<HTMLElement>(null);
   const isOwn = Boolean(env.me && env.me.id === line.userId);
   const addonMode = isOwn && (!inChain || (rootAuthorId && rootAuthorId === line.userId));
-  const live = inChain && line.seeded ? null : liveLeft(line.expiresAt, now);
+  // Seeded posts show the same 24h Line clock as everyone's posts, rolling each day until the post's own end date (event dates can be weeks out).
+  const live = inChain && line.seeded ? null : liveLeft(line.seeded ? seedWindow(line, now) : line.expiresAt, now);
   useEffect(() => { if (!line.expiresAt) return; const t = window.setInterval(() => setNow(new Date()), 30000); return () => window.clearInterval(t); }, [line.expiresAt]);
   const sendView = useCallback(() => {
     if (line.external || viewed.has(line.id)) return; viewed.add(line.id);
