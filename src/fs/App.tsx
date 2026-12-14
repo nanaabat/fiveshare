@@ -188,6 +188,12 @@ function Wordmark({ className }: { className?: string }) {
 /* silver ribbon bow, used on the festive section titles */
 const Bow = () => <svg className="bow" viewBox="0 0 28 18" aria-hidden="true"><path d="M14 9c-3-5-8-8-11-6-2.4 1.6-1.2 6.4 2 8 3 1.4 7-.2 9-2zm0 0c3-5 8-8 11-6 2.4 1.6 1.2 6.4-2 8-3 1.4-7-.2-9-2z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="14" cy="9" r="2.1" fill="currentColor" /><path d="M13 11l-3 6M15 11l3 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>;
 
+const pineOk = new Map<string, Promise<boolean>>();
+function pineLoads(u: string): Promise<boolean> {
+  let p = pineOk.get(u);
+  if (!p) { p = new Promise<boolean>((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 1); i.onerror = () => res(false); i.src = u; }); pineOk.set(u, p); }
+  return p;
+}
 async function api<T>(path: string, init: RequestInit & { token?: string | null } = {}): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (init.token) headers.Authorization = "Bearer " + init.token;
@@ -381,20 +387,49 @@ export default function App() {
   const [mySchoolLocal, setMySchoolLocal] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  /* Pine dock icon = the latest things you engaged with (follows, replies, likes, saves, Tap Ins), from /api/me/pine-recent. Posts bring their own media; events use the feed image. Real items only, no repeats. */
-  const [pineItems, setPineItems] = useState<{ key: string; imageUrl: string | null; eventId: string | null }[]>([]);
-  const pineTiles = useMemo(() => {
-    const evs = new Map<string, Ev>(); for (const e of [...(rawFeed?.events ?? []), ...userEvents]) evs.set(e.id, e);
-    const out: string[] = [];
-    for (const it of pineItems) {
-      const ev = it.eventId ? evs.get(it.eventId) : undefined;
-      const url = it.imageUrl || (ev ? evImg(ev) : null);
-      if (url && !out.includes(url)) out.push(url);
-      if (out.length >= 3) break;
-    }
-    return out;
-  }, [pineItems, rawFeed, userEvents]);
+  /* Pine dock icon: up to three real tiles, newest first, verified to load. Order: things you engaged with (/api/me/pine-recent: follows, replies, likes, saves, Tap Ins), people you follow, then real fill: event previews and photos of real accounts from the public Line feed and the events feed. Signed out gets the public fill (event previews first). Never a placeholder face; the drawn glyph only shows when nothing real loads. */
   const [lineTick, setLineTick] = useState(0);
+  const [pineItems, setPineItems] = useState<{ key: string; imageUrl: string | null; eventId: string | null }[]>([]);
+  const [pineFollowing, setPineFollowing] = useState<string[]>([]);
+  const [pinePub, setPinePub] = useState<{ events: string[]; people: string[] }>({ events: [], people: [] });
+  const [pineTiles, setPineTiles] = useState<string[]>([]);
+  useEffect(() => { try { const t = JSON.parse(localStorage.getItem("fs_pine_tiles") || "[]"); if (Array.isArray(t)) setPineTiles((old) => (old.length ? old : t.slice(0, 3))); } catch {} }, []);
+  const pineCands = useMemo(() => {
+    const evs = new Map<string, Ev>(); for (const e of [...(rawFeed?.events ?? []), ...userEvents]) evs.set(e.id, e);
+    const mine = user?.avatarUrl || "";
+    const out: string[] = [];
+    const add = (u?: string | null) => { if (u && u !== mine && !out.includes(u)) out.push(u); };
+    for (const it of pineItems) { const ev = it.eventId ? evs.get(it.eventId) : undefined; add(it.imageUrl || (ev ? evImg(ev) : null)); }
+    for (const u of pineFollowing) add(u);
+    const feedImgs = (rawFeed?.events ?? []).filter((e) => e.img).slice(0, 24).map((e) => evImg(e));
+    for (const u of [...pinePub.events, ...feedImgs]) add(u);
+    for (const u of pinePub.people) add(u);
+    return out.slice(0, 40);
+  }, [pineItems, pineFollowing, pinePub, rawFeed, userEvents, user?.avatarUrl]);
+  useEffect(() => {
+    if (!API) return;
+    api<{ lines: Line[] }>("/api/line?scope=all&limit=100").then((d) => {
+      const ev: string[] = [], pe: string[] = [];
+      for (const l of d.lines) { if (l.imageUrl && !ev.includes(l.imageUrl)) ev.push(l.imageUrl); if (l.avatarUrl && !pe.includes(l.avatarUrl)) pe.push(l.avatarUrl); }
+      setPinePub({ events: ev, people: pe });
+    }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!API || !token) { setPineFollowing([]); return; }
+    api<{ people: PeopleRow[] }>("/api/me/following", { token }).then((d) => setPineFollowing(d.people.map((p) => p.avatarUrl).filter((u): u is string => !!u))).catch(() => {});
+  }, [token, lineTick]);
+  const pineKey = pineCands.join("|");
+  useEffect(() => {
+    if (!pineCands.length) return;
+    let live = true;
+    Promise.all(pineCands.map((u) => pineLoads(u))).then((ok) => {
+      if (!live) return;
+      const good = pineCands.filter((_, i) => ok[i]).slice(0, 3);
+      setPineTiles((old) => (old.join("|") === good.join("|") ? old : good));
+      try { localStorage.setItem("fs_pine_tiles", JSON.stringify(good)); } catch {}
+    });
+    return () => { live = false; };
+  }, [pineKey]);
   useEffect(() => {
     if (!API || !token) { setPineItems([]); return; }
     api<{ items: { key: string; imageUrl: string | null; eventId: string | null }[] }>("/api/me/pine-recent", { token }).then((d) => setPineItems(d.items || [])).catch(() => {});
