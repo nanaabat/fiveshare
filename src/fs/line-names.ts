@@ -4,9 +4,9 @@ type When = { source: string; match: string; name: string };
 type NameMap = { sources: Record<string, string>; when?: When[] };
 
 const FILLER = new Set(["the", "of", "at", "and", "for"]);
-/** Long institutional words keep their first letter: university -> u. */
+/** Long institutional words: university becomes uni. College and institute keep a single letter. */
 const SHORT_WORD: Record<string, string> = {
-  university: "u",
+  university: "uni",
   college: "c",
   institute: "i",
   institution: "i",
