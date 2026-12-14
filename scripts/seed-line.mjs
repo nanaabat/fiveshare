@@ -18,7 +18,7 @@
 import { readFile, writeFile, mkdir, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { LINE_LIMITS } from "../worker/line-attach.mjs";
+import { LINE_LIMITS, mediaCaptionOk } from "../worker/line-rules.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cfgPath = path.join(root, "config/line-seed.json");
@@ -44,7 +44,7 @@ export function validateSeed(cfg, sources, opts = {}) {
     if (!KINDS.has(p.kind)) at("unknown kind " + p.kind);
     const cap = String(p.caption || "");
     const capMax = p.image || p.video ? LINE_LIMITS.media : LINE_LIMITS.text;
-    if (!cap || cap.length > capMax || /\n/.test(cap)) at("caption must be one line, " + capMax + " chars or fewer (the rest goes in the thread)");
+    if (!cap || cap.length > capMax || /\n/.test(cap) || ((p.image || p.video) && !mediaCaptionOk(cap))) at("caption must be one sentence on one line, " + capMax + " chars or fewer (the rest continues as the next lines)");
     if ((cap.match(/[.!?](\s|$)/g) || []).length > 1) at("caption must be one sentence");
     if (/\btap(ped)?[ -]?in\b/i.test(cap + " " + (p.thread || []).join(" "))) at("copy must not say tap in (the button does that)");
     if (!Array.isArray(p.thread) || p.thread.some((t) => typeof t !== "string" || !t || t.length > 200)) at("thread must be a list of short lines");

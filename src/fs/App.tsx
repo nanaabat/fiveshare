@@ -3001,7 +3001,7 @@ function SessionSheet({ user, token, initial, onClose, onCreated }: { user: User
           <label className="ce-two"><span>{kind === "music" ? "Listening at" : "Starts"}</span><input required type="datetime-local" min={localInput(new Date(Date.now() - 36e5))} value={when} onChange={(e) => setWhen(e.target.value)} aria-label="Time" /></label>
           {error && <p className="form-err" role="alert">{error}</p>}
           <button className="btn-primary big" disabled={busy || (kind === "music" ? !link : game.trim().length < 2)}>{busy ? "Working…" : kind === "music" ? "Start Listening Tap In" : "Start session"}</button>
-          <p className="fine">People tap in to join. Joining adds them to the session's Chain, a small thread for everyone in it.</p>
+          <p className="fine">People tap in to join. Joining adds them to the session's Chain, a small chain of lines for everyone in it.</p>
         </form>
       </div>
     </div>

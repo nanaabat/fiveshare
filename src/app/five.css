@@ -323,8 +323,8 @@ html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e
 
 /* Line page: Ladder title sits alone (no five wordmark). Name row shrinks so the black tick stays beside the name and the live pill stays whole. */
 .ii1-line-surface--lane .ii1-line-surface__title {
-  font-size: 1.35rem;
-  font-weight: 750;
+  font-size: 1.85rem;
+  font-weight: 560;
   letter-spacing: -0.04em;
   color: color-mix(in srgb, var(--esi-text) 72%, transparent);
 }
@@ -349,13 +349,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__fill { fill: #111111; }
 html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .ii1-tm-mark { filter: none; }
 .ii1-line-card__name-row .ii1-tm-mark { width: 18px; height: 18px; }
-/* Line verified mark: nana's dial (ink disc, thin ring, 12 ticks, white check), as on the live Line card. */
-.ii1-tm-mark--dial .ii1-tm-mark__fill { fill: #111111; }
-.ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: #111111; fill: none; }
-.ii1-tm-mark--dial .ii1-tm-mark__check { stroke: #ffffff; fill: none; stroke-width: 2.35; }
-html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__fill { fill: var(--esi-text); }
-html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__ring, html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: var(--esi-text); }
-html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: var(--esi-surface); }
 
 /* Line placeholder: solid black person. No disc, ring, or border around it. */
 .ii1-msgs__avatar.is-fallback,
@@ -435,4 +428,3 @@ html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: var
 .admin-profiles li { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.86rem; }
 .admin-profiles input { font: inherit; font-size: 0.82rem; padding: 0.3rem 0.5rem; border-radius: 0.5rem; border: 1px solid var(--esi-border-subtle, #ddd); }
 
-.ii1-line-card__name-row .ii1-tm-mark--dial { width: 15px; height: 15px; }

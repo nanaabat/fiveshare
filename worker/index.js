@@ -4,7 +4,8 @@ import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
 import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-seed.mjs";
-import { cleanAttach, saveAttach, withAttachments, LINE_LIMITS } from "./line-attach.mjs";
+import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
+import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
@@ -380,7 +381,7 @@ async function dropLine(req, env, user, origin) {
   if (!WORLD.test(world)) return fail(req, 400, "Pick a World");
   const attach = cleanAttach(b.attach);
   if (attach === undefined) return fail(req, 400, "Check the attached event, game, restaurant or video (a title, and https links only)");
-  if ((hasImg || Boolean(attach?.video)) && text.length > LINE_LIMITS.media) return fail(req, 400, "With a photo or video, a Line is " + LINE_LIMITS.media + " characters or fewer. Put the rest in a follow-up line");
+  if ((hasImg || Boolean(attach?.video)) && !mediaCaptionOk(text)) return fail(req, 400, "With a photo or video, a Line is one sentence on one line (" + LINE_LIMITS.media + " characters or fewer). Continue it in the next line");
   const eventId = typeof b.eventId === "string" && EVENT_ID.test(b.eventId) ? b.eventId : typeof b.event_id === "string" && EVENT_ID.test(b.event_id) ? b.event_id : null;
   let parentId = null, rootId = null, isAddon = 0, forkFrom = null;
   if (b.parentId) {

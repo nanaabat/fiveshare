@@ -5062,7 +5062,7 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
   height: 0.95rem;}
 .ii1-line-rail__actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.42rem;}
 .ii1-line-rail__actions .ii1-post__count {
@@ -5383,13 +5383,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 
 
 /* ---------------------------------------------------------------- Line: editorial cards (seeded + attached) */
-/* Fork stays on the same row as the other actions at phone width (was wrapping under the heart at 390px):
-   the row keeps its own spacing and lets its slots give a little when a card has more icons than fit. */
-.ii1-line-rail__actions { flex-wrap: nowrap; min-width: 0; }
-.ii1-line-rail__actions > * { flex: 0 1 auto; }
-/* Live spacing for the first icons (the buttons keep their own tap width, as on the live feed);
-   only the trailing Fork gives up its extra tap width so it fits on the row instead of wrapping. */
-.ii1-line-rail__actions > .ii1-post__action--fork { min-width: 0; padding-left: 0; padding-right: 0; }
 .ii1-line-rail__origin {
   display: inline-flex;
   align-items: center;
@@ -5506,12 +5499,10 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 /* v2: reference card. Caption first, then a 4:5 image (the II.i portrait frame, II1_ASPECT_RATIO.portrait), then one icon row. */
 /* v4: seeded cards use the app's own card, caption and media look (ref: live Line card); only the frame is 4:5. */
 .ii1-line-card__hero { width: 100%; margin: 0.35rem 0 0.15rem; border-radius: 0.75rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: color-mix(in srgb, var(--esi-bg, var(--ii1-bg)) 65%, var(--esi-surface)); }
-.ii1-line-card__handle { color: var(--esi-text-muted, var(--ii1-muted)); }
-.ii1-line-card__meta-row { color: var(--esi-text-muted, var(--ii1-muted)); }
 .ii1-line-rail__plan { display: inline-flex; align-items: center; position: relative; gap: inherit; }
 .ii1-line-rail__plan > * { flex: 0 0 auto; }
 .ii1-line-plan-pop {
-  position: absolute; right: 0; bottom: calc(100% + 0.45rem); z-index: 30;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 7.5rem; z-index: 60;
   min-width: 13.5rem; max-width: min(19rem, 86vw); padding: 0.6rem;
   border-radius: 0.95rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border));
   background: var(--esi-surface, #fff); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
@@ -5521,17 +5512,13 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-compose__limit { margin: 0.2rem 0.1rem 0; font-size: 0.74rem; color: var(--esi-text-muted, var(--ii1-muted)); }
 .ii1-line-compose__limit.is-over { color: #c62828; }
 .ii1-line-compose__count { font-variant-numeric: tabular-nums; font-weight: 600; }
-/* Seeded rows carry up to 10 items (7 like the ref + plan icons + source tag): same icons, same sizes, evenly spread so they fit one row at 390px. */
-.ii1-line-card.is-seed .ii1-line-rail__actions { justify-content: space-between; gap: 0; }
-.ii1-line-card.is-seed .ii1-line-rail__actions .ii1-post__action,
-.ii1-line-card.is-seed .ii1-line-rail__actions .ii1-line-rail__origin { min-width: 0 !important; padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
+/* Seeded rows use the live row exactly (same gaps and tap widths); extra plan icons wrap onto the next row the way Fork does on the live card. */
 /* Plan icons share the row's even spacing; their popover anchors to the row. */
 .ii1-line-rail__plan { display: contents; }
-.ii1-line-rail__actions { position: relative; }
 
 /* Seeded card overflow: a quiet "…" beside the LIVE pill; Request removal is its only item. */
-.ii1-line-card__badges { position: relative; }
-.ii1-line-card__more .ii1-profile-more__btn { min-width: 1.6rem; height: 1.6rem; padding: 0; border: 0; background: none; font-size: 1rem; line-height: 1; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-card__more { position: relative; display: inline-flex; align-items: center; }
+.ii1-line-card__more .ii1-profile-more__btn { min-width: 1.2rem; height: 1.2rem; padding: 0; border: 0; background: none; font-size: 1rem; line-height: 1; color: var(--esi-text-muted, var(--ii1-muted)); }
 .ii1-line-card__more .ii1-profile-more__menu { right: 0; left: auto; top: calc(100% + 0.3rem); z-index: 40; }
 .ii1-line-card__more-form { position: absolute; right: 0; top: calc(100% + 0.3rem); z-index: 40; width: min(17rem, 80vw); padding: 0.6rem; border-radius: 0.9rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, #fff); box-shadow: 0 12px 32px rgba(0,0,0,.14); }
 .ii1-line-card__more .ii1-profile-more__menu button { white-space: nowrap; }
@@ -5539,3 +5526,19 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 /* Captions on photo/video cards are one line: a user caption that is still too wide clips with an ellipsis instead of wrapping. */
 .ii1-line-card__body.is-one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ii1-line-card__body.is-one-line * { white-space: nowrap; }
+
+/* Lines: a Line's continuation (the author's next lines in the chain), laid out like an X thread / Threads:
+   avatar column on the left, a 2px connector running from the Line above into each avatar and on to the next. */
+.ii1-line-cont { list-style: none; margin: 0.45rem 0 0; padding: 0; }
+.ii1-line-cont__item { position: relative; display: grid; grid-template-columns: 2.55rem minmax(0, 1fr); column-gap: 0.55rem; padding: 0.6rem 0 0.1rem; }
+.ii1-line-cont__item::before { content: ""; position: absolute; left: calc(1.275rem - 1px); top: -0.45rem; height: 0.95rem; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 16%, transparent); }
+.ii1-line-cont__item:not(.is-last)::after { content: ""; position: absolute; left: calc(1.275rem - 1px); top: calc(0.6rem + 2.55rem + 0.2rem); bottom: -0.6rem; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 16%, transparent); }
+.ii1-line-cont__gutter { display: flex; justify-content: center; position: relative; z-index: 1; }
+.ii1-line-cont__main { min-width: 0; }
+.ii1-line-cont__head { display: flex; align-items: center; gap: 0.28rem; min-width: 0; }
+.ii1-line-cont__head .ii1-tm-mark { width: 18px; height: 18px; flex: 0 0 auto; }
+.ii1-line-cont__head .ii1-line-card__time { margin-left: 0.2rem; }
+.ii1-line-cont__body { margin: 0.15rem 0 0; font-size: 0.98rem; line-height: 1.45; color: var(--esi-text, var(--ii1-text)); white-space: pre-wrap; word-break: break-word; }
+.ii1-line-cont__item--more { align-items: center; padding-top: 0.5rem; }
+.ii1-line-cont__dots { width: 0.55rem; height: 0.55rem; margin-top: 0.1rem; border-radius: 999px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 22%, transparent); }
+.ii1-line-cont__more { justify-self: start; border: 0; background: none; padding: 0; font: inherit; font-size: 0.86rem; font-weight: 650; color: var(--esi-accent, var(--ii1-accent)); cursor: pointer; }

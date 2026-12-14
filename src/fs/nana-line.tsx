@@ -7,6 +7,7 @@ import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { lineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
+import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
 
 export type NLine = {
   id: string; userId: string; world: string; eventId: string | null; body: string; imageUrl: string | null; createdAt: string; parentId: string | null; rootId: string | null;
@@ -40,14 +41,16 @@ export type LineEnv = {
 
 /* ---------------------------------------------------------------- helpers */
 const MAX = 280;
-/** Caption limits (same numbers as worker/line-attach.mjs LINE_LIMITS): a photo or video gets ONE line above it (42 characters fits one line of the 343pt caption box at 393pt wide; the card also clips with an ellipsis), text-only gets 280. */
-export const LINE_LIMITS = { media: 42, text: MAX } as const;
+/** Line length rules live in worker/line-rules.mjs (shared with the server): text-only 280 like X; with a photo or video, one sentence on one line.
+ *  A longer draft drops as a chain of lines, like an X thread. */
+const DRAFT_MAX = MAX * 8;
+export { LINE_LIMITS };
 const fmtCount = (n: number | null | undefined) => { if (!n || n <= 0) return null; if (n < 1000) return String(n); const k = n / 1000; return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10).toString().replace(/\.0$/, "") + "K"; };
 export function feedTime(iso: string, now = new Date()) {
   const d = new Date(iso); if (Number.isNaN(d.getTime())) return "";
   const diff = now.getTime() - d.getTime(); if (diff < 60000) return "now";
   const m = Math.floor(diff / 60000); if (m < 60) return m + "m"; const h = Math.floor(m / 60); if (h < 24) return h + "h"; const dd = Math.floor(h / 24); if (dd < 7) return dd + "d";
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }).toLowerCase();
 }
 /** Line page names are the person's name only, all lowercase. Handles stay off the page. */
 function lineName(name: string | null | undefined, fallback = "") {
@@ -55,7 +58,7 @@ function lineName(name: string | null | undefined, fallback = "") {
 }
 function liveLeft(expiresAt: string | null, now = new Date()) {
   if (!expiresAt) return null; const ms = new Date(expiresAt).getTime() - now.getTime(); if (!(ms > 0)) return null;
-  const h = Math.ceil(ms / 3600000); return h <= 1 ? "~1h left" : "~" + h + "h left";
+  const h = Math.ceil(ms / 3600000); return h <= 1 ? "~1h left" : h > 48 ? "~" + Math.ceil(h / 24) + "d left" : "~" + h + "h left";
 }
 const seedWindow = (l: { createdAt: string; expiresAt: string | null }, now = new Date()) => { const t0 = Date.parse(l.createdAt), d = 24 * 3600000; const day = t0 + Math.max(1, Math.ceil((now.getTime() - t0) / d)) * d; const end = l.expiresAt ? Date.parse(l.expiresAt) : NaN; return new Date(Number.isFinite(end) ? Math.min(day, end) : day).toISOString(); };
 const isActive = (l: { expiresAt: string | null }) => !l.expiresAt || new Date(l.expiresAt).getTime() > Date.now();
@@ -190,36 +193,43 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   }, [variant]);
   useEffect(() => { if (variant === "sheet" || mode.reply || mode.fork || mode.quote) taRef.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const isReply = Boolean(mode.reply), isFork = Boolean(mode.fork), isQuote = Boolean(mode.quote);
-  const verb = mode.addon ? "Add on" : isReply ? "Seal" : isFork ? "Fork" : isQuote ? "Quote" : "Drop a Line";
+  const verb = mode.addon ? "Add to line" : isReply ? "Seal" : isFork ? "Fork" : isQuote ? "Quote" : "Drop a Line";
   useEffect(() => { setEvent(seedEvent ?? null); }, [seedEvent]);
   if (!open) return null;
   const hasMedia = Boolean(photo) || (attOn && att.videoUrl.trim().length > 0);
   const limit = hasMedia ? LINE_LIMITS.media : LINE_LIMITS.text;
-  const over = body.length > limit;
+  // A fresh Line (or your own Add to line) can run long: it drops as a chain of lines, like an X thread.
+  const chainable = !isQuote && !isFork && (!isReply || Boolean(mode.addon));
+  const firstOk = hasMedia ? mediaCaptionOk(body) : body.trim().length <= LINE_LIMITS.text;
+  const chain = !firstOk && chainable && body.trim() ? splitIntoLines(body, hasMedia) : null;
+  const over = !firstOk && !chain;
+  const firstLen = chain ? chain[0].length : body.trim().length;
   const canDrop = !busy && (body.trim().length > 0 || Boolean(photo)) && !over;
   const submit = async () => {
     if (!env.token) { env.signIn(); return; }
     setBusy(true); setError("");
     try {
       const r = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({
-        body, image: photo, expiry: isReply ? undefined : expiry === "24h" ? "24h" : undefined, world: isReply ? undefined : everyone ? "all" : undefined, eventId: event?.id,
+        body: chain ? chain[0] : body, image: photo, expiry: isReply ? undefined : expiry === "24h" ? "24h" : undefined, world: isReply ? undefined : everyone ? "all" : undefined, eventId: event?.id,
         parentId: mode.reply?.id, isAddon: mode.addon || undefined, forkFromId: mode.fork?.id, quoteOfId: mode.quote?.id,
         attach: attOn ? { kind: att.kind, title: att.title.trim(), place: att.place.trim() || undefined, startsAt: att.startsAt ? new Date(att.startsAt).toISOString() : undefined, link: att.link.trim() || undefined, reserveUrl: att.kind === "restaurant" ? att.reserveUrl.trim() || undefined : undefined, videoUrl: att.videoUrl.trim() || undefined } : undefined }) });
+      // The rest of a long draft continues as the next lines in the chain, each one hanging off the line before it.
+      if (chain) { let prev = r.line.id; for (const next of chain.slice(1)) { const c = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({ body: next, parentId: prev, isAddon: true }) }); prev = c.line.id; } }
       setBody(""); setPhoto(null); setAttOpen(false); setAtt({ kind: "event", title: "", place: "", startsAt: "", link: "", reserveUrl: "", videoUrl: "" }); onDone(r.line);
     } catch (x) { setError((x as Error).message); }
     setBusy(false);
   };
-  const ph = placeholder || (mode.addon ? "Add on to this Line…" : isReply ? "Seal…" : isQuote ? "Quote with your take…" : isFork ? "Fork it with your take…" : "Drop a Line…");
+  const ph = placeholder || (mode.addon ? "Add to this line…" : isReply ? "Seal…" : isQuote ? "Quote with your take…" : isFork ? "Fork it with your take…" : "Drop a Line…");
   const evRes = q.trim().length > 1 ? env.searchEvents(q) : [];
   const form = (
     <div className={"ii1-line-compose" + (isReply ? " is-reply" : "") + (isFork ? " is-fork" : "") + (isQuote ? " is-quote" : "")}>
-      {isReply && <p className="ii1-line-compose__context" role="status">{mode.addon ? "Add on evolves your Line. Prior text stays." : "Seal adds to this chain"}</p>}
+      {isReply && <p className="ii1-line-compose__context" role="status">{mode.addon ? "Add to line continues your Line underneath. Prior text stays." : "Seal adds to this chain"}</p>}
       {isFork && <p className="ii1-line-compose__context" role="status">Fork branches to your ladder{mode.fork?.name ? <> from <strong>{lineName(mode.fork.name)}</strong></> : null}</p>}
       {isQuote && <p className="ii1-line-compose__context" role="status">Quote repost with your take on top</p>}
       {(mode.fork || mode.quote) && <div className="ii1-line-compose__source"><span className="ii1-line-compose__fork-tag">{isFork ? "Fork" : "Quote"}</span><div className="ii1-line-quote"><strong>{cuteLineName((mode.fork || mode.quote)!)}</strong><p className="ii1-line-quote__body">{(mode.fork || mode.quote)!.body.slice(0, 140)}</p></div></div>}
       {photo && <ul className="ii1-line-compose__media" aria-label="Attached media"><li className="ii1-line-compose__media-item"><img src={photo} alt="" /><button type="button" className="ii1-line-compose__media-remove" aria-label="Remove attachment" onClick={() => setPhoto(null)}>×</button></li></ul>}
       <label className="ii1-line-compose__field"><span className="sr-only">Line text</span>
-        <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, MAX))} maxLength={MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" ref={taRef} />
+        <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, chainable ? DRAFT_MAX : MAX))} maxLength={chainable ? DRAFT_MAX : MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" ref={taRef} />
       </label>
       {attOpen && !isReply && !isQuote && (
         <div className="ii1-line-compose__attach" role="group" aria-label="Attach a plan">
@@ -234,7 +244,7 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
         </div>
       )}
       {event && <div className="ii1-line-embed ii1-line-embed--link"><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{event.title}</span><span className="ii1-line-embed__cta">{event.when} · <button type="button" className="ii1-line-card__mention" onClick={() => setEvent(null)}>Remove</button></span></span></div>}
-      {body.length > 0 && <p className={"ii1-line-compose__limit" + (over ? " is-over" : "")} role="status"><span className="ii1-line-compose__count">{body.length}/{limit}</span>{over ? (hasMedia ? " · with a photo or video keep it to one line; drop it, then Add on the rest" : " · put the rest in an Add on") : ""}</p>}
+      {body.length > 0 && <p className={"ii1-line-compose__limit" + (over ? " is-over" : "")} role="status"><span className="ii1-line-compose__count">{firstLen}/{limit}</span>{hasMedia ? " · one sentence with a photo or video" : ""}{chain ? " · the rest continues as " + (chain.length - 1 === 1 ? "1 more line" : chain.length - 1 + " more lines") : over ? (hasMedia ? ", keep it to one sentence on one line" : ", keep it to " + LINE_LIMITS.text) : ""}</p>}
       <div className="ii1-line-compose__bar">
         {!isReply && !isQuote && (
           <div className="ii1-line-compose__chips" role="group" aria-label="Line options">
@@ -248,8 +258,8 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
           </div>
         )}
         <div className="ii1-line-compose__actions">
-          <span className="ii1-line-compose__count">{body.length}/{MAX}</span>
-          <button type="button" className={"ii1-line-compose__submit" + (!isReply && !isFork && !isQuote ? " ii1-line-compose__submit--drop" : "")} disabled={!canDrop} aria-label={busy ? "Dropping" : verb} title={verb} onClick={() => void submit()}>
+          <span className="ii1-line-compose__count">{chain ? chain.length + " lines" : body.length + "/" + limit}</span>
+          <button type="button" className={"ii1-line-compose__submit" + (!isReply && !isFork && !isQuote ? " ii1-line-compose__submit--drop" : "")} disabled={!canDrop} aria-label={busy ? "Dropping" : chain ? verb + " · " + chain.length + " lines" : verb} title={chain ? verb + " · " + chain.length + " lines" : verb} onClick={() => void submit()}>
             {busy ? "Dropping…" : !isReply && !isFork && !isQuote ? Ico.drop : verb}
           </button>
         </div>
@@ -356,6 +366,31 @@ export function OriginTag({ origin }: { origin: Origin }) {
   return <a className="ii1-post__action ii1-line-rail__origin" href={origin.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} onClick={(e) => e.stopPropagation()}><OriginIcon kind={origin.kind} /></a>;
 }
 
+/** A Line's continuation: the author's next lines in the chain, shown under it with the connector X and Threads use
+ *  (avatar column, a line running from one avatar to the next). The first lines show; the rest open on tap. */
+const CONT_SHOWN = 2;
+function ContLines({ lines, env }: { lines: NLine[]; env: LineEnv }) {
+  const [all, setAll] = useState(false);
+  if (lines.length === 0) return null;
+  const shown = all ? lines : lines.slice(0, CONT_SHOWN);
+  const hidden = lines.length - shown.length;
+  return (
+    <ol className="ii1-line-cont" aria-label="More lines">
+      {shown.map((c, i) => (
+        <li key={c.id} className={"ii1-line-cont__item" + (i === shown.length - 1 && hidden === 0 ? " is-last" : "")}>
+          <span className="ii1-line-cont__gutter"><Avatar src={c.avatarUrl} name={c.name} /></span>
+          <div className="ii1-line-cont__main">
+            <span className="ii1-line-cont__head"><strong className="ii1-line-card__name">{cuteLineName(c)}</strong>{c.verified ? <TimeMachineMark title="Verified" /> : null}<time className="ii1-line-card__time" dateTime={c.createdAt}>{feedTime(c.createdAt)}</time></span>
+            {displayBody(c).trim() && <p className="ii1-line-cont__body"><Body text={displayBody(c)} env={env} /></p>}
+            {c.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={c.imageUrl} alt="" loading="lazy" /></li></ul>}
+          </div>
+        </li>
+      ))}
+      {hidden > 0 && <li className="ii1-line-cont__item ii1-line-cont__item--more is-last"><span className="ii1-line-cont__gutter" aria-hidden><span className="ii1-line-cont__dots" /></span><button type="button" className="ii1-line-cont__more" onClick={(e) => { e.stopPropagation(); setAll(true); }}>{hidden === 1 ? "Show 1 more line" : "Show " + hidden + " more lines"}</button></li>}
+    </ol>
+  );
+}
+
 /** Removal for seeded posts: anyone shown or credited can ask, through the existing takedown queue. */
 /** Quiet overflow menu on a seeded card. Its one item, Request removal, files a takedown (claim/takedown backend unchanged). */
 function CardMore({ line, env }: { line: NLine; env: LineEnv }) {
@@ -445,7 +480,7 @@ function CardActions({ line, card, env, onWatch }: { line: NLine; card: LineCard
 /**
  * Watch together: everyone who opens the room is on the same clock. Showings start on a fixed
  * cycle (video length + 30s, aligned to the minute grid), so each viewer's player starts at the same
- * second without a server timer. The room chat is a live Room (room:watch:<post>); the Chain is the Line's thread.
+ * second without a server timer. The room chat is a live Room (room:watch:<post>); the Chain is the Line's own chain of lines.
  */
 export function showingClock(lengthSec: number, nowMs = Date.now()) {
   const period = Math.max(60, Math.ceil((lengthSec + 30) / 15) * 15);
@@ -499,6 +534,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const [watchOpen, setWatchOpen] = useState(false);
   const card = (line.card || null) as LineCardData | null;
   const hasThread = (line.addons || 0) > 0;
+  const [cont, setCont] = useState<NLine[]>([]);
   const art = useRef<HTMLElement>(null);
   const isOwn = Boolean(env.me && env.me.id === line.userId);
   const addonMode = isOwn && (!inChain || (rootAuthorId && rootAuthorId === line.userId));
@@ -514,11 +550,19 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     let t = 0; const io = new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) { window.clearTimeout(t); t = window.setTimeout(sendView, 700); } else window.clearTimeout(t); } }, { threshold: 0.6 });
     io.observe(el); return () => { io.disconnect(); window.clearTimeout(t); };
   }, [sendView, inChain]);
+  const isCont = useCallback((x: NLine) => x.isAddon && x.userId === line.userId, [line.userId]);
   const loadChain = useCallback(async () => {
     setLoading(true);
-    try { const r = await env.api<{ lines: NLine[] }>("/api/line?view=chain&root=" + line.id, { token: env.token }); setReplies(r.lines.filter((x) => x.id !== line.id)); } catch { setReplies([]); }
+    try {
+      const r = await env.api<{ lines: NLine[] }>("/api/line?view=chain&root=" + line.id, { token: env.token });
+      const rest = r.lines.filter((x) => x.id !== line.id);
+      setCont(rest.filter(isCont).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)));
+      setReplies(rest.filter((x) => !isCont(x)));
+    } catch { setReplies([]); }
     setLoading(false);
-  }, [env, line.id]);
+  }, [env, line.id, isCont]);
+  // The author's continuation lines show under the Line in the feed, like an X thread.
+  useEffect(() => { if (!inChain && hasThread) void loadChain(); }, [inChain, hasThread, loadChain]);
   const toggle = async (kind: "like" | "omg" | "repost" | "save") => {
     if (line.external) return;
     if (!env.token) { env.signIn(); return; }
@@ -544,8 +588,8 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) env.onProfile?.(line.username); }} aria-label={line.name + ", view Line profile"}>
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
-            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark variant="dial" title="Verified" /> : null}</span>
-            <span className="ii1-line-card__meta-row">{(line.seeded ? line.handle : line.handle || line.username) ? <span className="ii1-line-card__handle">@{line.seeded ? line.handle : line.handle || line.username} </span> : null}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
+            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark title="Verified" /> : null}</span>
+            <span className="ii1-line-card__meta-row"><time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
           </span>
         </button>
         <span className="ii1-line-card__badges">
@@ -557,26 +601,29 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       </header>
       {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{cuteLineName({ name: line.quote.name, username: line.quote.username })}</strong><time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}
       {displayBody(line).trim() && <p className={"ii1-line-card__body" + (card ? " is-caption" : "") + (line.imageUrl || card?.video ? " is-one-line" : "")} title={line.imageUrl || card?.video ? displayBody(line) : undefined}><Body text={displayBody(line)} env={env} /></p>}
+      {!line.seeded && line.embedHtml && /instagram\.com/i.test(line.embedHtml) ? <IgEmbed html={line.embedHtml} /> : null}
+      {!line.seeded && line.permalink && /^https:\/\/(www\.)?instagram\.com\//i.test(line.permalink) ? <a className="ii1-line-card__credit" href={line.permalink} target="_blank" rel="noopener noreferrer">View on Instagram</a> : null}
       {card && !inChain && <CardMedia line={line} card={card} />}
       {!(card && !inChain) && line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" onError={(e) => { const li = e.currentTarget.closest("ul"); if (li) (li as HTMLElement).style.display = "none"; }} /></li></ul>}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
-        <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add on" : "Seal"}
+        <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add to line" : "Seal"}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
-          onSeal={openSeal} onSend={() => setShareOpen(true)} extra={card && !inChain ? <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} /> : null} origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onFork={line.seeded ? undefined : () => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
+          onSeal={openSeal} onSend={() => setShareOpen(true)} extra={card && !inChain ? <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} /> : null} origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onFork={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
       )}
       {isOwn && !inChain && !detailOpen && <footer className="ii1-line-card__archive"><button type="button" className="ii1-line-card__action ii1-line-card__action--muted" onClick={() => void del()}>Delete</button></footer>}
+      {!inChain && <ContLines lines={cont} env={env} />}
       {quoteOpen && <div className="ii1-line-card__reply-compose"><Compose env={env} variant="inline" mode={{ quote: line }} onDone={() => { setQuoteOpen(false); onChanged?.(); env.flash("Quoted"); }} /></div>}
       {replyOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--seal"><Compose env={env} variant="inline" mode={{ reply: line, addon: addonMode || undefined }} onDone={() => { setReplyOpen(false); setChainOpen(true); setEng((e) => ({ ...e, seals: e.seals + 1 })); void loadChain(); onChanged?.(); }} /></div>}
       {forkOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--fork"><Compose env={env} variant="inline" mode={{ fork: line }} onDone={() => { setForkOpen(false); onChanged?.(); env.flash("Forked to your Ladder"); }} /></div>}
-      {!inChain && (chainOpen || eng.seals > 0 || hasThread || detailOpen) && (
+      {!inChain && (chainOpen || eng.seals > 0 || detailOpen) && (
         <div className="ii1-line-card__chain ii1-line-seal-timeline" aria-label="Chain">
-          {(eng.seals > 0 || hasThread) && !detailOpen && <button type="button" className="ii1-line-card__chain-toggle" onClick={() => { const n = !chainOpen; setChainOpen(n); if (n && replies.length === 0) void loadChain(); }}>{chainOpen ? "Hide" : "Show"} {hasThread ? "thread" + (eng.seals > 0 ? " · " + (eng.seals === 1 ? "1 seal" : eng.seals + " seals") : "") : eng.seals === 1 ? "1 seal" : eng.seals + " seals"}</button>}
+          {eng.seals > 0 && !detailOpen && <button type="button" className="ii1-line-card__chain-toggle" onClick={() => { const n = !chainOpen; setChainOpen(n); if (n && replies.length === 0) void loadChain(); }}>{chainOpen ? "Hide" : "Show"} {eng.seals === 1 ? "1 seal" : eng.seals + " seals"}</button>}
           {detailOpen && <p className="ii1-line-card__chain-title">Chain{eng.seals > 0 ? " · " + (eng.seals === 1 ? "1 seal" : eng.seals + " seals") : ""}</p>}
           {chainOpen && <>
             {loading && <p className="ii1-line-card__chain-hint">Loading chain…</p>}
-            {!loading && replies.length === 0 && <p className="ii1-line-card__chain-hint">{isOwn ? "No add-ons yet." : "No seals yet. Seal to start the conversation."}</p>}
+            {!loading && replies.length === 0 && <p className="ii1-line-card__chain-hint">{isOwn ? "No seals yet." : "No seals yet. Seal to start the conversation."}</p>}
             <ul className="ii1-line-card__chain-list">{replies.map((r) => <li key={r.id} className={"ii1-line-seal-timeline__node" + (r.isAddon ? " is-addon" : "")}><span className="ii1-line-seal-timeline__dot" aria-hidden /><span className="ii1-line-seal-timeline__time">{feedTime(r.createdAt)}</span><LineCard line={r} env={env} inChain rootAuthorId={line.userId} onChanged={() => void loadChain()} /></li>)}</ul>
           </>}
         </div>
@@ -587,7 +634,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   );
   return (
     <>
-      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined}
+      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (cont.length > 0 && !inChain ? " has-lines" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined}
         onClick={(e) => { if (!detailEnabled || inChain || detailOpen) return; const t = e.target; if (!(t instanceof Element)) return; if (t.closest("button, a, input, textarea, select, label, .ii1-line-rail, .ii1-line-card__reply-compose, .ii1-line-card__chain, .ii1-line-card__archive")) return; setDetailOpen(true); setChainOpen(true); sendView(); if (replies.length === 0) void loadChain(); }}>
         {detailOpen ? <p className="ii1-line-card__detail-placeholder" aria-hidden>Open in detail…</p> : inner}
       </article>
@@ -787,12 +834,12 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
     <section className="ii1-msgs ii1-msgs--sheet is-embedded" aria-label="Chains">
       <div className={"ii1-msgs__layout" + (active ? " is-chat-open" : "")}>
         <aside className="ii1-msgs__inbox" aria-label="Chains">
-          <header className="ii1-msgs__topbar"><div className="ii1-msgs__topbar-main"><h1 className="ii1-msgs__topbar-title">Chains</h1><p className="ii1-msgs__topbar-sub">Threads you started or sealed</p></div><div className="ii1-msgs__topbar-actions"><button type="button" className="ii1-msgs__refresh" onClick={() => void load()}>Refresh</button></div></header>
+          <header className="ii1-msgs__topbar"><div className="ii1-msgs__topbar-main"><h1 className="ii1-msgs__topbar-title">Chains</h1><p className="ii1-msgs__topbar-sub">Lines you started or sealed</p></div><div className="ii1-msgs__topbar-actions"><button type="button" className="ii1-msgs__refresh" onClick={() => void load()}>Refresh</button></div></header>
           <label className="ii1-msgs__search"><span className="sr-only">Search chains</span><span className="ii1-msgs__search-icon" aria-hidden>{Ico.search}</span><input type="search" className="ii1-msgs__search-input" placeholder="Search chains" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search chains" /></label>
           <div className="ii1-msgs__folders" role="tablist" aria-label="Chain folders">{([["all", "All"], ["mine", "Started"], ["joined", "Sealed"]] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={folder === id} className={"ii1-msgs__folder" + (folder === id ? " is-active" : "")} onClick={() => setFolder(id)}>{l}</button>)}</div>
           {loading && threads.length === 0 && <p className="ii1-msgs__hint">Loading…</p>}
           {err && <p className="ii1-msgs__hint" role="alert">{err}</p>}
-          {!loading && threads.length === 0 && <div className="ii1-msgs__empty"><p className="ii1-msgs__hint">No chains yet. Seal a Line, or get a seal on yours, and the thread lands here.</p></div>}
+          {!loading && threads.length === 0 && <div className="ii1-msgs__empty"><p className="ii1-msgs__hint">No chains yet. Seal a Line, or get a seal on yours, and the line lands here.</p></div>}
           <ul className="ii1-msgs__thread-list ii1-msgs__thread-list--chain">
             {list.map((t) => (
               <li key={t.id} className="ii1-msgs__thread-item"><button type="button" className={"ii1-msgs__thread" + (active?.id === t.id ? " is-active" : "")} onClick={() => void open(t)}>
@@ -806,7 +853,7 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
             ))}
           </ul>
         </aside>
-        <section className="ii1-msgs__pane" aria-label="Chain thread">
+        <section className="ii1-msgs__pane" aria-label="Chain lines">
           {!active ? <div className="ii1-msgs__pane-empty" role="status"><p className="ii1-msgs__hint ii1-msgs__hint--pane">Open a chain to read it and seal it.</p></div> : (
             <>
               <header className="ii1-msgs__chat-head">
