@@ -1,7 +1,7 @@
 "use client";
 /* Dock + icons ported from nanaabat/nana (new/esi): Ii1DesktopShell phone tabs, Ii1LineFloatingDock, Ii1LineDockIcons, Ii1ActionIcons, LineWaterDropIcon. */
 import type { ReactNode } from "react";
-import { lineFallbackAv } from "./avatar";
+import { defAv, lineFallbackAv } from "./avatar";
 
 export const Ico = {
   heart: (filled = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7.5a3.8 3.8 0 0 1 7 3.3C19 15.6 12 20 12 20Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={filled ? "currentColor" : "none"} /></svg>,
@@ -35,7 +35,7 @@ export const Ico = {
 };
 
 /* Bottom phone tabs. Labels match the Line screenshot. Ids still open the existing pages:
-   Dine → wine id (events), Mine → mine, Line → line, Ours → pine, Wine → dine id (plans hub). Dine/Wine are restored from before PR #10 (which had relabeled them Here/How). */
+   Dine → wine id (events), Mine → mine, Line → line, Pine → pine, Wine → dine id (plans hub). Dine/Wine are restored from before PR #10 (which had relabeled them Here/How). */
 const TAB_ICONS = {
   wine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3.2" y="3.2" width="9.2" height="9.2" rx="2.2" stroke="currentColor" strokeWidth="2" /><rect x="12.4" y="4.4" width="7.6" height="7.6" rx="2" stroke="currentColor" strokeWidth="2" /><rect x="4.4" y="12.4" width="7.6" height="7.6" rx="2" stroke="currentColor" strokeWidth="2" /><circle cx="16.6" cy="16.6" r="3.7" stroke="currentColor" strokeWidth="2" /></svg>,
   mine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="8.6" r="3.6" stroke="currentColor" strokeWidth="2.15" /><path d="M4.6 19.6c1.7-2.8 4.1-4.2 7.4-4.2s5.7 1.4 7.4 4.2" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg>,
@@ -45,12 +45,14 @@ const TAB_ICONS = {
 };
 export type PhoneTabId = "wine" | "mine" | "line" | "pine" | "dine";
 export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
-  { id: "wine", label: "Dine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Ours" }, { id: "dine", label: "Wine" },
+  { id: "wine", label: "Dine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Pine" }, { id: "dine", label: "Wine" },
 ];
 
-export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; dot?: PhoneTabId | null }) {
+export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFaces = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; oursFaces?: string[]; dot?: PhoneTabId | null }) {
   const minePhoto = Boolean(avatarUrl);
   const mineFace = avatarUrl || lineFallbackAv();
+  /* Pine: three overlapping friend photos (rounded squares), real friends/Line authors first, placeholder to fill. */
+  const pineFaces = [...oursFaces.filter(Boolean), defAv(), defAv(), defAv()].slice(0, 3);
   return (
     <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
       {PHONE_TABS.map((tab) => {
@@ -60,6 +62,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, dot }: 
             aria-label={tab.label} aria-current={on ? "page" : undefined} onClick={() => onSelect(tab.id)}>
             <span className="ii1-phone-tabs__icon">
               {tab.id === "mine" ? <img src={mineFace} alt="" className={"ii1-phone-tabs__avatar" + (minePhoto ? "" : " is-fallback")} />
+                : tab.id === "pine" ? <span className="ii1-phone-tabs__pine" aria-hidden>{pineFaces.map((src, i) => <img key={i} src={src} alt="" className="ii1-phone-tabs__pine-face" />)}</span>
                 : TAB_ICONS[tab.id]}
             </span>
             <span className="ii1-phone-tabs__label">{tab.label}</span>

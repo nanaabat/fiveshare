@@ -336,12 +336,6 @@ html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e
 .ii1-line-card__badges { flex: none; }
 .ii1-phone-tabs__item.is-active .ii1-phone-tabs__label { opacity: 1; color: var(--esi-text); }
 .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { background: transparent; color: var(--esi-text); }
-.ii1-phone-tabs__item--ours .ii1-phone-tabs__icon { overflow: visible; }
-.ii1-phone-tabs__ours { width: 1.85rem; height: 1.35rem; overflow: visible; border-radius: 0; }
-.ii1-phone-tabs__ours-face { width: 1.2rem; height: 1.2rem; border-width: 1.5px; }
-.ii1-phone-tabs__ours-face:nth-child(1) { left: 0; top: 0.05rem; z-index: 1; }
-.ii1-phone-tabs__ours-face:nth-child(2) { left: 0.62rem; right: auto; top: 0.05rem; z-index: 2; }
-.ii1-phone-tabs__ours-face:nth-child(3) { display: none; }
 .ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { color: var(--esi-text); }
 .ii1-tm-mark__fill,
 html[data-esi-theme="dark"] .ii1-tm-mark__fill { fill: #111111; }
@@ -430,15 +424,12 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 
 
 /* Dock: the Mine tab's photo is a small rounded square, not a circle (same shape as the Mine profile photo) */
-.ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.6rem; height: 1.6rem; border-radius: .38rem; object-fit: cover; border: 1px solid color-mix(in srgb, var(--esi-text) 22%, transparent); }
-.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { border: 1.5px solid var(--esi-text); }
 
 
 /* ===== Ours: rounded-square avatars instead of circles (profile view + dock icon) ===== */
 .ig .face.ig-av { border-radius: 1.15rem; box-shadow: 0 0 0 1px color-mix(in srgb, var(--esi-text) 14%, transparent); }
 .ig .ig-av-btn { border-radius: 1.15rem; }
 .ig .ig-av-btn i { border-radius: .55rem; }
-.ii1-phone-tabs__ours-face:not(.is-fallback) { border-radius: .3rem; border: 1.5px solid var(--esi-surface, var(--esi-bg)); }
 
 
 /* ===== Mine top bar: Instagram-style create sheet, account switcher, settings and activity ===== */
@@ -464,3 +455,21 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 
 
 .sheet[aria-label="Settings"] .drop-top, .sheet[aria-label="Settings"] .drop-top { padding-left: 1.1rem; padding-right: 1.1rem; }
+
+
+/* ===== Dock: Mine = squircle photo (ring when active), Pine = three overlapping squircle friend photos ===== */
+.ii1-phone-tabs { --dock-squircle: 30%; }
+/* Mine: inactive is the plain photo (no ring), like the old/live dock. Active = thick ink ring, white gap, photo, all following the squircle shape. */
+.ii1-phone-tabs__item--avatar .ii1-phone-tabs__icon { overflow: visible; }
+.ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.6rem; height: 1.6rem; border: 0; border-radius: var(--dock-squircle); object-fit: cover; box-shadow: none; transition: width .14s ease, height .14s ease, box-shadow .14s ease; }
+.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.45rem; height: 1.45rem; border: 0; box-shadow: 0 0 0 1.5px var(--esi-surface, #fff), 0 0 0 3.5px var(--esi-text); }
+/* Pine */
+.ii1-phone-tabs__item--ours .ii1-phone-tabs__icon { overflow: visible; width: 2rem; }
+.ii1-phone-tabs__pine { position: relative; display: block; width: 32px; height: 30px; }
+.ii1-phone-tabs__pine-face { position: absolute; display: block; object-fit: cover; border-radius: var(--dock-squircle); border: 1.8px solid var(--esi-surface, #fff); background: var(--esi-surface, #fff); box-sizing: content-box; }
+.ii1-phone-tabs__pine-face:nth-child(1) { width: 14px; height: 14px; left: 0; top: 0; z-index: 2; }
+.ii1-phone-tabs__pine-face:nth-child(2) { width: 14px; height: 14px; left: 14px; top: 0; z-index: 1; }
+.ii1-phone-tabs__pine-face:nth-child(3) { width: 17px; height: 17px; left: 5.2px; top: 7.6px; z-index: 3; }
+/* The unread dot is meant to sit on its own tab's top-right; the tab had no positioning context, so it floated over the neighbouring tab (on top of the Pine faces). */
+.ii1-phone-tabs__item { position: relative; }
+.ii1-phone-tabs__item .ii1-phone-tabs__dot { top: .28rem; right: 18%; }
