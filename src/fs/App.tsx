@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
-import { LineSurface, type LineEnv, type LineRoom } from "./nana-line";
+import { LineSurface, UnclaimedNotice, type LineEnv, type LineRoom } from "./nana-line";
 
 /* ------------------------------------------------------------------ types */
 type School = { id: string; name: string; short: string; region: string; town: string; color: string; ivy: boolean; city: boolean; count: number; pool: string[] };
@@ -25,7 +25,7 @@ type Line = {
   likes: number; seals: number; addons: number; forks: number; liked: boolean; saved: boolean; forkHandle: string | null; forkName: string | null;
 };
 type News = { id: string; title: string; summary: string; url: string; source: string; schoolId: string; schoolName: string; publishedAt: string; image: string | null };
-type PublicProfile = { user: { verified?: boolean; verifiedType?: "school" | "student" | null; bio?: string | null; name: string; username: string; avatarUrl: string | null; school: string; location: string | null; createdAt: string; isYou: boolean }; lines: Line[]; lineCount: number; goingEventIds: string[]; hostedEvents?: Ev[] };
+type PublicProfile = { user: { verified?: boolean; verifiedType?: "school" | "student" | null; bio?: string | null; name: string; username: string; avatarUrl: string | null; school: string; location: string | null; createdAt: string; isYou: boolean; unclaimed?: boolean; disclaimer?: string | null; officialDomain?: string | null }; lines: Line[]; lineCount: number; goingEventIds: string[]; hostedEvents?: Ev[] };
 type Tab = PhoneTabId | "search";
 type Overlay = null | "schools" | "signin" | "admin" | "profile" | "location";
 type Theme = "light" | "dark";
@@ -2557,6 +2557,7 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
       </div>
       <div className="ig-id">
         <h2>{p.name}</h2>
+        {p.unclaimed && <UnclaimedNotice username={p.username} name={p.name} disclaimer={p.disclaimer} domain={p.officialDomain} api={api} flash={(m) => alert(m)} />}
         {p.username ? <span className="ig-handle">@{p.username}</span> : self && <button className="link" onClick={onEdit}>Pick your @username</button>}
         {p.bio && <p className="ig-bio ig-bio-text">{p.bio}</p>}
         <p className="ig-bio mute">{[schoolName, where && where !== schoolName ? where : ""].filter(Boolean).join(" · ") || "On five"}</p>

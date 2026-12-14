@@ -343,4 +343,48 @@ html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e
   box-shadow: none;
   object-fit: contain;
 }
+.ii1-line-card__unclaimed,
+.ii1-unclaimed__badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.ii1-line-card__disclaimer,
+.ii1-unclaimed__note {
+  margin: 0.35rem 0 0;
+  color: var(--esi-text-muted, #666);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+.ii1-line-card__credit {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: #111;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.ii1-line-oembed { margin-top: 0.45rem; overflow: hidden; }
+.ii1-unclaimed { margin-top: 0.55rem; }
+.ii1-unclaimed__badge { margin-left: 0; }
+.ii1-unclaimed__actions, .ii1-unclaimed__form { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.45rem; }
+.ii1-unclaimed__actions button, .ii1-unclaimed__form button, .ii1-unclaimed__form select, .ii1-unclaimed__form input, .ii1-unclaimed__form textarea {
+  font: inherit;
+  font-size: 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--esi-border-subtle, #ddd);
+  background: #fff;
+  color: #111;
+  padding: 0.35rem 0.7rem;
+}
+.ii1-unclaimed__form { flex-direction: column; align-items: stretch; }
+.ii1-unclaimed__form textarea { border-radius: 0.8rem; min-height: 4rem; }
+.ii1-unclaimed__code { font-size: 0.78rem; }
 

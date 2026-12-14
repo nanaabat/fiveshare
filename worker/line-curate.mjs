@@ -47,6 +47,7 @@ function blob(line) {
 }
 
 function hasDateOrLink(line) {
+  if (line.permalink && /^https:\/\//i.test(line.permalink)) return true;
   if (line.eventId || line.event_id) return true;
   const b = String(line.body || "");
   if (/https?:\/\//i.test(b)) return true;
@@ -102,7 +103,7 @@ function classify(line, cfg) {
   const east = (cfg.eastCoast || []).includes(school) || (cfg.eastCoast || []).includes(world)
     || /\b(boston|new york|nyc|manhattan|cambridge|brooklyn)\b/i.test(text);
 
-  const alcohol = (cfg.alcoholBrands || []).some((b) => wordHit(text, b)) || /\b(tequila|happy hour|open bar|wine tasting)\b/i.test(text);
+  const alcohol = line.adult || (cfg.alcoholBrands || []).some((b) => wordHit(text, b)) || /\b(tequila|happy hour|open bar|wine tasting)\b/i.test(text);
   const betting = BETTING.test(text);
   if ((alcohol || betting) && !canSee21(line.viewer)) {
     return { hide: true, category: "restricted", reason: alcohol ? "21+ alcohol brand, hidden from unverified viewers" : "21+ betting or odds, hidden from unverified viewers" };
@@ -118,6 +119,7 @@ function classify(line, cfg) {
 
   const look = aesthetic(line);
   if (look.hide) return { hide: true, category: "aesthetic", reason: look.note };
+  if (line.mirrored && look.delta < 0) return { hide: true, category: "aesthetic", reason: look.note };
 
   let category = null;
   const sports = SPORTS_WORD.test(text) && (EVENT_SPORT.test(text) || SPORT_FIXTURE.test(text));
@@ -129,6 +131,9 @@ function classify(line, cfg) {
   else if (DINNER.test(text)) category = "dinner";
   else if (ARTS.test(text)) category = "arts";
   else if (SOCIAL.test(text)) category = "social";
+  if (!category && line.feed === "celebrity") category = "celebrity";
+  else if (!category && line.feed === "brand") category = "brand";
+  else if (!category && line.feed === "sports") category = "sports";
 
   const nationwide = category && ["sports", "brand", "celebrity", "conference", "screen", "dinner"].includes(category);
   const news = !line.eventId && !line.event_id;
