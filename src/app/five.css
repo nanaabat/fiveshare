@@ -428,3 +428,60 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check { stroke: #ffffff; fill: none; }
 .admin-profiles li { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.86rem; }
 .admin-profiles input { font: inherit; font-size: 0.82rem; padding: 0.3rem 0.5rem; border-radius: 0.5rem; border: 1px solid var(--esi-border-subtle, #ddd); }
 
+
+/* ===== Mine header v2: light-grey header, rounded-square avatar, 3x3 stats (matches owner's screenshot) ===== */
+.five-mine { --mine-grey: #f3f3f5; }
+html[data-esi-theme="dark"] .five-mine { --mine-grey: color-mix(in srgb, var(--esi-text) 7%, var(--esi-bg)); }
+@media (prefers-color-scheme: dark) { :root:not([data-esi-theme="light"]) .five-mine { --mine-grey: color-mix(in srgb, var(--esi-text) 7%, var(--esi-bg)); } }
+.five-mine-bar, .five-mine .five-id, .five-mine .five-about, .five-mine .five-actions, .five-mine .five-statbox { background: var(--mine-grey); }
+.five-mine .five-statbox { margin: 0; padding: .7rem 1.2rem .9rem; border-radius: 0; }
+.five-mine-bar { padding-bottom: .55rem; }
+.five-mine .five-handle { color: var(--esi-text); font-weight: 800; font-size: 1.05rem; letter-spacing: -.015em; }
+.five-mine .five-sq { background: transparent; border: 1.6px solid var(--esi-text); border-radius: .55rem; }
+.five-mine .five-id { gap: 1.05rem; align-items: center; padding: .8rem 1.1rem .5rem; }
+.five-mine .five-av, .five-mine .five-id .five-av { width: 85px; height: 85px; border-radius: 14px; box-shadow: none; border: 1px solid color-mix(in srgb, var(--esi-text) 14%, transparent); background: var(--esi-bg); }
+.five-mine .five-id-main { gap: .3rem; padding-top: .05rem; }
+.five-mine .five-id-main h1 { font-size: 1.6rem; font-weight: 800; gap: .35rem; margin-bottom: .1rem; }
+.five-mine .five-id-main .five-stats { gap: .7rem .6rem; margin-top: .35rem; }
+.five-mine .five-id-main .five-stats li { min-width: 0; }
+.five-mine .five-id-main .five-stats b { font-size: 1.02rem; }
+.five-mine .five-id-main .five-stats span { font-size: .7rem; display: block; white-space: nowrap; }
+.five-mine .five-actions { padding: .55rem 1.1rem .8rem; gap: .55rem; }
+.five-mine .five-round { width: 2.5rem; height: 2.5rem; border: 1.3px solid color-mix(in srgb, var(--esi-text) 55%, transparent); color: var(--esi-text); }
+.five-mine .five-round.dark { background: #111; border-color: #111; color: #fff; }
+
+/* Dock: the Mine tab's photo is a small rounded square, not a circle (same shape as the Mine profile photo) */
+.ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback) { width: 1.6rem; height: 1.6rem; border-radius: .38rem; object-fit: cover; border: 1px solid color-mix(in srgb, var(--esi-text) 22%, transparent); }
+.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { border: 1.5px solid var(--esi-text); }
+
+
+/* ===== Ours: rounded-square avatars instead of circles (profile view + dock icon) ===== */
+.ig .face.ig-av { border-radius: 1.15rem; box-shadow: 0 0 0 1px color-mix(in srgb, var(--esi-text) 14%, transparent); }
+.ig .ig-av-btn { border-radius: 1.15rem; }
+.ig .ig-av-btn i { border-radius: .55rem; }
+.ii1-phone-tabs__ours-face:not(.is-fallback) { border-radius: .3rem; border: 1.5px solid var(--esi-surface, var(--esi-bg)); }
+
+
+/* ===== Mine top bar: Instagram-style create sheet, account switcher, settings and activity ===== */
+.five-mine .five-handle { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; justify-self: center; background: none; border: 0; padding: .3rem .5rem; color: var(--esi-text); }
+.five-mine .five-handle svg { margin-top: 1px; }
+.five-grab { display: block; width: 2.4rem; height: .28rem; border-radius: 999px; background: color-mix(in srgb, var(--esi-text) 18%, transparent); margin: .6rem auto .2rem; }
+.five-opt-sheet { padding-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)); }
+.five-opt-h { margin: .4rem 0 .5rem; text-align: center; font-size: 1rem; font-weight: 800; letter-spacing: -.02em; }
+.five-opts { list-style: none; margin: 0; padding: 0 .9rem; display: grid; gap: .15rem; }
+.five-opts button { display: flex; align-items: center; gap: .85rem; width: 100%; text-align: left; padding: .7rem .5rem; border-radius: 1rem; background: none; border: 0; color: var(--esi-text); }
+.five-opts button:active { background: var(--pill); }
+.five-opt-ic { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: .8rem; background: color-mix(in srgb, var(--esi-text) 6%, var(--esi-bg)); }
+.five-opt-ic svg { width: 20px; height: 20px; }
+.five-opt-tx { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.five-opt-tx b { font-size: .96rem; font-weight: 700; }
+.five-opt-tx small { font-size: .78rem; color: var(--esi-text-muted); font-weight: 500; }
+.five-opts button > i { font-style: normal; color: var(--esi-text-muted); font-size: 1.3rem; }
+.five-acct-av { width: 2.9rem !important; height: 2.9rem !important; border-radius: .9rem !important; object-fit: cover; flex: none; border: 1px solid color-mix(in srgb, var(--esi-text) 14%, transparent); }
+.five-acct-check { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: #111; color: #fff; }
+.five-acct-check svg { width: 13px; height: 13px; }
+.five-act-h { padding: .2rem 1.1rem 0; margin: .4rem 0 .2rem; }
+.five-act { padding-bottom: .4rem; }
+
+
+.sheet[aria-label="Settings"] .drop-top, .sheet[aria-label="Settings"] .drop-top { padding-left: 1.1rem; padding-right: 1.1rem; }

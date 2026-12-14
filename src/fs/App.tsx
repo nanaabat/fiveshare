@@ -594,7 +594,7 @@ export default function App() {
       {tab === "pine" && <PineView ctx={ctx} env={lineEnv} user={user} token={token} mySchool={mySchool} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} />}
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
       {tab === "search" && <SearchView ctx={ctx} />}
-      {tab === "mine" && <MineView ctx={ctx} env={lineEnv} user={user} token={token} tick={lineTick} onSignIn={() => requireSignIn()} onSettings={() => setSettings(true)} onEdit={() => setOverlay("profile")} onCreateEvent={startCreate} onSession={(k) => START_SESSION(k)} onLine={() => { setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }} />}
+      {tab === "mine" && <MineView ctx={ctx} env={lineEnv} user={user} token={token} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onSettings={() => setSettings(true)} onEdit={() => setOverlay("profile")} onCreateEvent={startCreate} onSession={(k) => START_SESSION(k)} onLine={() => { setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }} />}
       <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} oursFaces={dockFaces} dot={going.size + saved.size > 0 ? "dine" : null} />
 
       {tap && <TapInSheet key={"tap" + tap.ev.id} ev={tap.ev} from={tap.from} ctx={ctx} token={token} user={user} isGoing={going.has(tap.ev.id)} onTapIn={tapIn} onClose={() => setTap(null)} onShare={share}
@@ -615,7 +615,13 @@ export default function App() {
       {creating && token && user && <CreateEventSheet schools={feed.schools} user={user} token={token} onClose={() => setCreating(false)} onCreated={(e) => { setCreating(false); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("Event created · share your Tap In link"); openEvent(e); }} />}
       {sessionKind && token && user && <SessionSheet user={user} token={token} initial={sessionKind} onClose={() => setSessionKind(null)} onCreated={(e) => { setSessionKind(null); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("You're in · your Chain is ready"); setTab("wine"); setWineView("for"); openEvent(e); }} />}
       {cartScope !== undefined && <CartSheet cart={cart} ctx={ctx} scope={cartScope} userLL={centerOf(loc)} address={cartScope ? venue(cartScope, schoolMap.get(cartScope.school)) : locName} token={token} flash={flash} onClose={() => setCartScope(undefined)} />}
-      {settings && <div className="sheet-back" onClick={() => setSettings(false)}><div className="sheet" role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.stopPropagation()}><div className="drop-top"><button className="link" onClick={() => setSettings(false)}>Done</button><b className="drop-title">Settings</b><span /></div>
+      {settings && <div className="sheet-back" onClick={() => setSettings(false)}><div className="sheet" role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.stopPropagation()}><div className="drop-top"><button className="link" onClick={() => setSettings(false)}>Done</button><b className="drop-title">Settings and activity</b><span /></div>
+        {user && <><h2 className="page-h five-act-h">Your activity</h2><ul className="five-opts five-act">
+          <li><button onClick={() => { setSettings(false); setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }}><span className="five-opt-ic">{I.line}</span><span className="five-opt-tx"><b>Your Lines</b><small>Everything you dropped, plus your Saved tab</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setSettings(false); setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }}><span className="five-opt-ic">{I.bookmark}</span><span className="five-opt-tx"><b>Saved</b><small>{saved.size} saved event{saved.size === 1 ? "" : "s"} · bookmarked Lines</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setSettings(false); setTab("wine"); window.scrollTo(0, 0); }}><span className="five-opt-ic">{I.check}</span><span className="five-opt-tx"><b>Going</b><small>{going.size} event{going.size === 1 ? "" : "s"} you tapped in to</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setSettings(false); setOverlay("profile"); }}><span className="five-opt-ic">{I.user}</span><span className="five-opt-tx"><b>Edit profile</b><small>@username, photo and bio</small></span><i>›</i></button></li>
+        </ul></>}
         <Account compact ctx={ctx} user={user} goingCount={going.size} savedCount={saved.size} mySchool={mySchool} theme={theme} onTheme={setTheme} onLocation={() => { setSettings(false); setOverlay("location"); }} onSignIn={() => { setSettings(false); setOverlay("signin"); }} onSignOut={() => { setSettings(false); void signOut(); }} onEdit={() => { setSettings(false); setOverlay("profile"); }} onAdmin={() => { setSettings(false); setOverlay("admin"); }}
           onPickSchool={(s) => { localStorage.setItem(MYSCHOOL_KEY, s); setMySchoolLocal(s); flash("Home now trends " + (schoolMap.get(s)?.short ?? s)); }} /></div></div>}
       {toast && <div className="toast" role="status">{toast}</div>}
@@ -3049,12 +3055,12 @@ const MINE_ICONS: Record<MineTab, React.ReactNode> = {
   list: IC(<><path d="M4 7h10M4 12h16M4 17h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="19" cy="7" r="1.8" fill="currentColor" /></>),
   branch: IC(<><circle cx="7" cy="5.5" r="2" stroke="currentColor" strokeWidth="1.7" /><circle cx="7" cy="18.5" r="2" stroke="currentColor" strokeWidth="1.7" /><circle cx="17" cy="9" r="2" stroke="currentColor" strokeWidth="1.7" /><path d="M7 7.5v9M17 11c0 3.5-10 2.5-10 5.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></>),
 };
-function MineView({ ctx, env, user, token, tick, onSignIn, onSettings, onEdit, onCreateEvent, onSession, onLine }: { ctx: Ctx; env: LineEnv; user: User | null; token: string | null; tick: number; onSignIn: () => void; onSettings: () => void; onEdit: () => void; onCreateEvent: () => void; onSession: (k: "music" | "game") => void; onLine: () => void }) {
+function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, onEdit, onCreateEvent, onSession, onLine }: { ctx: Ctx; env: LineEnv; user: User | null; token: string | null; tick: number; onSignIn: () => void; onDrop: (c: DropCtx) => void; onSettings: () => void; onEdit: () => void; onCreateEvent: () => void; onSession: (k: "music" | "game") => void; onLine: () => void }) {
   const [tab, setTab] = useState<MineTab>("grid");
   const [data, setData] = useState<PublicProfile | null>(null);
   const [people, setPeople] = useState<PeopleRow[]>([]);
   const [fol, setFol] = useState<{ followers: number; following: number }>({ followers: 0, following: 0 });
-  const [menu, setMenu] = useState(false), [statsOpen, setStatsOpen] = useState(false), [pinMenu, setPinMenu] = useState<string | null>(null), [photoOpen, setPhotoOpen] = useState(false), [bump, setBump] = useState(0);
+  const [menu, setMenu] = useState(false), [acctOpen, setAcctOpen] = useState(false), [statsOpen, setStatsOpen] = useState(false), [pinMenu, setPinMenu] = useState<string | null>(null), [photoOpen, setPhotoOpen] = useState(false), [bump, setBump] = useState(0);
   useEffect(() => {
     if (!user?.username || !API) return;
     api<PublicProfile & { user: PublicProfile["user"] & { followers?: number; following?: number } }>("/api/users/" + user.username, { token }).then((d) => { setData(d); setFol({ followers: d.user.followers ?? 0, following: d.user.following ?? 0 }); }).catch(() => {});
@@ -3062,7 +3068,9 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onSettings, onEdit, o
   }, [user?.username, token, tick, bump]);
   const lines = data?.lines ?? [];
   const friends = people.filter((p) => p.followsMe).length;
-  const lovers = lines.reduce((n, l) => n + l.likes, 0), forks = lines.reduce((n, l) => n + l.forks, 0);
+  const lovers = lines.reduce((n, l) => n + l.likes, 0);
+  /* "Forks" now counts what you are going to (events you tapped in / RSVP'd to). It used to be the total times other people forked your Lines. */
+  const forks = ctx.going.size;
   const evs = useMemo(() => {
     const seen = new Set<string>(); const out: Ev[] = [];
     for (const e of [...(data?.hostedEvents ?? []), ...ctx.feed.events.filter((x) => ctx.going.has(x.id)), ...ctx.feed.events.filter((x) => ctx.saved.has(x.id))]) { if (!seen.has(e.id)) { seen.add(e.id); out.push(e); } }
@@ -3082,20 +3090,14 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onSettings, onEdit, o
   return (
     <main className="five-mine">
       <header className="five-mine-bar">
-        <div className="five-plus-wrap"><button className="five-sq" aria-label="Create" aria-expanded={menu} onClick={() => setMenu(!menu)}>{Ico.plus}</button>
-          {menu && <div className="five-menu" role="menu">
-            <button role="menuitem" onClick={() => { setMenu(false); onCreateEvent(); }}>Create event</button>
-            <button role="menuitem" onClick={() => { setMenu(false); onSession("music"); }}>Listening Tap In</button>
-            <button role="menuitem" onClick={() => { setMenu(false); onSession("game"); }}>Game session</button>
-            <button role="menuitem" onClick={() => { setMenu(false); setPhotoOpen(true); }}>Photo post</button>
-          </div>}</div>
-        <b className="five-handle">@{user.username || user.name.split(" ")[0].toLowerCase()}</b>
-        <button className="five-plain" aria-label="Settings" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
+        <button className="five-sq" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>{Ico.plus}</button>
+        <button className="five-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span>@{user.username || user.name.split(" ")[0].toLowerCase()}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+        <button className="five-plain" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
       </header>
       <section className="five-id">
         <Avatar p={user} cls="five-av" />
         <div className="five-id-main">
-          <h1>{user.name}{(user.verified || data?.user.verified) && <VerifiedSeal size={20} kind={(data?.user.verifiedType || user.verifiedType) === "student" ? "student" : "school"} />}</h1>
+          <h1>{user.name}{(user.verified || data?.user.verified) && <VerifiedSeal size={22} kind="student" title="Verified" />}</h1>
           <ul className="five-stats" aria-label="Stats">
             {([["Followers", fol.followers], ["Following", fol.following], ["Forks", forks], ["Friends", friends], ["Haters", 0], ["Lovers", lovers]] as const).map(([k, v]) => <li key={k}><b>{v}</b><span>{k}</span></li>)}
           </ul>
@@ -3130,6 +3132,21 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onSettings, onEdit, o
         </article>))}</div> : <p className="empty">Nothing in your feed yet.</p>)}
       {tab === "list" && (pins.length ? <ul className="five-list">{pins.map((p) => <li key={p.id}><button onClick={() => open(p)}><Thumb p={p} cls="five-lt" /><span><b>{p.title}</b><small>{p.sub}</small></span>{p.ev && ctx.going.has(p.ev.id) && <i className="ev-tile-going">{I.check}</i>}</button></li>)}</ul> : <p className="empty">Your list is empty.</p>)}
       {tab === "branch" && (lines.filter((l) => l.forkFromId).length ? <ul className="five-list">{lines.filter((l) => l.forkFromId).map((l) => <li key={l.id}><button onClick={onLine}><span className="five-lt five-ph">{Ico.fork}</span><span><b>{l.body}</b><small>Forked{l.forkHandle ? " from @" + l.forkHandle : ""} · {ago(l.createdAt)}</small></span></button></li>)}</ul> : <p className="empty">Forks you make from other people's Lines show up here.</p>)}
+      {menu && <div className="sheet-back" onClick={() => setMenu(false)}><div className="sheet five-opt-sheet" role="dialog" aria-modal="true" aria-label="Create" onClick={(e) => e.stopPropagation()}>
+        <i className="five-grab" aria-hidden /><h2 className="five-opt-h">Create</h2>
+        <ul className="five-opts">
+          <li><button onClick={() => { setMenu(false); onDrop({ world: homeWorld(user) }); }}><span className="five-opt-ic">{I.drop}</span><span className="five-opt-tx"><b>Line</b><small>One line, with a photo or an event attached</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setMenu(false); setPhotoOpen(true); }}><span className="five-opt-ic">{I.photo}</span><span className="five-opt-tx"><b>Photo post</b><small>Share a moment from an event you went to</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setMenu(false); onCreateEvent(); }}><span className="five-opt-ic">{I.cal}</span><span className="five-opt-tx"><b>Event</b><small>Host something and get a Tap In link</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setMenu(false); onSession("music"); }}><span className="five-opt-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9 18V6l10-2v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" strokeWidth="1.8" /><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" strokeWidth="1.8" /></svg></span><span className="five-opt-tx"><b>Listening Tap In</b><small>Listen together and chat in a Chain</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setMenu(false); onSession("game"); }}><span className="five-opt-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3" y="8" width="18" height="9" rx="4.5" stroke="currentColor" strokeWidth="1.8" /><path d="M8 10.5v4M6 12.5h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="15.5" cy="11.8" r="1" fill="currentColor" /><circle cx="17.8" cy="13.6" r="1" fill="currentColor" /></svg></span><span className="five-opt-tx"><b>Game session</b><small>Play together and chat in a Chain</small></span><i>›</i></button></li>
+        </ul></div></div>}
+      {acctOpen && <div className="sheet-back" onClick={() => setAcctOpen(false)}><div className="sheet five-opt-sheet" role="dialog" aria-modal="true" aria-label="Switch account" onClick={(e) => e.stopPropagation()}>
+        <i className="five-grab" aria-hidden /><h2 className="five-opt-h">Switch account</h2>
+        <ul className="five-opts">
+          <li><button className="five-acct-cur" aria-current="true" onClick={() => setAcctOpen(false)}><Avatar p={user} cls="five-acct-av" /><span className="five-opt-tx"><b>{user.name}</b><small>@{user.username || user.name.split(" ")[0].toLowerCase()}</small></span><span className="five-acct-check" aria-label="Current account">{I.check}</span></button></li>
+          <li><button onClick={() => { setAcctOpen(false); onSignIn(); }}><span className="five-opt-ic">{I.plus}</span><span className="five-opt-tx"><b>Add account</b><small>Sign in or create another account</small></span><i>›</i></button></li>
+        </ul></div></div>}
       {photoOpen && token && <NewPhotoSheet ctx={ctx} user={user} token={token} onClose={() => setPhotoOpen(false)} onPosted={() => { setPhotoOpen(false); setBump((b) => b + 1); }} />}
     </main>
   );
