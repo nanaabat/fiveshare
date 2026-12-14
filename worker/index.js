@@ -4,7 +4,7 @@ import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
 import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-seed.mjs";
-import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
+import { cleanAttach, saveAttach, withAttachments, LINE_LIMITS } from "./line-attach.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
@@ -368,10 +368,10 @@ async function virtualSourceProfile(env, source, viewer, origin) {
 async function dropLine(req, env, user, origin) {
   const b = await body(req, 200000);
   if (!b) return fail(req, 400, "Invalid JSON body (images must be under ~140KB)");
-  const text = cleanText(b.body, 280);
+  const text = cleanText(b.body, LINE_LIMITS.text);
   const hasImg = Boolean(b.image ?? b.imageUrl);
   if (!text && !hasImg) return fail(req, 400, "Write something or add a photo");
-  if (text.length > 280) return fail(req, 400, "A Line is 280 characters or fewer");
+  if (text.length > LINE_LIMITS.text) return fail(req, 400, "A Line is " + LINE_LIMITS.text + " characters or fewer");
   if (limited("line:" + user.id, 10)) return fail(req, 429, "Slow down a little");
   const image = cleanImage(b.image ?? b.imageUrl ?? null, 140000);
   if (image === undefined) return fail(req, 400, "Photo must be a small JPEG/PNG/WebP or an https link");
@@ -380,6 +380,7 @@ async function dropLine(req, env, user, origin) {
   if (!WORLD.test(world)) return fail(req, 400, "Pick a World");
   const attach = cleanAttach(b.attach);
   if (attach === undefined) return fail(req, 400, "Check the attached event, game, restaurant or video (a title, and https links only)");
+  if ((hasImg || Boolean(attach?.video)) && text.length > LINE_LIMITS.media) return fail(req, 400, "With a photo or video, a Line is " + LINE_LIMITS.media + " characters or fewer. Put the rest in a follow-up line");
   const eventId = typeof b.eventId === "string" && EVENT_ID.test(b.eventId) ? b.eventId : typeof b.event_id === "string" && EVENT_ID.test(b.event_id) ? b.event_id : null;
   let parentId = null, rootId = null, isAddon = 0, forkFrom = null;
   if (b.parentId) {

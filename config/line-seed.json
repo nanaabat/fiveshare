@@ -8,7 +8,7 @@
       "source": "kith",
       "kind": "popup",
       "category": "brand",
-      "caption": "kithmas got an m&m's menu, and kith treats in manhattan is scooping it through dec 20.",
+      "caption": "kith treats in manhattan is scooping an m&m's menu through dec 20.",
       "thread": [
         "five limited kith treats creations made just for kithmas, plus the sweet & salty by m&m's.",
         "dec 7–20 at participating kith treats locations in new york city, miami's design district and london.",
@@ -214,7 +214,7 @@
           "permalink": "https://www.instagram.com/cisiamonyc/reel/DGyEUMXRRCH/",
           "handle": "cisiamonyc",
           "name": "ci siamo",
-          "relation": "restaurant"
+          "relation": "official"
         }
       ],
       "postedAt": "2026-12-14T15:25:00.000Z",
@@ -266,18 +266,20 @@
       "expiresAt": "2027-01-20T04:59:00.000Z",
       "actions": [
         "watch"
-      ]
+      ],
+      "hold": "waiting on @primevideo's own instagram image for season 3; the youtube thumbnail does not hold up in the 4:5 frame"
     },
     {
       "id": "seed-prime-love-hypothesis",
       "source": "primevideo",
       "kind": "trailer",
       "category": "screen",
-      "caption": "the love hypothesis is streaming now, and the trailer plays in sync for everyone in the room.",
+      "caption": "the love hypothesis is streaming now on prime video.",
       "thread": [
         "lili reinhart and tom bateman star in the film, from ali hazelwood's novel.",
         "it premiered on prime video on sept 23.",
-        "it was one of the obsessed fest titles prime video brought to fans this summer."
+        "it was one of the obsessed fest titles prime video brought to fans this summer.",
+        "open watch together and the trailer plays in sync for everyone in the room."
       ],
       "place": "Prime Video",
       "city": null,
@@ -296,13 +298,28 @@
       },
       "image": {
         "file": "seed-prime-love-hypothesis.jpg",
-        "sourceUrl": "https://assets.aboutamazon.com/09/6d/053562024a31a3991c79bc1cbafc/untitled-10-june-2026-at-11-24-37.png",
-        "credit": "Amazon MGM Studios (aboutamazon.com)"
+        "ig": "DZctn1rDcR9",
+        "sourceUrl": "https://www.instagram.com/p/DZctn1rDcR9/media/?size=l",
+        "credit": "@primevideo on instagram",
+        "crop": {
+          "left": 0,
+          "top": 120,
+          "width": 1080,
+          "height": 1350
+        }
       },
       "postedAt": "2026-12-14T15:35:00.000Z",
       "expiresAt": "2027-01-20T04:59:00.000Z",
       "actions": [
         "watch"
+      ],
+      "igPosts": [
+        {
+          "permalink": "https://www.instagram.com/primevideo/reel/DZctn1rDcR9/",
+          "handle": "primevideo",
+          "name": "prime video",
+          "relation": "official"
+        }
       ]
     }
   ]

@@ -3,6 +3,8 @@
  * an event or game (Tap In), a restaurant (Join + Reserve), or a trailer/video (Watch together).
  * Stored in its own table (created on first use) so line_posts stays unchanged.
  */
+/** Caption limits: a Line with a photo or video gets one short line above the media; text-only Lines get more room. Longer goes in follow-up lines (Add on / Seal). */
+export const LINE_LIMITS = Object.freeze({ media: 80, text: 280 });
 const KINDS = new Set(["event", "game", "restaurant", "trailer"]);
 const https = (v, max = 500) => (typeof v === "string" && /^https:\/\/[^\s<>"]+$/i.test(v.trim()) && v.trim().length <= max ? v.trim() : null);
 const text = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");

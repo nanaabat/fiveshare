@@ -20,7 +20,7 @@ export type NLine = {
   embedHtml?: string | null;
   quote: { id: string; body: string; name: string; username: string | null; createdAt: string } | null; forkHandle: string | null; forkName: string | null;
   lastAt?: string; lastBody?: string; lastHandle?: string;
-  seeded?: boolean; card?: LineCardData | null;
+  seeded?: boolean; card?: LineCardData | null; handle?: string | null;
 };
 type Eng = { loves: number; omg: number; reposts: number; views: number; saves: number; seals: number; lovedByMe: boolean; omgByMe: boolean; repostedByMe: boolean; savedByMe: boolean };
 type EvLite = { id: string; title: string; when: string; img: string | null };
@@ -40,6 +40,8 @@ export type LineEnv = {
 
 /* ---------------------------------------------------------------- helpers */
 const MAX = 280;
+/** Caption limits (same numbers as worker/line-attach.mjs LINE_LIMITS): one short line above a photo or video, more room for text-only. */
+export const LINE_LIMITS = { media: 80, text: MAX } as const;
 const fmtCount = (n: number | null | undefined) => { if (!n || n <= 0) return null; if (n < 1000) return String(n); const k = n / 1000; return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10).toString().replace(/\.0$/, "") + "K"; };
 export function feedTime(iso: string, now = new Date()) {
   const d = new Date(iso); if (Number.isNaN(d.getTime())) return "";
@@ -53,7 +55,7 @@ function lineName(name: string | null | undefined, fallback = "") {
 }
 function liveLeft(expiresAt: string | null, now = new Date()) {
   if (!expiresAt) return null; const ms = new Date(expiresAt).getTime() - now.getTime(); if (!(ms > 0)) return null;
-  const h = Math.ceil(ms / 3600000); return h <= 1 ? "~1h left" : h > 48 ? "~" + Math.ceil(h / 24) + "d left" : "~" + h + "h left";
+  const h = Math.ceil(ms / 3600000); return h <= 1 ? "~1h left" : "~" + h + "h left";
 }
 const isActive = (l: { expiresAt: string | null }) => !l.expiresAt || new Date(l.expiresAt).getTime() > Date.now();
 const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
@@ -128,7 +130,7 @@ function Body({ text, env }: { text: string; env: LineEnv }) {
 }
 
 /* ------------------------------------------------------------ rail */
-function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSave, onSeal, onSend, onFork, origin }: { eng: Eng; sealCount: number; sealVerb: string; onLove: () => void; onOmg: () => void; onRepost: () => void; onQuote: () => void; onSave: () => void; onSeal: () => void; onSend: () => void; onFork?: () => void; origin?: Origin | null }) {
+function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSave, onSeal, onSend, onFork, origin, extra }: { eng: Eng; sealCount: number; sealVerb: string; onLove: () => void; onOmg: () => void; onRepost: () => void; onQuote: () => void; onSave: () => void; onSeal: () => void; onSend: () => void; onFork?: () => void; origin?: Origin | null; extra?: React.ReactNode }) {
   const [menu, setMenu] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -154,6 +156,7 @@ function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSa
         <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (eng.savedByMe ? " is-on" : "")} aria-pressed={eng.savedByMe} aria-label="Save" title="Save" onClick={onSave}>{Ico.save(eng.savedByMe)}</button></span>
         {fmtCount(eng.views) && <span className="ii1-post__action-wrap ii1-line-rail__pair ii1-line-rail__views" aria-label={fmtCount(eng.views) + " views"}><span className="ii1-line-rail__stats-icon" aria-hidden>{Ico.stats}</span><span className="ii1-post__count">{fmtCount(eng.views)}</span></span>}
         <button type="button" className="ii1-post__action" aria-label="Send" title="Send" onClick={onSend}>{Ico.share}</button>
+        {extra}
         {onFork && <button type="button" className="ii1-post__action ii1-post__action--fork" aria-label="Fork" title="Fork" onClick={onFork}>{Ico.fork}</button>}
         {origin && <OriginTag origin={origin} />}
       </div>
@@ -189,7 +192,10 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   const verb = mode.addon ? "Add on" : isReply ? "Seal" : isFork ? "Fork" : isQuote ? "Quote" : "Drop a Line";
   useEffect(() => { setEvent(seedEvent ?? null); }, [seedEvent]);
   if (!open) return null;
-  const canDrop = !busy && (body.trim().length > 0 || Boolean(photo)) && body.length <= MAX;
+  const hasMedia = Boolean(photo) || (attOn && att.videoUrl.trim().length > 0);
+  const limit = hasMedia ? LINE_LIMITS.media : LINE_LIMITS.text;
+  const over = body.length > limit;
+  const canDrop = !busy && (body.trim().length > 0 || Boolean(photo)) && !over;
   const submit = async () => {
     if (!env.token) { env.signIn(); return; }
     setBusy(true); setError("");
@@ -227,6 +233,7 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
         </div>
       )}
       {event && <div className="ii1-line-embed ii1-line-embed--link"><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{event.title}</span><span className="ii1-line-embed__cta">{event.when} · <button type="button" className="ii1-line-card__mention" onClick={() => setEvent(null)}>Remove</button></span></span></div>}
+      {body.length > 0 && <p className={"ii1-line-compose__limit" + (over ? " is-over" : "")} role="status"><span className="ii1-line-compose__count">{body.length}/{limit}</span>{over ? (hasMedia ? " · with a photo or video keep it to one line; drop it, then Add on the rest" : " · put the rest in an Add on") : ""}</p>}
       <div className="ii1-line-compose__bar">
         {!isReply && !isQuote && (
           <div className="ii1-line-compose__chips" role="group" aria-label="Line options">
@@ -323,7 +330,7 @@ function CardMedia({ line, card }: { line: NLine; card: LineCardData | null }) {
   if (!v) return <div className="ii1-line-card__hero">{img}</div>;
   const play = (e: React.MouseEvent) => { e.stopPropagation(); if (v.provider === "youtube" && v.id) setPlaying(true); else window.open(v.url, "_blank", "noopener,noreferrer"); };
   return (
-    <button type="button" className={"ii1-line-card__hero is-poster" + (card?.kind === "trailer" ? " is-wide" : "")} onClick={play} aria-label={"Play " + (v.title || "video")}>
+    <button type="button" className="ii1-line-card__hero is-poster" onClick={play} aria-label={"Play " + (v.title || "video")}>
       {img}<span className="ii1-line-card__play" aria-hidden>▶</span>
       {v.channel && <span className="ii1-line-card__hero-tag">{v.channel.toLowerCase()}</span>}
     </button>
@@ -367,19 +374,32 @@ function CardRemoval({ line, env }: { line: NLine; env: LineEnv }) {
 type Social = { goingCount: number; isGoing: boolean };
 const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => { const d = new Date(Date.now() + i * 864e5); return { key: d.toLocaleDateString("en-CA", { timeZone: "America/New_York" }), label: i === 0 ? "tonight" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", timeZone: "America/New_York" }).toLowerCase() }; });
 
-/** One row of buttons under the media: Tap In (events, games), Join a day + Reserve (restaurants), Watch together (videos). */
+/** Icons that sit in the engagement row, same size and weight as heart/comment/repost: Tap In (events, games), Join a day + Reserve (restaurants), Watch together (videos). */
+const CIco = {
+  tapin: (on = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={on ? "currentColor" : "none"} /><path d="m9.4 10.1 1.8 1.8 3.5-3.6" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  join: (on = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" stroke="currentColor" strokeWidth="1.55" fill={on ? "currentColor" : "none"} /><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" /><path d="M12 12.6v4.6M9.7 14.9h4.6" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" /></svg>,
+  reserve: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M7.5 3.5v6.2a2 2 0 0 1-2 2M7.5 9.7a2 2 0 0 0 2 2M7.5 11.7v8.8M5.5 3.5v6M9.5 3.5v6M16.5 20.5V3.6c-2 .9-3 3.5-3 6.4v3.4h3" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  watch: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3" y="5" width="18" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.55" /><path d="M10.4 8.6v4.8l4-2.4-4-2.4Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /><path d="M8.5 20h7" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" /></svg>,
+};
 function CardActions({ line, card, env, onWatch }: { line: NLine; card: LineCardData; env: LineEnv; onWatch: () => void }) {
   const has = (a: string) => card.actions.includes(a);
   const [tap, setTap] = useState<Social | null>(null);
   const [days, setDays] = useState<Record<string, number>>({});
   const [mine, setMine] = useState<string | null>(null);
-  const [pick, setPick] = useState(false);
+  const [pop, setPop] = useState<"join" | "reserve" | null>(null);
+  const ref = useRef<HTMLSpanElement>(null);
   const opts = useMemo(() => nextDays(7), []);
   const dayId = (k: string) => card.tapinId + ":" + k;
   useEffect(() => {
     if (has("tapin")) env.api<Social>("/api/events/" + encodeURIComponent(card.tapinId) + "/social", { token: env.token }).then((s) => setTap({ goingCount: s.goingCount, isGoing: s.isGoing })).catch(() => {});
     if (has("join")) env.api<{ items: Record<string, { going: number }> }>("/api/events/activity?ids=" + encodeURIComponent(opts.map((o) => dayId(o.key)).join(",")), { token: env.token }).then((r) => { const m: Record<string, number> = {}; for (const o of opts) m[o.key] = r.items[dayId(o.key)]?.going ?? 0; setDays(m); }).catch(() => {});
   }, [card.tapinId, env.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!pop) return;
+    const f = (e: MouseEvent | TouchEvent) => { if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) setPop(null); };
+    document.addEventListener("mousedown", f); document.addEventListener("touchstart", f);
+    return () => { document.removeEventListener("mousedown", f); document.removeEventListener("touchstart", f); };
+  }, [pop]);
   const tapIn = async () => {
     if (!env.token) { env.signIn(); return; }
     try { const s = await env.api<Social>("/api/events/" + encodeURIComponent(card.tapinId) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ title: line.body.slice(0, 120) }) }); setTap({ goingCount: s.goingCount, isGoing: s.isGoing }); env.flash(s.isGoing ? "You're in" : "Removed"); } catch (x) { env.flash((x as Error).message); }
@@ -389,26 +409,25 @@ function CardActions({ line, card, env, onWatch }: { line: NLine; card: LineCard
     try {
       if (mine && mine !== k) { await env.api("/api/events/" + encodeURIComponent(dayId(mine)) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ going: false }) }); setDays((d) => ({ ...d, [mine]: Math.max(0, (d[mine] || 1) - 1) })); }
       const s = await env.api<Social>("/api/events/" + encodeURIComponent(dayId(k)) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ going: mine !== k, title: line.body.slice(0, 120) }) });
-      setDays((d) => ({ ...d, [k]: s.goingCount })); setMine(s.isGoing ? k : null); setPick(false); env.flash(s.isGoing ? "Joined " + (opts.find((o) => o.key === k)?.label || k) : "Left the outing");
+      setDays((d) => ({ ...d, [k]: s.goingCount })); setMine(s.isGoing ? k : null); setPop(null); env.flash(s.isGoing ? "Joined " + (opts.find((o) => o.key === k)?.label || k) : "Left the outing");
     } catch (x) { env.flash((x as Error).message); }
   };
-  const started = card.startsAt && Date.parse(card.startsAt) < Date.now();
-  const ends = card.endsAt ? new Date(Date.parse(card.endsAt) - 60000) : null;
-  const when = started && ends && ends.getTime() > Date.now() && ends.getTime() - Date.parse(card.startsAt!) > 864e5
-    ? "through " + ends.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" }).toLowerCase()
-    : started && card.kind !== "game" ? null : whenLabel(card.startsAt);
+  const joined = Object.values(days).reduce((a, b) => a + b, 0);
+  const c = (n: number | undefined) => { const s = fmtCount(n); return s ? <span className="ii1-post__count">{s}</span> : null; };
+  const reserveAll = card.reserveUrl ? [{ label: "reserve", url: card.reserveUrl }, ...card.reserveAlt.map((r) => ({ label: "reserve " + r.label, url: r.url }))] : [];
   return (
-    <div className="ii1-line-card__cta" onClick={(e) => e.stopPropagation()}>
-      {(when || card.place) && <p className="ii1-line-card__when">{[when, card.place?.toLowerCase()].filter(Boolean).join(" · ")}</p>}
-      <div className="ii1-line-card__cta-row">
-        {has("tapin") && <button type="button" className={"ii1-line-card__cta-btn is-primary" + (tap?.isGoing ? " is-on" : "")} aria-pressed={Boolean(tap?.isGoing)} onClick={() => void tapIn()}>{tap?.isGoing ? "✓ Tapped in" : "Tap In"}{tap && tap.goingCount > 0 ? <span className="ii1-line-card__cta-count">{tap.goingCount}</span> : null}</button>}
-        {has("join") && <button type="button" className={"ii1-line-card__cta-btn is-primary" + (mine ? " is-on" : "")} aria-expanded={pick} onClick={() => (env.token ? setPick((v) => !v) : env.signIn())}>{mine ? "✓ " + (opts.find((o) => o.key === mine)?.label || "joined") : "Join"}{Object.values(days).reduce((a, b) => a + b, 0) > 0 ? <span className="ii1-line-card__cta-count">{Object.values(days).reduce((a, b) => a + b, 0)}</span> : null}</button>}
-        {has("reserve") && card.reserveUrl && <a className="ii1-line-card__cta-btn" href={card.reserveUrl} target="_blank" rel="noopener noreferrer">Reserve ↗</a>}
-        {has("watch") && card.video && <button type="button" className="ii1-line-card__cta-btn" onClick={onWatch}>Watch together</button>}
-      </div>
-      {pick && <div className="ii1-line-card__days" role="group" aria-label="Pick a day">{opts.map((o) => <button key={o.key} type="button" className={"ii1-line-compose__chip" + (mine === o.key ? " is-on" : "")} aria-pressed={mine === o.key} onClick={() => void join(o.key)}>{o.label}{days[o.key] ? " · " + days[o.key] : ""}</button>)}</div>}
-      {card.reserveAlt.length > 0 && <p className="ii1-line-card__alt">{card.reserveAlt.map((r) => <a key={r.url} href={r.url} target="_blank" rel="noopener noreferrer">reserve {r.label} ↗</a>)}</p>}
-    </div>
+    <span className="ii1-line-rail__plan" ref={ref} onClick={(e) => e.stopPropagation()}>
+      {has("tapin") && <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (tap?.isGoing ? " is-on" : "")} aria-pressed={Boolean(tap?.isGoing)} aria-label={tap?.isGoing ? "Tapped in" : "Tap In"} title="Tap In" onClick={() => void tapIn()}>{CIco.tapin(Boolean(tap?.isGoing))}</button>{c(tap?.goingCount)}</span>}
+      {has("join") && <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (mine || pop === "join" ? " is-on" : "")} aria-expanded={pop === "join"} aria-haspopup="dialog" aria-label={mine ? "Joined " + (opts.find((o) => o.key === mine)?.label || "") : "Join, pick a day"} title="Join" onClick={() => (env.token ? setPop((v) => (v === "join" ? null : "join")) : env.signIn())}>{CIco.join(Boolean(mine))}</button>{c(joined)}</span>}
+      {has("reserve") && reserveAll.length === 1 && <a className="ii1-post__action" href={reserveAll[0].url} target="_blank" rel="noopener noreferrer" aria-label="Reserve" title="Reserve">{CIco.reserve}</a>}
+      {has("reserve") && reserveAll.length > 1 && <button type="button" className={"ii1-post__action" + (pop === "reserve" ? " is-on" : "")} aria-expanded={pop === "reserve"} aria-haspopup="menu" aria-label="Reserve" title="Reserve" onClick={() => setPop((v) => (v === "reserve" ? null : "reserve"))}>{CIco.reserve}</button>}
+      {has("watch") && card.video && <button type="button" className="ii1-post__action" aria-label="Watch together" title="Watch together" onClick={onWatch}>{CIco.watch}</button>}
+      {pop === "join" && <div className="ii1-line-plan-pop" role="dialog" aria-label="Pick a day">
+        <p className="ii1-line-plan-pop__title">join a day</p>
+        <div className="ii1-line-plan-pop__days">{opts.map((o) => <button key={o.key} type="button" className={"ii1-line-compose__chip" + (mine === o.key ? " is-on" : "")} aria-pressed={mine === o.key} onClick={() => void join(o.key)}>{o.label}{days[o.key] ? " · " + days[o.key] : ""}</button>)}</div>
+      </div>}
+      {pop === "reserve" && <div className="ii1-line-plan-pop" role="menu" aria-label="Reserve">{reserveAll.map((r) => <a key={r.url} role="menuitem" className="ii1-line-rail__repost-item" href={r.url} target="_blank" rel="noopener noreferrer" onClick={() => setPop(null)}>{r.label} ↗</a>)}</div>}
+    </span>
   );
 }
 
@@ -472,7 +491,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const art = useRef<HTMLElement>(null);
   const isOwn = Boolean(env.me && env.me.id === line.userId);
   const addonMode = isOwn && (!inChain || (rootAuthorId && rootAuthorId === line.userId));
-  const live = line.seeded ? null : liveLeft(line.expiresAt, now);
+  const live = inChain && line.seeded ? null : liveLeft(line.expiresAt, now);
   useEffect(() => { if (!line.expiresAt) return; const t = window.setInterval(() => setNow(new Date()), 30000); return () => window.clearInterval(t); }, [line.expiresAt]);
   const sendView = useCallback(() => {
     if (line.external || viewed.has(line.id)) return; viewed.add(line.id);
@@ -514,7 +533,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
             <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark title="Verified" /> : null}</span>
-            <span className="ii1-line-card__meta-row"><time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
+            <span className="ii1-line-card__meta-row">{(line.seeded ? line.handle : line.handle || line.username) ? <span className="ii1-line-card__handle">@{line.seeded ? line.handle : line.handle || line.username} · </span> : null}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
           </span>
         </button>
         <span className="ii1-line-card__badges">
@@ -524,17 +543,16 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         </span>
       </header>
       {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{cuteLineName({ name: line.quote.name, username: line.quote.username })}</strong><time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}
-      {card && !inChain && <CardMedia line={line} card={card} />}
       {displayBody(line).trim() && <p className={"ii1-line-card__body" + (card ? " is-caption" : "")}><Body text={displayBody(line)} env={env} /></p>}
+      {card && !inChain && <CardMedia line={line} card={card} />}
       {!(card && !inChain) && line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" onError={(e) => { const li = e.currentTarget.closest("ul"); if (li) (li as HTMLElement).style.display = "none"; }} /></li></ul>}
-      {card && !inChain && isActive(line) && <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} />}
       {line.seeded && !inChain && <CardRemoval line={line} env={env} />}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
         <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add on" : "Seal"}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
-          onSeal={openSeal} onSend={() => setShareOpen(true)} origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onFork={line.seeded ? undefined : () => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
+          onSeal={openSeal} onSend={() => setShareOpen(true)} extra={card && !inChain ? <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} /> : null} origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onFork={line.seeded ? undefined : () => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
       )}
       {isOwn && !inChain && !detailOpen && <footer className="ii1-line-card__archive"><button type="button" className="ii1-line-card__action ii1-line-card__action--muted" onClick={() => void del()}>Delete</button></footer>}
       {quoteOpen && <div className="ii1-line-card__reply-compose"><Compose env={env} variant="inline" mode={{ quote: line }} onDone={() => { setQuoteOpen(false); onChanged?.(); env.flash("Quoted"); }} /></div>}

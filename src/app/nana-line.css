@@ -5417,7 +5417,8 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
   aspect-ratio: 4 / 5;
   cursor: default;}
 .ii1-line-card__hero.is-poster { cursor: pointer; aspect-ratio: 4 / 5; }
-.ii1-line-card__hero.is-video { aspect-ratio: 16 / 9; background: #000; }
+.ii1-line-card__hero.is-video { aspect-ratio: 4 / 5; background: #000; display: grid; align-items: center; }
+.ii1-line-card__hero.is-video iframe { height: auto; aspect-ratio: 16 / 9; }
 .ii1-line-card__hero img {
   width: 100%;
   height: 100%;
@@ -5512,6 +5513,38 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-watch__form button, .ii1-watch__chain { font: inherit; font-size: 0.82rem; font-weight: 650; border-radius: 999px; padding: 0 0.95rem; height: 2.3rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-text, #111); color: var(--esi-surface, #fff); }
 .ii1-watch__chain { margin-top: 0.7rem; background: var(--esi-surface, #fff); color: var(--esi-text, #111); }
 
-.ii1-line-card__hero.is-poster.is-wide { aspect-ratio: 16 / 9; }
 .ii1-line-card.is-seed-thread .ii1-line-card__brand { display: none; }
 .ii1-line-card.is-seed-thread .ii1-line-card__body { margin-bottom: 0.1rem; }
+
+/* v2: reference card. Caption first, then a 4:5 image (the II.i portrait frame, II1_ASPECT_RATIO.portrait), then one icon row. */
+.ii1-line-card__hero { margin: 0.5rem -0.1rem 0.15rem; }
+.ii1-line-card__body.is-caption { font-weight: 400; font-size: 0.97rem; line-height: 1.35; margin: 0.15rem 0.1rem 0; }
+.ii1-line-card__handle { color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-card__meta-row { color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-rail__plan { display: inline-flex; align-items: center; position: relative; gap: inherit; }
+.ii1-line-rail__plan > * { flex: 0 0 auto; }
+.ii1-line-plan-pop {
+  position: absolute; right: 0; bottom: calc(100% + 0.45rem); z-index: 30;
+  min-width: 13.5rem; max-width: min(19rem, 86vw); padding: 0.6rem;
+  border-radius: 0.95rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border));
+  background: var(--esi-surface, #fff); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  display: grid; gap: 0.25rem;}
+.ii1-line-plan-pop__title { margin: 0 0 0.2rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-plan-pop__days { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ii1-line-compose__limit { margin: 0.2rem 0.1rem 0; font-size: 0.74rem; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-compose__limit.is-over { color: #c62828; }
+.ii1-line-compose__count { font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (max-width: 420px) {
+  .ii1-line-rail__actions .ii1-post__action { padding-left: 0.18rem; padding-right: 0.18rem; }
+}
+/* Icon row fits one line at 390px even with Tap In / Join / Reserve / Watch together and the source tag: every icon 24px, no side padding, space-between. */
+.ii1-line-rail__actions { gap: 0; justify-content: space-between; }
+.ii1-line-rail__actions .ii1-post__action { padding: 0.2rem 0 !important; }
+.ii1-line-rail__actions .ii1-post__action > svg, .ii1-line-rail__origin svg { width: 24px; height: 24px; }
+.ii1-line-rail__actions .ii1-post__action-wrap { gap: 0.12rem; }
+.ii1-line-rail__actions .ii1-post__action, .ii1-line-rail__actions .ii1-line-rail__origin { min-width: 2rem !important; justify-content: center; }
+/* Cards with plan icons drop the view count from the row so counts still fit on one line at 390px. */
+.ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-line-rail__views { display: none; }
+.ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-post__action,
+.ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-line-rail__origin { min-width: 1.5rem !important; }
+.ii1-line-rail__actions:has(.ii1-line-rail__plan) .ii1-post__count { font-size: 0.68rem; }

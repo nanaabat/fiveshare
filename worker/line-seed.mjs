@@ -21,13 +21,14 @@ function base(post, source) {
     world: source?.id || post.source,
     school: source?.id || post.source,
     username: post.source,
+    handle: source?.ig || null,
     name: source?.name || post.source,
-    avatar_url: null,
+    avatar_url: source?.avatar || null,
     eventId: null, event_id: null, forkFromId: null, isAddon: false, expiresAt: post.expiresAt || null,
     likes: 0, omg: 0, reposts: 0, views: 0, seals: 0, addons: 0, forks: 0,
     liked: false, saved: false, omgByMe: false, repostedByMe: false,
     quoteOf: null, quoteBody: null, forkHandle: null, forkName: null,
-    verified: false, verifiedType: null,
+    verified: Boolean(source?.avatar), verifiedType: source?.avatar ? "official" : null,
     seeded: true, unclaimed: source ? source.claimed === false : true,
     adult: Boolean(source?.adult),
   };
@@ -62,6 +63,7 @@ export function seedLines(opts = {}) {
   for (const post of posts(opts.config)) {
     if (!isSeedId(post.id)) continue;
     if (post.expiresAt && Date.parse(post.expiresAt) <= now) continue;
+    if (post.hold) continue; // parked until it has an image good enough to run
     if (hidden.has(post.id) || hidden.has("src:" + post.source)) continue;
     const source = sourceById(post.source);
     const at = post.postedAt || new Date(now).toISOString();
