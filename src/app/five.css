@@ -321,3 +321,19 @@ html[data-esi-theme="dark"] .verse-sub{color:#9a9a98}
 html[data-esi-theme="dark"] .verse-card,html[data-esi-theme="dark"] .verse-thumb{background:#2a2a2a}
 html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e2e2e,#262626,#202020)}
 
+/* Line page: Ladder title sits alone (no five wordmark). Name row shrinks so the black tick stays beside the name and the live pill stays whole. */
+.ii1-line-surface--lane .ii1-line-surface__title {
+  font-size: 1.85rem;
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--esi-text) 72%, transparent);
+}
+.ii1-line-card__profile { flex: 1 1 auto; }
+.ii1-line-card__identity,
+.ii1-line-card__name-row { min-width: 0; max-width: 100%; }
+.ii1-line-card__name-row { display: flex; }
+.ii1-line-card__name { min-width: 0; }
+.ii1-line-card__badges { flex: none; }
+.ii1-phone-tabs__item.is-active .ii1-phone-tabs__label { opacity: 1; color: var(--esi-text); }
+.ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { color: var(--esi-text); }
+
