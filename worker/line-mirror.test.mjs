@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { curateLadder } from "./line-curate.mjs";
-import { buildClaim, buildTakedown } from "./line-claims.mjs";
+import { buildClaim, buildOutreachClaim, buildTakedown } from "./line-claims.mjs";
 import { attachEmbeds, mediaToLine, mirrorPosts, resetMirrorCache, sanitizeEmbed } from "./line-mirror.mjs";
 import { sourceById } from "./line-sources.mjs";
 
@@ -69,4 +69,7 @@ test("claim checks the official domain and a takedown needs a note", () => {
   assert.equal(buildTakedown(rhode, { email: "legal@rhode.com", note: "no" }).error.includes("briefly"), true);
   assert.equal(buildTakedown(rhode, { email: "legal@rhode.com", note: "Please take this down" }).row.kind, "takedown");
   assert.ok(buildClaim(sourceById("harvard"), { email: "a@harvard.edu", method: "domain" }).error);
+  const outreach = buildOutreachClaim(rhode, "owner@rhodeskin.com", { id: "c3" });
+  assert.equal(outreach.row.status, "approved");
+  assert.equal(outreach.row.method, "outreach");
 });

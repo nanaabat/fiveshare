@@ -59,3 +59,7 @@ export function sourceFor(line, config = file) {
 export function mirrorSources(config = file) {
   return (config.sources || []).map(normalizeSource).filter((s) => s && s.profile && s.mirror && s.ig && s.claimed === false);
 }
+
+export function profileSources(config = file) {
+  return (config.sources || []).map(normalizeSource).filter((s) => s && s.profile);
+}

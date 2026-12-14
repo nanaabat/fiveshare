@@ -343,27 +343,6 @@ html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e
   box-shadow: none;
   object-fit: contain;
 }
-.ii1-line-card__unclaimed,
-.ii1-unclaimed__badge {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 0.35rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  background: #111;
-  color: #fff;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.ii1-line-card__disclaimer,
-.ii1-unclaimed__note {
-  margin: 0.35rem 0 0;
-  color: var(--esi-text-muted, #666);
-  font-size: 0.78rem;
-  line-height: 1.35;
-}
 .ii1-line-card__credit {
   display: inline-block;
   margin-top: 0.35rem;
@@ -372,19 +351,47 @@ html[data-esi-theme="dark"] .verse-neutral{background:linear-gradient(160deg,#2e
   font-weight: 650;
 }
 .ii1-line-oembed { margin-top: 0.45rem; overflow: hidden; }
-.ii1-unclaimed { margin-top: 0.55rem; }
-.ii1-unclaimed__badge { margin-left: 0; }
-.ii1-unclaimed__actions, .ii1-unclaimed__form { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.45rem; }
-.ii1-unclaimed__actions button, .ii1-unclaimed__form button, .ii1-unclaimed__form select, .ii1-unclaimed__form input, .ii1-unclaimed__form textarea {
+.ii1-profile-more { position: relative; display: inline-flex; }
+.ii1-profile-more__btn {
+  border: none;
+  background: transparent;
+  color: inherit;
   font: inherit;
-  font-size: 0.78rem;
-  border-radius: 999px;
-  border: 1px solid var(--esi-border-subtle, #ddd);
-  background: #fff;
-  color: #111;
-  padding: 0.35rem 0.7rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.45rem;
+  cursor: pointer;
 }
-.ii1-unclaimed__form { flex-direction: column; align-items: stretch; }
-.ii1-unclaimed__form textarea { border-radius: 0.8rem; min-height: 4rem; }
-.ii1-unclaimed__code { font-size: 0.78rem; }
+.ii1-profile-more__menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  min-width: 7rem;
+  padding: 0.25rem;
+  border-radius: 0.7rem;
+  background: #fff;
+  border: 1px solid var(--esi-border-subtle, #e6e6e6);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+.ii1-profile-more__menu button, .ii1-profile-more__form button, .ii1-profile-more__form input, .ii1-profile-more__form textarea {
+  font: inherit;
+  font-size: 0.82rem;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.ii1-profile-more__form { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.4rem; }
+.ii1-profile-more__form input, .ii1-profile-more__form textarea, .ii1-profile-more__form button {
+  border: 1px solid var(--esi-border-subtle, #e6e6e6);
+  background: #fff;
+}
+.ii1-profile-more__form textarea { min-height: 4rem; border-radius: 0.7rem; }
+.admin-profiles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+.admin-profiles li { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.86rem; }
+.admin-profiles input { font: inherit; font-size: 0.82rem; padding: 0.3rem 0.5rem; border-radius: 0.5rem; border: 1px solid var(--esi-border-subtle, #ddd); }
 

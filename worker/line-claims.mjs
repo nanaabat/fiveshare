@@ -2,7 +2,7 @@
  * Claim and takedown requests for unclaimed profiles.
  * Domain email or a DM code is a placeholder check. An admin still approves.
  */
-import { sourceById } from "./line-sources.mjs";
+import { profileSources, sourceById } from "./line-sources.mjs";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -90,4 +90,38 @@ export async function reviewRequest(env, claimId, approve, ownerUserId) {
 
 export function sourceForRoute(id) {
   return sourceById(id);
+}
+
+/** Admin records a claim after outreach. Not shown in the public UI. */
+export function buildOutreachClaim(source, email, opts = {}) {
+  if (!source?.profile) return { error: "No such profile" };
+  const addr = String(email || "").trim().toLowerCase();
+  if (!EMAIL.test(addr) || addr.length > 254) return { error: "Enter a valid email" };
+  return {
+    row: {
+      id: opts.id || crypto.randomUUID(),
+      source_id: source.id,
+      kind: "claim",
+      email: addr,
+      method: "outreach",
+      code: null,
+      note: "outreach",
+      status: "approved",
+      owner_user_id: opts.ownerUserId || null,
+      created_at: opts.now || new Date().toISOString(),
+    },
+  };
+}
+
+export async function adminSourceBoard(env) {
+  await ensure(env);
+  const rows = await env.DB.prepare("SELECT id, source_id, kind, email, method, status, note, created_at FROM source_claims ORDER BY created_at DESC LIMIT 80").all();
+  const approved = new Set((rows.results || []).filter((r) => r.kind === "claim" && r.status === "approved").map((r) => r.source_id));
+  const profiles = profileSources().map((s) => ({
+    id: s.id,
+    name: s.name,
+    type: s.type,
+    claimed: s.claimed !== false || approved.has(s.id),
+  }));
+  return { profiles, requests: rows.results || [] };
 }

@@ -1,7 +1,7 @@
 import { curateLadder } from "./line-curate.mjs";
 import { attachSourceAvatars } from "./line-avatars.mjs";
 import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
-import { approvedClaim, buildClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
+import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
@@ -290,6 +290,7 @@ async function listLines(env, url, user, origin) {
   const lines = rows.map((row) => {
     const curation = row.curation;
     const shaped = shapeLine(origin)(row);
+    delete shaped.unclaimed;
     return curation ? { ...shaped, curation } : shaped;
   });
   return hidden ? { view, scope, lines, hidden } : { view, scope, lines };
@@ -311,6 +312,7 @@ async function virtualSourceProfile(env, source, viewer, origin) {
   const shaped = lines.map((row) => {
     const curation = row.curation;
     const s = shapeLine(origin)(row);
+    delete s.unclaimed;
     return curation ? { ...s, curation } : s;
   });
   const avatar = stub[0].avatarUrl || null;
@@ -319,8 +321,7 @@ async function virtualSourceProfile(env, source, viewer, origin) {
     user: {
       name: source.name, username: source.id, avatarUrl: avatar, avatar_url: avatar, school: "local", location: null, bio: null,
       createdAt: "1970-01-01T00:00:00.000Z", isYou: Boolean(viewer && owner && viewer.id === owner), verified: false, verifiedType: null,
-      followers: 0, following: 0, iFollow: false, unclaimed: !claimed, claimed, sourceType: source.type, officialDomain: source.officialDomain,
-      disclaimer: claimed ? null : "This profile isn't run by or endorsed by " + source.name + ".",
+      followers: 0, following: 0, iFollow: false,
     },
     lines: shaped, lineCount: shaped.length, line_count: shaped.length, goingEventIds: [], going_event_ids: [], hostedEvents: [], hosted_events: [],
   };
@@ -845,11 +846,31 @@ async function handle(req, env, ctx) {
     const live = source && source.claimed === false ? await approvedClaim(env, source.id) : null;
     const open = source ? { ...source, claimed: live ? true : source.claimed } : null;
     const b = (await body(req)) || {};
-    const built = srcRoute[2] === "claim" ? buildClaim(open, b) : buildTakedown(open, b);
+    const target = srcRoute[2] === "takedown" ? (open || { id: srcRoute[1].toLowerCase(), profile: true }) : open;
+    const built = srcRoute[2] === "claim" ? buildClaim(open, b) : buildTakedown(target, b);
     if (built.error) return fail(req, 400, built.error);
     if (limited("src:" + (req.headers.get("CF-Connecting-IP") || "anon"), 8)) return fail(req, 429, "Slow down a little");
     try { await saveRequest(env, built.row); } catch { return fail(req, 500, "Couldn't save that request"); }
     return json(req, { ok: true, status: "pending", id: built.row.id, code: built.row.code || null });
+  }
+  if (p === "/api/admin/sources" && req.method === "GET") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Not signed in");
+    if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
+    return json(req, await adminSourceBoard(env));
+  }
+  if (p === "/api/admin/sources/claim" && req.method === "POST") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Not signed in");
+    if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
+    const b = (await body(req)) || {};
+    const source = sourceForRoute(typeof b.sourceId === "string" ? b.sourceId : "");
+    const built = buildOutreachClaim(source, b.email);
+    if (built.error) return fail(req, 400, built.error);
+    const who = await env.DB.prepare("SELECT id FROM users WHERE lower(email) = ?1").bind(built.row.email).first();
+    if (who) built.row.owner_user_id = who.id;
+    try { await saveRequest(env, built.row); } catch { return fail(req, 500, "Couldn't save that claim"); }
+    return json(req, { ok: true, status: "approved", sourceId: source.id, ownerUserId: built.row.owner_user_id });
   }
   if (p === "/api/admin/sources/review" && req.method === "POST") {
     const u = await currentUser(req, env);

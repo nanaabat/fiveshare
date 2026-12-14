@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
-import { LineSurface, UnclaimedNotice, type LineEnv, type LineRoom } from "./nana-line";
+import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
 /* ------------------------------------------------------------------ types */
 type School = { id: string; name: string; short: string; region: string; town: string; color: string; ivy: boolean; city: boolean; count: number; pool: string[] };
@@ -25,7 +25,7 @@ type Line = {
   likes: number; seals: number; addons: number; forks: number; liked: boolean; saved: boolean; forkHandle: string | null; forkName: string | null;
 };
 type News = { id: string; title: string; summary: string; url: string; source: string; schoolId: string; schoolName: string; publishedAt: string; image: string | null };
-type PublicProfile = { user: { verified?: boolean; verifiedType?: "school" | "student" | null; bio?: string | null; name: string; username: string; avatarUrl: string | null; school: string; location: string | null; createdAt: string; isYou: boolean; unclaimed?: boolean; disclaimer?: string | null; officialDomain?: string | null }; lines: Line[]; lineCount: number; goingEventIds: string[]; hostedEvents?: Ev[] };
+type PublicProfile = { user: { verified?: boolean; verifiedType?: "school" | "student" | null; bio?: string | null; name: string; username: string; avatarUrl: string | null; school: string; location: string | null; createdAt: string; isYou: boolean }; lines: Line[]; lineCount: number; goingEventIds: string[]; hostedEvents?: Ev[] };
 type Tab = PhoneTabId | "search";
 type Overlay = null | "schools" | "signin" | "admin" | "profile" | "location";
 type Theme = "light" | "dark";
@@ -2450,6 +2450,43 @@ type Overview = {
   recentLinePosts: { id: string; world: string; body: string; createdAt: string; name: string; username: string | null; school: string }[];
   recentActivity: { id: string; type: string; school: string | null; targetId: string | null; meta: Record<string, string> | null; createdAt: string; name: string | null; username: string | null }[];
 };
+function ProfileAdmin({ token }: { token: string }) {
+  const [board, setBoard] = useState<{ profiles: { id: string; name: string; type: string; claimed: boolean }[]; requests: { id: string; source_id: string; kind: string; email: string | null; status: string; note: string | null; created_at: string }[] } | null>(null);
+  const load = useCallback(() => api<NonNullable<typeof board>>("/api/admin/sources", { token }).then(setBoard).catch(() => setBoard(null)), [token]);
+  useEffect(() => { load(); }, [load]);
+  if (!board) return null;
+  const reports = board.requests.filter((r) => r.kind === "takedown" && r.status === "pending");
+  return (
+    <>
+      <h3>Profiles</h3>
+      <ul className="admin-profiles">
+        {board.profiles.map((p) => <ClaimRow key={p.id} profile={p} token={token} onDone={load} />)}
+      </ul>
+      <h3>Reports</h3>
+      <ul className="admin-profiles">
+        {reports.map((r) => <li key={r.id}><b>@{r.source_id}</b><span>{r.note}</span><small>{r.email}</small><button type="button" className="btn-primary" onClick={() => api("/api/admin/sources/review", { method: "POST", token, body: JSON.stringify({ id: r.id, approve: false }) }).then(load)}>Dismiss</button></li>)}
+        {!reports.length && <li>None</li>}
+      </ul>
+    </>
+  );
+}
+function ClaimRow({ profile, token, onDone }: { profile: { id: string; name: string; type: string; claimed: boolean }; token: string; onDone: () => void }) {
+  const [email, setEmail] = useState("");
+  const [err, setErr] = useState("");
+  const claim = async () => {
+    setErr("");
+    try { await api("/api/admin/sources/claim", { method: "POST", token, body: JSON.stringify({ sourceId: profile.id, email }) }); setEmail(""); onDone(); }
+    catch (e) { setErr((e as Error).message); }
+  };
+  return (
+    <li>
+      <b>{profile.name}</b>
+      <small>@{profile.id} · {profile.type} · {profile.claimed ? "claimed" : "unclaimed"}</small>
+      {!profile.claimed && <form onSubmit={(e) => { e.preventDefault(); void claim(); }} style={{ display: "inline-flex", gap: "0.35rem" }}><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="Owner email" aria-label={"Owner email for " + profile.name} /><button type="submit" className="btn-primary">Mark claimed</button></form>}
+      {err && <span>{err}</span>}
+    </li>
+  );
+}
 function AdminDash({ token, schools, events, onClose }: { token: string; schools: Map<string, School>; events: Ev[]; onClose: () => void }) {
   const [d, setD] = useState<Overview | null>(null);
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
@@ -2485,6 +2522,7 @@ function AdminDash({ token, schools, events, onClose }: { token: string; schools
               {([["Users", d.counts.users], ["RSVPs", d.counts.rsvps], ["Event Chats", d.counts.messages], ["Line Posts", d.counts.linePosts], ["Recorded Interactions", d.counts.activityEvents], ["Sessions", d.counts.sessions]] as const).map(([k, v]) => <div key={k} className="kpi"><b>{v}</b><span>{k}</span></div>)}
             </div>
             <button className="btn-primary big dl" disabled={busy} onClick={download}>{I.download} {busy ? "Preparing…" : "Download JSONL (AI Training Data)"}</button>
+            <ProfileAdmin token={token} />
             <h3>Schools</h3>
             <div className="bars">{d.bySchool.map((s) => <div key={s.school} className="bar"><span>{schools.get(s.school)?.short ?? s.school}</span><i style={{ width: Math.max(6, (100 * s.users) / Math.max(...d.bySchool.map((x) => x.users))) + "%", background: hue(s.school) }} /><b>{s.users}</b></div>)}</div>
             <h3>Top engaged events</h3>
@@ -2557,7 +2595,6 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
       </div>
       <div className="ig-id">
         <h2>{p.name}</h2>
-        {p.unclaimed && <UnclaimedNotice username={p.username} name={p.name} disclaimer={p.disclaimer} domain={p.officialDomain} api={api} flash={(m) => alert(m)} />}
         {p.username ? <span className="ig-handle">@{p.username}</span> : self && <button className="link" onClick={onEdit}>Pick your @username</button>}
         {p.bio && <p className="ig-bio ig-bio-text">{p.bio}</p>}
         <p className="ig-bio mute">{[schoolName, where && where !== schoolName ? where : ""].filter(Boolean).join(" · ") || "On five"}</p>
@@ -2568,6 +2605,7 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
         {self && <button className="ig-btn" onClick={() => setAdding(true)}>{I.photo} Photo</button>}
         {self && <button className="ig-btn primary" onClick={onCreate}>{I.plus} Event</button>}
         {p.username && <button className="ig-btn" onClick={shareProfile}>Share profile</button>}
+        {p.username && <ProfileMenu username={p.username} api={api} flash={(m) => alert(m)} email={user?.email || ""} />}
       </div>
       <div className="ig-tabs" role="tablist">
         {tabs.map(([k, label, icon]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{icon}<span>{label}</span></button>)}

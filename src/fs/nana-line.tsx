@@ -78,46 +78,41 @@ function IgEmbed({ html }: { html: string }) {
   }, [html]);
   return <div className="ii1-line-oembed" dangerouslySetInnerHTML={{ __html: html }} />;
 }
-export function UnclaimedNotice({ username, name, disclaimer, domain, api, flash }: { username: string; name: string; disclaimer?: string | null; domain?: string | null; api: LineEnv["api"]; flash: (m: string) => void }) {
-  const [open, setOpen] = useState<"claim" | "remove" | null>(null);
-  const [email, setEmail] = useState("");
-  const [method, setMethod] = useState<"domain" | "dm">("domain");
+export function ProfileMenu({ username, api, flash, email = "" }: { username: string; api: LineEnv["api"]; flash: (m: string) => void; email?: string }) {
+  const [open, setOpen] = useState(false);
+  const [report, setReport] = useState(false);
   const [note, setNote] = useState("");
-  const [code, setCode] = useState<string | null>(null);
+  const [addr, setAddr] = useState(email);
   const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
   const submit = async () => {
     setBusy(true);
     try {
-      if (open === "claim") {
-        const r = await api<{ code?: string | null }>("/api/sources/" + encodeURIComponent(username) + "/claim", { method: "POST", body: JSON.stringify({ email, method, note }) });
-        setCode(r.code || null);
-        flash(r.code ? "DM that code from the official account. An admin still approves." : "Claim sent. An admin still approves.");
-      } else {
-        await api("/api/sources/" + encodeURIComponent(username) + "/takedown", { method: "POST", body: JSON.stringify({ email, note }) });
-        flash("Removal request sent.");
-        setOpen(null);
-      }
+      await api("/api/sources/" + encodeURIComponent(username) + "/takedown", { method: "POST", body: JSON.stringify({ email: addr, note }) });
+      flash("Reported.");
+      setReport(false);
+      setNote("");
     } catch (e) { flash((e as Error).message); }
     setBusy(false);
   };
   return (
-    <div className="ii1-unclaimed">
-      <p className="ii1-unclaimed__badge">Unclaimed</p>
-      <p className="ii1-unclaimed__note">{disclaimer || "This profile isn't run by or endorsed by " + name + "."}</p>
-      <div className="ii1-unclaimed__actions">
-        <button type="button" onClick={() => { setOpen("claim"); setCode(null); }}>Claim this profile</button>
-        <button type="button" onClick={() => { setOpen("remove"); setCode(null); }}>Request removal</button>
-      </div>
-      {open && (
-        <form className="ii1-unclaimed__form" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="Email" aria-label="Email" />
-          {open === "claim" && <select value={method} onChange={(e) => setMethod(e.target.value as "domain" | "dm")} aria-label="How to verify"><option value="domain">Email at {domain || "the official domain"}</option><option value="dm">DM code from the official account</option></select>}
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} required={open === "remove"} placeholder={open === "remove" ? "Why should this come down?" : "Optional note"} aria-label="Note" />
+    <span className="ii1-profile-more" ref={ref}>
+      <button type="button" className="ii1-profile-more__btn" aria-label="More" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((v) => !v)}>...</button>
+      {open && <span className="ii1-profile-more__menu" role="menu"><button type="button" role="menuitem" onClick={() => { setOpen(false); setReport(true); }}>Report</button></span>}
+      {report && (
+        <form className="ii1-profile-more__form" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <input value={addr} onChange={(e) => setAddr(e.target.value)} type="email" required placeholder="Email" aria-label="Email" />
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} required placeholder="Note" aria-label="Note" />
           <button type="submit" disabled={busy}>{busy ? "Sending…" : "Send"}</button>
-          {code && <p className="ii1-unclaimed__code">Send this code in a DM from the official account: <strong>{code}</strong></p>}
         </form>
       )}
-    </div>
+    </span>
   );
 }
 function VerifiedMark({ kind }: { kind?: "school" | "student" | null }) { return <VerifiedSeal size={17} kind={kind === "student" ? "student" : "school"} />; }
@@ -326,7 +321,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) env.onProfile?.(line.username); }} aria-label={line.name + ", view Line profile"}>
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
-            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.unclaimed ? <span className="ii1-line-card__unclaimed">Unclaimed</span> : null}{line.verified ? <VerifiedMark kind={line.verifiedType} /> : null}</span>
+            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <VerifiedMark kind={line.verifiedType} /> : null}</span>
             <span className="ii1-line-card__meta-row">{line.username && <span className="ii1-line-card__handle">@{line.username}</span>}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
           </span>
         </button>
@@ -340,7 +335,6 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       {displayBody(line).trim() && <p className="ii1-line-card__body"><Body text={displayBody(line)} env={env} /></p>}
       {line.embedHtml && /instagram\.com/i.test(line.embedHtml) ? <IgEmbed html={line.embedHtml} /> : null}
       {line.permalink && /^https:\/\/(www\.)?instagram\.com\//i.test(line.permalink) ? <a className="ii1-line-card__credit" href={line.permalink} target="_blank" rel="noopener noreferrer">View on Instagram</a> : null}
-      {line.unclaimed ? <p className="ii1-line-card__disclaimer">Not run by or endorsed by {cuteLineName(line)}.</p> : null}
       {line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" /></li></ul>}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
@@ -393,7 +387,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const [pending, setPending] = useState<NLine[]>([]);
   const [tab, setTab] = useState<PTab>("posts");
   const [reposts, setReposts] = useState<NLine[]>([]);
-  const [prof, setProf] = useState<{ name: string; username: string; avatarUrl: string | null; followers: number; following: number; iFollow: boolean; isYou: boolean; unclaimed?: boolean; disclaimer?: string | null; officialDomain?: string | null } | null>(null);
+  const [prof, setProf] = useState<{ name: string; username: string; avatarUrl: string | null; followers: number; following: number; iFollow: boolean; isYou: boolean } | null>(null);
   const [share, setShare] = useState("");
   const [tick, setTick] = useState(0);
   const newest = useRef<string>("");
@@ -458,9 +452,9 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
               <div className="ii1-line-yours__actions">
                 <button type="button" className="ii1-line-yours__icon-btn" aria-label="Share Line profile" title="Share Line profile" onClick={() => void shareProfile()}>{Ico.share}</button>
                 {prof && !isYou && <button type="button" className="ii1-line-yours__icon-btn ii1-line-yours__icon-btn--primary" style={{ width: "auto", padding: "0 0.9rem", fontWeight: 700, fontSize: "0.82rem" }} onClick={() => void follow()}>{prof.iFollow ? "Following" : "Follow"}</button>}
+                {prof && <ProfileMenu username={prof.username} api={env.api} flash={env.flash} />}
               </div>
               {share && <p className="ii1-line-yours__share-msg" role="status">{share}</p>}
-              {prof?.unclaimed && <UnclaimedNotice username={prof.username} name={cuteLineName({ name: prof.name, username: prof.username })} disclaimer={prof.disclaimer} domain={prof.officialDomain} api={env.api} flash={env.flash} />}
             </div>
           )}
           <nav className="ii1-line-yours__tabs" aria-label="Line profile tabs">
