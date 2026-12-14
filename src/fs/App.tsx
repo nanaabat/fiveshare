@@ -3295,6 +3295,122 @@ function PlaceTile({ p, cart, flash, onCart }: { p: Place; cart: CartApi; flash:
   );
 }
 
+/* ===== Verse feed (nana Verse layout, built from the spec + nana's VerseVaultPost structure) ===== */
+type VSide = { key: string; badge: string; img: string | null; label: string; open: () => void };
+type VItem = { key: string; kind: "place" | "event" | "trip" | "music"; badge: string; title: string; img: string | null; site?: string | null; sub: string; place?: Place; ev?: Ev; sides: VSide[]; who?: { name: string; school?: boolean } };
+const verseImgCache = new Map<string, string | null>();
+function useVerseImg(site: string | null | undefined): string | null {
+  const [src, setSrc] = useState<string | null>(site ? verseImgCache.get(site) ?? null : null);
+  useEffect(() => {
+    if (!site) return;
+    if (verseImgCache.has(site)) { setSrc(verseImgCache.get(site) ?? null); return; }
+    let live = true;
+    fetch(API + "/api/place-image?url=" + encodeURIComponent(site)).then((r) => r.json()).then((d: { image: string | null }) => { verseImgCache.set(site, d.image || null); if (live) setSrc(d.image || null); }).catch(() => { verseImgCache.set(site, null); });
+    return () => { live = false; };
+  }, [site]);
+  return src;
+}
+function VerseImg({ src, site, label, cls }: { src: string | null; site?: string | null; label: string; cls: string }) {
+  const og = useVerseImg(src ? null : site);
+  const [bad, setBad] = useState(false);
+  const use = !bad ? (src || og) : null;
+  return use ? <img className={cls} src={use} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} /> : <span className={cls + " verse-neutral"} aria-hidden><i>{label.slice(0, 1).toUpperCase()}</i></span>;
+}
+function VersePost({ it, first, ctx, cartOpen, flash, onOpenPlace, onSettings }: { it: VItem; first: boolean; ctx: Ctx; flash: (m: string) => void; onOpenPlace: (p: Place) => void; onSettings: () => void; cartOpen: () => void }) {
+  const [cur, setCur] = useState<VSide | null>(null);
+  const [liked, setLiked] = useState(false), [forked, setForked] = useState(false), [sent, setSent] = useState(0);
+  useEffect(() => { try { setLiked(localStorage.getItem("five_v_like_" + it.key) === "1"); } catch {} }, [it.key]);
+  const mainImg = cur ? cur.img : it.img;
+  const mainSite = cur ? null : it.site;
+  const title = cur ? cur.label : it.title;
+  const openMain = () => { if (cur) { cur.open(); return; } if (it.place) onOpenPlace(it.place); else if (it.ev) ctx.open(it.ev); };
+  const like = () => { const n = !liked; setLiked(n); try { localStorage.setItem("five_v_like_" + it.key, n ? "1" : "0"); } catch {} };
+  const share = async () => { const url = it.ev ? SITE + "/?event=" + encodeURIComponent(it.ev.id) : it.place ? goUrl([it.place.lat, it.place.lon], it.place.name).google : SITE; try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); flash("Link copied"); } setSent((s) => s + 1); } catch {} };
+  const saved = it.ev ? ctx.saved.has(it.ev.id) : false;
+  return (
+    <article className="verse-post">
+      {it.who && <header className="verse-who"><span className="verse-who__av">{it.img || it.site ? <VerseImg src={it.img} site={it.site} label={it.who.name} cls="verse-who__img" /> : null}</span><b>{it.who.name}</b>{it.who.school && <VerifiedSeal size={15} title="Official school source" />}</header>}
+      <div className="verse-stage">
+        <div className="verse-card" onClick={openMain} role="button" tabIndex={0} aria-label={title}>
+          <VerseImg key={mainImg || mainSite || "n"} src={mainImg} site={mainSite} label={title} cls="verse-card__img" />
+          <span className="verse-card__name">{title}</span>
+          {first && <button className="verse-float verse-float--l" aria-label="Settings" onClick={(e) => { e.stopPropagation(); onSettings(); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg></button>}
+        </div>
+        <div className="verse-rail" aria-label="Related">
+          {first && <button className="verse-float verse-float--r" aria-label="Add to cart" onClick={() => cartOpen()}>+</button>}
+          {it.sides.slice(0, 3).map((sd, k) => (
+            <button key={sd.key} className={"verse-thumb" + ((cur ? cur.key === sd.key : k === 0 && false) ? " is-on" : "")} aria-label={sd.label} onClick={() => setCur(cur && cur.key === sd.key ? null : sd)}>
+              <VerseImg src={sd.img} label={sd.label} cls="verse-thumb__img" />
+              <span className="verse-thumb__badge">{sd.badge}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <h3 className="verse-title">{title}</h3>
+      <p className="verse-sub">{it.sub}</p>
+      <div className="verse-acts">
+        <span className="verse-act" aria-label="Stats">{Ico.stats}</span>
+        <button className={"verse-act" + (liked ? " on" : "")} aria-label="Heart" aria-pressed={liked} onClick={like}>{Ico.heart(liked)}{liked && <small>1</small>}</button>
+        <button className={"verse-act" + (it.ev && saved ? " on" : forked ? " on" : "")} aria-label={it.ev ? "Save" : "Fork"} onClick={() => { if (it.ev) ctx.toggleSave(it.ev); else setForked(!forked); }}>{Ico.fork}</button>
+        <button className="verse-act" aria-label="Send" onClick={() => void share()}>{Ico.share}{sent > 0 && <small>{sent}</small>}</button>
+      </div>
+    </article>
+  );
+}
+
+function VerseWine({ ctx, cart, eat, shop, trips, sessions, plans, loved, onLocation, flash, openCart }: { ctx: Ctx; cart: CartApi; eat: Place[]; shop: Place[]; trips: Loved[]; sessions: Ev[]; plans: Ev[]; loved: Loved[]; userMetro: unknown; onLocation: () => void; flash: (m: string) => void; openCart: (e: Ev | null) => void; }) {
+  const [detail, setDetail] = useState<Place | null>(null);
+  const items = useMemo(() => {
+    const out: VItem[] = [];
+    const evSide = (e: Ev, badge = "E"): VSide => ({ key: "e" + e.id, badge, img: evImg(e) || null, label: decode(e.title), open: () => ctx.open(e) });
+    const placeSide = (p: Place): VSide => ({ key: "p" + p.id, badge: p.kind === "eat" ? "R" : "S", img: null, label: p.name, open: () => setDetail(p) });
+    const near = plans[0] ?? loved[0]?.ev ?? null;
+    eat.slice(0, 10).forEach((p, i) => {
+      const sides: VSide[] = [];
+      if (near) sides.push(evSide(near));
+      if (sessions.length) sides.push(evSide(sessions[i % sessions.length], "M"));
+      const other = eat[(i + 1) % Math.max(1, eat.length)]; if (other && other.id !== p.id) sides.push(placeSide(other));
+      out.push({ key: "eat" + p.id, kind: "place", badge: "R", title: p.name, img: null, site: p.website, sub: [p.cuisine || p.type.replace(/_/g, " "), mi(p.distanceM)].filter(Boolean).join(" · "), place: p, sides, who: { name: p.name } });
+    });
+    trips.slice(0, 4).forEach((t) => {
+      const e = t.ev; const sides: VSide[] = [];
+      if (eat[0]) sides.push(placeSide(eat[0]));
+      out.push({ key: "trip" + e.id, kind: "trip", badge: "T", title: decode(e.title), img: evImg(e) || null, sub: "Trip · " + badge(e), ev: e, sides, who: { name: ctx.schoolMap.get(e.school)?.short || "Trip", school: !e.userEvent && !e.tapin } });
+    });
+    shop.slice(0, 4).forEach((p) => out.push({ key: "shop" + p.id, kind: "place", badge: "S", title: p.name, img: null, site: p.website, sub: [p.type.replace(/_/g, " "), mi(p.distanceM)].filter(Boolean).join(" · "), place: p, sides: eat[0] ? [placeSide(eat[0])] : [], who: { name: p.name } }));
+    return out;
+  }, [eat, shop, trips, sessions, plans, loved, ctx]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <section className="verse-feed" aria-label="Verse">
+      {items.length === 0 && <p className="verse-empty">Finding places and plans near you…</p>}
+      {items.map((it, i) => <VersePost key={it.key} it={it} first={i === 0} ctx={ctx} flash={flash} onOpenPlace={setDetail} onSettings={onLocation} cartOpen={() => openCart(null)} />)}
+      {detail && <PlaceDetail p={detail} cart={cart} flash={flash} onClose={() => setDetail(null)} openCart={openCart} />}
+    </section>
+  );
+}
+function PlaceDetail({ p, cart, flash, onClose, openCart }: { p: Place; cart: CartApi; flash: (m: string) => void; onClose: () => void; openCart: (e: Ev | null) => void }) {
+  const u = goUrl([p.lat, p.lon], p.name);
+  const q = encodeURIComponent(p.name);
+  const add = async () => { try { await cart.add({ label: (p.kind === "eat" ? "Order from " : "Shop at ") + p.name, qty: 1, source: "overpass", list: "tonight", storeName: p.name, storeKind: p.kind, storeLat: p.lat, storeLon: p.lon, storeSite: p.website ?? undefined } as Partial<CartItem> & { label: string }); flash("Added to your cart"); openCart(null); } catch (x) { flash((x as Error).message); } };
+  return (
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet verse-detail" role="dialog" aria-modal="true" aria-label={p.name} onClick={(e) => e.stopPropagation()}>
+        <div className="verse-detail__img"><VerseImg src={null} site={p.website} label={p.name} cls="verse-card__img" /></div>
+        <h2>{p.name}</h2>
+        <p className="verse-sub">{[p.cuisine || p.type.replace(/_/g, " "), p.address, mi(p.distanceM)].filter(Boolean).join(" · ")}</p>
+        <div className="verse-detail__acts">
+          {p.kind === "eat" && <a href={reserveUrl(p.name)} target="_blank" rel="noopener noreferrer">Reserve</a>}
+          <a href={u.google} target="_blank" rel="noopener noreferrer">Directions</a>
+          <a href={"https://www.doordash.com/search/store/" + q + "/"} target="_blank" rel="noopener noreferrer">Order</a>
+          {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer">Site</a>}
+          <button onClick={() => void add()}>+ Cart</button>
+        </div>
+        <button className="verse-detail__done" onClick={onClose}>Done</button>
+      </div>
+    </div>
+  );
+}
+
 function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flash }: { ctx: Ctx; user: User | null; token: string | null; cart: CartApi; onSignIn: () => void; onLocation: () => void; openCart: (e: Ev | null) => void; flash: (m: string) => void }) {
   const { feed, now } = ctx;
   const [myLL, setMyLL] = useState<LatLng | null>(null);
@@ -3374,6 +3490,7 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
     <section className="five-dine ii1-line-surface">
       <header className="ii1-line-surface__head"><h1 className="ii1-line-surface__title">Wine</h1>
         <button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button></header>
+      <VerseWine ctx={ctx} cart={cart} eat={(eat.data?.items ?? [])} shop={(shop.data?.items ?? [])} trips={trips} sessions={sessions} plans={plans} loved={loved} userMetro={userMetro} onLocation={onLocation} flash={flash} openCart={openCart} />
       {(plans.length > 0 || !user) && <section id="dine-plans" className="five-sec">
         <h2 className="five-h">Your plans<small>Tickets and going</small></h2>
         {!user && <div className="five-empty slim"><p>Sign in to keep plans, a cart and Tap Ins.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div>}

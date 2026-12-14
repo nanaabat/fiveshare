@@ -501,6 +501,33 @@ async function nearby(req, env, ctx, url) {
   items.sort((a, b) => a.distanceM - b.distanceM);
   return json(req, { source: "OpenStreetMap contributors via Overpass (" + data.via + ")", fetchedAt: data.at, cached, kind, radius: r, items: items.slice(0, 40) });
 }
+
+async function placeImage(req, ctx, url) {
+  const target = url.searchParams.get("url") || "";
+  let t;
+  try { t = new URL(target); } catch { return json(req, { image: null }); }
+  if (t.protocol !== "https:" && t.protocol !== "http:") return json(req, { image: null });
+  if (/^(localhost|127\.|10\.|192\.168\.|169\.254|0\.)/.test(t.hostname) || !t.hostname.includes(".")) return json(req, { image: null });
+  const key = new Request("https://five-cache.invalid/place-image?u=" + encodeURIComponent(t.href));
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let image = null;
+  try {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 6000);
+    const res = await fetch(t.href, { headers: { "User-Agent": "Mozilla/5.0 (compatible; five/1.0; +https://fiveshare.pages.dev)", Accept: "text/html" }, redirect: "follow", signal: ctl.signal });
+    clearTimeout(timer);
+    if (res.ok && /html/.test(res.headers.get("content-type") || "")) {
+      const html = (await res.text()).slice(0, 400000);
+      const m = /<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["'][^>]*content=["']([^"']+)["']/i.exec(html) || /<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']/i.exec(html);
+      if (m) { try { const abs = new URL(m[1].replace(/&amp;/g, "&"), res.url || t.href); if (/^https?:$/.test(abs.protocol)) image = abs.href; } catch {} }
+    }
+  } catch {}
+  const out = new Response(JSON.stringify({ image }), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=604800", "Access-Control-Allow-Origin": "*" } });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+
 async function geocode(req, ctx, url) {
   const q = (url.searchParams.get("q") || "").trim().slice(0, 140);
   if (q.length < 3) return fail(req, 400, "q required");
@@ -919,6 +946,8 @@ async function handle(req, env, ctx) {
         : { secrets: ["APPLE_MUSIC_TEAM_ID", "APPLE_MUSIC_KEY_ID", "APPLE_MUSIC_PRIVATE_KEY"], flow: "Sign a MusicKit developer token (ES256 JWT) in the Worker; the user token comes from MusicKit JS in the browser and is stored per user in D1 (oauth_links table)" } }, 501);
   }
   if (p === "/api/nearby" && req.method === "GET") return nearby(req, env, ctx, url);
+  if (p === "/api/place-image" && req.method === "GET") return placeImage(req, ctx, url);
+  if (p === "/api/place-image" && req.method === "GET") return placeImage(req, ctx, url);
   if (p === "/api/geocode" && req.method === "GET") return geocode(req, ctx, url);
   if (p === "/api/cart" || /^\/api\/cart\/[A-Za-z0-9_-]{1,64}\/(delete|qty)$/.test(p) || p === "/api/cart/clear") {
     const u = await currentUser(req, env);
