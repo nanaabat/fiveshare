@@ -1542,8 +1542,8 @@ a.ii1-profile__btn--square.ii1-profile__btn--primary[aria-label="New post"] {
   gap: 0.35rem;
   min-width: 0;}
 .ii1-msgs__thread-name {
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  min-width: max-content;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -1551,8 +1551,8 @@ a.ii1-profile__btn--square.ii1-profile__btn--primary[aria-label="New post"] {
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
   color: var(--esi-text, var(--ii1-text));}
 .ii1-msgs__kind {
   flex-shrink: 0;
@@ -4601,11 +4601,19 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
   align-items: flex-start;
   gap: 0.12rem;
   min-width: 0;}
+.ii1-line-card__head {
+  flex-wrap: wrap;}
+.ii1-line-card__profile,
+.ii1-line-card__identity {
+  min-width: max-content;
+  overflow: visible;
+  flex: none;}
 .ii1-line-card__name-row {
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
-  min-width: 0;
+  min-width: max-content;
+  flex: none;
   flex-wrap: nowrap;}
 .ii1-line-card__name-row .ii1-tm-mark {
   width: 15px;
@@ -4615,9 +4623,10 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
   font-size: 0.92rem;
   font-weight: 650;
   color: var(--esi-text, var(--ii1-text));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;}
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+  flex: none;}
 .ii1-line-card__meta-row {
   display: inline-flex;
   align-items: baseline;

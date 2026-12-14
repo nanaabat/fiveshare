@@ -1,3 +1,9 @@
+import { curateLadder } from "./line-curate.mjs";
+import { attachSourceAvatars } from "./line-avatars.mjs";
+import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
+import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
+import { sourceById } from "./line-sources.mjs";
+
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
 // Cloudflare Worker bound to D1 database "fiveshare-db" as env.DB.
@@ -120,6 +126,8 @@ async function usernameState(env, raw, selfId) {
   const h = String(raw || "").trim().replace(/^@/, "").toLowerCase();
   if (!h) return { valid: false, available: false, reason: "Pick a username" };
   if (!USERNAME.test(h)) return { valid: false, available: false, reason: USERNAME_MSG };
+  const reservedProfile = sourceById(h);
+  if (reservedProfile?.profile && reservedProfile.claimed === false && !(await approvedClaim(env, h))) return { valid: true, available: false, username: h, reason: "@" + h + " is reserved until that profile is claimed" };
   const row = await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(h).first();
   const own = Boolean(row && selfId && row.id === selfId);
   if (RESERVED_NAMES.has(h) && !own && (await reservedBlocked(env, h, selfId))) return { valid: true, available: false, username: h, reason: "@" + h + " is taken" };
@@ -264,8 +272,59 @@ async function listLines(env, url, user, origin) {
   if (qs.length >= 2) { where += "AND (lower(p.body) LIKE ?" + (binds.length + 1) + " OR lower(u.username) LIKE ?" + (binds.length + 1) + ") "; binds.push("%" + qs.replace(/^@/, "") + "%"); }
   const ev = url.searchParams.get("event");
   if (ev && EVENT_ID.test(ev)) { where += "AND p.event_id = ?" + (binds.length + 1) + " "; binds.push(ev); }
-  const r = await env.DB.prepare(LINE_SELECT + where + "ORDER BY p.created_at DESC LIMIT " + limit).bind(...binds).all();
-  return { view, scope, lines: r.results.map(shapeLine(origin)) };
+  const curate = scope === "all" && !qs && !ev;
+  const pool = curate ? 200 : limit;
+  const r = await env.DB.prepare(LINE_SELECT + where + "ORDER BY p.created_at DESC LIMIT " + pool).bind(...binds).all();
+  let rows = r.results;
+  let hidden = null;
+  if (curate) {
+    const mirrored = await mirrorPosts(env).catch(() => []);
+    const ranked = curateLadder(rows.concat(mirrored), { viewer: user, rank: !url.searchParams.get("since") });
+    rows = ranked.kept.slice(0, limit).map((item) => ({ ...item.line, curation: item.curation }));
+    if (url.searchParams.get("debug") === "1") hidden = ranked.hidden.slice(0, 80);
+    rows = await attachSourceAvatars(rows, env);
+    rows = await attachEmbeds(rows, env);
+  } else if (!qs && !ev) {
+    rows = rows.slice(0, limit);
+  }
+  const lines = rows.map((row) => {
+    const curation = row.curation;
+    const shaped = shapeLine(origin)(row);
+    delete shaped.unclaimed;
+    return curation ? { ...shaped, curation } : shaped;
+  });
+  return hidden ? { view, scope, lines, hidden } : { view, scope, lines };
+}
+
+async function virtualSourceProfile(env, source, viewer, origin) {
+  const approved = source.claimed === false ? await approvedClaim(env, source.id) : null;
+  const claimed = source.claimed !== false || Boolean(approved);
+  const stub = [{ school: source.id, world: source.id, username: source.id, name: source.name }];
+  if (mirrorEnabled(env)) await attachSourceAvatars(stub, env);
+  let lines = [];
+  if (!claimed && mirrorEnabled(env)) {
+    const raw = await mirrorPosts(env, { sources: [{ ...source, claimed: false }] }).catch(() => []);
+    const ranked = curateLadder(raw, { viewer, rank: true });
+    lines = ranked.kept.map((item) => ({ ...item.line, curation: item.curation }));
+    lines = await attachSourceAvatars(lines, env);
+    lines = await attachEmbeds(lines, env);
+  }
+  const shaped = lines.map((row) => {
+    const curation = row.curation;
+    const s = shapeLine(origin)(row);
+    delete s.unclaimed;
+    return curation ? { ...s, curation } : s;
+  });
+  const avatar = stub[0].avatarUrl || null;
+  const owner = approved?.owner_user_id || null;
+  return {
+    user: {
+      name: source.name, username: source.id, avatarUrl: avatar, avatar_url: avatar, school: "local", location: null, bio: null,
+      createdAt: "1970-01-01T00:00:00.000Z", isYou: Boolean(viewer && owner && viewer.id === owner), verified: false, verifiedType: null,
+      followers: 0, following: 0, iFollow: false,
+    },
+    lines: shaped, lineCount: shaped.length, line_count: shaped.length, goingEventIds: [], going_event_ids: [], hostedEvents: [], hosted_events: [],
+  };
 }
 
 async function dropLine(req, env, user, origin) {
@@ -694,6 +753,7 @@ async function handle(req, env, ctx) {
     if (password.length < 8 || password.length > 200) return fail(req, 400, "Password must be at least 8 characters");
     if (username && !USERNAME.test(username)) return fail(req, 400, USERNAME_MSG);
     if (username && (await reservedBlocked(env, username, null))) return fail(req, 409, "@" + username + " is taken");
+    if (username && sourceById(username)?.profile && sourceById(username).claimed === false && !(await approvedClaim(env, username))) return fail(req, 409, "@" + username + " is reserved until that profile is claimed");
     if (avatar === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link");
     if (limited("signup:" + (req.headers.get("CF-Connecting-IP") || ""), 8)) return fail(req, 429, "Slow down a little");
     const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(email).first();
@@ -780,6 +840,56 @@ async function handle(req, env, ctx) {
     return json(req, { ok: true }, 202);
   }
 
+  const srcRoute = /^\/api\/sources\/([a-z0-9_.]{1,30})\/(claim|takedown)$/.exec(p);
+  if (srcRoute && req.method === "POST") {
+    const source = sourceForRoute(srcRoute[1]);
+    const live = source && source.claimed === false ? await approvedClaim(env, source.id) : null;
+    const open = source ? { ...source, claimed: live ? true : source.claimed } : null;
+    const b = (await body(req)) || {};
+    const target = srcRoute[2] === "takedown" ? (open || { id: srcRoute[1].toLowerCase(), profile: true }) : open;
+    const built = srcRoute[2] === "claim" ? buildClaim(open, b) : buildTakedown(target, b);
+    if (built.error) return fail(req, 400, built.error);
+    if (limited("src:" + (req.headers.get("CF-Connecting-IP") || "anon"), 8)) return fail(req, 429, "Slow down a little");
+    try { await saveRequest(env, built.row); } catch { return fail(req, 500, "Couldn't save that request"); }
+    return json(req, { ok: true, status: "pending", id: built.row.id, code: built.row.code || null });
+  }
+  if (p === "/api/admin/sources" && req.method === "GET") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Not signed in");
+    if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
+    return json(req, await adminSourceBoard(env));
+  }
+  if (p === "/api/admin/sources/claim" && req.method === "POST") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Not signed in");
+    if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
+    const b = (await body(req)) || {};
+    const source = sourceForRoute(typeof b.sourceId === "string" ? b.sourceId : "");
+    const built = buildOutreachClaim(source, b.email);
+    if (built.error) return fail(req, 400, built.error);
+    const who = await env.DB.prepare("SELECT id FROM users WHERE lower(email) = ?1").bind(built.row.email).first();
+    if (who) built.row.owner_user_id = who.id;
+    try { await saveRequest(env, built.row); } catch { return fail(req, 500, "Couldn't save that claim"); }
+    return json(req, { ok: true, status: "approved", sourceId: source.id, ownerUserId: built.row.owner_user_id });
+  }
+  if (p === "/api/admin/sources/review" && req.method === "POST") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Not signed in");
+    if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
+    const b = (await body(req)) || {};
+    const id = typeof b.id === "string" ? b.id : "";
+    if (!id) return fail(req, 400, "id required");
+    let owner = null;
+    const reviewed = await reviewRequest(env, id, b.approve !== false, null);
+    if (!reviewed) return fail(req, 404, "No such request");
+    if (b.approve !== false && reviewed.kind === "claim" && reviewed.email) {
+      const who = await env.DB.prepare("SELECT id FROM users WHERE lower(email) = ?1").bind(reviewed.email).first();
+      owner = who ? who.id : null;
+      if (owner) await env.DB.prepare("UPDATE source_claims SET owner_user_id = ?2 WHERE id = ?1").bind(id, owner).run();
+    }
+    return json(req, { ok: true, status: b.approve === false ? "rejected" : "approved", sourceId: reviewed.source_id, ownerUserId: owner });
+  }
+
   // Verified (school accounts only for now): set by an admin, never self-serve.
   if (p === "/api/admin/verify" && req.method === "POST") {
     const u = await currentUser(req, env);
@@ -808,7 +918,11 @@ async function handle(req, env, ctx) {
   if (um && req.method === "GET") {
     const viewer = await currentUser(req, env);
     const row = await env.DB.prepare("SELECT id, name, username, school, avatar_url, location, bio, created_at, verified, verified_type, edu_confirmed, show_school FROM users WHERE username = lower(?1)").bind(um[1]).first();
-    if (!row) return fail(req, 404, "No one on five goes by @" + um[1].toLowerCase());
+    if (!row) {
+      const src = sourceById(um[1]);
+      if (src?.profile) return json(req, await virtualSourceProfile(env, src, viewer, origin));
+      return fail(req, 404, "No one on five goes by @" + um[1].toLowerCase());
+    }
     const [lines, cnt, going, hosted] = await env.DB.batch([
       env.DB.prepare(LINE_SELECT + "AND p.user_id = ?3 ORDER BY p.created_at DESC LIMIT 50").bind(viewer ? viewer.id : "", nowIso(), row.id),
       env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE user_id = ?1 AND (expires_at IS NULL OR expires_at > ?2)").bind(row.id, nowIso()),

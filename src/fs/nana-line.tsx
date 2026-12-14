@@ -6,11 +6,18 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { lineFallbackAv } from "./avatar";
+import { cuteLineName } from "./line-names";
 
 export type NLine = {
   id: string; userId: string; world: string; eventId: string | null; body: string; imageUrl: string | null; createdAt: string; parentId: string | null; rootId: string | null;
   forkFromId: string | null; isAddon: boolean; expiresAt: string | null; name: string; username: string | null; school: string; avatarUrl: string | null; verified?: boolean; verifiedType?: "school" | "student" | null;
   likes: number; seals: number; addons: number; forks: number; liked: boolean; saved: boolean; omg: number; reposts: number; views: number; omgByMe: boolean; repostedByMe: boolean;
+  curation?: { category: string; score: number; reason: string } | null;
+  avatarPermalink?: string | null;
+  external?: boolean;
+  unclaimed?: boolean;
+  permalink?: string | null;
+  embedHtml?: string | null;
   quote: { id: string; body: string; name: string; username: string | null; createdAt: string } | null; forkHandle: string | null; forkName: string | null;
   lastAt?: string; lastBody?: string; lastHandle?: string;
 };
@@ -59,6 +66,60 @@ const viewed = new Set<string>();
 function Avatar({ src, name }: { src: string | null; name: string }) {
   const photo = Boolean(src);
   return <span className={"ii1-msgs__avatar" + (photo ? "" : " is-fallback")} aria-hidden title={name}><img src={src || lineFallbackAv()} alt="" /></span>;
+}
+function displayBody(line: NLine) {
+  if (!line.permalink) return line.body || "";
+  return (line.body || "").split(line.permalink).join("").trim();
+}
+function IgEmbed({ html }: { html: string }) {
+  useEffect(() => {
+    const w = window as unknown as { instgrm?: { Embeds?: { process?: () => void } } };
+    if (document.querySelector("script[data-ig-embed]")) { w.instgrm?.Embeds?.process?.(); return; }
+    const s = document.createElement("script");
+    s.src = "https://www.instagram.com/embed.js";
+    s.async = true;
+    s.dataset.igEmbed = "1";
+    s.onload = () => w.instgrm?.Embeds?.process?.();
+    document.body.appendChild(s);
+  }, [html]);
+  return <div className="ii1-line-oembed" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+export function ProfileMenu({ username, api, flash, email = "" }: { username: string; api: LineEnv["api"]; flash: (m: string) => void; email?: string }) {
+  const [open, setOpen] = useState(false);
+  const [report, setReport] = useState(false);
+  const [note, setNote] = useState("");
+  const [addr, setAddr] = useState(email);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+  const submit = async () => {
+    setBusy(true);
+    try {
+      await api("/api/sources/" + encodeURIComponent(username) + "/takedown", { method: "POST", body: JSON.stringify({ email: addr, note }) });
+      flash("Reported.");
+      setReport(false);
+      setNote("");
+    } catch (e) { flash((e as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <span className="ii1-profile-more" ref={ref}>
+      <button type="button" className="ii1-profile-more__btn" aria-label="More" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((v) => !v)}>...</button>
+      {open && <span className="ii1-profile-more__menu" role="menu"><button type="button" role="menuitem" onClick={() => { setOpen(false); setReport(true); }}>Report</button></span>}
+      {report && (
+        <form className="ii1-profile-more__form" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <input value={addr} onChange={(e) => setAddr(e.target.value)} type="email" required placeholder="Email" aria-label="Email" />
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} required placeholder="Note" aria-label="Note" />
+          <button type="submit" disabled={busy}>{busy ? "Sending…" : "Send"}</button>
+        </form>
+      )}
+    </span>
+  );
 }
 function Body({ text, env }: { text: string; env: LineEnv }) {
   const parts = text.split(/(@[a-z0-9_]+(?:\.[a-z0-9_]+)*)/gi);
@@ -142,7 +203,7 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
       {isReply && <p className="ii1-line-compose__context" role="status">{mode.addon ? "Add on evolves your Line. Prior text stays." : "Seal adds to this chain"}</p>}
       {isFork && <p className="ii1-line-compose__context" role="status">Fork branches to your ladder{mode.fork?.name ? <> from <strong>{lineName(mode.fork.name)}</strong></> : null}</p>}
       {isQuote && <p className="ii1-line-compose__context" role="status">Quote repost with your take on top</p>}
-      {(mode.fork || mode.quote) && <div className="ii1-line-compose__source"><span className="ii1-line-compose__fork-tag">{isFork ? "Fork" : "Quote"}</span><div className="ii1-line-quote"><strong>{lineName((mode.fork || mode.quote)!.name)}</strong><p className="ii1-line-quote__body">{(mode.fork || mode.quote)!.body.slice(0, 140)}</p></div></div>}
+      {(mode.fork || mode.quote) && <div className="ii1-line-compose__source"><span className="ii1-line-compose__fork-tag">{isFork ? "Fork" : "Quote"}</span><div className="ii1-line-quote"><strong>{cuteLineName((mode.fork || mode.quote)!)}</strong><p className="ii1-line-quote__body">{(mode.fork || mode.quote)!.body.slice(0, 140)}</p></div></div>}
       {photo && <ul className="ii1-line-compose__media" aria-label="Attached media"><li className="ii1-line-compose__media-item"><img src={photo} alt="" /><button type="button" className="ii1-line-compose__media-remove" aria-label="Remove attachment" onClick={() => setPhoto(null)}>×</button></li></ul>}
       <label className="ii1-line-compose__field"><span className="sr-only">Line text</span>
         <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, MAX))} maxLength={MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" ref={taRef} />
@@ -198,7 +259,7 @@ function ShareSheet({ line, env, onClose }: { line: NLine; env: LineEnv; onClose
         <p className="ii1-line-share__hint">Permalink opens on Fiveshare.</p>
         <div className="ii1-line-share__preview" aria-hidden>
           <span className="ii1-line-share__brand">LINE · FIVESHARE</span>
-          <div className="ii1-line-share__author"><span className={"ii1-line-share__avatar" + (line.avatarUrl ? "" : " is-fallback")}>{line.avatarUrl ? <img src={line.avatarUrl} alt="" /> : <img src={lineFallbackAv()} alt="" />}</span><span className="ii1-line-share__identity"><strong>{lineName(line.name) || "someone"}</strong></span></div>
+          <div className="ii1-line-share__author"><span className={"ii1-line-share__avatar" + (line.avatarUrl ? "" : " is-fallback")}>{line.avatarUrl ? <img src={line.avatarUrl} alt="" /> : <img src={lineFallbackAv()} alt="" />}</span><span className="ii1-line-share__identity"><strong>{cuteLineName(line)}</strong></span></div>
           <p>{line.body.slice(0, 160)}</p>
         </div>
         <ul className="ii1-line-share__actions">
@@ -227,7 +288,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const live = liveLeft(line.expiresAt, now);
   useEffect(() => { if (!line.expiresAt) return; const t = window.setInterval(() => setNow(new Date()), 30000); return () => window.clearInterval(t); }, [line.expiresAt]);
   const sendView = useCallback(() => {
-    if (viewed.has(line.id)) return; viewed.add(line.id);
+    if (line.external || viewed.has(line.id)) return; viewed.add(line.id);
     env.api<{ engagement: Eng }>("/api/line/" + line.id + "/view", { method: "POST", token: env.token }).then((r) => setEng((e) => ({ ...e, views: r.engagement.views }))).catch(() => viewed.delete(line.id));
   }, [line.id, env]);
   useEffect(() => {
@@ -241,6 +302,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     setLoading(false);
   }, [env, line.id]);
   const toggle = async (kind: "like" | "omg" | "repost" | "save") => {
+    if (line.external) return;
     if (!env.token) { env.signIn(); return; }
     const key = { like: "lovedByMe", omg: "omgByMe", repost: "repostedByMe", save: "savedByMe" }[kind] as keyof Eng;
     const cnt = { like: "loves", omg: "omg", repost: "reposts", save: "saves" }[kind] as keyof Eng;
@@ -264,7 +326,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) env.onProfile?.(line.username); }} aria-label={line.name + ", view Line profile"}>
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
-            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{lineName(line.name) || "someone"}</strong>{line.verified ? <TimeMachineMark title="Verified" /> : null}</span>
+            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark title="Verified" /> : null}</span>
             <span className="ii1-line-card__meta-row"><time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
           </span>
         </button>
@@ -274,8 +336,10 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           {live && <span className="ii1-line-card__live" title="24h Line">Live · {live}</span>}
         </span>
       </header>
-      {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{lineName(line.quote.name) || "someone"}</strong><time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}
-      {line.body.trim() && <p className="ii1-line-card__body"><Body text={line.body} env={env} /></p>}
+      {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{cuteLineName({ name: line.quote.name, username: line.quote.username })}</strong><time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}
+      {displayBody(line).trim() && <p className="ii1-line-card__body"><Body text={displayBody(line)} env={env} /></p>}
+      {line.embedHtml && /instagram\.com/i.test(line.embedHtml) ? <IgEmbed html={line.embedHtml} /> : null}
+      {line.permalink && /^https:\/\/(www\.)?instagram\.com\//i.test(line.permalink) ? <a className="ii1-line-card__credit" href={line.permalink} target="_blank" rel="noopener noreferrer">View on Instagram</a> : null}
       {line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" /></li></ul>}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
@@ -384,7 +448,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
             <div className="ii1-line-yours__drop-zone">
               <div className="ii1-line-yours__identity"><div className="ii1-line-yours__profile-link" aria-label="Line profile">
                 <span className={"ii1-line-yours__avatar" + (prof?.avatarUrl ? "" : " is-fallback")} aria-hidden><img src={prof?.avatarUrl || lineFallbackAv()} alt="" /></span>
-                <div className="ii1-line-yours__who"><p className="ii1-line-yours__name-row"><span className="ii1-line-yours__name">{lineName(prof?.name, target || "") || "you"}</span></p></div>
+                <div className="ii1-line-yours__who"><p className="ii1-line-yours__name-row"><span className="ii1-line-yours__name">{cuteLineName({ name: prof?.name || target, username: prof?.username || target })}</span></p></div>
               </div></div>
               <ul className="ii1-line-yours__stats" aria-label="Followers and following">
                 <li><span className="ii1-line-yours__stat-link"><strong>{prof?.followers ?? 0}</strong><span>Followers</span></span></li>
@@ -393,6 +457,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
               <div className="ii1-line-yours__actions">
                 <button type="button" className="ii1-line-yours__icon-btn" aria-label="Share Line profile" title="Share Line profile" onClick={() => void shareProfile()}>{Ico.share}</button>
                 {prof && !isYou && <button type="button" className="ii1-line-yours__icon-btn ii1-line-yours__icon-btn--primary" style={{ width: "auto", padding: "0 0.9rem", fontWeight: 700, fontSize: "0.82rem" }} onClick={() => void follow()}>{prof.iFollow ? "Following" : "Follow"}</button>}
+                {prof && <ProfileMenu username={prof.username} api={env.api} flash={env.flash} />}
               </div>
               {share && <p className="ii1-line-yours__share-msg" role="status">{share}</p>}
             </div>
@@ -515,7 +580,7 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
                 <span className="ii1-msgs__thread-rail" aria-hidden><span className="ii1-msgs__thread-rail-line" /><span className="ii1-msgs__thread-rail-node" /></span>
                 <Avatar src={t.avatarUrl} name={t.name} />
                 <span className="ii1-msgs__thread-body">
-                  <span className="ii1-msgs__thread-top"><span className="ii1-msgs__thread-name">{lineName(mine(t) ? env.me?.name : t.name) || (mine(t) ? "you" : "someone")}{mine(t) ? <span className="ii1-msgs__kind">Started</span> : null}</span><time className="ii1-msgs__thread-time" dateTime={t.lastAt || t.createdAt}>{feedTime(t.lastAt || t.createdAt)}</time></span>
+                  <span className="ii1-msgs__thread-top"><span className="ii1-msgs__thread-name">{mine(t) ? "you" : cuteLineName(t)}{mine(t) ? <span className="ii1-msgs__kind">Started</span> : null}</span><time className="ii1-msgs__thread-time" dateTime={t.lastAt || t.createdAt}>{feedTime(t.lastAt || t.createdAt)}</time></span>
                   <span className="ii1-msgs__thread-bottom"><span className="ii1-msgs__preview">{(t.lastBody || t.body).slice(0, 80)}</span></span>
                 </span>
               </button></li>
@@ -527,13 +592,13 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
             <>
               <header className="ii1-msgs__chat-head">
                 <button type="button" className="ii1-msgs__back" aria-label="Back to Chains" onClick={() => setActive(null)}>{Ico.back}</button>
-                <div className="ii1-msgs__chat-peer-btn"><Avatar src={active.avatarUrl} name={active.name} /><div className="ii1-msgs__chat-peer"><strong>{lineName(active.name) || "someone"}</strong><span>{msgs.length - 1} seals</span></div></div>
+                <div className="ii1-msgs__chat-peer-btn"><Avatar src={active.avatarUrl} name={active.name} /><div className="ii1-msgs__chat-peer"><strong>{cuteLineName(active)}</strong><span>{msgs.length - 1} seals</span></div></div>
                 <button type="button" className="ii1-msgs__chat-close" aria-label="Close chain" onClick={() => setActive(null)}>×</button>
               </header>
               <div className="ii1-msgs__log-wrap"><div className="ii1-msgs__log" role="log" ref={logRef}>
                 {msgs.map((m, i) => { const me = m.userId === env.me?.id; return (
                   <div key={m.id} className={"ii1-msgs__bubble-wrap ii1-msgs__bubble-wrap--chain-" + (msgs.length === 1 ? "solo" : i === 0 ? "root" : i === msgs.length - 1 ? "tip" : "mid") + (me ? " is-mine" : "")}>
-                    {!me && <span className="ii1-msgs__sender">{lineName(m.name) || "someone"}</span>}
+                    {!me && <span className="ii1-msgs__sender">{cuteLineName(m)}</span>}
                     <div className={"ii1-msgs__bubble" + (me ? " is-mine" : "")}>{m.imageUrl && <img className="ii1-msgs__bubble-image" src={m.imageUrl} alt="" />}{m.body}<time style={{ display: "block", fontSize: "0.66rem", opacity: 0.6, marginTop: 2 }}>{feedTime(m.createdAt)}</time></div>
                   </div>); })}
               </div></div>

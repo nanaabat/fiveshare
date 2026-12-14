@@ -1,0 +1,13 @@
+{
+  "celebrities": ["Alicia Keys"],
+  "brands": ["Rhode", "Glossier", "Skims", "Kith", "Aimé Leon Dore", "Aime Leon Dore", "Nike"],
+  "alcoholBrands": ["818"],
+  "eastCoast": [
+    "amherst", "mtholyoke", "smith", "umass", "hampshire",
+    "mit", "harvard", "bu", "northeastern", "bc", "tufts", "brandeis",
+    "yale", "brown", "uconn", "wesleyan", "uri", "uvm",
+    "columbia", "nyu", "fordham",
+    "cornell", "syracuse", "cmu", "pitt", "villanova", "georgetown", "gwu",
+    "boston-city", "nyc-city", "dc-city", "providence-city"
+  ]
+}
