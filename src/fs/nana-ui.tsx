@@ -33,7 +33,7 @@ export const Ico = {
   back: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M14.5 6 9 12l5.5 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 
-/* Bottom phone tabs: Wine / Mine / Line / Pine / Dine (nanaabat/nana #772). */
+/* Bottom phone tabs: Dine / Mine / Line / Pine / Wine (nanaabat/nana #772). */
 const TAB_ICONS = {
   wine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3.2" y="3.2" width="9.2" height="9.2" rx="2.2" stroke="currentColor" strokeWidth="2" /><rect x="12.4" y="4.4" width="7.6" height="7.6" rx="2" stroke="currentColor" strokeWidth="2" /><rect x="4.4" y="12.4" width="7.6" height="7.6" rx="2" stroke="currentColor" strokeWidth="2" /><circle cx="16.6" cy="16.6" r="3.7" stroke="currentColor" strokeWidth="2" /></svg>,
   mine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="8.6" r="3.6" stroke="currentColor" strokeWidth="2.15" /><path d="M4.6 19.6c1.7-2.8 4.1-4.2 7.4-4.2s5.7 1.4 7.4 4.2" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg>,
@@ -43,7 +43,7 @@ const TAB_ICONS = {
 };
 export type PhoneTabId = "wine" | "mine" | "line" | "pine" | "dine";
 export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
-  { id: "wine", label: "Wine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Pine" }, { id: "dine", label: "Dine" },
+  { id: "wine", label: "Dine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Pine" }, { id: "dine", label: "Wine" },
 ];
 
 export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFaces = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; oursFaces?: string[]; dot?: PhoneTabId | null }) {

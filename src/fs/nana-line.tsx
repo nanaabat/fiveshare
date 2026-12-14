@@ -1,8 +1,9 @@
 "use client";
 /* The Line, ported from nanaabat/nana new/esi (Ii1LineCard, Ii1LineEngagementRail, Ii1PublicLinesFeed, Ii1LineWorldsFeed,
    Ii1LineSurface, Ii1ShipLineComposer, Ii1LineShareSheet, Ii1ProfileMessages "Chains"). Same markup + class names, wired to the Fiveshare API. */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Ico, FloatDock, VerifiedSeal } from "./nana-ui";
+import { defAv } from "./avatar";
 
 export type NLine = {
   id: string; userId: string; world: string; eventId: string | null; body: string; imageUrl: string | null; createdAt: string; parentId: string | null; rootId: string | null;
@@ -38,7 +39,7 @@ export function feedTime(iso: string, now = new Date()) {
 }
 function liveLeft(expiresAt: string | null, now = new Date()) {
   if (!expiresAt) return null; const ms = new Date(expiresAt).getTime() - now.getTime(); if (!(ms > 0)) return null;
-  const h = Math.ceil(ms / 3600000); return h <= 1 ? "~1h left" : "~" + h + "h left";
+  const h = Math.ceil(ms / 3600000); return h <= 1 ? "~1h left" : h > 48 ? "~" + Math.ceil(h / 24) + "d left" : "~" + h + "h left";
 }
 const isActive = (l: { expiresAt: string | null }) => !l.expiresAt || new Date(l.expiresAt).getTime() > Date.now();
 const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
@@ -50,12 +51,12 @@ const topic = (l: NLine, kws: string[]) => { const h = (l.body + " " + (l.userna
 const viewed = new Set<string>();
 
 function Avatar({ src, name }: { src: string | null; name: string }) {
-  return <span className="ii1-msgs__avatar" aria-hidden>{src ? <img src={src} alt="" /> : <span className="ii1-msgs__avatar-fallback">{initials(name)}</span>}</span>;
+  return <span className="ii1-msgs__avatar" aria-hidden><img src={src || defAv(name)} alt="" /></span>;
 }
 function VerifiedMark({ kind }: { kind?: "school" | "student" | null }) { return <VerifiedSeal size={17} kind={kind === "student" ? "student" : "school"} />; }
 function Body({ text, env }: { text: string; env: LineEnv }) {
-  const parts = text.split(/(@[a-z0-9_.]{3,20})/gi);
-  return <>{parts.map((p, i) => /^@[a-z0-9_.]{3,20}$/i.test(p) ? <button key={i} type="button" className="ii1-line-card__mention" onClick={(e) => { e.stopPropagation(); env.onProfile?.(p.slice(1).toLowerCase()); }}>{p}</button> : <span key={i}>{p}</span>)}</>;
+  const parts = text.split(/(@[a-z0-9_]+(?:\.[a-z0-9_]+)*)/gi);
+  return <>{parts.map((p, i) => /^@[a-z0-9_]+(?:\.[a-z0-9_]+)*$/i.test(p) ? <button key={i} type="button" className="ii1-line-card__mention" onClick={(e) => { e.stopPropagation(); env.onProfile?.(p.slice(1).toLowerCase()); }}>{p}</button> : <span key={i}>{p}</span>)}</>;
 }
 
 /* ------------------------------------------------------------ rail */
@@ -102,6 +103,16 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   const [evOpen, setEvOpen] = useState(false); const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  // Sheet open: freeze the page where it is (no scroll jump, no layout shift), restore on close.
+  useEffect(() => {
+    if (variant !== "sheet") return;
+    const y = window.scrollY, b = document.body, h = document.documentElement;
+    const prev = { pos: b.style.position, top: b.style.top, w: b.style.width, ov: b.style.overflow, hov: h.style.overflow, sb: h.style.scrollBehavior };
+    h.style.scrollBehavior = "auto"; b.style.position = "fixed"; b.style.top = -y + "px"; b.style.width = "100%"; b.style.overflow = "hidden"; h.style.overflow = "hidden";
+    return () => { b.style.position = prev.pos; b.style.top = prev.top; b.style.width = prev.w; b.style.overflow = prev.ov; h.style.overflow = prev.hov; window.scrollTo(0, y); h.style.scrollBehavior = prev.sb; };
+  }, [variant]);
+  useEffect(() => { if (variant === "sheet" || mode.reply || mode.fork || mode.quote) taRef.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const isReply = Boolean(mode.reply), isFork = Boolean(mode.fork), isQuote = Boolean(mode.quote);
   const verb = mode.addon ? "Add on" : isReply ? "Seal" : isFork ? "Fork" : isQuote ? "Quote" : "Drop a Line";
   useEffect(() => { setEvent(seedEvent ?? null); }, [seedEvent]);
@@ -128,7 +139,7 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
       {(mode.fork || mode.quote) && <div className="ii1-line-compose__source"><span className="ii1-line-compose__fork-tag">{isFork ? "Fork" : "Quote"}</span><div className="ii1-line-quote"><strong>{(mode.fork || mode.quote)!.name}</strong> <span className="ii1-line-quote__handle">@{(mode.fork || mode.quote)!.username}</span><p className="ii1-line-quote__body">{(mode.fork || mode.quote)!.body.slice(0, 140)}</p></div></div>}
       {photo && <ul className="ii1-line-compose__media" aria-label="Attached media"><li className="ii1-line-compose__media-item"><img src={photo} alt="" /><button type="button" className="ii1-line-compose__media-remove" aria-label="Remove attachment" onClick={() => setPhoto(null)}>×</button></li></ul>}
       <label className="ii1-line-compose__field"><span className="sr-only">Line text</span>
-        <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, MAX))} maxLength={MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" autoFocus={variant === "sheet" || isReply || isFork || isQuote} />
+        <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, MAX))} maxLength={MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" ref={taRef} />
       </label>
       {event && <div className="ii1-line-embed ii1-line-embed--link"><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{event.title}</span><span className="ii1-line-embed__cta">{event.when} · <button type="button" className="ii1-line-card__mention" onClick={() => setEvent(null)}>Remove</button></span></span></div>}
       <div className="ii1-line-compose__bar">
@@ -315,6 +326,8 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const [share, setShare] = useState("");
   const [tick, setTick] = useState(0);
   const newest = useRef<string>("");
+  const anchorRef = useRef<{ id: string; top: number } | null>(null);
+  useLayoutEffect(() => { const a = anchorRef.current; if (!a) return; anchorRef.current = null; if (window.scrollY < 40) return; const el = document.getElementById(a.id); if (!el) return; const d = el.getBoundingClientRect().top - a.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }, [lines]);
   const peer = scope === "mine" && handle ? handle : null;
   const meHandle = env.me?.username || null;
   const profileMode = scope === "mine";
@@ -330,6 +343,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
         setReposts(rp.lines);
       } else {
         const r = await env.api<{ lines: NLine[] }>("/api/line?scope=all&limit=60" + (tip === "following" ? "&tip=following" : ""), { token: env.token });
+        { const f = document.querySelector<HTMLElement>(".ii1-line-feed__item"); anchorRef.current = f ? { id: f.id, top: f.getBoundingClientRect().top } : null; }
         setLines(r.lines); newest.current = r.lines[0]?.createdAt || new Date().toISOString(); setPending([]);
       }
     } catch (x) { setError((x as Error).message); setLines([]); }
@@ -363,7 +377,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           {!target ? <p className="ii1-line-feed__hint">Sign in to see Yours.</p> : (
             <div className="ii1-line-yours__drop-zone">
               <div className="ii1-line-yours__identity"><div className="ii1-line-yours__profile-link" aria-label="Line profile">
-                <span className="ii1-line-yours__avatar" aria-hidden>{prof?.avatarUrl ? <img src={prof.avatarUrl} alt="" /> : initials(prof?.name || target)}</span>
+                <span className="ii1-line-yours__avatar" aria-hidden><img src={prof?.avatarUrl || defAv(prof?.name || target)} alt="" /></span>
                 <div className="ii1-line-yours__who"><p className="ii1-line-yours__handle">@{prof?.username || target}</p><p className="ii1-line-yours__name-row"><span className="ii1-line-yours__name">{prof?.name || target}</span></p></div>
               </div></div>
               <ul className="ii1-line-yours__stats" aria-label="Followers and following">
@@ -557,7 +571,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
         {room === "inbox" && <div className="ii1-line-surface__panel ii1-line-surface__panel--inbox"><ChainsRoom env={env} refreshKey={refreshKey} openId={openChainId} /></div>}
       </div>
       <FloatDock items={items} active={room} onSelect={pick} pill="Drop a Line" onPill={() => { if (!env.token) env.signIn(); else setDrop(true); }} ariaLabel="Line navigation" />
-      {drop && <Compose env={env} variant="sheet" onClose={() => setDrop(false)} onDone={() => { setDrop(false); setPeer(null); setRoom("lines"); bump(); env.flash("Dropped on the Line"); }} />}
+      {drop && <Compose env={env} variant="sheet" onClose={() => setDrop(false)} onDone={() => { setDrop(false); setPeer(null); if (room !== "lines") setRoom("lines"); bump(); env.flash("Dropped on the Line"); }} />}
     </section>
   );
 }

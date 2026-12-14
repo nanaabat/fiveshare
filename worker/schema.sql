@@ -52,3 +52,6 @@ CREATE TABLE IF NOT EXISTS tapin_meta (event_id TEXT PRIMARY KEY, kind TEXT NOT 
 -- five: verified seal (admin-granted). Applied additively to D1.
 -- ALTER TABLE users ADD COLUMN verified INTEGER NOT NULL DEFAULT 0;
 -- ALTER TABLE users ADD COLUMN verified_type TEXT; -- 'school' | 'student'
+
+-- five: case-insensitive unique handles (applied additively; usernames were already stored lowercase)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lc ON users(lower(username));

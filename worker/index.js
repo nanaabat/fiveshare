@@ -104,7 +104,26 @@ const cleanBio = (v) => (v === null || v === "" ? null : typeof v === "string" ?
 const cleanName = (v) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim() : "");
 const cleanText = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, n + 1) : "");
 const EVENT_ID = /^[A-Za-z0-9_:-]{1,64}$/;
-const USERNAME = /^[a-z0-9_.]{3,20}$/;
+// Instagram-style handles: lowercase letters, numbers, periods, underscores; 1-30 chars; no leading/trailing/consecutive periods.
+const USERNAME = /^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9_.]{1,30}$/;
+const USERNAME_MSG = "Usernames use letters, numbers, periods and underscores (max 30), with no leading, trailing or double periods";
+const RESERVED_NAMES = new Set(["admin", "api", "five", "support", "help", "root", "me", "u", "tap", "settings"]);
+async function usernameState(env, raw, selfId) {
+  const h = String(raw || "").trim().replace(/^@/, "").toLowerCase();
+  if (!h) return { valid: false, available: false, reason: "Pick a username" };
+  if (!USERNAME.test(h)) return { valid: false, available: false, reason: USERNAME_MSG };
+  if (RESERVED_NAMES.has(h)) return { valid: true, available: false, reason: "@" + h + " is reserved" };
+  const row = await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(h).first();
+  const free = !row || (selfId && row.id === selfId);
+  return { valid: true, available: Boolean(free), username: h, reason: free ? null : "@" + h + " is taken" };
+}
+async function usernameSuggestions(env, base) {
+  const b = String(base || "").toLowerCase().replace(/[^a-z0-9_.]/g, "").replace(/\.{2,}/g, ".").replace(/^\.+|\.+$/g, "").slice(0, 24) || "five";
+  const cands = [b + "_", b + ".five", b + "1", b + "_" + (new Date().getFullYear() % 100), b + "2", b + "_x", "the." + b, b + "." + Math.floor(Math.random() * 90 + 10)].filter((c) => USERNAME.test(c) && !RESERVED_NAMES.has(c));
+  const out = [];
+  for (const c of cands) { if (out.length >= 4) break; const row = await env.DB.prepare("SELECT 1 AS x FROM users WHERE lower(username) = ?1").bind(c).first(); if (!row) out.push(c); }
+  return out;
+}
 const WORLD = /^[a-z0-9-]{2,32}$/;
 const DATA_IMG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
@@ -116,7 +135,7 @@ function cleanImage(v, limit) {
   try { const u = new URL(v); return u.protocol === "https:" && v.length <= 600 ? v : undefined; } catch { return undefined; }
 }
 const imgUrl = (origin, kind, id, v) => (!v ? null : v.startsWith("data:") ? origin + "/api/" + kind + "/" + encodeURIComponent(id) + "?v=" + v.length.toString(36) + v.slice(-8).replace(/[^A-Za-z0-9]/g, "") : v);
-const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email), verified: Boolean(u.verified), verifiedType: u.verified ? (u.verified_type || "school") : null });
+const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email), verified: Boolean(u.verified), verifiedType: u.verified ? (u.verified_type || "school") : null, eduConfirmed: Boolean(u.edu_confirmed), showSchool: Boolean(u.edu_confirmed && u.show_school) });
 
 async function newSession(env, userId) {
   const token = randomToken(32);
@@ -127,7 +146,7 @@ async function newSession(env, userId) {
 async function currentUser(req, env) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("Authorization") || "");
   if (!m) return null;
-  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.verified, u.verified_type, u.location, u.bio, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
+  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.verified, u.verified_type, u.edu_confirmed, u.show_school, u.location, u.bio, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
   if (!row) return null;
   if (row.expires_at < nowIso()) {
     await env.DB.prepare("DELETE FROM sessions WHERE token = ?1").bind(m[1]).run();
@@ -366,10 +385,20 @@ const venueText = (e, school) => {
 };
 // Link-preview crawlers get the tags and no redirect. Real in-app browsers (Instagram, X, LinkedInApp, FBAN...) are NOT matched here, so they redirect.
 const BOT_UA = /twitterbot|linkedinbot|facebookexternalhit|facebot|meta-external(agent|fetcher)|^whatsapp\/|slackbot|slack-imgproxy|discordbot|telegrambot|skypeuripreview|applebot|pinterestbot|embedly|iframely|redditbot|googlebot|bingbot|vkshare|\bbot\b|crawler|spider/i;
+async function profilePage(req, env, handle, url) {
+  const APP_ORIGIN = appOrigin(url, env);
+  const u = await env.DB.prepare("SELECT id, name, username, bio, avatar_url, school, verified FROM users WHERE lower(username) = ?1").bind(handle).first();
+  const to = APP_ORIGIN + "/?u=" + encodeURIComponent(handle);
+  const title = u ? u.name + " (@" + u.username + ") on five" : "five";
+  const desc = u ? (u.bio || "Lines, events and plans on five.") : "What's happening, near you";
+  const img = u && u.avatar_url ? imgUrl(url.origin, "avatar", u.id, u.avatar_url) : APP_ORIGIN + "/og.png";
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '"><meta property="og:type" content="profile"><meta property="og:site_name" content="five"><meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(img) + '"><meta property="og:url" content="' + esc(to) + '"><meta name="twitter:card" content="summary"><link rel="canonical" href="' + esc(to) + '"><meta http-equiv="refresh" content="0;url=' + esc(to) + '"></head><body style="margin:0;background:#f4f4f2;font:16px system-ui;display:grid;place-items:center;height:100vh"><a href="' + esc(to) + '" style="color:#111">Open ' + esc(title) + '</a><script>location.replace(' + JSON.stringify(to) + ')<\/script></body></html>';
+  return new Response(req.method === "HEAD" ? null : html, { status: u ? 200 : 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+}
 async function tapPage(req, env, ctx, eventId, url) {
   const APP_ORIGIN = appOrigin(url, env);
   const fromRaw = (url.searchParams.get("from") || "").replace(/^@+/, "").toLowerCase();
-  const from = /^[a-z0-9_.]{1,20}$/.test(fromRaw) ? fromRaw : "";
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
   let ev = null, school = null;
   let ueImage = null;
   try { const f = await loadFeed(ctx, APP_ORIGIN); ev = f.events.get(eventId) || null; school = ev ? f.schools.get(ev.school) : null;
@@ -583,6 +612,14 @@ async function handle(req, env, ctx) {
   const origin = url.origin;
   const p = url.pathname.replace(/\/+$/, "") || "/";
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(req) });
+  const pm = /^\/(?:u\/|@)([A-Za-z0-9_.]{1,30})$/.exec(p);
+  if (pm && (req.method === "GET" || req.method === "HEAD")) return profilePage(req, env, pm[1].toLowerCase(), url);
+  if (p === "/api/username/check" && req.method === "GET") {
+    const me = await currentUser(req, env);
+    const st = await usernameState(env, url.searchParams.get("u"), me ? me.id : null);
+    const sugg = st.available ? [] : await usernameSuggestions(env, url.searchParams.get("u") || url.searchParams.get("base"));
+    return json(req, { ...st, suggestions: sugg });
+  }
   const tm = /^\/tap\/([A-Za-z0-9_:-]{1,64})$/.exec(p);
   if (tm && (req.method === "GET" || req.method === "HEAD")) return tapPage(req, env, ctx, tm[1], url);
   // Approximate location from Cloudflare's edge (request.cf). Nothing is logged or stored: no IP, no coordinates.
@@ -619,12 +656,12 @@ async function handle(req, env, ctx) {
     const schoolId = !school || school === "other" ? "local" : school;
     if (!SCHOOL_RE.test(schoolId)) return fail(req, 400, "Pick your school, or Not on campus");
     if (password.length < 8 || password.length > 200) return fail(req, 400, "Password must be at least 8 characters");
-    if (username && !USERNAME.test(username)) return fail(req, 400, "Username: 3-20 letters, numbers, _ or .");
+    if (username && !USERNAME.test(username)) return fail(req, 400, USERNAME_MSG);
     if (avatar === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link");
     if (limited("signup:" + (req.headers.get("CF-Connecting-IP") || ""), 8)) return fail(req, 429, "Slow down a little");
     const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(email).first();
     if (exists) return fail(req, 409, "An account with that email already exists");
-    if (username && (await env.DB.prepare("SELECT id FROM users WHERE username = ?1").bind(username).first())) return fail(req, 409, "@" + username + " is taken");
+    if (username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(username).first())) return fail(req, 409, "@" + username + " is taken");
     const id = crypto.randomUUID();
     const hash = await hashPassword(password);
     const created = nowIso();
@@ -645,7 +682,7 @@ async function handle(req, env, ctx) {
     const password = typeof b.password === "string" ? b.password : "";
     const email = idRaw.includes("@") && !idRaw.startsWith("@") ? cleanEmail(idRaw) : null;
     const uname = !email ? idRaw.replace(/^@+/, "") : null;
-    if ((!email && !(uname && /^[a-z0-9_.]{3,20}$/.test(uname))) || !password || password.length > 200) return fail(req, 400, "Email or @username and password are required");
+    if ((!email && !(uname && USERNAME.test(uname))) || !password || password.length > 200) return fail(req, 400, "Email or @username and password are required");
     if (limited("login:" + (email || uname), 10)) return fail(req, 429, "Too many tries. Wait a minute.");
     const u = email ? await env.DB.prepare("SELECT * FROM users WHERE email = ?1").bind(email).first() : await env.DB.prepare("SELECT * FROM users WHERE username = ?1").bind(uname).first();
     if (!u || !(await verifyPassword(password, u.password_hash))) return fail(req, 401, email ? "Wrong email or password" : "Wrong @username or password");
@@ -673,12 +710,13 @@ async function handle(req, env, ctx) {
     if (b.school !== undefined) { const s = String(b.school).trim().toLowerCase(); if (s && s !== "other" && !SCHOOL_RE.test(s)) return fail(req, 400, "Pick your school, or Not on campus"); next.school = !s || s === "other" ? "local" : s; }
     if (b.username !== undefined) {
       const un = b.username ? String(b.username).trim().replace(/^@/, "").toLowerCase() : null;
-      if (un && !USERNAME.test(un)) return fail(req, 400, "Username: 3-20 letters, numbers, _ or .");
-      if (un && un !== u.username && (await env.DB.prepare("SELECT id FROM users WHERE username = ?1").bind(un).first())) return fail(req, 409, "@" + un + " is taken");
+      if (un && !USERNAME.test(un)) return fail(req, 400, USERNAME_MSG);
+      if (un && un !== u.username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(un).first())) return fail(req, 409, "@" + un + " is taken");
       next.username = un;
     }
     if (b.avatarUrl !== undefined || b.avatar !== undefined) { const a = cleanImage(b.avatarUrl ?? b.avatar, 110000); if (a === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link"); next.avatar_url = a; }
     await env.DB.prepare("UPDATE users SET name = ?1, school = ?2, username = ?3, avatar_url = ?4, location = ?5, bio = ?7 WHERE id = ?6").bind(next.name, next.school, next.username, next.avatar_url, next.location, u.id, next.bio).run();
+    if (b.showSchool !== undefined) { next.show_school = b.showSchool && u.edu_confirmed ? 1 : 0; await env.DB.prepare("UPDATE users SET show_school = ?1 WHERE id = ?2").bind(next.show_school, u.id).run(); }
     await logActivity(env, "profile_update", { ...u, school: next.school }, null, { fields: Object.keys(b).filter((k) => ["name", "school", "username", "avatarUrl", "avatar", "location", "bio"].includes(k)) });
     return json(req, { user: profile({ ...u, ...next }, origin) });
   }
@@ -728,10 +766,10 @@ async function handle(req, env, ctx) {
   }
 
   // Public @username profile: safe fields only (never email, password hash or tokens).
-  const um = /^\/api\/users\/@?([A-Za-z0-9_.]{3,20})$/.exec(p);
+  const um = /^\/api\/users\/@?([A-Za-z0-9_.]{1,30})$/.exec(p);
   if (um && req.method === "GET") {
     const viewer = await currentUser(req, env);
-    const row = await env.DB.prepare("SELECT id, name, username, school, avatar_url, location, bio, created_at, verified, verified_type FROM users WHERE username = lower(?1)").bind(um[1]).first();
+    const row = await env.DB.prepare("SELECT id, name, username, school, avatar_url, location, bio, created_at, verified, verified_type, edu_confirmed, show_school FROM users WHERE username = lower(?1)").bind(um[1]).first();
     if (!row) return fail(req, 404, "No one on five goes by @" + um[1].toLowerCase());
     const [lines, cnt, going, hosted] = await env.DB.batch([
       env.DB.prepare(LINE_SELECT + "AND p.user_id = ?3 ORDER BY p.created_at DESC LIMIT 50").bind(viewer ? viewer.id : "", nowIso(), row.id),
@@ -742,7 +780,7 @@ async function handle(req, env, ctx) {
     const fc = await followCounts(env, row.id);
     const iFollow = viewer ? Boolean(await env.DB.prepare("SELECT 1 AS y FROM user_follows WHERE follower_id = ?1 AND followee_id = ?2").bind(viewer.id, row.id).first()) : false;
     const av = imgUrl(origin, "avatar", row.id, row.avatar_url), lc = cnt.results[0]?.n ?? 0, gi = going.results.map((g) => g.event_id), he = hosted.results.map(shapeUE(origin));
-    return json(req, { user: { name: row.name, username: row.username, avatarUrl: av, avatar_url: av, school: row.school, location: row.location || null, bio: row.bio || null, createdAt: row.created_at, created_at: row.created_at, isYou: Boolean(viewer && viewer.id === row.id), verified: Boolean(row.verified), verifiedType: row.verified ? (row.verified_type || "school") : null, followers: fc.followers, following: fc.following, iFollow },
+    return json(req, { user: { name: row.name, username: row.username, avatarUrl: av, avatar_url: av, school: row.edu_confirmed && row.show_school ? row.school : "local", location: row.location || null, bio: row.bio || null, createdAt: row.created_at, created_at: row.created_at, isYou: Boolean(viewer && viewer.id === row.id), verified: Boolean(row.verified), verifiedType: row.verified ? (row.verified_type || "school") : null, followers: fc.followers, following: fc.following, iFollow },
       lines: lines.results.map(shapeLine(origin)), lineCount: lc, line_count: lc, goingEventIds: gi, going_event_ids: gi, hostedEvents: he, hosted_events: he });
   }
 
