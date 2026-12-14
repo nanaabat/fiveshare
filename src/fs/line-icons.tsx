@@ -7,7 +7,7 @@ export type LineIconId = "plumb" | "hook" | "fall" | "note" | "bend" | "nib";
 const W = 2.05, WA = 2.8;   // outline stroke / heavier active stroke
 const base = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true } as const;
 const S = { stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const CUT = "var(--esi-surface, #fff)";   // cut-out colour inside filled shapes
+const CUT = "var(--esi-accent, #111)";   // cut-out colour inside filled shapes = the ink circle the active icon sits on
 
 export const LINE_ICONS: Record<LineIconId, { label: string; render: (active: boolean) => ReactNode }> = {
   /* 1 · a line dropping down from a short bar, ending in a dot (plumb line / falling note) */
