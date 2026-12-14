@@ -1,11 +1,11 @@
 /**
  * Rank and filter the public Line ladder at serve time.
- * Config (the current five, brands, east-coast campuses) is data, not branching.
+ * Topic rules and the East Coast list live in config/line-curation.json.
+ * Image feel is a separate, explainable adjustment (URL signals the photo pipeline already uses).
  */
-import fiveConfig from "../config/line-five.json" with { type: "json" };
+import curationConfig from "../config/line-curation.json" with { type: "json" };
 
 const WEIGHT = {
-  five: 96,
   sports: 88,
   brand: 84,
   celebrity: 82,
@@ -22,7 +22,7 @@ const ESSAY = /^(what|why|how|should|study)\b/i;
 const ADMIN = /\b(grades due|grades available|reading days?|ledger review|commencement speaker|wall of encouragement)\b/i;
 const CAREER = /\b(career fair|job fair|internship|peer mentor|recruiting session)\b/i;
 const RELIGIOUS = /\b(worship|bible study|bible|advent|faith feeds|religious service|chapel service|weekly mass)\b/i;
-const FLYER = /\bflyers?\b/i;
+const FLYER_WORD = /\bflyers?\b/i;
 const SPORTS_WORD = /\b(basketball|football|tennis|tailgate|rivalry|watch party|hockey|lacrosse|soccer|heisman|bowl)\b/i;
 const EVENT_SPORT = /\b(basketball|tennis|tailgate|rivalry|watch party|heisman|bowl)\b/i;
 const SPORT_FIXTURE = /\bvs\.?\b|\b(tickets|kickoff|tip-?off)\b/i;
@@ -33,6 +33,10 @@ const ARTS = /\b(recital|quartet|jazz|ensemble|exhibition|gallery|concert|musica
 const SOCIAL = /\b(trivia|bob ross|unwind|breakfast)\b/i;
 const BETTING = /\b(betting|sportsbook|moneyline|parlay|point spread|odds)\b/i;
 const SEASON_ONLY = /^(fall|spring|summer|winter)\s+20\d{2}$/i;
+const LOGO_URL = /\/media\/ig\/|logo|wordmark|favicon|app-icon|seal\b|badge|\/themes\//;
+const FLYER_URL = /flyer|poster|screenshot|clip-?art|adobestock|shutterstock|gettyimages|placeholder|picsart|collage|montage/;
+const NEON_URL = /neon|glitch|rave/;
+const LOWRES_URL = /(?:[-_])(?:thumb|small|150x150|320x)|[?&]w=\d{2,3}(?:&|$)/;
 
 function titleOf(line) {
   return String(line.body || "").split("\n")[0].trim().slice(0, 140);
@@ -62,13 +66,6 @@ function brandHit(text, brand) {
   return wordHit(text, brand);
 }
 
-function matchesEntry(text, school, world, entry) {
-  const id = String(entry.id || "").toLowerCase();
-  if (id && (school === id || world === id)) return true;
-  const names = [entry.name, ...(entry.also || [])].filter(Boolean);
-  return names.some((n) => wordHit(text, n));
-}
-
 /** Signed-in student with a verified student mark or a confirmed .edu. School accounts are not 21+. */
 export function canSee21(viewer) {
   if (!viewer) return false;
@@ -78,11 +75,30 @@ export function canSee21(viewer) {
   return verified && type === "student";
 }
 
+/**
+ * Practical image signals. The repo's vision step (scripts/judge.py via photo-kind) needs the file
+ * on disk, so the request path uses the same URL rejects as src/lib/photos.ts, plus size and logo paths.
+ * A stored imageKind of photo | flyer | excluded is honored when ingest has already classified the file.
+ */
+export function aesthetic(line) {
+  const kind = line.imageKind || line.image_kind;
+  if (kind === "flyer") return { hide: true, delta: 0, note: "text-heavy flyer (classified)" };
+  if (kind === "excluded") return { hide: true, delta: 0, note: "image excluded (logo, clip art, or unreadable)" };
+  const url = String(line.imageUrl || line.image_url || "");
+  if (!url) return { hide: false, delta: -14, note: "text only" };
+  const hay = url.toLowerCase();
+  if (LOGO_URL.test(hay)) return { hide: true, delta: 0, note: "logo or mark, not a scene" };
+  if (FLYER_URL.test(hay)) return { hide: true, delta: 0, note: "flyer, poster, or stock graphic" };
+  if (NEON_URL.test(hay)) return { hide: false, delta: -18, note: "harsh graphic" };
+  if (LOWRES_URL.test(hay)) return { hide: false, delta: -12, note: "low-res image" };
+  if (kind === "photo" || /\/media\/fs\/|wp-content\/uploads\//.test(hay)) return { hide: false, delta: 12, note: "soft editorial photo" };
+  return { hide: false, delta: 4, note: "has a photo" };
+}
+
 function classify(line, cfg) {
   const text = blob(line);
   const school = String(line.school || "").toLowerCase();
   const world = String(line.world || "").toLowerCase();
-  const five = (cfg.current || []).some((e) => matchesEntry(text, school, world, e));
   const east = (cfg.eastCoast || []).includes(school) || (cfg.eastCoast || []).includes(world)
     || /\b(boston|new york|nyc|manhattan|cambridge|brooklyn)\b/i.test(text);
 
@@ -96,9 +112,12 @@ function classify(line, cfg) {
   if (ADMIN.test(text)) return { hide: true, category: "admin", reason: "Campus admin notice" };
   if (ACADEMIC.test(text)) return { hide: true, category: "academic", reason: "Dry academic or professional panel" };
   if (!hasDateOrLink(line)) return { hide: true, category: "undated", reason: "No event date and no link" };
-  if (FLYER.test(text) && String(line.body || "").length < 80) return { hide: true, category: "flyer", reason: "Flyer-only post" };
+  if (FLYER_WORD.test(text) && String(line.body || "").length < 80) return { hide: true, category: "flyer", reason: "Flyer-only post" };
   if (SEASON_ONLY.test(titleOf(line))) return { hide: true, category: "admin", reason: "Calendar placeholder, not an event" };
   if (ESSAY.test(titleOf(line))) return { hide: true, category: "academic", reason: "Explainer with no plan to attend" };
+
+  const look = aesthetic(line);
+  if (look.hide) return { hide: true, category: "aesthetic", reason: look.note };
 
   let category = null;
   const sports = SPORTS_WORD.test(text) && (EVENT_SPORT.test(text) || SPORT_FIXTURE.test(text));
@@ -113,43 +132,29 @@ function classify(line, cfg) {
 
   const nationwide = category && ["sports", "brand", "celebrity", "conference", "screen", "dinner"].includes(category);
   const news = !line.eventId && !line.event_id;
-  if (news && !nationwide && !five && category !== "arts") {
+  if (news && !nationwide && category !== "arts") {
     return { hide: true, category: category || "news", reason: "News item with no event to attend" };
   }
-  if (!nationwide && !five && !east) {
-    return { hide: true, category: category || "other", reason: "Outside the East Coast, and not part of the current five or a nationwide category" };
+  if (!nationwide && !east) {
+    return { hide: true, category: category || "other", reason: "Outside the East Coast, and not a nationwide category" };
   }
-  if (!category) category = five ? "five" : "campus";
+  if (!category) category = "campus";
 
   let score = WEIGHT[category] || WEIGHT.campus;
-  const reasons = [];
-  if (five && category !== "five") {
-    score += 22;
-    reasons.push("current five");
-  } else if (category === "five") {
-    reasons.push("from the current five");
-  }
-  if (category === "sports") reasons.push("college sports");
-  else if (category !== "five" && category !== "campus") reasons.push(category);
-  const image = Boolean(line.imageUrl || line.image_url);
-  if (image) {
-    score += 8;
-    reasons.push("has a photo");
-  } else {
-    score -= 10;
-    reasons.push("text only");
-  }
+  const reasons = [category === "sports" ? "college sports" : category];
+  score += look.delta;
+  reasons.push(look.note);
   const hours = Math.max(0, (Date.now() - Date.parse(line.createdAt || line.created_at || 0)) / 36e5);
   if (Number.isFinite(hours)) score += Math.max(0, 8 - hours / 18);
-  return { hide: false, category, score, reason: reasons.join(" · ") || category };
+  return { hide: false, category, score, reason: reasons.join(" · ") };
 }
 
 /**
  * @param {object[]} lines raw or shaped Line rows
- * @param {{ viewer?: object, config?: object, now?: number, rank?: boolean }} [opts]
+ * @param {{ viewer?: object, config?: object, rank?: boolean }} [opts]
  */
 export function curateLadder(lines, opts = {}) {
-  const cfg = opts.config || fiveConfig;
+  const cfg = opts.config || curationConfig;
   const rank = opts.rank !== false;
   const kept = [];
   const hidden = [];
@@ -179,4 +184,4 @@ export function curateLadder(lines, opts = {}) {
   return { kept: unique, hidden };
 }
 
-export { fiveConfig };
+export { curationConfig };

@@ -1,15 +1,4 @@
 {
-  "current": [
-    { "id": "harvard", "name": "Harvard" },
-    { "id": "yale", "name": "Yale" },
-    { "id": "stanford", "name": "Stanford" },
-    { "id": "duke", "name": "Duke" },
-    { "id": "penn", "name": "Penn", "also": ["University of Pennsylvania", "UPenn"] }
-  ],
-  "alternates": [
-    { "id": "columbia", "name": "Columbia" },
-    { "id": "bc", "name": "Boston College", "also": ["BC"] }
-  ],
   "celebrities": ["Alicia Keys"],
   "brands": ["Rhode", "Glossier", "Skims", "Kith", "Aimé Leon Dore", "Aime Leon Dore", "Nike"],
   "alcoholBrands": ["818"],

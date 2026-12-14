@@ -1,0 +1,42 @@
+{
+  "sources": {
+    "gwu": "gw",
+    "harvard": "harvard",
+    "yale": "yale",
+    "stanford": "stanford",
+    "penn": "penn",
+    "duke": "duke",
+    "columbia": "columbia",
+    "bc": "bc",
+    "nyu": "nyu",
+    "bu": "bu",
+    "mit": "mit",
+    "umass": "umass",
+    "uconn": "uconn",
+    "mtholyoke": "holyoke",
+    "northeastern": "northeastern",
+    "georgetown": "georgetown",
+    "wfu": "wake",
+    "pitt": "pitt",
+    "syracuse": "syracuse",
+    "uri": "uri",
+    "uvm": "uvm",
+    "cmu": "cmu",
+    "fordham": "fordham",
+    "brown": "brown",
+    "cornell": "cornell",
+    "tufts": "tufts",
+    "dc-city": "dc",
+    "nyc-city": "nyc",
+    "boston-city": "boston",
+    "providence-city": "providence"
+  },
+  "when": [
+    { "source": "harvard", "match": "basketball", "name": "harvard hoops" },
+    { "source": "duke", "match": "basketball", "name": "duke hoops" },
+    { "source": "columbia", "match": "basketball", "name": "columbia hoops" },
+    { "source": "georgetown", "match": "basketball", "name": "georgetown hoops" },
+    { "source": "wfu", "match": "basketball", "name": "wake hoops" },
+    { "source": "umass", "match": "basketball", "name": "umass hoops" }
+  ]
+}
