@@ -40,8 +40,8 @@ export type LineEnv = {
 
 /* ---------------------------------------------------------------- helpers */
 const MAX = 280;
-/** Caption limits (same numbers as worker/line-attach.mjs LINE_LIMITS): one short line above a photo or video, more room for text-only. */
-export const LINE_LIMITS = { media: 80, text: MAX } as const;
+/** Caption limits (same numbers as worker/line-attach.mjs LINE_LIMITS): a photo or video gets ONE line above it (42 characters fits one line of the 343pt caption box at 393pt wide; the card also clips with an ellipsis), text-only gets 280. */
+export const LINE_LIMITS = { media: 42, text: MAX } as const;
 const fmtCount = (n: number | null | undefined) => { if (!n || n <= 0) return null; if (n < 1000) return String(n); const k = n / 1000; return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10).toString().replace(/\.0$/, "") + "K"; };
 export function feedTime(iso: string, now = new Date()) {
   const d = new Date(iso); if (Number.isNaN(d.getTime())) return "";
@@ -556,7 +556,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         </span>
       </header>
       {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{cuteLineName({ name: line.quote.name, username: line.quote.username })}</strong><time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}
-      {displayBody(line).trim() && <p className={"ii1-line-card__body" + (card ? " is-caption" : "")}><Body text={displayBody(line)} env={env} /></p>}
+      {displayBody(line).trim() && <p className={"ii1-line-card__body" + (card ? " is-caption" : "") + (line.imageUrl || card?.video ? " is-one-line" : "")} title={line.imageUrl || card?.video ? displayBody(line) : undefined}><Body text={displayBody(line)} env={env} /></p>}
       {card && !inChain && <CardMedia line={line} card={card} />}
       {!(card && !inChain) && line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" onError={(e) => { const li = e.currentTarget.closest("ul"); if (li) (li as HTMLElement).style.display = "none"; }} /></li></ul>}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
