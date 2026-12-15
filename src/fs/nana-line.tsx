@@ -716,7 +716,7 @@ function WatchRoom({ line, card, env, onClose, onChain }: { line: NLine; card: L
   );
 }
 
-export function LineCard({ line, env, detailEnabled = false, inChain = false, rootAuthorId = null, onChanged, onDeleted }: { line: NLine; env: LineEnv; detailEnabled?: boolean; inChain?: boolean; rootAuthorId?: string | null; onChanged?: () => void; onDeleted?: (id: string) => void }) {
+export function LineCard({ line, env, detailEnabled = false, inChain = false, rootAuthorId = null, onChanged, onDeleted, openLinesOnMount = false, onLinesClose }: { line: NLine; env: LineEnv; detailEnabled?: boolean; inChain?: boolean; rootAuthorId?: string | null; onChanged?: () => void; onDeleted?: (id: string) => void; openLinesOnMount?: boolean; onLinesClose?: () => void }) {
   const [eng, setEng] = useState<Eng>({ loves: line.likes, omg: line.omg, reposts: line.reposts, views: line.views, saves: 0, seals: line.seals, lovedByMe: line.liked, omgByMe: line.omgByMe, repostedByMe: line.repostedByMe, savedByMe: line.saved });
   useEffect(() => { setEng((e) => ({ ...e, loves: line.likes, omg: line.omg, reposts: line.reposts, views: Math.max(line.views, e.views), seals: line.seals, lovedByMe: line.liked, omgByMe: line.omgByMe, repostedByMe: line.repostedByMe, savedByMe: line.saved })); }, [line.likes, line.omg, line.reposts, line.views, line.seals, line.liked, line.omgByMe, line.repostedByMe, line.saved]);
   const [chainOpen, setChainOpen] = useState(false), [replyOpen, setReplyOpen] = useState(false), [quoteOpen, setQuoteOpen] = useState(false), [forkOpen, setForkOpen] = useState(false);
@@ -772,6 +772,10 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const railAnchor = useCallback((sel: string) => (b: HTMLElement) => { const btn = b.closest("article")?.querySelector<HTMLElement>(".ii1-line-rail " + sel.split(", ").join(", .ii1-line-rail ")); return (btn?.querySelector<HTMLElement>("svg") as HTMLElement | null) ?? btn ?? null; }, []);
   const openSeal = () => { if (!env.token) { env.signIn(); return; } setReplyOpen((v) => !v); setQuoteOpen(false); setForkOpen(false); setChainOpen(true); if (replies.length === 0 && (eng.seals > 0 || hasThread)) void loadChain(); };
   const openLines = () => { if (detailOpen) { document.querySelector(".ii1-line-detail .ii1-line-cont")?.scrollIntoView({ block: "start", behavior: "smooth" }); return; } setDetailOpen(true); setChainOpen(true); sendView(); void loadChain(); };
+  // Deep link (?line=<root id>): open the Lines view on mount, and tell the host when it closes so it can clear the URL.
+  const deepOpened = useRef(false), deepWasOpen = useRef(false);
+  useEffect(() => { if (openLinesOnMount && !deepOpened.current) { deepOpened.current = true; openLines(); } }); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (detailOpen) deepWasOpen.current = true; else if (deepWasOpen.current) { deepWasOpen.current = false; onLinesClose?.(); } }, [detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const del = async () => { if (!env.token || !confirm("Delete this Line?")) return; try { await env.api("/api/line/" + line.id + "/delete", { method: "POST", token: env.token }); setGone(true); onDeleted?.(line.id); onChanged?.(); } catch (x) { env.flash((x as Error).message); } };
   if (gone) return null;
   const ev = line.eventId ? env.event(line.eventId) : null;
@@ -829,7 +833,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   );
   return (
     <>
-      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (!card && !line.imageUrl ? " is-text" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined} style={line.tint ? ({ "--tint": line.tint, "--tone": line.tone || line.tint } as import("react").CSSProperties) : undefined}
+      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (!card && !line.imageUrl ? " is-text" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain && !openLinesOnMount ? "ii1-line-" + line.id : undefined} style={line.tint ? ({ "--tint": line.tint, "--tone": line.tone || line.tint } as import("react").CSSProperties) : undefined}
         >
         {detailOpen ? <p className="ii1-line-card__detail-placeholder" aria-hidden>Open in detail…</p> : inner}
       </article>
@@ -1241,8 +1245,26 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
 
 /* ----------------------------------------------------------- surface */
 export type LineRoom = "lines" | "yours" | "worlds" | "inbox";
+/* Deep link: ?line=<root id> opens that post's Lines view, even when the post is not in the loaded feed page.
+   It fetches the post and its lines by id; if it is missing, expired or not a root post, nothing opens and the feed stays as it is. */
+const deepDone = new Set<string>(); // deep links already opened or dismissed this session, so leaving the Line tab and coming back does not reopen them
+function LineDeepLink({ id, env, onDone }: { id: string; env: LineEnv; onDone: () => void }) {
+  const [head, setHead] = useState<NLine | null>(null);
+  useEffect(() => {
+    let off = false; setHead(null);
+    env.api<{ lines: NLine[] }>("/api/line?view=chain&root=" + encodeURIComponent(id), { token: env.token })
+      .then((r) => { if (off) return; const h = (r.lines || []).find((x) => x.id === id && !x.parentId); if (h) setHead(h); else onDone(); })
+      .catch(() => { if (!off) onDone(); });
+    return () => { off = true; };
+  }, [id, env.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!head) return null;
+  return <div hidden><LineCard key={head.id} line={head} env={env} detailEnabled openLinesOnMount onLinesClose={onDone} /></div>;
+}
 export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refreshKey, bump, openChainId = null }: { env: LineEnv; room: LineRoom; setRoom: (r: LineRoom) => void; peer: string | null; setPeer: (h: string | null) => void; focusId?: string | null; refreshKey: number; bump: () => void; openChainId?: string | null }) {
   const [drop, setDrop] = useState(false);
+  const [deep, setDeep] = useState<string | null>(null);
+  useEffect(() => { if (focusId && !deepDone.has(focusId)) setDeep(focusId); }, [focusId]);
+  const closeDeep = useCallback(() => { setDeep((d) => { if (d) deepDone.add(d); return null; }); try { const u = new URL(window.location.href); if (u.searchParams.has("line")) { u.searchParams.delete("line"); window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash); } } catch {} }, []);
   const title = room === "inbox" ? "Chains" : room === "yours" ? (peer ? "@" + peer : "Yours") : room === "worlds" ? "Worlds" : "Ladder";
   const avatar = env.me?.avatarUrl;
   const items = [
@@ -1261,6 +1283,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
         {room === "lines" && <div className="ii1-line-surface__panel"><LineFeed env={env} scope="feed" focusId={focusId} refreshKey={refreshKey} composeOpen={drop} onComposeClose={() => setDrop(false)} /></div>}
         {room === "yours" && <div className="ii1-line-surface__panel ii1-line-surface__panel--yours"><LineFeed env={env} scope="mine" handle={peer} refreshKey={refreshKey} /></div>}
         {room === "worlds" && <div className="ii1-line-surface__panel ii1-line-surface__panel--worlds"><WorldsFeed env={env} refreshKey={refreshKey} /></div>}
+        {deep && <LineDeepLink key={deep} id={deep} env={env} onDone={closeDeep} />}
         {room === "inbox" && <div className="ii1-line-surface__panel ii1-line-surface__panel--inbox"><ChainsRoom env={env} refreshKey={refreshKey} openId={openChainId} /></div>}
       </div>
       <FloatDock items={items} active={room} onSelect={pick} pill="Drop a Line" pillDoubleTap onPill={() => { if (!env.token) { env.signIn(); return; } setPeer(null); if (room !== "lines") { setRoom("lines"); setDrop(true); } else setDrop((d) => !d); window.scrollTo({ top: 0 }); }} ariaLabel="Line navigation" />
