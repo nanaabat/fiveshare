@@ -21,7 +21,7 @@ export type NLine = {
   embedHtml?: string | null;
   quote: { id: string; body: string; name: string; username: string | null; createdAt: string } | null; forkHandle: string | null; forkName: string | null;
   lastAt?: string; lastBody?: string; lastHandle?: string;
-  seeded?: boolean; card?: LineCardData | null; handle?: string | null;
+  seeded?: boolean; featured?: number | null; card?: LineCardData | null; handle?: string | null;
 };
 type Eng = { loves: number; omg: number; reposts: number; views: number; saves: number; seals: number; lovedByMe: boolean; omgByMe: boolean; repostedByMe: boolean; savedByMe: boolean };
 type EvLite = { id: string; title: string; when: string; img: string | null };
@@ -317,7 +317,7 @@ function ShareSheet({ line, env, onClose }: { line: NLine; env: LineEnv; onClose
 export type LineCardData = {
   kind: string; title?: string | null; startsAt: string | null; endsAt: string | null; place: string | null; city: string | null; sourceUrl: string | null;
   actions: string[]; reserveUrl: string | null; reserveAlt: { label: string; url: string }[]; imageCredit: { label: string | null; url: string } | null;
-  video: { provider: string; id: string | null; url: string; title?: string | null; channel?: string | null; lengthSec?: number | null } | null;
+  video: { provider: string; id: string | null; url: string | null; title?: string | null; channel?: string | null; lengthSec?: number | null } | null;
   igPosts: { permalink: string; handle: string; name: string; relation: string }[]; tapinId: string; roomId: string;
 };
 const ytEmbed = (id: string, start = 0, autoplay = false) => "https://www.youtube-nocookie.com/embed/" + id + "?rel=0&playsinline=1&modestbranding=1" + (start > 0 ? "&start=" + Math.floor(start) : "") + (autoplay ? "&autoplay=1&mute=1" : "");
@@ -335,11 +335,12 @@ function CardMedia({ line, card }: { line: NLine; card: LineCardData | null }) {
   if (playing && v?.provider === "youtube" && v.id) return <div className="ii1-line-card__hero is-video"><iframe src={ytEmbed(v.id, 0, true)} title={v.title || "Video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" /></div>;
   if (!line.imageUrl || broken) {
     if (!v) return null;
+    if (!v.url) return null;
     return <a className="ii1-line-card__video-link" href={v.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>▶ {v.title || "watch the clip"}{v.channel ? " · " + v.channel : ""}</a>;
   }
   const img = <img src={line.imageUrl} alt="" loading="lazy" onError={() => setBroken(true)} />;
   if (!v) return <div className="ii1-line-card__hero">{img}</div>;
-  const play = (e: React.MouseEvent) => { e.stopPropagation(); if (v.provider === "youtube" && v.id) setPlaying(true); else window.open(v.url, "_blank", "noopener,noreferrer"); };
+  const play = (e: React.MouseEvent) => { e.stopPropagation(); if (v.provider === "youtube" && v.id) setPlaying(true); else if (v.url) window.open(v.url, "_blank", "noopener,noreferrer"); };
   return (
     <button type="button" className="ii1-line-card__hero is-poster" onClick={play} aria-label={"Play " + (v.title || "video")}>
       {img}<span className="ii1-line-card__play" aria-hidden>▶</span>
@@ -507,7 +508,7 @@ function WatchRoom({ line, card, env, onClose, onChain }: { line: NLine; card: L
           {v.provider === "youtube" && v.id && clock.playing
             ? <iframe key={mount} src={ytEmbed(v.id, startAt, true)} title={v.title || "Video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
             : v.provider === "youtube" ? <div className="ii1-watch__wait">{line.imageUrl && <img src={line.imageUrl} alt="" />}<span>next showing in {clock.nextIn}s</span></div>
-            : <a className="ii1-watch__wait" href={v.url} target="_blank" rel="noopener noreferrer"><span>open the official video ↗</span></a>}
+            : <a className="ii1-watch__wait" href={v.url || undefined} target="_blank" rel="noopener noreferrer"><span>open the official video ↗</span></a>}
         </div>
         <p className="ii1-watch__meta">{v.title ? v.title.toLowerCase() : ""}{v.channel ? " · " + v.channel.toLowerCase() : ""} · {clock.playing ? "playing in sync, starts muted" : "everyone starts together"}{here ? " · " + here + " in the room" : ""}</p>
         <div className="ii1-watch__chat" aria-live="polite">
@@ -596,7 +597,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           {line.forkFromId && <span className="ii1-line-card__fork-badge">Fork</span>}
           {inChain && line.isAddon && <span className="ii1-line-card__addon-badge">Add on</span>}
           {live && <span className="ii1-line-card__live" title="24h Line">Live · {live}</span>}
-          {line.seeded && !inChain && <CardMore line={line} env={env} />}
+          {line.seeded && !line.featured && !inChain && <CardMore line={line} env={env} />}
         </span>
       </header>
       {line.quote && <div className="ii1-line-quote"><button type="button" className="ii1-line-quote__profile" onClick={(e) => { e.stopPropagation(); if (line.quote?.username) env.onProfile?.(line.quote.username); }}><strong>{cuteLineName({ name: line.quote.name, username: line.quote.username })}</strong><time dateTime={line.quote.createdAt}>{feedTime(line.quote.createdAt)}</time></button><p className="ii1-line-quote__body">{line.quote.body}</p></div>}

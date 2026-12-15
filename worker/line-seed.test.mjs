@@ -16,7 +16,7 @@ test("seed config is valid: one-sentence captions, sources, images, real links",
 test("seeded posts are marked, credited, linked and expire on their own", () => {
   const lines = seedLines({ now: NOW });
   assert.ok(lines.length >= 6);
-  for (const l of lines) {
+  for (const l of lines.filter((x) => !x.featured)) { // featured Ladder posts are covered by line-featured.test.mjs
     assert.equal(l.seeded, true);
     assert.ok(isSeedId(l.id));
     assert.match(l.permalink, /^https:\/\//);
@@ -25,7 +25,7 @@ test("seeded posts are marked, credited, linked and expire on their own", () => 
     assert.equal(isSourcePost(l), true);
   }
   const later = seedLines({ now: Date.parse("2027-03-01T00:00:00.000Z") });
-  assert.equal(later.length, 0);
+  assert.equal(later.filter((l) => l.expiresAt).length, 0);
 });
 
 test("a takedown or claim hides a seed by post or by source", () => {

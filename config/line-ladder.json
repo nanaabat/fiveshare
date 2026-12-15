@@ -1,0 +1,28 @@
+{
+  "note": "The curated Ladder: only these posts, pinned in this order (a balanced mix: parties, pop-ups and brand drops, games, restaurants, movies, campus). Any seed, event or movie post not listed is not served. Delete this file (or set enabled false) to go back to the plain ranked seeds.",
+  "enabled": true,
+  "order": [
+    "seed-featured-afrofuture-dezemba",
+    "seed-kith-kithmas-mms",
+    "seed-knicks-spurs-xmas",
+    "seed-featured-topicals-last-two-days",
+    "seed-mv-dune-part-three",
+    "seed-featured-kaicollective-everyday",
+    "seed-landbar-tanaka-open",
+    "seed-ev-fabric-nye-london",
+    "seed-celtics-heat-xmas",
+    "seed-featured-rhode-holidays",
+    "seed-mv-avengers-doomsday",
+    "seed-featured-pitt-fenway-bowl",
+    "seed-ev-detty-december-boston",
+    "seed-cisiamo-boston-open",
+    "seed-featured-thedettyrave-spinall",
+    "seed-ev-nyela-la",
+    "seed-pinstripe-bowl-2026",
+    "seed-mv-cliff-booth",
+    "seed-featured-nyu-new-eats",
+    "seed-ev-soundatopia-joburg",
+    "seed-featured-wfu-heisman",
+    "seed-mv-jumanji-open-world"
+  ]
+}

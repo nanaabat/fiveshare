@@ -5,14 +5,30 @@
  * tell apart from real users' Lines and to phase out (set "enabled": false in the config).
  */
 import file from "../config/line-seed.json" with { type: "json" };
+import featuredFile from "../config/line-featured.json" with { type: "json" };
+import ladderFile from "../config/line-ladder.json" with { type: "json" };
+import { allEventPosts } from "./line-events.mjs";
 import { sourceById } from "./line-sources.mjs";
 
 export const SEED_PREFIX = "seed-";
 export const isSeedId = (id) => typeof id === "string" && id.startsWith(SEED_PREFIX) && /^[a-z0-9-]{1,64}$/.test(id);
 const threadId = (id, i) => id + "-t" + (i + 1);
 
-function posts(config = file) {
+function listed(config) {
   return config && config.enabled !== false && Array.isArray(config.posts) ? config.posts : [];
+}
+
+/**
+ * The seed file's posts, plus the December events and movies (config/line-events.json, config/line-movies.json) and the curated
+ * extras in config/line-featured.json. When config/line-ladder.json lists an order, the Ladder is exactly those posts, pinned in
+ * that order (each gets a "featured" rank that worker/line-curate.mjs keeps above the ranked feed).
+ */
+function posts(config = file) {
+  if (config !== file) return listed(config);
+  const all = [...listed(file), ...listed(featuredFile), ...allEventPosts()];
+  const order = ladderFile && ladderFile.enabled !== false && Array.isArray(ladderFile.order) ? ladderFile.order : [];
+  if (!order.length) return all;
+  return order.map((id, i) => { const p = all.find((x) => x.id === id); return p ? { ...p, featured: i + 1 } : null; }).filter(Boolean);
 }
 
 function base(post, source) {
@@ -29,6 +45,7 @@ function base(post, source) {
     liked: false, saved: false, omgByMe: false, repostedByMe: false,
     quoteOf: null, quoteBody: null, forkHandle: null, forkName: null,
     verified: Boolean(source?.avatar), verifiedType: source?.avatar ? "official" : null,
+    featured: post.featured || null,
     seeded: true, unclaimed: source ? source.claimed === false : true,
     adult: Boolean(source?.adult),
   };
@@ -52,6 +69,7 @@ export function seedCard(post) {
     igPosts: (post.igPosts || []).map((p) => ({ permalink: p.permalink, handle: p.handle, name: p.name || p.handle, relation: p.relation || "diner" })),
     tapinId: "ed:" + post.id,
     roomId: "room:watch:" + post.id,
+    ...(post.cardExtra || {}),
   };
 }
 
@@ -75,7 +93,7 @@ export function seedLines(opts = {}) {
       createdAt: at, created_at: at,
       parentId: null, parent_id: null, rootId: null,
       addons: (post.thread || []).length,
-      permalink: post.sourceUrl,
+      permalink: post.sourceUrl || null,
       feed: post.category,
       seedKind: post.kind,
       card: seedCard(post),

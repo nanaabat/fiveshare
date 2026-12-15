@@ -44,7 +44,7 @@ export function isSourcePost(line) {
   return Boolean(line.seeded || line.mirrored || line.external || String(line.userId || line.user_id || "").startsWith("src-"));
 }
 
-const SEED_CATEGORY = { game: "sports", popup: "brand", restaurant: "dinner", trailer: "screen", event: "brand", travel: "dinner", campus: "brand" };
+const SEED_CATEGORY = { game: "sports", popup: "brand", restaurant: "dinner", trailer: "screen", event: "brand", travel: "dinner", campus: "brand", movie: "screen" };
 
 function titleOf(line) {
   return String(line.body || "").split("\n")[0].trim().slice(0, 140);
@@ -106,6 +106,8 @@ export function aesthetic(line) {
 }
 
 function classify(line, cfg) {
+  // Featured Ladder posts (config/line-featured.json) are pinned above the ranked feed, in their "featured" order.
+  if (line.featured) return { hide: false, category: "featured", score: 1000 - Number(line.featured), reason: "featured · pinned to the top" };
   const text = blob(line);
   const school = String(line.school || "").toLowerCase();
   const world = String(line.world || "").toLowerCase();
@@ -218,7 +220,10 @@ export function curateLadder(lines, opts = {}) {
   if (rank) {
     kept.sort((a, b) => b.curation.score - a.curation.score || String(b.line.createdAt || "").localeCompare(String(a.line.createdAt || "")));
   }
+  const pinned = rank ? kept.filter((it) => it.line.featured).sort((a, b) => a.line.featured - b.line.featured) : [];
+  if (pinned.length) kept.splice(0, kept.length, ...kept.filter((it) => !it.line.featured));
   if (rank) mixKinds(kept);
+  if (pinned.length) kept.unshift(...pinned);
   const seen = new Set();
   const unique = [];
   for (const item of kept) {

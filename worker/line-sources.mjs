@@ -1,5 +1,9 @@
 /** One registry for every Line source: schools, companies, students, venues, celebrities. */
-import file from "../config/line-sources.json" with { type: "json" };
+import base from "../config/line-sources.json" with { type: "json" };
+import eventSources from "../config/line-event-sources.json" with { type: "json" };
+
+/** config/line-sources.json plus the December event and movie brands (config/line-event-sources.json). */
+const file = { ...base, sources: [...(base.sources || []), ...(eventSources.sources || [])] };
 
 const TYPES = new Set(["school", "company", "student/creator", "celebrity", "venue", "other"]);
 const FEEDS = new Set(["sports", "brand", "celebrity"]);
