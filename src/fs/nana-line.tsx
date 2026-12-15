@@ -8,6 +8,7 @@ import { TimeMachineMark } from "./TimeMachineMark";
 import { FiveBar, BrandLink } from "./five-bar";
 import { lineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
+import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
 
 export type NLine = {
   id: string; userId: string; world: string; eventId: string | null; body: string; imageUrl: string | null; createdAt: string; parentId: string | null; rootId: string | null;
@@ -40,6 +41,11 @@ export type LineEnv = {
 
 /* ---------------------------------------------------------------- helpers */
 const MAX = 280;
+/** Line length rules live in worker/line-rules.mjs (shared with the server): text-only 280 like X; with a photo, one sentence on one line.
+ *  A longer draft drops as a chain of lines, each one hanging off the line before it. */
+const DRAFT_MAX = MAX * 8;
+const PHOTOS_MAX = 4;
+const CONT_SHOWN = 2;
 const fmtCount = (n: number | null | undefined) => { if (!n || n <= 0) return null; if (n < 1000) return String(n); const k = n / 1000; return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10).toString().replace(/\.0$/, "") + "K"; };
 export function feedTime(iso: string, now = new Date()) {
   const d = new Date(iso); if (Number.isNaN(d.getTime())) return "";
@@ -164,7 +170,8 @@ function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSa
 type CompMode = { reply?: NLine; addon?: boolean; quote?: NLine; fork?: NLine };
 function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onClose, open = true }: { env: LineEnv; mode?: CompMode; variant: "inline" | "sheet"; placeholder?: string; seedEvent?: EvLite | null; onDone: (l: NLine) => void; onClose?: () => void; open?: boolean }) {
   const [body, setBody] = useState("");
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const photo = photos[0] ?? null;
   const [expiry, setExpiry] = useState<"24h" | "keep">("24h");
   const [everyone, setEveryone] = useState(true);
   const [event, setEvent] = useState<EvLite | null>(seedEvent ?? null);
@@ -182,54 +189,68 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   }, [variant]);
   useEffect(() => { if (variant === "sheet" || mode.reply || mode.fork || mode.quote) taRef.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const isReply = Boolean(mode.reply), isFork = Boolean(mode.fork), isQuote = Boolean(mode.quote);
-  const verb = mode.addon ? "Add on" : isReply ? "Seal" : isFork ? "Fork" : isQuote ? "Quote" : "Drop a Line";
+  const verb = mode.addon ? "Add to line" : isReply ? "Seal" : isFork ? "Fork" : isQuote ? "Quote" : "Drop a Line";
+  const hasMedia = photos.length > 0;
+  const limit = hasMedia ? LINE_LIMITS.media : LINE_LIMITS.text;
+  // A fresh Line (or your own Add to line) can run long: it drops as a chain of lines, like X and Threads.
+  const chainable = !isQuote && !isFork && (!isReply || Boolean(mode.addon));
+  const firstOk = hasMedia ? mediaCaptionOk(body) : body.trim().length <= LINE_LIMITS.text;
+  const chain = !firstOk && chainable && body.trim() ? splitIntoLines(body, hasMedia) : null;
+  const over = !firstOk && !chain;
+  const firstLen = chain ? chain[0].length : body.trim().length;
+  const total = (chain ? chain.length : 1) + Math.max(0, photos.length - 1);
   useEffect(() => { setEvent(seedEvent ?? null); }, [seedEvent]);
   if (!open) return null;
-  const canDrop = !busy && (body.trim().length > 0 || Boolean(photo)) && body.length <= MAX;
+  const canDrop = !busy && (body.trim().length > 0 || hasMedia) && !over;
   const submit = async () => {
     if (!env.token) { env.signIn(); return; }
     setBusy(true); setError("");
     try {
       const r = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({
-        body, image: photo, expiry: isReply ? undefined : expiry === "24h" ? "24h" : undefined, world: isReply ? undefined : everyone ? "all" : undefined, eventId: event?.id,
+        body: chain ? chain[0] : body.trim(), image: photo, expiry: isReply ? undefined : expiry === "24h" ? "24h" : undefined, world: isReply ? undefined : everyone ? "all" : "followers", eventId: event?.id,
         parentId: mode.reply?.id, isAddon: mode.addon || undefined, forkFromId: mode.fork?.id, quoteOfId: mode.quote?.id }) });
-      setBody(""); setPhoto(null); onDone(r.line);
+      // The rest continues as the next lines: leftover sentences first, then each extra photo on its own line.
+      const rest: { body: string; image: string | null }[] = [...(chain ? chain.slice(1).map((b) => ({ body: b, image: null })) : []), ...photos.slice(1).map((im) => ({ body: "", image: im }))];
+      let prev = r.line.id;
+      for (const next of rest) { const c = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({ ...next, parentId: prev, isAddon: true }) }); prev = c.line.id; }
+      setBody(""); setPhotos([]); onDone(r.line);
     } catch (x) { setError((x as Error).message); }
     setBusy(false);
   };
-  const ph = placeholder || (mode.addon ? "Add on to this Line…" : isReply ? "Seal…" : isQuote ? "Quote with your take…" : isFork ? "Fork it with your take…" : "Drop a Line…");
+  const ph = placeholder || (mode.addon ? "Add to this line…" : isReply ? "Seal…" : isQuote ? "Quote with your take…" : isFork ? "Fork it with your take…" : "Drop a Line…");
   const evRes = q.trim().length > 1 ? env.searchEvents(q) : [];
   const form = (
-    <div className={"ii1-line-compose" + (isReply ? " is-reply" : "") + (isFork ? " is-fork" : "") + (isQuote ? " is-quote" : "")}>
-      {isReply && <p className="ii1-line-compose__context" role="status">{mode.addon ? "Add on evolves your Line. Prior text stays." : "Seal adds to this chain"}</p>}
+    <div className={"ii1-line-compose" + (variant === "sheet" ? " ii1-line-compose--teardrop" : "") + (isReply ? " is-reply" : "") + (isFork ? " is-fork" : "") + (isQuote ? " is-quote" : "")}>
+      {isReply && <p className="ii1-line-compose__context" role="status">{mode.addon ? "Add to line continues your Line underneath. Prior text stays." : "Seal adds to this chain"}</p>}
       {isFork && <p className="ii1-line-compose__context" role="status">Fork branches to your ladder{mode.fork?.name ? <> from <strong>{lineName(mode.fork.name)}</strong></> : null}</p>}
       {isQuote && <p className="ii1-line-compose__context" role="status">Quote repost with your take on top</p>}
       {(mode.fork || mode.quote) && <div className="ii1-line-compose__source"><span className="ii1-line-compose__fork-tag">{isFork ? "Fork" : "Quote"}</span><div className="ii1-line-quote"><strong>{cuteLineName((mode.fork || mode.quote)!)}</strong><p className="ii1-line-quote__body">{(mode.fork || mode.quote)!.body.slice(0, 140)}</p></div></div>}
-      {photo && <ul className="ii1-line-compose__media" aria-label="Attached media"><li className="ii1-line-compose__media-item"><img src={photo} alt="" /><button type="button" className="ii1-line-compose__media-remove" aria-label="Remove attachment" onClick={() => setPhoto(null)}>×</button></li></ul>}
+      {hasMedia && <ul className="ii1-line-compose__media" aria-label="Attached media">{photos.map((src, i) => <li key={i} className="ii1-line-compose__media-item"><img src={src} alt="" /><button type="button" className="ii1-line-compose__media-remove" aria-label="Remove attachment" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))}>×</button></li>)}</ul>}
       <label className="ii1-line-compose__field"><span className="sr-only">Line text</span>
-        <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, MAX))} maxLength={MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" ref={taRef} />
+        <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, chainable ? DRAFT_MAX : MAX))} maxLength={chainable ? DRAFT_MAX : MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" ref={taRef} />
       </label>
+      {(hasMedia || total > 1 || over) && body.length > 0 && <p className={"ii1-line-compose__limit" + (over ? " is-over" : "")} role="status"><span className="ii1-line-compose__count">{firstLen}/{limit}</span>{hasMedia ? " · one sentence with a photo" : ""}{total > 1 ? " · the rest continues as " + (total - 1 === 1 ? "1 more line" : total - 1 + " more lines") : over ? (hasMedia ? ", keep it to one sentence on one line" : ", keep it to " + LINE_LIMITS.text) : ""}</p>}
       {event && <div className="ii1-line-embed ii1-line-embed--link"><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{event.title}</span><span className="ii1-line-embed__cta">{event.when} · <button type="button" className="ii1-line-card__mention" onClick={() => setEvent(null)}>Remove</button></span></span></div>}
       <div className="ii1-line-compose__bar">
         {!isReply && !isQuote && (
           <div className="ii1-line-compose__chips" role="group" aria-label="Line options">
-            <button type="button" className="ii1-line-compose__chip" onClick={() => fileRef.current?.click()}>Photo{photo ? " (1)" : ""}</button>
+            <button type="button" className="ii1-line-compose__chip" onClick={() => fileRef.current?.click()} disabled={photos.length >= PHOTOS_MAX}>Attach{photos.length ? " (" + photos.length + ")" : ""}</button>
             <button type="button" className={"ii1-line-compose__chip" + (event ? " is-on" : "")} onClick={() => setEvOpen((v) => !v)}>Event</button>
             <button type="button" className={"ii1-line-compose__chip" + (expiry === "24h" ? " is-on" : "")} aria-pressed={expiry === "24h"} onClick={() => setExpiry("24h")}>24h</button>
             <button type="button" className={"ii1-line-compose__chip" + (expiry === "keep" ? " is-on" : "")} aria-pressed={expiry === "keep"} onClick={() => setExpiry("keep")}>Keep</button>
             <button type="button" className={"ii1-line-compose__chip" + (everyone ? " is-on" : "")} aria-pressed={everyone} onClick={() => setEveryone(true)}>Everyone</button>
-            <button type="button" className={"ii1-line-compose__chip" + (!everyone ? " is-on" : "")} aria-pressed={!everyone} onClick={() => setEveryone(false)}>Campus</button>
+            <button type="button" className={"ii1-line-compose__chip" + (!everyone ? " is-on" : "")} aria-pressed={!everyone} onClick={() => setEveryone(false)}>Followers</button>
           </div>
         )}
         <div className="ii1-line-compose__actions">
-          <span className="ii1-line-compose__count">{body.length}/{MAX}</span>
-          <button type="button" className={"ii1-line-compose__submit" + (!isReply && !isFork && !isQuote ? " ii1-line-compose__submit--drop" : "")} disabled={!canDrop} aria-label={busy ? "Dropping" : verb} title={verb} onClick={() => void submit()}>
+          <span className="ii1-line-compose__count">{total > 1 ? total + " lines" : firstLen + "/" + limit}</span>
+          <button type="button" className={"ii1-line-compose__submit" + (!isReply && !isFork && !isQuote ? " ii1-line-compose__submit--drop" : "")} disabled={!canDrop} aria-label={busy ? "Dropping" : total > 1 ? verb + " · " + total + " lines" : verb} title={total > 1 ? verb + " · " + total + " lines" : verb} onClick={() => void submit()}>
             {busy ? "Dropping…" : !isReply && !isFork && !isQuote ? Ico.drop : verb}
           </button>
         </div>
       </div>
       {evOpen && <div className="ii1-line-compose__chips" style={{ flexDirection: "column", alignItems: "stretch" }}><input className="ii1-line-worlds__search-input" style={{ fontSize: 16, padding: "0.55rem 0.7rem", borderRadius: 12, border: "1px solid var(--esi-border-subtle)", background: "var(--esi-surface)", color: "var(--esi-text)" }} autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search an event to attach" />{evRes.map((e) => <button key={e.id} type="button" className="ii1-line-compose__chip" onClick={() => { setEvent(e); setEvOpen(false); setQ(""); }}>{e.title} · {e.when}</button>)}</div>}
-      <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPhoto(await env.shrink(f)); } catch (x) { setError((x as Error).message); } e.target.value = ""; }} />
+      <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={async (e) => { const fs = [...(e.target.files || [])].slice(0, PHOTOS_MAX - photos.length); e.target.value = ""; for (const f of fs) { try { const src = await env.shrink(f); setPhotos((x) => (x.length < PHOTOS_MAX ? [...x, src] : x)); } catch (x) { setError((x as Error).message); } } }} />
       {error && <p className="ii1-line-compose__error" role="alert">{error}</p>}
     </div>
   );
@@ -275,6 +296,29 @@ function ShareSheet({ line, env, onClose }: { line: NLine; env: LineEnv; onClose
   );
 }
 
+/** A Line's continuation: the author's next lines, shown under it with the connector X and Threads use. */
+function ContLines({ lines, env }: { lines: NLine[]; env: LineEnv }) {
+  const [all, setAll] = useState(false);
+  if (lines.length === 0) return null;
+  const shown = all ? lines : lines.slice(0, CONT_SHOWN);
+  const hidden = lines.length - shown.length;
+  return (
+    <ol className="ii1-line-cont" aria-label="More lines">
+      {shown.map((c, i) => (
+        <li key={c.id} className={"ii1-line-cont__item" + (i === shown.length - 1 && hidden === 0 ? " is-last" : "")}>
+          <span className="ii1-line-cont__gutter"><Avatar src={c.avatarUrl} name={c.name} /></span>
+          <div className="ii1-line-cont__main">
+            <span className="ii1-line-cont__head"><strong className="ii1-line-card__name">{cuteLineName(c)}</strong>{c.verified ? <TimeMachineMark title="Verified" /> : null}<time className="ii1-line-card__time" dateTime={c.createdAt}>{feedTime(c.createdAt)}</time></span>
+            {displayBody(c).trim() && <p className="ii1-line-cont__body"><Body text={displayBody(c)} env={env} /></p>}
+            {c.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={c.imageUrl} alt="" loading="lazy" /></li></ul>}
+          </div>
+        </li>
+      ))}
+      {hidden > 0 && <li className="ii1-line-cont__item ii1-line-cont__item--more is-last"><span className="ii1-line-cont__gutter" aria-hidden><span className="ii1-line-cont__dots" /></span><button type="button" className="ii1-line-cont__more" onClick={(e) => { e.stopPropagation(); setAll(true); }}>{hidden === 1 ? "Show 1 more line" : "Show " + hidden + " more lines"}</button></li>}
+    </ol>
+  );
+}
+
 /* ------------------------------------------------------------ card */
 export function LineCard({ line, env, detailEnabled = false, inChain = false, rootAuthorId = null, onChanged, onDeleted }: { line: NLine; env: LineEnv; detailEnabled?: boolean; inChain?: boolean; rootAuthorId?: string | null; onChanged?: () => void; onDeleted?: (id: string) => void }) {
   const [eng, setEng] = useState<Eng>({ loves: line.likes, omg: line.omg, reposts: line.reposts, views: line.views, saves: 0, seals: line.seals, lovedByMe: line.liked, omgByMe: line.omgByMe, repostedByMe: line.repostedByMe, savedByMe: line.saved });
@@ -297,11 +341,18 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     let t = 0; const io = new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) { window.clearTimeout(t); t = window.setTimeout(sendView, 700); } else window.clearTimeout(t); } }, { threshold: 0.6 });
     io.observe(el); return () => { io.disconnect(); window.clearTimeout(t); };
   }, [sendView, inChain]);
+  const isCont = useCallback((x: NLine) => x.isAddon && x.userId === line.userId, [line.userId]);
+  const cont = inChain ? [] : replies.filter(isCont);
+  const sealsOnly = replies.filter((x) => !isCont(x));
+  const sealN = eng.seals; // the worker never counts the author's own continuation lines as seals (is_addon = 0)
+  useEffect(() => { if (!inChain && ((line.addons || 0) > 0 || line.seals > 0) && replies.length === 0) void loadChainRef.current(); }, [inChain, line.seals, line.addons]); // eslint-disable-line react-hooks/exhaustive-deps
+  const loadChainRef = useRef<() => Promise<void>>(async () => {});
   const loadChain = useCallback(async () => {
     setLoading(true);
     try { const r = await env.api<{ lines: NLine[] }>("/api/line?view=chain&root=" + line.id, { token: env.token }); setReplies(r.lines.filter((x) => x.id !== line.id)); } catch { setReplies([]); }
     setLoading(false);
   }, [env, line.id]);
+  loadChainRef.current = loadChain;
   const toggle = async (kind: "like" | "omg" | "repost" | "save") => {
     if (line.external) return;
     if (!env.token) { env.signIn(); return; }
@@ -333,7 +384,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         </button>
         <span className="ii1-line-card__badges">
           {line.forkFromId && <span className="ii1-line-card__fork-badge">Fork</span>}
-          {inChain && line.isAddon && <span className="ii1-line-card__addon-badge">Add on</span>}
+          {inChain && line.isAddon && <span className="ii1-line-card__addon-badge">Line</span>}
           {live && <span className="ii1-line-card__live" title="24h Line">Live · {live}</span>}
         </span>
       </header>
@@ -342,9 +393,10 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       {line.embedHtml && /instagram\.com/i.test(line.embedHtml) ? <IgEmbed html={line.embedHtml} /> : null}
       {line.permalink && /^https:\/\/(www\.)?instagram\.com\//i.test(line.permalink) ? <a className="ii1-line-card__credit" href={line.permalink} target="_blank" rel="noopener noreferrer">View on Instagram</a> : null}
       {line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" /></li></ul>}
+      {!inChain && <ContLines lines={cont} env={env} />}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
-        <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add on" : "Seal"}
+        <Rail eng={eng} sealCount={sealN} sealVerb={addonMode ? "Add to line" : "Seal"}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
           onSeal={openSeal} onSend={() => setShareOpen(true)} onFork={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
@@ -353,14 +405,14 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       {quoteOpen && <div className="ii1-line-card__reply-compose"><Compose env={env} variant="inline" mode={{ quote: line }} onDone={() => { setQuoteOpen(false); onChanged?.(); env.flash("Quoted"); }} /></div>}
       {replyOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--seal"><Compose env={env} variant="inline" mode={{ reply: line, addon: addonMode || undefined }} onDone={() => { setReplyOpen(false); setChainOpen(true); setEng((e) => ({ ...e, seals: e.seals + 1 })); void loadChain(); onChanged?.(); }} /></div>}
       {forkOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--fork"><Compose env={env} variant="inline" mode={{ fork: line }} onDone={() => { setForkOpen(false); onChanged?.(); env.flash("Forked to your Ladder"); }} /></div>}
-      {!inChain && (chainOpen || eng.seals > 0 || detailOpen) && (
+      {!inChain && (chainOpen || sealN > 0 || detailOpen) && (
         <div className="ii1-line-card__chain ii1-line-seal-timeline" aria-label="Chain">
-          {eng.seals > 0 && !detailOpen && <button type="button" className="ii1-line-card__chain-toggle" onClick={() => { const n = !chainOpen; setChainOpen(n); if (n && replies.length === 0) void loadChain(); }}>{chainOpen ? "Hide" : "Show"} {eng.seals === 1 ? "1 seal" : eng.seals + " seals"}</button>}
-          {detailOpen && <p className="ii1-line-card__chain-title">Chain{eng.seals > 0 ? " · " + (eng.seals === 1 ? "1 seal" : eng.seals + " seals") : ""}</p>}
+          {sealN > 0 && !detailOpen && <button type="button" className="ii1-line-card__chain-toggle" onClick={() => { const n = !chainOpen; setChainOpen(n); if (n && replies.length === 0) void loadChain(); }}>{chainOpen ? "Hide" : "Show"} {sealN === 1 ? "1 seal" : sealN + " seals"}</button>}
+          {detailOpen && <p className="ii1-line-card__chain-title">Chain{sealN > 0 ? " · " + (sealN === 1 ? "1 seal" : sealN + " seals") : ""}</p>}
           {chainOpen && <>
             {loading && <p className="ii1-line-card__chain-hint">Loading chain…</p>}
-            {!loading && replies.length === 0 && <p className="ii1-line-card__chain-hint">{isOwn ? "No add-ons yet." : "No seals yet. Seal to start the conversation."}</p>}
-            <ul className="ii1-line-card__chain-list">{replies.map((r) => <li key={r.id} className={"ii1-line-seal-timeline__node" + (r.isAddon ? " is-addon" : "")}><span className="ii1-line-seal-timeline__dot" aria-hidden /><span className="ii1-line-seal-timeline__time">{feedTime(r.createdAt)}</span><LineCard line={r} env={env} inChain rootAuthorId={line.userId} onChanged={() => void loadChain()} /></li>)}</ul>
+            {!loading && sealsOnly.length === 0 && <p className="ii1-line-card__chain-hint">{isOwn ? "No add-ons yet." : "No seals yet. Seal to start the conversation."}</p>}
+            <ul className="ii1-line-card__chain-list">{sealsOnly.map((r) => <li key={r.id} className={"ii1-line-seal-timeline__node" + (r.isAddon ? " is-addon" : "")}><span className="ii1-line-seal-timeline__dot" aria-hidden /><span className="ii1-line-seal-timeline__time">{feedTime(r.createdAt)}</span><LineCard line={r} env={env} inChain rootAuthorId={line.userId} onChanged={() => void loadChain()} /></li>)}</ul>
           </>}
         </div>
       )}
@@ -393,7 +445,8 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const [pending, setPending] = useState<NLine[]>([]);
   const [tab, setTab] = useState<PTab>("posts");
   const [reposts, setReposts] = useState<NLine[]>([]);
-  const [prof, setProf] = useState<{ name: string; username: string; avatarUrl: string | null; followers: number; following: number; iFollow: boolean; isYou: boolean } | null>(null);
+  const [prof, setProf] = useState<{ name: string; username: string; avatarUrl: string | null; followers: number; following: number; iFollow: boolean; isYou: boolean; verified?: boolean } | null>(null);
+  const [penOpen, setPenOpen] = useState(false);
   const [share, setShare] = useState("");
   const [tick, setTick] = useState(0);
   const newest = useRef<string>("");
@@ -408,7 +461,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
     try {
       if (scope === "mine") {
         if (!target) { setLines([]); setProf(null); setLoading(false); return; }
-        const r = await env.api<{ user: { name: string; username: string; avatarUrl: string | null; followers: number; following: number; iFollow: boolean; isYou: boolean }; lines: NLine[] }>("/api/users/" + encodeURIComponent(target), { token: env.token });
+        const r = await env.api<{ user: { name: string; username: string; avatarUrl: string | null; followers: number; following: number; iFollow: boolean; isYou: boolean; verified?: boolean }; lines: NLine[] }>("/api/users/" + encodeURIComponent(target), { token: env.token });
         setProf(r.user); setLines(r.lines);
         const rp = await env.api<{ lines: NLine[] }>("/api/line?view=reposts&handle=" + encodeURIComponent(target), { token: env.token }).catch(() => ({ lines: [] as NLine[] }));
         setReposts(rp.lines);
@@ -433,7 +486,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const setTipP = (t: Tip) => { if (t === "following" && !env.token) { env.signIn(); return; } setTip(t); try { localStorage.setItem("fs_ladder_tip", t); } catch {} };
   const shown = useMemo(() => {
     if (!profileMode) return lines;
-    if (tab === "replies") return lines.filter((l) => l.parentId);
+    if (tab === "replies") return lines.filter((l) => l.parentId && !l.isAddon);
     if (tab === "reposts") return reposts;
     return lines.filter((l) => !l.parentId);
   }, [lines, reposts, tab, profileMode]);
@@ -445,11 +498,11 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
     <div className={"ii1-line-feed" + (profileMode ? " ii1-line-feed--ladder-yours" : " ii1-line-feed--public")} aria-label={profileMode ? "Line profile" : "Line feed"}>
       {profileMode && (
         <header className="ii1-line-yours">
-          {!target ? <p className="ii1-line-feed__hint">Sign in to see Yours.</p> : (
+          {!target ? <div className="ii1-line-feed__hint"><p>Sign in to see Yours: your Lines, replies and reposts.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div> : (
             <div className="ii1-line-yours__drop-zone">
               <div className="ii1-line-yours__identity"><div className="ii1-line-yours__profile-link" aria-label="Line profile">
                 <span className={"ii1-line-yours__avatar" + (prof?.avatarUrl ? "" : " is-fallback")} aria-hidden><img src={prof?.avatarUrl || lineFallbackAv()} alt="" /></span>
-                <div className="ii1-line-yours__who"><p className="ii1-line-yours__name-row"><span className="ii1-line-yours__name">{cuteLineName({ name: prof?.name || target, username: prof?.username || target })}</span></p></div>
+                <div className="ii1-line-yours__who"><p className="ii1-line-yours__handle">@{prof?.username || target}</p><p className="ii1-line-yours__name-row"><span className="ii1-line-yours__name">{cuteLineName({ name: prof?.name || target, username: prof?.username || target })}</span>{prof?.verified ? <TimeMachineMark title="Verified" /> : null}</p></div>
               </div></div>
               <ul className="ii1-line-yours__stats" aria-label="Followers and following">
                 <li><span className="ii1-line-yours__stat-link"><strong>{prof?.followers ?? 0}</strong><span>Followers</span></span></li>
@@ -457,10 +510,12 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
               </ul>
               <div className="ii1-line-yours__actions">
                 <button type="button" className="ii1-line-yours__icon-btn" aria-label="Share Line profile" title="Share Line profile" onClick={() => void shareProfile()}>{Ico.share}</button>
+                {isYou && <button type="button" className={"ii1-line-yours__icon-btn ii1-line-yours__icon-btn--primary" + (penOpen ? " is-on" : "")} aria-label="Drop a Line" aria-expanded={penOpen} title="Drop a Line" onClick={() => setPenOpen((v) => !v)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                 {prof && !isYou && <button type="button" className="ii1-line-yours__icon-btn ii1-line-yours__icon-btn--primary" style={{ width: "auto", padding: "0 0.9rem", fontWeight: 700, fontSize: "0.82rem" }} onClick={() => void follow()}>{prof.iFollow ? "Following" : "Follow"}</button>}
                 {prof && <ProfileMenu username={prof.username} api={env.api} flash={env.flash} />}
               </div>
               {share && <p className="ii1-line-yours__share-msg" role="status">{share}</p>}
+              {isYou && penOpen && <div className="ii1-line-yours__compose ii1-line-yours__compose--teardrop"><Compose env={env} variant="inline" onDone={() => { setPenOpen(false); setTab("posts"); setTick((t) => t + 1); env.flash("Dropped on the Line"); }} /></div>}
             </div>
           )}
           <nav className="ii1-line-yours__tabs" aria-label="Line profile tabs">
@@ -540,73 +595,151 @@ export function WorldsFeed({ env, refreshKey = 0 }: { env: LineEnv; refreshKey?:
   );
 }
 
-/* Chains: every Line thread you started or sealed, newest activity first. Same inbox/thread layout as nana's Chains room. */
+/* Chains: copied from nana's Chains (Ii1ProfileMessages, direct chains). Primary = people you talk with, General = Lines you started or sealed,
+   Hidden = chain requests you have not accepted yet. New chain starts a private chain with one person (not posted to the public Lines). */
+type ChainFolder = "primary" | "general" | "requests";
+type DirectChain = { id: string; kind: "direct"; folder: "primary" | "requests"; memberStatus: string; isCreator: boolean; peerUserId?: string; peerHandle: string; peerDisplayName: string; peerAvatarUrl: string | null; lastBody: string; lastAt: string; updatedAt: string; lastSenderId: string | null; unread: boolean };
+type ChainRow = { id: string; kind: "direct" | "line"; folder: ChainFolder; name: string; handle: string | null; avatarUrl: string | null; preview: string; at: string; unread: boolean; pending: boolean; started: boolean; line?: NLine; direct?: DirectChain };
+type ChainMsg = { id: string; userId: string; body: string; createdAt: string; imageUrl?: string | null; name?: string; username?: string | null };
+const CHAIN_FOLDERS: [ChainFolder, string][] = [["primary", "Primary"], ["general", "General"], ["requests", "Hidden"]];
+const CHAIN_HINT: Record<ChainFolder, string> = { primary: "People you talk with. Newest Line stays on top.", general: "Lines you started or sealed. Newest seal stays on top.", requests: "Chain requests you have not accepted yet." };
+const CHAIN_EMPTY: Record<ChainFolder, string> = { primary: "No chains in this folder yet. Primary is people you talk with.", general: "No Line chains yet. Seal a Line, or get a seal on yours, and the line lands here.", requests: "No hidden requests." };
+const chainIcon = <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9.5 14.5l5-5M8 17a3.5 3.5 0 1 1 0-7h2.2M16 7a3.5 3.5 0 1 1 0 7h-2.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEnv; refreshKey?: number; openId?: string | null }) {
-  const [threads, setThreads] = useState<NLine[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState("");
-  const [q, setQ] = useState(""); const [folder, setFolder] = useState<"all" | "mine" | "joined">("all");
-  const [active, setActive] = useState<NLine | null>(null); const [msgs, setMsgs] = useState<NLine[]>([]); const [draft, setDraft] = useState(""); const [busy, setBusy] = useState(false);
+  const [direct, setDirect] = useState<DirectChain[]>([]); const [lineChains, setLineChains] = useState<NLine[]>([]);
+  const [loading, setLoading] = useState(true); const [err, setErr] = useState("");
+  const [q, setQ] = useState(""); const [folder, setFolder] = useState<ChainFolder>(openId ? "general" : "primary");
+  const [active, setActive] = useState<ChainRow | null>(null); const [msgs, setMsgs] = useState<ChainMsg[]>([]); const [draft, setDraft] = useState(""); const [busy, setBusy] = useState(false);
+  const [composeOpen, setComposeOpen] = useState(false); const [cq, setCq] = useState(""); const [people, setPeople] = useState<{ username: string; name: string; avatarUrl: string | null }[]>([]); const [cbusy, setCbusy] = useState("");
+  const [status, setStatus] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
-  const load = useCallback(async () => { if (!env.token) { setLoading(false); return; } setLoading(true); try { const r = await env.api<{ lines: NLine[] }>("/api/line?view=chains&limit=60", { token: env.token }); setThreads(r.lines); setErr(""); } catch (x) { setErr((x as Error).message); } setLoading(false); }, [env]);
+  const toast = (m: string) => { setStatus(m); window.setTimeout(() => setStatus(""), 2400); };
+  const load = useCallback(async () => {
+    if (!env.token) { setLoading(false); return; }
+    setLoading(true);
+    const [d, l] = await Promise.allSettled([env.api<{ chains: DirectChain[] }>("/api/chains", { token: env.token }), env.api<{ lines: NLine[] }>("/api/line?view=chains&limit=60", { token: env.token })]);
+    if (d.status === "fulfilled") setDirect(d.value.chains); if (l.status === "fulfilled") setLineChains(l.value.lines);
+    setErr(d.status === "rejected" && l.status === "rejected" ? (d.reason as Error).message : "");
+    setLoading(false);
+  }, [env]);
   useEffect(() => { void load(); }, [load, refreshKey]);
-  const open = useCallback(async (t: NLine) => { setActive(t); try { const r = await env.api<{ lines: NLine[] }>("/api/line?view=chain&root=" + t.id, { token: env.token }); setMsgs(r.lines); } catch { setMsgs([t]); } }, [env]);
+  const rows: ChainRow[] = useMemo(() => [
+    ...direct.map((c): ChainRow => ({ id: c.id, kind: "direct", folder: c.folder, name: c.peerDisplayName ? lineName(c.peerDisplayName) || c.peerHandle : c.peerHandle, handle: c.peerHandle, avatarUrl: c.peerAvatarUrl, preview: c.lastBody || "New chain", at: c.lastAt || c.updatedAt, unread: c.unread, pending: c.memberStatus === "pending" || c.memberStatus === "hidden", started: c.isCreator, direct: c })),
+    ...lineChains.map((t): ChainRow => ({ id: t.id, kind: "line", folder: "general", name: t.userId === env.me?.id ? "you" : cuteLineName(t), handle: t.username, avatarUrl: t.avatarUrl, preview: (t.lastBody || t.body).slice(0, 80), at: t.lastAt || t.createdAt, unread: false, pending: false, started: t.userId === env.me?.id, line: t })),
+  ].sort((a, b) => (b.at || "").localeCompare(a.at || "")), [direct, lineChains, env.me?.id]);
+  const counts = useMemo(() => ({ primary: rows.filter((r) => r.folder === "primary" && r.unread).length, general: 0, requests: rows.filter((r) => r.folder === "requests").length }), [rows]);
+  const needle = q.trim().toLowerCase();
+  const list = rows.filter((r) => r.folder === folder && (!needle || (r.name + " " + (r.handle || "") + " " + r.preview).toLowerCase().includes(needle)));
+  const open = useCallback(async (r: ChainRow) => {
+    setActive(r); setMsgs([]); setDraft("");
+    try {
+      if (r.kind === "direct") { const x = await env.api<{ messages: ChainMsg[] }>("/api/chains/" + r.id, { token: env.token }); setMsgs(x.messages); setDirect((d) => d.map((c) => (c.id === r.id ? { ...c, unread: false } : c))); }
+      else { const x = await env.api<{ lines: NLine[] }>("/api/line?view=chain&root=" + r.id, { token: env.token }); setMsgs(x.lines.map((m) => ({ id: m.id, userId: m.userId, body: m.body, createdAt: m.createdAt, imageUrl: m.imageUrl, name: cuteLineName(m), username: m.username }))); }
+    } catch (x) { toast((x as Error).message); }
+  }, [env]);
   useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight }); }, [msgs.length, active?.id]);
   const opened = useRef<string | null>(null);
   useEffect(() => {
     if (!openId || loading || opened.current === openId) return; opened.current = openId;
-    const hit = threads.find((t) => t.id === openId);
-    if (hit) { void open(hit); return; }
-    env.api<{ lines: NLine[] }>("/api/line?view=chain&root=" + openId, { token: env.token }).then((r) => { if (r.lines[0]) { setActive(r.lines[0]); setMsgs(r.lines); } }).catch(() => {});
-  }, [openId, loading, threads, open, env]);
-  const mine = (t: NLine) => t.userId === env.me?.id;
-  const list = threads.filter((t) => (folder === "all" || (folder === "mine" ? mine(t) : !mine(t))) && (!q.trim() || (t.body + " " + (t.lastBody || "") + " " + (t.username || "")).toLowerCase().includes(q.trim().toLowerCase())));
+    const hit = rows.find((r) => r.id === openId); if (hit) { setFolder(hit.folder); void open(hit); return; }
+    env.api<{ lines: NLine[] }>("/api/line?view=chain&root=" + openId, { token: env.token }).then((x) => { const h = x.lines[0]; if (h) void open({ id: h.id, kind: "line", folder: "general", name: cuteLineName(h), handle: h.username, avatarUrl: h.avatarUrl, preview: h.body, at: h.createdAt, unread: false, pending: false, started: h.userId === env.me?.id, line: h }); }).catch(() => {});
+  }, [openId, loading, rows, open, env]);
+  useEffect(() => {
+    if (!composeOpen) return; const term = cq.trim().replace(/^@/, "");
+    if (term.length < 2) { setPeople([]); return; }
+    let on = true; const t = window.setTimeout(() => { env.api<{ people: { username: string; name: string; avatarUrl: string | null }[] }>("/api/users?q=" + encodeURIComponent(term), { token: env.token }).then((x) => { if (on) setPeople(x.people.filter((p) => p.username)); }).catch(() => { if (on) setPeople([]); }); }, 220);
+    return () => { on = false; window.clearTimeout(t); };
+  }, [composeOpen, cq, env]);
+  const startWith = async (handle: string) => {
+    setCbusy(handle);
+    try { const x = await env.api<{ chain: DirectChain }>("/api/chains", { method: "POST", token: env.token, body: JSON.stringify({ handle }) }); setComposeOpen(false); setCq(""); await load(); setFolder("primary"); const c = x.chain; void open({ id: c.id, kind: "direct", folder: c.folder, name: c.peerDisplayName || c.peerHandle, handle: c.peerHandle, avatarUrl: c.peerAvatarUrl, preview: c.lastBody, at: c.lastAt, unread: false, pending: false, started: c.isCreator, direct: c }); }
+    catch (x) { toast((x as Error).message); }
+    setCbusy("");
+  };
+  const respond = async (action: "accept" | "hide") => {
+    if (!active) return;
+    try { await env.api("/api/chains/" + active.id + "/" + action, { method: "POST", token: env.token }); toast(action === "accept" ? "Moved to Primary" : "Hidden"); if (action === "accept") { setActive({ ...active, pending: false, folder: "primary" }); setFolder("primary"); } else setActive(null); void load(); }
+    catch (x) { toast((x as Error).message); }
+  };
   const send = async (e: React.FormEvent) => {
     e.preventDefault(); if (!active || !draft.trim() || !env.token) return; setBusy(true);
-    try { const r = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({ body: draft, parentId: active.id }) }); setMsgs((m) => [...m, r.line]); setDraft(""); void load(); } catch (x) { env.flash((x as Error).message); }
+    try {
+      if (active.kind === "direct") { const x = await env.api<{ message: ChainMsg }>("/api/chains/" + active.id + "/messages", { method: "POST", token: env.token, body: JSON.stringify({ body: draft }) }); setMsgs((m) => [...m, x.message]); if (active.pending) setActive({ ...active, pending: false, folder: "primary" }); }
+      else { const x = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({ body: draft, parentId: active.id }) }); setMsgs((m) => [...m, { id: x.line.id, userId: x.line.userId, body: x.line.body, createdAt: x.line.createdAt, name: cuteLineName(x.line), username: x.line.username }]); }
+      setDraft(""); void load();
+    } catch (x) { env.flash((x as Error).message); }
     setBusy(false);
   };
-  if (!env.token) return <section className="ii1-msgs ii1-msgs--sheet is-embedded"><div className="ii1-msgs__layout"><aside className="ii1-msgs__inbox"><FiveBar className="fs-bar--chains" left={<BrandLink />} center={<h1 className="fs-bar__title">Chains</h1>} /><div className="ii1-msgs__empty"><p className="ii1-msgs__hint">Sign in to see the chains you started or sealed.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div></aside></div></section>;
+  const newBtn = <button type="button" className="ii1-msgs__refresh ii1-msgs__refresh--primary" onClick={() => setComposeOpen(true)}>New chain</button>;
+  if (!env.token) return <section className="ii1-msgs ii1-msgs--sheet ii1-msgs--embedded is-embedded" aria-label="Chains"><div className="ii1-msgs__layout"><aside className="ii1-msgs__inbox" aria-label="Chains"><FiveBar className="fs-bar--chains" left={<BrandLink />} center={<h1 className="fs-bar__title">Chains</h1>} /><div className="ii1-msgs__empty"><span className="ii1-msgs__pane-empty-mark" aria-hidden>{chainIcon}</span><p className="ii1-msgs__hint">Sign in to see your Chains: the people you talk with and the Lines you started or sealed.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div></aside></div></section>;
+  const max = active?.kind === "direct" ? 1000 : MAX;
   return (
-    <section className="ii1-msgs ii1-msgs--sheet is-embedded" aria-label="Chains">
+    <section className="ii1-msgs ii1-msgs--sheet ii1-msgs--embedded is-embedded" aria-label="Chains">
       <div className={"ii1-msgs__layout" + (active ? " is-chat-open" : "")}>
         <aside className="ii1-msgs__inbox" aria-label="Chains">
-          <FiveBar className="fs-bar--chains" left={<BrandLink />} center={<h1 className="fs-bar__title">Chains</h1>} right={<button type="button" className="ii1-msgs__refresh" onClick={() => void load()}>Refresh</button>} /><p className="ii1-msgs__topbar-sub ii1-msgs__sub-hint">Threads you started or sealed</p>
+          <FiveBar className="fs-bar--chains" left={<BrandLink />} center={<h1 className="fs-bar__title">Chains</h1>} right={newBtn} />
           <label className="ii1-msgs__search"><span className="sr-only">Search chains</span><span className="ii1-msgs__search-icon" aria-hidden>{Ico.search}</span><input type="search" className="ii1-msgs__search-input" placeholder="Search chains" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search chains" /></label>
-          <div className="ii1-msgs__folders" role="tablist" aria-label="Chain folders">{([["all", "All"], ["mine", "Started"], ["joined", "Sealed"]] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={folder === id} className={"ii1-msgs__folder" + (folder === id ? " is-active" : "")} onClick={() => setFolder(id)}>{l}</button>)}</div>
-          {loading && threads.length === 0 && <p className="ii1-msgs__hint">Loading…</p>}
+          <div className="ii1-msgs__folders" role="tablist" aria-label="Chain folders">{CHAIN_FOLDERS.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={folder === id} className={"ii1-msgs__folder" + (folder === id ? " is-active" : "")} onClick={() => { setFolder(id); setActive(null); }}>{l}{counts[id] > 0 ? " · " + counts[id] : ""}</button>)}</div>
+          <div className="ii1-msgs__world"><p className="ii1-msgs__world-hint">{CHAIN_HINT[folder]}</p></div>
+          {loading && rows.length === 0 && <p className="ii1-msgs__hint">Loading…</p>}
           {err && <p className="ii1-msgs__hint" role="alert">{err}</p>}
-          {!loading && threads.length === 0 && <div className="ii1-msgs__empty"><p className="ii1-msgs__hint">No chains yet. Seal a Line, or get a seal on yours, and the thread lands here.</p></div>}
+          {!loading && list.length === 0 && !needle && <div className="ii1-msgs__empty"><p className="ii1-msgs__hint">{CHAIN_EMPTY[folder]}</p>{folder === "primary" && <button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={() => setComposeOpen(true)}>New chain</button>}</div>}
+          {!loading && list.length === 0 && needle && <p className="ii1-msgs__hint">No matches.</p>}
           <ul className="ii1-msgs__thread-list ii1-msgs__thread-list--chain">
             {list.map((t) => (
-              <li key={t.id} className="ii1-msgs__thread-item"><button type="button" className={"ii1-msgs__thread" + (active?.id === t.id ? " is-active" : "")} onClick={() => void open(t)}>
+              <li key={t.kind + t.id} className="ii1-msgs__thread-item"><button type="button" className={"ii1-msgs__thread" + (active?.id === t.id ? " is-active" : "") + (t.unread ? " is-unread" : "")} onClick={() => void open(t)}>
                 <span className="ii1-msgs__thread-rail" aria-hidden><span className="ii1-msgs__thread-rail-line" /><span className="ii1-msgs__thread-rail-node" /></span>
                 <Avatar src={t.avatarUrl} name={t.name} />
                 <span className="ii1-msgs__thread-body">
-                  <span className="ii1-msgs__thread-top"><span className="ii1-msgs__thread-name">{mine(t) ? "you" : cuteLineName(t)}{mine(t) ? <span className="ii1-msgs__kind">Started</span> : null}</span><time className="ii1-msgs__thread-time" dateTime={t.lastAt || t.createdAt}>{feedTime(t.lastAt || t.createdAt)}</time></span>
-                  <span className="ii1-msgs__thread-bottom"><span className="ii1-msgs__preview">{(t.lastBody || t.body).slice(0, 80)}</span></span>
+                  <span className="ii1-msgs__thread-top"><span className="ii1-msgs__thread-name">{t.name}{t.kind === "line" ? <span className="ii1-msgs__kind">{t.started ? "Started" : "Sealed"}</span> : t.pending ? <span className="ii1-msgs__kind">Request</span> : null}</span><time className="ii1-msgs__thread-time" dateTime={t.at}>{feedTime(t.at)}</time></span>
+                  <span className="ii1-msgs__thread-bottom"><span className="ii1-msgs__preview">{t.preview}</span>{t.unread && <span className="ii1-msgs__unread" aria-label="Unread" />}</span>
                 </span>
               </button></li>
             ))}
           </ul>
         </aside>
-        <section className="ii1-msgs__pane" aria-label="Chain thread">
-          {!active ? <div className="ii1-msgs__pane-empty" role="status"><p className="ii1-msgs__hint ii1-msgs__hint--pane">Open a chain to read it and seal it.</p></div> : (
+        <section className="ii1-msgs__pane" aria-label="Chain">
+          {!active ? <div className="ii1-msgs__pane-empty" role="status"><span className="ii1-msgs__pane-empty-mark" aria-hidden>{chainIcon}</span><p className="ii1-msgs__hint ii1-msgs__hint--pane">Open a chain to keep the next moments linked.</p></div> : (
             <>
-              <FiveBar className="fs-bar--chat" left={<button type="button" className="ii1-msgs__back" aria-label="Back to Chains" onClick={() => setActive(null)}>{Ico.back}</button>} center={<div className="ii1-msgs__chat-peer-btn"><Avatar src={active.avatarUrl} name={active.name} /><div className="ii1-msgs__chat-peer"><strong>{cuteLineName(active)}</strong><span>{msgs.length - 1} seals</span></div></div>} right={<button type="button" className="ii1-msgs__chat-close" aria-label="Close chain" onClick={() => setActive(null)}>×</button>} />
+              <FiveBar className="fs-bar--chat" left={<button type="button" className="ii1-msgs__back" aria-label="Back to Chains" onClick={() => setActive(null)}>{Ico.back}</button>} center={<button type="button" className="ii1-msgs__chat-peer-btn" onClick={() => { if (active.handle) env.onProfile?.(active.handle); }} aria-label={active.handle ? "Open @" + active.handle + " on Line" : "Chain"}><Avatar src={active.avatarUrl} name={active.name} /><span className="ii1-msgs__chat-peer"><strong>{active.name}</strong><span>{active.kind === "line" ? (msgs.length > 1 ? msgs.length - 1 + (msgs.length === 2 ? " seal" : " seals") : "Line chain") : active.handle ? "@" + active.handle : "Chain"}</span></span></button>} right={<button type="button" className="ii1-msgs__chat-close" aria-label="Close chain" onClick={() => setActive(null)}>×</button>} />
+              {active.pending && !active.started && <div className="ii1-msgs__request-bar"><p>Accept this chain request to move it into your inbox.</p><button type="button" className="is-primary" onClick={() => void respond("accept")}>Accept</button><button type="button" onClick={() => void respond("hide")}>Hide</button></div>}
               <div className="ii1-msgs__log-wrap"><div className="ii1-msgs__log" role="log" ref={logRef}>
+                {msgs.length === 0 && <p className="ii1-msgs__hint">{active.kind === "direct" ? "Private chain with one person. Not posted to the public Lines." : "Loading…"}</p>}
                 {msgs.map((m, i) => { const me = m.userId === env.me?.id; return (
                   <div key={m.id} className={"ii1-msgs__bubble-wrap ii1-msgs__bubble-wrap--chain-" + (msgs.length === 1 ? "solo" : i === 0 ? "root" : i === msgs.length - 1 ? "tip" : "mid") + (me ? " is-mine" : "")}>
-                    {!me && <span className="ii1-msgs__sender">{cuteLineName(m)}</span>}
+                    {!me && active.kind === "line" && <span className="ii1-msgs__sender">{m.name}</span>}
                     <div className={"ii1-msgs__bubble" + (me ? " is-mine" : "")}>{m.imageUrl && <img className="ii1-msgs__bubble-image" src={m.imageUrl} alt="" />}{m.body}<time style={{ display: "block", fontSize: "0.66rem", opacity: 0.6, marginTop: 2 }}>{feedTime(m.createdAt)}</time></div>
                   </div>); })}
               </div></div>
               <form className="ii1-msgs__compose" onSubmit={send}><div className="ii1-msgs__compose-row">
-                <input value={draft} onChange={(e) => setDraft(e.target.value.slice(0, MAX))} placeholder="Continue the chain…" maxLength={MAX} aria-label="Continue the chain" />
+                <input value={draft} onChange={(e) => setDraft(e.target.value.slice(0, max))} placeholder="Continue the chain…" maxLength={max} aria-label="Continue the chain" />
                 <button type="submit" className="ii1-msgs__compose-drop" disabled={busy || !draft.trim()} aria-label="Drop" title="Drop">{Ico.drop}<span className="ii1-msgs__compose-drop-label">{busy ? "…" : "Drop"}</span></button>
               </div></form>
             </>
           )}
         </section>
       </div>
+      {composeOpen && (
+        <div className="ii1-msgs__compose-modal" role="dialog" aria-modal="true" aria-label="New chain">
+          <button type="button" className="ii1-msgs__compose-backdrop" aria-label="Close" onClick={() => { setComposeOpen(false); setCq(""); }} />
+          <div className="ii1-msgs__compose-panel">
+            <header className="ii1-msgs__compose-head"><h2>New chain</h2><button type="button" className="ii1-msgs__compose-close" onClick={() => { setComposeOpen(false); setCq(""); }}>Close</button></header>
+            <p className="ii1-msgs__compose-hint">Private chain with one person. Not posted to the public Lines.</p>
+            <div className="ii1-msgs__compose-scroll">
+              <label className="ii1-msgs__search ii1-msgs__search--compose"><span className="sr-only">Search people</span><input type="search" className="ii1-msgs__search-input" placeholder="Search by handle or name" value={cq} onChange={(e) => setCq(e.target.value)} autoFocus /></label>
+              <ul className="ii1-msgs__compose-list">
+                {people.length === 0 ? <li className="ii1-msgs__hint">Search for someone to Line.</li> : people.map((p) => (
+                  <li key={p.username}><button type="button" className="ii1-msgs__compose-row" disabled={cbusy === p.username} onClick={() => void startWith(p.username)}>
+                    <Avatar src={p.avatarUrl} name={p.name} />
+                    <span className="ii1-msgs__compose-meta"><strong>{lineName(p.name) || p.username}</strong><small>@{p.username}</small></span>
+                  </button></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+      {status && <p className="ii1-msgs__toast" role="status">{status}</p>}
     </section>
   );
 }
@@ -619,7 +752,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
   const avatar = env.me?.avatarUrl;
   const items = [
     { id: "lines", label: "Ladder", icon: Ico.ladder },
-    { id: "yours", label: "Yours", icon: avatar ? <img src={avatar} alt="" className="ii1-line-dock__avatar" /> : <img src={lineFallbackAv()} alt="" className="ii1-line-dock__avatar is-fallback" /> },
+    { id: "yours", label: "Yours", icon: avatar ? <img src={avatar} alt="" className="ii1-line-dock__avatar" /> : (env.me ? <img src={lineFallbackAv()} alt="" className="ii1-line-dock__avatar is-fallback" /> : Ico.drop) },
     { id: "worlds", label: "Worlds", icon: Ico.worlds },
     { id: "inbox", label: "Chains", icon: Ico.chains },
   ];

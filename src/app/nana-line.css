@@ -5380,3 +5380,25 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-post-sheet .ii1-post__caption,
 .ii1-post-sheet .ii1-post__with {
   flex: 0 0 auto;}
+
+/* Line: continuation lines under a Line (X / Threads connector) and the composer's length note. Copied from line-editorial-feed v7. */
+.ii1-line-compose__limit { margin: 0.2rem 0.1rem 0; font-size: 0.74rem; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-compose__limit.is-over { color: #c62828; }
+.ii1-line-compose__count { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ii1-line-cont { list-style: none; margin: 0.45rem 0 0; padding: 0; }
+.ii1-line-cont__item { position: relative; display: grid; grid-template-columns: 2.55rem minmax(0, 1fr); column-gap: 0.55rem; padding: 0.6rem 0 0.1rem; }
+.ii1-line-cont__item::before { content: ""; position: absolute; left: calc(1.275rem - 1px); top: -0.45rem; height: 0.95rem; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 16%, transparent); }
+.ii1-line-cont__item:not(.is-last)::after { content: ""; position: absolute; left: calc(1.275rem - 1px); top: calc(0.6rem + 2.55rem + 0.2rem); bottom: -0.6rem; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 16%, transparent); }
+.ii1-line-cont__gutter { display: flex; justify-content: center; position: relative; z-index: 1; }
+.ii1-line-cont__main { min-width: 0; }
+.ii1-line-cont__head { display: flex; align-items: center; gap: 0.28rem; min-width: 0; }
+.ii1-line-cont__head .ii1-tm-mark { width: 18px; height: 18px; flex: 0 0 auto; }
+.ii1-line-cont__head .ii1-line-card__time { margin-left: 0.2rem; }
+.ii1-line-cont__body { margin: 0.15rem 0 0; font-size: 0.98rem; line-height: 1.45; color: var(--esi-text, var(--ii1-text)); white-space: pre-wrap; word-break: break-word; }
+.ii1-line-cont__item--more { align-items: center; padding-top: 0.5rem; }
+.ii1-line-cont__dots { width: 0.55rem; height: 0.55rem; margin-top: 0.1rem; border-radius: 999px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 22%, transparent); }
+.ii1-line-cont__more { justify-self: start; border: 0; background: none; padding: 0; font: inherit; font-size: 0.86rem; font-weight: 650; color: var(--esi-accent, var(--ii1-accent)); cursor: pointer; }
+/* Chains on a phone: the inbox fills the room; the chain pane only shows once a chain is open (nana's sheet behaviour). */
+@media (max-width: 767px) {
+  .ii1-line-surface.is-chains-room .ii1-msgs__layout:not(.is-chat-open) .ii1-msgs__pane { display: none; }
+}
