@@ -31,10 +31,9 @@ html:has(.fs-bar) body { overflow-x: clip; }
 .fs-bar { position: relative; top: auto; height: var(--fs-bar-h); --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); }
 .fs-bar__row { position: fixed; left: 0; right: 0; margin-left: auto; margin-right: auto; max-width: 760px; }
 .fs-bar__row { top: var(--fs-bar-top); }
-/* Sheets, the Chains inbox and the Chains thread scroll inside their own container, so the bar pins there (sticky / absolute) instead. */
-.fs-bar--sheet, .fs-bar--chains { position: sticky; top: 0; }
-.fs-bar--sheet .fs-bar__row, .fs-bar--chains .fs-bar__row, .fs-bar--chat .fs-bar__row { position: absolute; max-width: none; margin: 0; }
-.fs-bar--chat { position: absolute; top: 0; left: 0; right: 0; }
+/* Sheets scroll inside their own container, so their bar pins there (sticky). The Chains inbox and thread scroll with the page, so they use the fixed bar like every other screen. */
+.fs-bar--sheet { position: sticky; top: 0; }
+.fs-bar--sheet .fs-bar__row { position: absolute; max-width: none; margin: 0; }
 .fs-bar--sheet { --fs-bar-top: 0px; margin-bottom: .4rem; }
 .sheet.dropsheet .fs-bar--sheet, .sheet.photosheet .fs-bar--sheet, .sheet.editsheet .fs-bar--sheet, .sheet.createsheet .fs-bar--sheet { --fs-bar-top: env(safe-area-inset-top, 0px); }
 .sheet:has(> .fs-bar--sheet) { padding-top: 0 !important; }
@@ -50,7 +49,6 @@ html:has(.fs-bar) body { overflow-x: clip; }
 .ii1-msgs__inbox .fs-bar--chains { flex: none; }
 /* Chains thread: bubbles scroll under the bar */
 .ii1-msgs__pane { position: relative; }
-.ii1-msgs__pane > .fs-bar--chat ~ .ii1-msgs__log-wrap .ii1-msgs__log { padding-top: calc(var(--fs-bar-h) + .6rem); }
 .fs-bar--chat .ii1-msgs__chat-peer-btn { display: flex; align-items: center; gap: .5rem; border: 0; background: none; padding: 0; }
 .fs-bar--chat .ii1-msgs__chat-close, .fs-bar--chat .ii1-msgs__back { width: 2.1rem; height: 2.1rem; border-radius: 999px; border: 0; background: var(--esi-surface, var(--pill)); color: var(--esi-text); font-size: 1.15rem; display: grid; place-items: center; }
 /* dynamic viewport units: no jump when Safari's toolbar collapses, and standalone mode fills the screen */
@@ -70,3 +68,36 @@ main.page .ig3 .g-tile img { width: 100%; height: 100%; object-fit: cover; displ
 main.page .ig3 .g-tile .g-type { display: grid; place-items: center; height: 100%; padding: .5rem; font-size: .72rem; font-weight: 700; text-align: center; }
 main.page .ig3 .g-tile .g-when { position: absolute; left: .3rem; bottom: .3rem; font-size: .6rem; font-weight: 700; padding: .1rem .35rem; border-radius: 999px; }
 main.page .ig3 .g-tile .five-seal-tag { position: absolute; right: .3rem; top: .3rem; }
+/* ===== Solid pills: every control in the bar is opaque so scrolling content never shows through the text. Same chip as the Mine + / menu buttons (white, 1px #e1e1e3 border, 36px). No blur, no full-width strip. ===== */
+.fs-bar { --chip-h: 36px; --chip-bg: #fff; --chip-bd: #e1e1e3; --chip-ink: #161616; --chip-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+/* secondary actions + plain-text buttons -> white pill */
+.fs-bar .link, .fs-bar .ii1-line-surface__back, .fs-bar .chip-btn, .fs-bar .ii1-msgs__refresh, .fs-bar .live-dot {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem; height: var(--chip-h); min-width: 0; padding: 0 14px; margin: 0; border-radius: 999px;
+  background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); font-size: .88rem; font-weight: 650; letter-spacing: -.01em; line-height: 1; white-space: nowrap; text-decoration: none; }
+.fs-bar .chip-btn svg { width: 14px; height: 14px; }
+.fs-bar .live-dot { font-size: .66rem; letter-spacing: .06em; padding: 0 12px; }
+/* title -> white pill */
+.fs-bar .fs-bar__title, .fs-bar .drop-title, .fs-bar .five-handle {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem; height: var(--chip-h); max-width: 100%; margin: 0; padding: 0 16px; border-radius: 999px; box-sizing: border-box;
+  background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); font-size: .95rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs-bar--sheet .drop-title { max-width: 58vw; }
+.fs-bar .drop-title svg { width: 16px; height: 16px; flex: none; }
+/* primary action -> black pill, white text */
+.fs-bar .ig-save, .fs-bar .btn-primary.sm {
+  display: inline-flex; align-items: center; justify-content: center; height: var(--chip-h); padding: 0 16px; border-radius: 999px; border: 0; background: #161616; color: #fff; font-size: .88rem; font-weight: 700; letter-spacing: -.01em; line-height: 1; white-space: nowrap; box-shadow: none; }
+.fs-bar .ig-save:disabled, .fs-bar .btn-primary.sm:disabled { background: #a1a1a6; color: #fff; opacity: 1; }
+/* icon-only controls (theme, search) -> same white chip as the Mine + button */
+.fs-bar .icon-btn { width: var(--chip-h); height: var(--chip-h); border-radius: 12px; background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); }
+.fs-bar .icon-btn:hover { background: var(--chip-bg); }
+.fs-bar .icon-btn svg { width: 18px; height: 18px; }
+.fs-bar .avatar-pill { box-shadow: var(--chip-shadow); }
+/* five wordmark -> white chip, matching the + button */
+.fs-bar a.five-logo, .fs-bar a.brand { display: inline-flex; align-items: center; justify-content: center; height: var(--chip-h); padding: 0 12px; border-radius: 12px; background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); }
+.fs-bar .five-wm { height: 20px; width: auto; }
+/* Chains thread header: back / close round chips, peer in a white pill */
+.fs-bar--chat .ii1-msgs__back, .fs-bar--chat .ii1-msgs__chat-close { width: var(--chip-h); height: var(--chip-h); background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); }
+.fs-bar--chat .ii1-msgs__chat-peer-btn { height: 44px; padding: 0 16px 0 5px; border-radius: 999px; background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); max-width: 100%; }
+.fs-bar--chat .ii1-msgs__chat-peer { min-width: 0; line-height: 1.15; }
+.fs-bar--chat .ii1-msgs__chat-peer strong, .fs-bar--chat .ii1-msgs__chat-peer span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--chip-ink); }
+.fs-bar--chat .ii1-msgs__chat-peer span { font-size: .68rem; opacity: .6; }
+.fs-bar__r { gap: .4rem; }
