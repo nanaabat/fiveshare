@@ -51,3 +51,8 @@ html.is-standalone .fs-top-fade { display: block; }
 body:has(.sheet-back) .fs-top-fade, body:has(.ii1-line-detail) .fs-top-fade { opacity: 0 !important; }
 .fs-top-edge { height: 11px; }
 
+
+/* Wine hero glow: it starts exactly under the header, so ease it in from the page colour instead of a flat horizontal edge */
+.nfh::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, var(--esi-bg, #f5f5f7) 0%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 82%, transparent) 25%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 45%, transparent) 55%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 12%, transparent) 82%, transparent 100%); }
+
