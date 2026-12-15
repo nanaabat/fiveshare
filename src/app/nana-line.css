@@ -5585,8 +5585,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
 .ii1-line-card.is-seed > .ii1-line-card__hero { border-radius: 12.75px; margin-bottom: 0.1rem; }
 
-/* ===== Ladder avatars: filleted squares, not circles. 30% = --dock-squircle from the Mine/Pine dock avatars (five.css .ii1-phone-tabs, branch mine-profile-dock) ===== */
-.ii1-line-card .ii1-msgs__avatar, .ii1-line-cont .ii1-msgs__avatar { border-radius: 30%; }
 
 /* ===== Verified mark on the Ladder: nana's dial (ink disc, thin white gap, outer ring, 12 rays, white check). Ported from nanaabat/nana TimeMachineMark; first brought into five in 89d0712. ===== */
 .ii1-tm-mark--dial .ii1-tm-mark__fill { fill: #111111; }
@@ -5597,15 +5595,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-cont__head svg.ii1-tm-mark--dial { width: 16px; height: 16px; }
 
 
-/* ===== Ladder avatars, all of them: filleted squares at 30% (--dock-squircle), never circles ===== */
-html .ii1-msgs__avatar, html .ii1-line-yours__avatar, html .ii1-line-share__avatar, html .ii1-line-quote__avatar, html .ii1-line-quote__avatar-wrap,
-html .ii1-line-embed__fork-avatar, html .ii1-msgs__friend-chip-avatar, html .ii1-msgs__share-card-avatar, html .ii1-phone-tabs__avatar,
-html .ii1-line-dock__avatar, html .ii1-phone-tabs__ours-face { border-radius: 30%; }
-/* no-image placeholder = the filleted-square glyph tile from fs/avatar.ts; the tile fills the avatar box */
-html .ii1-msgs__avatar.is-fallback, html .ii1-line-yours__avatar.is-fallback, html .ii1-line-share__avatar.is-fallback { background: transparent; border: none; border-radius: 30%; overflow: hidden; box-shadow: none; }
-html .ii1-msgs__avatar.is-fallback img, html .ii1-line-yours__avatar.is-fallback img, html .ii1-line-share__avatar.is-fallback img,
-html .ii1-phone-tabs__avatar.is-fallback, html .ii1-line-dock__avatar.is-fallback, html .ii1-phone-tabs__ours-face.is-fallback,
-html .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar.is-fallback { border: none; border-radius: 30%; background: transparent; box-shadow: none; object-fit: cover; }
 
 /* ===== Text-only Ladder cards: the live/v7 text card (Jesse's text-card-ref.jpg), minus the LINE kicker. Media cards (.is-seed) keep the flush layout above. ===== */
 .ii1-line-card:not(.is-seed) { padding: 0.9rem 0.85rem 0.75rem; }
