@@ -1,0 +1,182 @@
+{
+  "note": "Curated Ladder posts that are not in the December events or movies files: Jesse's example posts (authored from her own screenshots, account name credited, no link) and a few real campus stories. The Ladder order lives in config/line-ladder.json. Media posts: one sentence, 42 characters or fewer; the rest continues as lines in thread. Dates and places are only what the screenshots or linked pages show.",
+  "enabled": true,
+  "posts": [
+    {
+      "id": "seed-featured-afrofuture-dezemba",
+      "source": "afrofuture",
+      "kind": "event",
+      "category": "brand",
+      "caption": "a 3-step dezemba at future club.",
+      "thread": [
+        "amapiano & brunch is part of the afrofuture residency, sunday dec 20 from 5 pm till late.",
+        "it's at afrofuture's new home, future club, 1 shiashie in accra, with jazzwrld & thukuthela.",
+        "single-night tickets start at ghs 500, and future club membership covers every december night."
+      ],
+      "startsAt": "2026-12-20T17:00:00.000Z",
+      "endsAt": "2026-12-21T03:00:00.000Z",
+      "place": "Future Club, 1 Shiashie, Accra",
+      "city": "accra",
+      "sourceUrl": "https://www.afrofuture.com/upcoming-events/amapiano-brunch-with-jazzwrld-thukuthela",
+      "image": {
+        "file": "featured-afrofuture.jpg",
+        "credit": "@afrofuture on instagram",
+        "sourceUrl": null
+      },
+      "video": {
+        "provider": "instagram",
+        "url": null
+      },
+      "postedAt": "2026-12-14T15:00:00.000Z",
+      "expiresAt": "2026-12-21T03:00:00.000Z",
+      "actions": [
+        "tapin"
+      ],
+      "igPosts": []
+    },
+    {
+      "id": "seed-featured-thedettyrave-spinall",
+      "source": "dettyrave",
+      "kind": "video",
+      "category": "brand",
+      "caption": "one with the mask @spinall",
+      "thread": [
+        "posted dec 28, 2025."
+      ],
+      "sourceUrl": null,
+      "image": {
+        "file": "featured-thedettyrave.jpg",
+        "credit": "@thedettyrave on instagram",
+        "sourceUrl": null
+      },
+      "video": {
+        "provider": "instagram",
+        "url": null
+      },
+      "postedAt": "2025-12-28T12:00:00.000Z",
+      "expiresAt": null,
+      "actions": [],
+      "igPosts": []
+    },
+    {
+      "id": "seed-featured-topicals-last-two-days",
+      "source": "topicals",
+      "kind": "video",
+      "category": "brand",
+      "caption": "make these last two days count.",
+      "thread": [],
+      "sourceUrl": null,
+      "image": {
+        "file": "featured-topicals.jpg",
+        "credit": "@topicals on instagram",
+        "sourceUrl": null
+      },
+      "video": {
+        "provider": "instagram",
+        "url": null
+      },
+      "postedAt": "2026-12-14T14:00:00.000Z",
+      "expiresAt": null,
+      "actions": [],
+      "igPosts": []
+    },
+    {
+      "id": "seed-featured-kaicollective-everyday",
+      "source": "kaicollective",
+      "kind": "photos",
+      "category": "brand",
+      "caption": "everyday moments, a little less ordinary.",
+      "thread": [
+        "for your daily rituals, unfiltered thoughts and everything in between."
+      ],
+      "sourceUrl": null,
+      "image": {
+        "file": "featured-kaicollective.jpg",
+        "credit": "@kaicollective on instagram",
+        "sourceUrl": null
+      },
+      "postedAt": "2026-12-10T15:00:00.000Z",
+      "expiresAt": null,
+      "actions": [],
+      "igPosts": []
+    },
+    {
+      "id": "seed-featured-rhode-holidays",
+      "source": "rhode",
+      "kind": "photos",
+      "category": "brand",
+      "caption": "rhode holidays 🤎",
+      "thread": [],
+      "sourceUrl": null,
+      "image": {
+        "file": "featured-rhode.jpg",
+        "credit": "@rhode on instagram",
+        "sourceUrl": null
+      },
+      "postedAt": "2026-12-13T15:00:00.000Z",
+      "expiresAt": null,
+      "actions": [],
+      "igPosts": []
+    },
+    {
+      "id": "seed-featured-pitt-fenway-bowl",
+      "source": "pitt",
+      "kind": "campus",
+      "category": "campus",
+      "caption": "pitt meets jmu in the fenway bowl.",
+      "thread": [
+        "pitt ships up to boston for its first-ever meeting with jmu in the fenway bowl."
+      ],
+      "sourceUrl": "https://pittnews.com/article/204903/sports/pitt-ships-up-to-boston-for-first-ever-meeting-with-jmu-in-fenway-bowl/",
+      "image": {
+        "file": "featured-pitt-fenway-bowl.jpg",
+        "credit": "the pitt news",
+        "sourceUrl": "https://pittnews.com/wp-content/uploads/2026/10/DSC01573-1-1200x800.jpg"
+      },
+      "postedAt": "2026-12-11T18:52:34.000Z",
+      "expiresAt": null,
+      "actions": [],
+      "igPosts": []
+    },
+    {
+      "id": "seed-featured-nyu-new-eats",
+      "source": "nyu",
+      "kind": "campus",
+      "category": "campus",
+      "caption": "new eats near nyu.",
+      "thread": [
+        "andy baraghani wants to be part of your routine, says washington square news."
+      ],
+      "sourceUrl": "https://nyunews.com/underthearch/food/2026/12/11/andy-baraghani-ditto-review/",
+      "image": {
+        "file": "featured-nyu-new-eats.jpg",
+        "credit": "washington square news",
+        "sourceUrl": "https://nyunews.com/wp-content/uploads/2026/12/IMG_1558-1200x800.jpg"
+      },
+      "postedAt": "2026-12-11T19:42:29.000Z",
+      "expiresAt": null,
+      "actions": [],
+      "igPosts": []
+    },
+    {
+      "id": "seed-featured-wfu-heisman",
+      "source": "wfu",
+      "kind": "campus",
+      "category": "campus",
+      "caption": "gio lopez's case for heisman.",
+      "thread": [
+        "a photo gallery from old gold & black."
+      ],
+      "sourceUrl": "https://wfuogb.com/31646/sports/photo-gallery-gio-lopezs-case-for-heisman/",
+      "image": {
+        "file": "featured-wfu-heisman.jpg",
+        "credit": "old gold & black",
+        "sourceUrl": "https://wfuogb.com/wp-content/uploads/2026/12/PiperSaunders-1028-1-1200x800.jpg"
+      },
+      "postedAt": "2026-12-12T03:48:49.000Z",
+      "expiresAt": null,
+      "actions": [],
+      "igPosts": []
+    }
+  ]
+}

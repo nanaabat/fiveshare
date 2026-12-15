@@ -5385,6 +5385,154 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-compose__limit { margin: 0.2rem 0.1rem 0; font-size: 0.74rem; color: var(--esi-text-muted, var(--ii1-muted)); }
 .ii1-line-compose__limit.is-over { color: #c62828; }
 .ii1-line-compose__count { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* ---------------------------------------------------------------- Line: editorial cards (seeded + attached) */
+.ii1-line-rail__origin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--esi-text-muted, var(--ii1-muted));
+  text-decoration: none;}
+.ii1-line-rail__origin:hover { color: var(--esi-text, var(--ii1-text)); }
+.ii1-line-card__hero {
+  position: relative;
+  display: block;
+  width: calc(100% + 0.2rem);
+  margin: 0.55rem -0.1rem 0.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.95rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--esi-text, #111) 6%, var(--esi-surface, #fff));
+  aspect-ratio: 4 / 5;
+  cursor: default;}
+.ii1-line-card__hero.is-poster { cursor: pointer; aspect-ratio: 4 / 5; }
+.ii1-line-card__hero.is-video { aspect-ratio: 4 / 5; background: #000; display: grid; align-items: center; }
+.ii1-line-card__hero.is-video iframe { height: auto; aspect-ratio: 16 / 9; }
+.ii1-line-card__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ii1-line-card__hero iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ii1-line-card__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  padding-left: 0.2rem;
+  font-size: 1.05rem;
+  color: #111;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);}
+.ii1-line-card__hero-tag {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: rgba(17, 17, 17, 0.42);
+  backdrop-filter: blur(6px);}
+.ii1-line-card__video-link { display: block; margin: 0.5rem 0; font-size: 0.85rem; color: inherit; }
+.ii1-line-card__cta { margin: 0.15rem 0.1rem 0.45rem; }
+.ii1-line-card__when {
+  margin: 0 0 0.45rem;
+  font-size: 0.76rem;
+  color: var(--esi-text-muted, var(--ii1-muted));}
+.ii1-line-card__cta-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ii1-line-card__cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.1rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--esi-border-subtle, var(--ii1-border));
+  background: var(--esi-surface, #fff);
+  color: var(--esi-text, #111);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;}
+.ii1-line-card__cta-btn.is-primary { background: var(--esi-text, #111); color: var(--esi-surface, #fff); border-color: transparent; }
+.ii1-line-card__cta-btn.is-primary.is-on { background: var(--esi-surface, #fff); color: var(--esi-text, #111); border-color: var(--esi-text, #111); }
+.ii1-line-card__cta-count { font-size: 0.72rem; font-weight: 600; opacity: 0.7; }
+.ii1-line-card__days { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.ii1-line-card__alt { margin: 0.4rem 0 0; font-size: 0.74rem; }
+.ii1-line-card__alt a { color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-card__credits { margin: 0 0.1rem 0.25rem; }
+.ii1-line-card__seed-note { display: block; font-size: 0.68rem; color: var(--esi-text-muted, var(--ii1-muted)); opacity: 0.8; }
+.ii1-line-card__seed-note .ii1-line-card__mention { font-size: inherit; color: inherit; text-decoration: underline; }
+.ii1-line-compose__attach { display: grid; gap: 0.4rem; margin: 0.4rem 0; }
+.ii1-line-compose__attach input {
+  font: inherit;
+  font-size: 16px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--esi-border-subtle, var(--ii1-border));
+  background: var(--esi-surface, #fff);
+  color: inherit;}
+.ii1-watch__screen { border-radius: 0.95rem; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+.ii1-watch__screen iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ii1-watch__wait { position: relative; display: grid; place-items: center; width: 100%; height: 100%; color: #fff; text-decoration: none; }
+.ii1-watch__wait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.ii1-watch__wait span { position: relative; font-weight: 650; font-size: 0.92rem; }
+.ii1-watch__meta { font-size: 0.76rem; color: var(--esi-text-muted, var(--ii1-muted)); margin: 0.55rem 0.1rem; }
+.ii1-watch__chat { display: grid; gap: 0.35rem; max-height: 40vh; overflow: auto; padding: 0.2rem 0.1rem; }
+.ii1-watch__msg { margin: 0; font-size: 0.88rem; }
+.ii1-watch__form { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
+.ii1-watch__form input { flex: 1; font: inherit; font-size: 16px; padding: 0.5rem 0.7rem; border-radius: 999px; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, #fff); color: inherit; }
+.ii1-watch__form button, .ii1-watch__chain { font: inherit; font-size: 0.82rem; font-weight: 650; border-radius: 999px; padding: 0 0.95rem; height: 2.3rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-text, #111); color: var(--esi-surface, #fff); }
+.ii1-watch__chain { margin-top: 0.7rem; background: var(--esi-surface, #fff); color: var(--esi-text, #111); }
+
+.ii1-line-card.is-seed-thread .ii1-line-card__brand { display: none; }
+.ii1-line-card.is-seed-thread .ii1-line-card__body { margin-bottom: 0.1rem; }
+
+/* v2: reference card. Caption first, then a 4:5 image (the II.i portrait frame, II1_ASPECT_RATIO.portrait), then one icon row. */
+/* v4: seeded cards use the app's own card, caption and media look (ref: live Line card); only the frame is 4:5. */
+.ii1-line-card__hero { width: 100%; margin: 0.35rem 0 0.15rem; border-radius: 0.75rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: color-mix(in srgb, var(--esi-bg, var(--ii1-bg)) 65%, var(--esi-surface)); }
+.ii1-line-rail__plan { display: inline-flex; align-items: center; position: relative; gap: inherit; }
+.ii1-line-rail__plan > * { flex: 0 0 auto; }
+.ii1-line-plan-pop {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 7.5rem; z-index: 60;
+  min-width: 13.5rem; max-width: min(19rem, 86vw); padding: 0.6rem;
+  border-radius: 0.95rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border));
+  background: var(--esi-surface, #fff); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  display: grid; gap: 0.25rem;}
+.ii1-line-plan-pop__title { margin: 0 0 0.2rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-plan-pop__days { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ii1-line-compose__limit { margin: 0.2rem 0.1rem 0; font-size: 0.74rem; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-compose__limit.is-over { color: #c62828; }
+.ii1-line-compose__count { font-variant-numeric: tabular-nums; font-weight: 600; }
+/* Seeded rows use the live row exactly (same gaps and tap widths); extra plan icons wrap onto the next row the way Fork does on the live card. */
+/* Plan icons share the row's even spacing; their popover anchors to the row. */
+.ii1-line-rail__plan { display: contents; }
+
+/* Seeded card overflow: a quiet "…" beside the LIVE pill; Request removal is its only item. */
+.ii1-line-card__more { position: relative; display: inline-flex; align-items: center; }
+.ii1-line-card__more .ii1-profile-more__btn { min-width: 1.2rem; height: 1.2rem; padding: 0; border: 0; background: none; font-size: 1rem; line-height: 1; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-card__more .ii1-profile-more__menu { right: 0; left: auto; top: calc(100% + 0.3rem); z-index: 40; }
+.ii1-line-card__more-form { position: absolute; right: 0; top: calc(100% + 0.3rem); z-index: 40; width: min(17rem, 80vw); padding: 0.6rem; border-radius: 0.9rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, #fff); box-shadow: 0 12px 32px rgba(0,0,0,.14); }
+.ii1-line-card__more .ii1-profile-more__menu button { white-space: nowrap; }
+
+/* Captions on photo/video cards are one line: a user caption that is still too wide clips with an ellipsis instead of wrapping. */
+.ii1-line-card__body.is-one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ii1-line-card__body.is-one-line * { white-space: nowrap; }
+
+/* Lines: a Line's continuation (the author's next lines in the chain), laid out like an X thread / Threads:
+   avatar column on the left, a 2px connector running from the Line above into each avatar and on to the next. */
 .ii1-line-cont { list-style: none; margin: 0.45rem 0 0; padding: 0; }
 .ii1-line-cont__item { position: relative; display: grid; grid-template-columns: 2.55rem minmax(0, 1fr); column-gap: 0.55rem; padding: 0.6rem 0 0.1rem; }
 .ii1-line-cont__item::before { content: ""; position: absolute; left: calc(1.275rem - 1px); top: -0.45rem; height: 0.95rem; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 16%, transparent); }
@@ -5594,3 +5742,97 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 [data-esi-theme="dark"] .ii1-drop-bar__pill, [data-esi-theme="dark"] .ii1-drop-bar__pair, [data-esi-theme="dark"] .ii1-drop-bar__chip--attach, [data-esi-theme="dark"] .ii1-drop-bar__note { background: #1c1c1e; box-shadow: 0 0 0 1px #3a3a3c, 0 10px 28px rgba(0, 0, 0, .5); }
 [data-esi-theme="dark"] .ii1-drop-bar__input, [data-esi-theme="dark"] .ii1-drop-bar__chip { color: #f2f2f7; }
 [data-esi-theme="dark"] .ii1-drop-bar__chip.is-on, [data-esi-theme="dark"] .ii1-drop-bar__send { background: #f2f2f7; color: #1c1c1e; }
+
+
+/* ===== Ladder v2 polish (kicker removed, one-row actions, no blur on cards). App-wide no-blur / dock / top-bar overrides from the Ladder branch are NOT carried: live wins there. ===== */
+.ii1-line-card, .ii1-line-card *, .ii1-line-detail, .ii1-line-detail * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.ii1-line-card__play { background: #fff; }
+.ii1-line-card__hero-tag { background: rgba(17, 17, 17, 0.72); }
+
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) { padding: 0.9rem 0.85rem 0.3rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-card__body { margin-top: 0.5rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-card__hero { margin: 0.6rem 0 0.1rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-embed { margin-top: 0.6rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-cont { margin-top: 0.4rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-rail { margin-top: 0.1rem; padding-top: 0; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions { flex-wrap: nowrap; gap: 0; justify-content: flex-start; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__action { min-width: 1.9rem; min-height: 2.5rem; flex: 0 1 2.4rem; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-line-rail__pair { flex: 0 1 auto; min-width: 0; gap: 0 !important; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__count { font-size: 0.72rem; }
+
+
+/* ===== Ladder card: media first, flush, media tile rounded on all four corners (Jesse picked C4 flush). No blur, no tints. ===== */
+.ii1-line-card.is-seed { display: flex; flex-direction: column; }
+.ii1-line-card.is-seed > * { order: 5; }
+.ii1-line-card.is-seed > .ii1-line-card__head { order: 1; }
+.ii1-line-card.is-seed > .ii1-line-card__body { order: 3; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { order: 2; }
+.ii1-line-card.is-seed > .ii1-line-card__omg-pop,
+.ii1-line-card.is-seed > .ii1-line-card__love-pop { position: absolute; }
+.ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
+.ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
+.ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
+.ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
+.ii1-line-card.is-seed .ii1-line-embed,
+.ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
+.ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { border-radius: 12.75px; margin-bottom: 0.1rem; }
+
+
+/* ===== Verified mark on the Ladder: nana's dial (ink disc, thin white gap, outer ring, 12 rays, white check). Ported from nanaabat/nana TimeMachineMark; first brought into five in 89d0712. ===== */
+/* Scoped to Ladder cards and their lines so Mine's own dial mark (nana-profile.css) stays exactly as live. */
+.ii1-line-card svg.ii1-tm-mark--dial, .ii1-line-cont svg.ii1-tm-mark--dial { filter: none; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__fill, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__fill { fill: #111111; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__tick, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: #111111; fill: none; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__check, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: #ffffff; fill: none; stroke-width: 2.35; }
+/* dial extent = 2.07x the name x-height, measured on Jesse's reference (143px dial / 69px x-height) */
+.ii1-line-card__name-row svg.ii1-tm-mark--dial { width: 15px; height: 15px; }
+.ii1-line-cont__head svg.ii1-tm-mark--dial { width: 16px; height: 16px; }
+
+
+
+/* ===== Text-only Ladder card = Jesse's text-card-ref.jpg (measured at 2.306 px/pt on a 402pt viewport). Same markup/CSS as the live text card minus the LINE kicker;
+   these are the only sizes where the ref differs from the base rules: avatar 40, LIVE pill 11px type, 44pt action boxes on a 49pt pitch. ===== */
+.ii1-line-card.is-text .ii1-line-card__head .ii1-msgs__avatar { width: 40px; height: 40px; }
+.ii1-line-card.is-text .ii1-line-card__live { font-size: 0.7rem; letter-spacing: 0.05em; }
+.ii1-line-card.is-text .ii1-line-rail__views { margin-right: 2px; }
+.ii1-line-card.is-text .ii1-line-rail__actions { gap: 3px 5px; }
+.ii1-line-card.is-text .ii1-line-rail { margin-bottom: -1px; }
+.ii1-line-card.is-text .ii1-line-rail__actions .ii1-post__action { min-width: 44px; min-height: 44px; }
+
+
+/* ===== Lines open from the lines icon only; the card ends after the action row. Spacing on photo/video cards = the live v7 text card (Jesse's live CSS, ladder-assets/live/v7.css):
+   .ii1-line-rail { margin-top: 0.45rem; padding-top: 0.15rem }  (caption to action row = 9px)
+   .ii1-line-card { padding: 0.85rem 0.85rem 0.75rem }            (action row to card bottom = 0.75rem)
+   action boxes 44px tall (2.75rem, .ii1-post__action min-height); list gap 0.65rem between cards (.ii1-line-feed--public .ii1-line-feed__list)
+   -1px rail bottom margin is the measured delta on text-card-ref.jpg. ===== */
+/* Space under the engagement row = the live card's, where the lines icon wraps to a second row: measured on text-card-ref.jpg (2.306 px/pt) the heart icon sits 163px = 70.7pt above the card edge
+   and the wrapped row is one 46pt pitch lower, so every card keeps one 46pt row of empty space under its row. */
+.ii1-line-card { --ii1-rail-tail: 46px; }
+.ii1-line-card.is-text { padding-bottom: calc(0.75rem + var(--ii1-rail-tail)); }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) { padding-bottom: calc(0.75rem + var(--ii1-rail-tail)); }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-rail { margin-top: 0.45rem; padding-top: 0.15rem; margin-bottom: -1px; }
+.ii1-line-card.is-seed { padding: 0 0 calc(0.75rem + var(--ii1-rail-tail)); }
+.ii1-line-card.is-seed .ii1-line-rail { margin: 0.45rem 0.4rem -1px; padding-top: 0.15rem; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__action { min-height: 44px; }
+.ii1-line-detail__fork { margin-left: auto; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: transparent; color: var(--esi-text, var(--ii1-text)); font: inherit; font-size: 0.82rem; font-weight: 650; border-radius: 999px; padding: 0.25rem 0.75rem; cursor: pointer; }
+/* Text cards keep every action on ONE row (Jesse's live card wraps the lines icon to a second row; ours does not). Same 44px boxes and 5px gap, they only give up width when the row is full. */
+.ii1-line-card.is-text .ii1-line-rail__actions { flex-wrap: nowrap; gap: 0; }
+.ii1-line-card.is-text .ii1-line-rail__actions > * { flex: 1 1 0; min-width: 0; max-width: 49px; justify-content: flex-start; }
+.ii1-line-card.is-text .ii1-line-rail__actions .ii1-post__action { min-width: 26px; flex: 0 1 auto; }
+.ii1-line-card.is-text .ii1-line-rail__actions .ii1-line-rail__views { margin-right: 0; }
+
+/* Lines view sits above the live docks (Line dock z 85, tab dock z 80) so it covers the whole screen; Fork bubble scrolls inside it. */
+.ii1-line-detail { z-index: 120; }
+
+/* ===== Ladder cards = the approved ladder-lines-open look (white rounded card, v7 spacing, bottom space calc(.75rem + 46px)). Scoped to the Ladder feed only:
+   live5's flat Instagram treatment (ig-edge.css) stays on Worlds, Yours, Chains and every other tab. Delete this block to take the flat live5 look on the Ladder too. ===== */
+body .ii1-line-feed--public .ii1-line-feed__list { gap: 0.65rem; padding: 0.65rem 0.75rem 1rem; }
+body .ii1-line-feed--public .ii1-line-feed__item { border-bottom: none; }
+body .ii1-line-feed--public .ii1-line-card:not(.is-compact) { padding: 0.85rem 0.85rem calc(0.75rem + var(--ii1-rail-tail)); background: var(--esi-surface, var(--ii1-surface)); border: 1px solid var(--esi-border-subtle, var(--ii1-border)); border-radius: 0.85rem; box-shadow: 0 1px 0 color-mix(in srgb, var(--esi-text) 4%, transparent); }
+body .ii1-line-feed--public .ii1-line-card.is-seed:not(.is-compact) { padding: 0 0 calc(0.75rem + var(--ii1-rail-tail)); }
+body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }

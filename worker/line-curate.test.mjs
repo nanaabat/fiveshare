@@ -3,7 +3,7 @@ import test from "node:test";
 import { canSee21, curateLadder } from "./line-curate.mjs";
 
 const img = "https://fiveshare.pages.dev/media/fs/h/abc.jpg";
-const line = (body, extra = {}) => ({ id: body.slice(0, 12), body, school: "bu", world: "bu", createdAt: "2026-12-14T12:00:00.000Z", eventId: "bu-1", image_url: img, ...extra });
+const line = (body, extra = {}) => ({ id: body.slice(0, 12), userId: "src-feed", body, school: "bu", world: "bu", createdAt: "2026-12-14T12:00:00.000Z", eventId: "bu-1", image_url: img, ...extra });
 
 test("sports and arts stay; a dry panel is hidden, with no school boost", () => {
   const rows = [

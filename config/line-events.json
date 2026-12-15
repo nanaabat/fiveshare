@@ -1,0 +1,576 @@
+{
+ "note": "Seeded December 2026 events for Line (parties, concerts, festivals, youth culture). Hand-picked for the look Jesse wants: culture-forward, fashion/brand/music, editorial imagery. Every fact comes from the linked page, read 2026-12-14; a price is shown only when that page lists one. Images are the event's or brand's own (credited in image.credit); rebuild with `node scripts/seed-events.mjs --fetch`. Never add an event, date, price or handle you have not verified from its page. Captions follow Line's one-sentence rule for media posts; the rest is in `lines` (connected lines, never 'threads').",
+ "enabled": true,
+ "checkedAt": "2026-12-14",
+ "events": [
+  {
+   "id": "seed-ev-detty-rave-accra",
+   "source": "dettyrave",
+   "caption": "detty rave lands in accra, dec 27–28.",
+   "lines": [
+    "created by mr eazi and first staged in 2017, it's west africa's biggest afroenjoyment rave.",
+    "day 1 is sun, dec 27 and day 2 is mon, dec 28, with a light show built for the night.",
+    "the location stays under wraps until reveal day. early bird passes for both days are on dettyrave.com."
+   ],
+   "startsAt": "2026-12-27T00:00:00.000Z",
+   "endsAt": "2026-12-29T00:00:00.000Z",
+   "dateOnly": true,
+   "event": {
+    "name": "Detty Rave 2026",
+    "venue": "Location to be announced",
+    "city": "Accra",
+    "country": "Ghana",
+    "cc": "GH",
+    "lat": 5.6037,
+    "lng": -0.187,
+    "venueApprox": true
+   },
+   "url": "https://dettyrave.com/",
+   "price": null,
+   "ageMin": 18,
+   "interests": [
+    "afrobeats",
+    "amapiano",
+    "nightlife",
+    "music-festival"
+   ],
+   "image": {
+    "file": "seed-ev-dtr-accra.jpg",
+    "local": "/workspace/five-line-preview/ref-dec-events/1-thedettyrave.png",
+    "sourceUrl": "https://www.instagram.com/thedettyrave/",
+    "crop": {
+     "left": 0,
+     "top": 400,
+     "width": 1179,
+     "height": 1474
+    },
+    "credit": "@thedettyrave on instagram (post Jesse shared)"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-29T00:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-afrofuture-brunch",
+   "source": "afrofuture",
+   "caption": "jazzwrld & thukuthela, future club dec 20.",
+   "lines": [
+    "amapiano & brunch is part of the afrofuture residency, sunday dec 20 from 5 pm till late.",
+    "it's at afrofuture's new home, future club, 1 shiashie in accra.",
+    "single-night tickets start at ghs 500, and future club membership covers every december night."
+   ],
+   "startsAt": "2026-12-20T17:00:00.000Z",
+   "endsAt": "2026-12-21T03:00:00.000Z",
+   "event": {
+    "name": "Amapiano & Brunch with Jazzwrld & Thukuthela",
+    "venue": "Future Club, 1 Shiashie",
+    "city": "Accra",
+    "country": "Ghana",
+    "cc": "GH",
+    "lat": 5.6354,
+    "lng": -0.1527
+   },
+   "url": "https://www.afrofuture.com/upcoming-events/amapiano-brunch-with-jazzwrld-thukuthela",
+   "price": {
+    "text": "from GHS 500",
+    "currency": "GHS",
+    "from": 500,
+    "source": "https://www.afrofuture.com/futureclub"
+   },
+   "ageMin": 18,
+   "interests": [
+    "amapiano",
+    "afrobeats",
+    "nightlife",
+    "food"
+   ],
+   "image": {
+    "file": "seed-ev-afrofuture-brunch.jpg",
+    "sourceUrl": "https://cdn.prod.website-files.com/66373e36f26ab797c8bc79cb/6af1a867ad27a1870ce63b57_AMAPIANO%20TFC.jpg",
+    "credit": "afrofuture.com"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-21T03:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-champion-sound-accra",
+   "source": "afrofuture",
+   "caption": "gen z vs millennials on the decks, dec 18.",
+   "lines": [
+    "champion sound: the turntable wars is the opening night of the afrofuture residency, fri dec 18 at 8 pm.",
+    "three gen z djs face three millennial djs, and the crowd votes for the champion.",
+    "entry is free with an rsvp. it's 18 and over, so bring a valid id."
+   ],
+   "startsAt": "2026-12-18T20:00:00.000Z",
+   "endsAt": "2026-12-19T03:00:00.000Z",
+   "event": {
+    "name": "Champion Sound: Gen Z vs Millennials",
+    "venue": "Future Club, 1 Shiashie",
+    "city": "Accra",
+    "country": "Ghana",
+    "cc": "GH",
+    "lat": 5.6354,
+    "lng": -0.1527
+   },
+   "url": "https://www.afrofuture.com/upcoming-events/champion-sound-gen-z-vs-millennials",
+   "price": {
+    "text": "free with rsvp",
+    "currency": "GHS",
+    "from": 0,
+    "source": "https://www.afrofuture.com/events"
+   },
+   "ageMin": 18,
+   "interests": [
+    "amapiano",
+    "hip-hop",
+    "afrobeats",
+    "nightlife"
+   ],
+   "image": {
+    "file": "seed-ev-champion-sound.jpg",
+    "sourceUrl": "https://cdn.prod.website-files.com/66373e36f26ab797c8bc79cb/6b14bb7d2789119accdd8953_champion-sound-accra-gen-z-vs-millennials.jpg",
+    "credit": "afrofuture.com"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-19T03:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-detty-december-fest-lagos",
+   "source": "dettydecfest",
+   "caption": "wizkid opens detty december fest, dec 18.",
+   "lines": [
+    "the grand opening concert is day 1 of 13 on the detty festival stage in lagos.",
+    "the calendar runs dec 18–30 with two stages, including lauryn hill on dec 21 and summer walker and fridayy on dec 27.",
+    "passes are on dettydecfest.com."
+   ],
+   "startsAt": "2026-12-18T00:00:00.000Z",
+   "endsAt": "2026-12-19T00:00:00.000Z",
+   "dateOnly": true,
+   "event": {
+    "name": "Detty December Fest: Grand Opening Concert ft. Wizkid",
+    "venue": "Detty Festival Stage",
+    "city": "Lagos",
+    "country": "Nigeria",
+    "cc": "NG",
+    "lat": 6.4541,
+    "lng": 3.3947,
+    "venueApprox": true
+   },
+   "url": "https://dettydecfest.com/",
+   "price": null,
+   "ageMin": 18,
+   "interests": [
+    "afrobeats",
+    "music-festival",
+    "nightlife"
+   ],
+   "image": {
+    "file": "seed-ev-detty-dec-fest.jpg",
+    "sourceUrl": "https://dettydecfest.com/wp-content/themes/ddf-theme/assets/img/crowd.webp",
+    "credit": "dettydecfest.com"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-19T00:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-davido-oriade-lagos",
+   "source": "thedmwhq",
+   "caption": "davido's oriadé residency, dec 17–19.",
+   "lines": [
+    "three nights at the national theatre in iganmu, 7 pm to 11 pm, for 15 years in music.",
+    "legend night is dec 17, idol night is dec 18 and friend night is dec 19.",
+    "tickets for night one start at ₦80,000 on the official ticket page, checked dec 13."
+   ],
+   "startsAt": "2026-12-17T18:00:00.000Z",
+   "endsAt": "2026-12-19T22:00:00.000Z",
+   "event": {
+    "name": "Davido: ORIADÉ, The Residency",
+    "venue": "National Theatre (Wole Soyinka Centre), Iganmu",
+    "city": "Lagos",
+    "country": "Nigeria",
+    "cc": "NG",
+    "lat": 6.4753,
+    "lng": 3.3668
+   },
+   "url": "https://www.dmwhq.com/event-details/oriade-night-one",
+   "price": {
+    "text": "from ₦80,000 (dec 17)",
+    "currency": "NGN",
+    "from": 80000,
+    "source": "https://useoutn.com/lagos/experiences/davido-oriade-residency-2026"
+   },
+   "ageMin": 18,
+   "interests": [
+    "afrobeats",
+    "concert",
+    "nightlife"
+   ],
+   "image": {
+    "file": "seed-ev-davido-oriade.jpg",
+    "sourceUrl": "https://static.wixstatic.com/media/eb868b_855e7c5cfde04b3aa4430b2beb33a07c~mv2.jpg",
+    "credit": "dmwhq.com"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-19T22:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-fabric-nye-london",
+   "source": "fabriclondon",
+   "caption": "fabric sees out 2026 with haai on nye.",
+   "lines": [
+    "three rooms, one last party of the year at 77a charterhouse street in farringdon.",
+    "the bill is haai, jen cardini, pablo bozzi, chlär, marrøn and fadi mohem, and more.",
+    "new year's eve is always a sell-out in ec1, so fabric says to get your ticket in advance."
+   ],
+   "startsAt": "2026-12-31T00:00:00.000Z",
+   "endsAt": "2027-01-01T00:00:00.000Z",
+   "dateOnly": true,
+   "event": {
+    "name": "New Year's at fabric",
+    "venue": "fabric, 77a Charterhouse St",
+    "city": "London",
+    "country": "United Kingdom",
+    "cc": "GB",
+    "lat": 51.52,
+    "lng": -0.1022
+   },
+   "url": "https://www.fabriclondon.com/posts/new-years-at-fabric-2",
+   "price": null,
+   "ageMin": 18,
+   "interests": [
+    "house",
+    "techno",
+    "nightlife"
+   ],
+   "image": {
+    "file": "seed-ev-fabric-nye.jpg",
+    "sourceUrl": "https://cdn.prod.website-files.com/61b90defe354e5660486c19b/6af22215cc9efc47fd892c09_FABRIC-2026.12.31_30_1920%20x%201080.jpg",
+    "credit": "fabriclondon.com",
+    "crop": {
+     "left": 480,
+     "top": 0,
+     "width": 864,
+     "height": 1080
+    }
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2027-01-01T00:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-major-league-djz-london",
+   "source": "ministryofsoundclub",
+   "caption": "major league djz close 2026 at ministry.",
+   "lines": [
+    "the south african amapiano duo headlines ministry of sound's new year's eve, thu dec 31.",
+    "doors 9 pm to 5 am, with last entry at 3 am, and it's 18+.",
+    "ministry doesn't allow solo entry, so bring a friend or your crew."
+   ],
+   "startsAt": "2026-12-31T21:00:00.000Z",
+   "endsAt": "2027-01-01T05:00:00.000Z",
+   "event": {
+    "name": "NYE: Major League DJz + more",
+    "venue": "Ministry of Sound",
+    "city": "London",
+    "country": "United Kingdom",
+    "cc": "GB",
+    "lat": 51.4983,
+    "lng": -0.1061
+   },
+   "url": "https://www.skiddle.com/whats-on/London/Ministry-Of-Sound/NYE-MAJOR-LEAGUE-DJZ--more/43197048/",
+   "price": null,
+   "ageMin": 18,
+   "interests": [
+    "amapiano",
+    "house",
+    "nightlife"
+   ],
+   "image": {
+    "file": "seed-ev-major-league-nye.jpg",
+    "sourceUrl": "https://skiddle.imgix.net/a/9/7/2474523_209b0ab0_nye-major-league-djz-more_1024.jpg?auto=format%2Ccompress",
+    "credit": "skiddle.com listing for ministry of sound"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2027-01-01T05:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-detty-december-boston",
+   "source": "venuboston",
+   "caption": "detty december takes over venu dec 19.",
+   "lines": [
+    "plot 256 and dope entertainment bring afrobeats, amapiano and dancehall to venu boston, 10 pm to 2 am.",
+    "yhs, tune j and soundtrack dj are on the bill.",
+    "it's 21+ with a valid id, and tickets start at $35."
+   ],
+   "startsAt": "2026-12-20T03:00:00.000Z",
+   "endsAt": "2026-12-20T07:00:00.000Z",
+   "event": {
+    "name": "Detty December at VENU Boston",
+    "venue": "VENU Boston, 100 Warrenton St",
+    "city": "Boston",
+    "country": "United States",
+    "cc": "US",
+    "lat": 42.3501,
+    "lng": -71.0659
+   },
+   "url": "https://stayhappening.com/e/detty-december-E1NCQFLDU7BK",
+   "price": {
+    "text": "$35",
+    "currency": "USD",
+    "from": 35,
+    "source": "https://stayhappening.com/e/detty-december-E1NCQFLDU7BK"
+   },
+   "ageMin": 21,
+   "interests": [
+    "afrobeats",
+    "amapiano",
+    "nightlife"
+   ],
+   "image": {
+    "file": "seed-ev-detty-dec-boston.jpg",
+    "sourceUrl": "https://cdn.stayhappening.com/events8/banners/495fce00-f7b6-11f1-bdc4-c5f04fd03a09-rimg-w1122-h1402-dc281808-gmir.png?v=1797249771",
+    "credit": "event poster by plot 256 × dope entertainment"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-20T07:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-soundatopia-joburg",
+   "source": "soundatopia",
+   "caption": "kabza de small at soundatopia, dec 18.",
+   "lines": [
+    "soundatopia takes over maracana in sandton, doors 1 pm and show 3 pm.",
+    "kabza de small, kelvin momo, nasty c, young stunna and zee nxumalo are the headliners.",
+    "amapiano, dance, 3 step and hip hop, all in one day."
+   ],
+   "startsAt": "2026-12-18T11:00:00.000Z",
+   "endsAt": "2026-12-18T23:00:00.000Z",
+   "event": {
+    "name": "SoundAtopia Johannesburg",
+    "venue": "Maracana, Sandton",
+    "city": "Johannesburg",
+    "country": "South Africa",
+    "cc": "ZA",
+    "lat": -26.1076,
+    "lng": 28.0567
+   },
+   "url": "https://soundatopia.com/events/soundatopia-johannesburg-2026",
+   "price": null,
+   "ageMin": 18,
+   "interests": [
+    "amapiano",
+    "hip-hop",
+    "music-festival"
+   ],
+   "image": {
+    "file": "seed-ev-soundatopia.jpg",
+    "sourceUrl": "https://soundatopia.com/airo-assets/images/events/johannesburg-2026",
+    "credit": "soundatopia.com",
+    "crop": {
+     "left": 400,
+     "top": 0,
+     "width": 720,
+     "height": 900
+    }
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-18T23:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-made-in-jozi",
+   "source": "madeinjozi",
+   "caption": "made in jozi lands at casalinga dec 20.",
+   "lines": [
+    "kabza de small, dlala thukzin, young stunna, sun-el musician and more play 2 pm to 2 am.",
+    "it's at casalinga in muldersdrift, outside johannesburg.",
+    "general access is r600 on howler right now, and the earlier phase has sold out."
+   ],
+   "startsAt": "2026-12-20T12:00:00.000Z",
+   "endsAt": "2026-12-21T00:00:00.000Z",
+   "event": {
+    "name": "Made in Jozi Festival",
+    "venue": "Casalinga, Muldersdrift",
+    "city": "Johannesburg",
+    "country": "South Africa",
+    "cc": "ZA",
+    "lat": -26.0325,
+    "lng": 27.8836,
+    "venueApprox": true
+   },
+   "url": "https://www.howler.co.za/events/made-in-jozi-festival-20-dec-a4fa",
+   "price": {
+    "text": "general access r600",
+    "currency": "ZAR",
+    "from": 600,
+    "source": "https://www.howler.co.za/events/made-in-jozi-festival-20-dec-a4fa/tickets"
+   },
+   "ageMin": 18,
+   "interests": [
+    "amapiano",
+    "music-festival"
+   ],
+   "image": {
+    "file": "seed-ev-made-in-jozi.jpg",
+    "sourceUrl": "https://d1as2iufift1z3.cloudfront.net/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MjI0ODY0LCJwdXIiOiJibG9iX2lkIn19--e29ccb551a4ff423253734206c6f75bc138c608e/MADE%20IN%20JOZI%2013%20DECEMBER%20-%20Howler%20(1).png",
+    "credit": "howler.co.za",
+    "crop": {
+     "left": 560,
+     "top": 0,
+     "width": 915,
+     "height": 1144
+    }
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-21T00:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-piano-people-cape-town",
+   "source": "pianopeople",
+   "caption": "piano people hit cabo beach dec 30.",
+   "lines": [
+    "piano people on the beach is at cabo beach club at the v&a waterfront, 4 pm to 2 am.",
+    "scorpion kings, focalistic, dlala thukzin, scotts maphuma & bob mabena, sam deep and w4de are on the lineup.",
+    "it's 18+, with tickets and tables on howler."
+   ],
+   "startsAt": "2026-12-30T14:00:00.000Z",
+   "endsAt": "2026-12-31T00:00:00.000Z",
+   "event": {
+    "name": "Piano People On The Beach",
+    "venue": "Cabo Beach Club, V&A Waterfront",
+    "city": "Cape Town",
+    "country": "South Africa",
+    "cc": "ZA",
+    "lat": -33.9055,
+    "lng": 18.422
+   },
+   "url": "https://pianopeople.howler.co.za/events/piano-people-cape-town-2026-105f",
+   "price": null,
+   "ageMin": 18,
+   "interests": [
+    "amapiano",
+    "music-festival",
+    "nightlife"
+   ],
+   "image": {
+    "file": "seed-ev-piano-people-cpt.jpg",
+    "sourceUrl": "https://d1as2iufift1z3.cloudfront.net/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MjI0MjQzLCJwdXIiOiJibG9iX2lkIn19--aaa9c04ba6999e02e471a55a85f23e248a4cce1a/PIANO%20PEOPLE_CAPE%20TOWN_LINEUP.jpeg",
+    "credit": "howler.co.za",
+    "fit": "blur"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2026-12-31T00:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-festival-du-merveilleux-paris",
+   "source": "pavillonsdebercy",
+   "caption": "the merveilleux fair is back in bercy.",
+   "lines": [
+    "the festival du merveilleux fills the pavillons de bercy, home of the musée des arts forains, dec 26 to jan 3.",
+    "it's open daily 10 am to 6 pm at 53 avenue des terroirs de france.",
+    "tickets are €19 for students under 25 and €23 for adults, and booking ahead is recommended."
+   ],
+   "startsAt": "2026-12-26T09:00:00.000Z",
+   "endsAt": "2027-01-03T17:00:00.000Z",
+   "event": {
+    "name": "Festival du Merveilleux",
+    "venue": "Pavillons de Bercy, Musée des Arts Forains",
+    "city": "Paris",
+    "country": "France",
+    "cc": "FR",
+    "lat": 48.8335,
+    "lng": 2.383
+   },
+   "url": "https://www.paris.fr/evenements/le-festival-du-merveilleux-des-pavillons-de-bercy-127521",
+   "price": {
+    "text": "€19 students under 25",
+    "currency": "EUR",
+    "from": 19,
+    "source": "https://www.paris.fr/evenements/le-festival-du-merveilleux-des-pavillons-de-bercy-127521"
+   },
+   "ageMin": 0,
+   "interests": [
+    "art",
+    "fashion",
+    "vintage"
+   ],
+   "image": {
+    "file": "seed-ev-merveilleux-paris.jpg",
+    "sourceUrl": "https://cdn.paris.fr/qfapv4/2026/11/13/huge-daf8989539852b0859af767d531d0b7e.jpg",
+    "credit": "Théo Blanc Favand, via paris.fr",
+    "crop": {
+     "left": 300,
+     "top": 0,
+     "width": 600,
+     "height": 750
+    }
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2027-01-03T17:00:00.000Z"
+  },
+  {
+   "id": "seed-ev-nyela-la",
+   "source": "grandparkla",
+   "caption": "nyela rings in 2027 at grand park.",
+   "lines": [
+    "gloria molina grand park's countdown is free, with two stages of live music and performances from 8 pm.",
+    "it's at 200 n grand ave in downtown la, and runs until 1 am.",
+    "the park calls it the biggest free new year's eve celebration on the west coast."
+   ],
+   "startsAt": "2027-01-01T04:00:00.000Z",
+   "endsAt": "2027-01-01T09:00:00.000Z",
+   "event": {
+    "name": "Gloria Molina Grand Park's NYELA",
+    "venue": "Gloria Molina Grand Park, 200 N Grand Ave",
+    "city": "Los Angeles",
+    "country": "United States",
+    "cc": "US",
+    "lat": 34.0558,
+    "lng": -118.2465
+   },
+   "url": "https://grandparkla.org/nyela",
+   "price": {
+    "text": "free",
+    "currency": "USD",
+    "from": 0,
+    "source": "https://grandparkla.org/nyela"
+   },
+   "ageMin": 0,
+   "interests": [
+    "concert",
+    "nightlife",
+    "art"
+   ],
+   "image": {
+    "file": "seed-ev-nyela-la.jpg",
+    "sourceUrl": "https://grandparkla.org/wp-content/uploads/2024/10/1080x1350_GMGP_NYELA26_Keyart_v3.png",
+    "credit": "grandparkla.org"
+   },
+   "kind": "event",
+   "category": "event",
+   "postedAt": "2026-12-14T21:00:00.000Z",
+   "expiresAt": "2027-01-01T09:00:00.000Z"
+  }
+ ]
+}

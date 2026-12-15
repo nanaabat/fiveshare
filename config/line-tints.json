@@ -1,0 +1,138 @@
+{
+ "featured-afrofuture.jpg": {
+  "tint": "#fbe4e0",
+  "tone": "#a54531"
+ },
+ "featured-kaicollective.jpg": {
+  "tint": "#f7e7e3",
+  "tone": "#975340"
+ },
+ "featured-nyu-new-eats.jpg": {
+  "tint": "#f4e8e6",
+  "tone": "#915246"
+ },
+ "featured-pitt-fenway-bowl.jpg": {
+  "tint": "#e6f4ed",
+  "tone": "#469169"
+ },
+ "featured-rhode.jpg": {
+  "tint": "#f5eae5",
+  "tone": "#915e46"
+ },
+ "featured-thedettyrave.jpg": {
+  "tint": "#f4ece6",
+  "tone": "#916646"
+ },
+ "featured-topicals.jpg": {
+  "tint": "#f4ebe6",
+  "tone": "#916146"
+ },
+ "featured-wfu-heisman.jpg": {
+  "tint": "#e3eaf7",
+  "tone": "#406096"
+ },
+ "seed-celtics-heat-xmas.jpg": {
+  "tint": "#f4f4e6",
+  "tone": "#919146"
+ },
+ "seed-cisiamo-boston-open.jpg": {
+  "tint": "#f8ece2",
+  "tone": "#9a683c"
+ },
+ "seed-ev-afrofuture-brunch.jpg": {
+  "tint": "#f6eae5",
+  "tone": "#915f46"
+ },
+ "seed-ev-champion-sound.jpg": {
+  "tint": "#e8f9e2",
+  "tone": "#569c3a"
+ },
+ "seed-ev-davido-oriade.jpg": {
+  "tint": "#f7f2e4",
+  "tone": "#937f43"
+ },
+ "seed-ev-detty-dec-boston.jpg": {
+  "tint": "#fbe7e0",
+  "tone": "#ab4e2b"
+ },
+ "seed-ev-detty-dec-fest.jpg": {
+  "tint": "#f4e6ee",
+  "tone": "#91466f"
+ },
+ "seed-ev-dtr-accra.jpg": {
+  "tint": "#f5ede6",
+  "tone": "#916946"
+ },
+ "seed-ev-fabric-nye.jpg": {
+  "tint": "#fbe9e0",
+  "tone": "#b65320"
+ },
+ "seed-ev-made-in-jozi.jpg": {
+  "tint": "#e1e7fa",
+  "tone": "#3650a0"
+ },
+ "seed-ev-major-league-nye.jpg": {
+  "tint": "#fbeee0",
+  "tone": "#b67220"
+ },
+ "seed-ev-merveilleux-paris.jpg": {
+  "tint": "#f4e6ed",
+  "tone": "#91466c"
+ },
+ "seed-ev-nyela-la.jpg": {
+  "tint": "#fbe0f2",
+  "tone": "#b62085"
+ },
+ "seed-ev-piano-people-cpt.jpg": {
+  "tint": "#ede0fb",
+  "tone": "#6b2bab"
+ },
+ "seed-ev-soundatopia.jpg": {
+  "tint": "#e2eef8",
+  "tone": "#3d6f9a"
+ },
+ "seed-kith-kithmas-mms.jpg": {
+  "tint": "#f7eae3",
+  "tone": "#965d40"
+ },
+ "seed-knicks-spurs-xmas.jpg": {
+  "tint": "#f5e9e5",
+  "tone": "#915a46"
+ },
+ "seed-landbar-tanaka-open.jpg": {
+  "tint": "#fbe7e0",
+  "tone": "#b64a20"
+ },
+ "seed-mv-avengers-doomsday.jpg": {
+  "tint": "#f4f4e6",
+  "tone": "#8e9146"
+ },
+ "seed-mv-cliff-booth.jpg": {
+  "tint": "#fbefe0",
+  "tone": "#b67520"
+ },
+ "seed-mv-dune-part-three.jpg": {
+  "tint": "#fbece0",
+  "tone": "#ac672a"
+ },
+ "seed-mv-jumanji-open-world.jpg": {
+  "tint": "#f4ebe6",
+  "tone": "#916146"
+ },
+ "seed-mv-werwulf.jpg": {
+  "tint": "#e6eaf4",
+  "tone": "#465991"
+ },
+ "seed-pinstripe-bowl-2026.jpg": {
+  "tint": "#e3f0f8",
+  "tone": "#3f7798"
+ },
+ "seed-prime-love-hypothesis.jpg": {
+  "tint": "#f7e4e3",
+  "tone": "#964240"
+ },
+ "seed-prime-maxton-hall-s3.jpg": {
+  "tint": "#f4f2e6",
+  "tone": "#918646"
+ }
+}
