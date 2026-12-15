@@ -3,7 +3,7 @@
    (2-column masonry, with 4-tile vibe strips between). Any tile opens a full-screen Reels-style view. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Poster } from "./parts";
-import { dayWord, kindLabel, timeWord, type Kind, type Pick } from "./curate";
+import { posterUrl, dayWord, decode, kindLabel, timeWord, type Kind, type Pick } from "./curate";
 import { Viewer } from "./Viewer";
 import { Ic, type DineState } from "./parts";
 import type { DirProps } from "./DineScreen";
@@ -12,6 +12,9 @@ const VIBE: Record<Kind, string> = {
   music: "Live music, this week", food: "Food, drink and good company", party: "Socials worth showing up for",
   stage: "On stage", fest: "Winter lights and holiday plans", film: "Screenings", game: "Game day",
 };
+/* A "Live music" strip may only hold events that are actually music; anything else stays in the loose masonry. */
+const MUSIC = /music|concert|recital|orchestra|philharmonic|choir|chorus|chorale|jazz|band|symphon|sing|ensemble|cappella|organ|piano|guitar|dj|open mic|serenade|carol|a cappella|opera|gospel|DJ/i;
+const isMusic = (p: Pick) => MUSIC.test(decode(p.title + " " + (p.ev.snippet || "") + " " + (p.ev.category || "")));
 const ASPECTS = ["3 / 4", "4 / 5", "2 / 3", "1 / 1", "3 / 5", "4 / 5", "3 / 4", "5 / 7"];
 
 type Model = { now: Pick[]; top: Pick[]; blocks: ({ kind: "masonry"; items: Pick[] } | { kind: "strip"; vibe: Kind; items: Pick[] })[] };
@@ -24,7 +27,7 @@ function build(pool: Pick[], now: number): Model {
   let rest = byScore.filter((p) => !used.has(p.ev.id) && !top.some((t) => t.ev.id === p.ev.id));
   if (rest.length < 18) rest = byScore.filter((p) => !used.has(p.ev.id));
   const groups = new Map<Kind, Pick[]>();
-  for (const p of rest) { const l = groups.get(p.kind) ?? []; l.push(p); groups.set(p.kind, l); }
+  for (const p of rest) { if (p.kind === "music" && !isMusic(p)) continue; const l = groups.get(p.kind) ?? []; l.push(p); groups.set(p.kind, l); }
   const strips = [...groups.entries()].filter(([, l]) => l.length >= 4).sort((a, b) => b[1].length - a[1].length).slice(0, 3)
     .map(([k, l]) => ({ kind: "strip" as const, vibe: k, items: l.slice(0, l.length >= 8 ? 8 : 4).sort((a, b) => a.t - b.t) }));
   const inStrip = new Set(strips.flatMap((s) => s.items.map((p) => p.ev.id)));
@@ -153,21 +156,38 @@ function Masonry({ items, open, share }: { items: Pick[]; open: (i: number) => v
   );
 }
 
-function Strip({ vibe, items, open }: { vibe: Kind; items: Pick[]; open: (i: number) => void }) {
+/* Preload and decode a tile's image before it is shown, so a strip never paints blank tiles. */
+function useDecoded(items: Pick[]) {
+  const [ok, setOk] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let live = true;
+    for (const p of items) {
+      const src = posterUrl(p.ev, "p"); if (!src) continue;
+      const im = new Image(); im.src = src;
+      (im.decode ? im.decode() : Promise.resolve()).then(() => live && setOk((s) => new Set(s).add(p.ev.id))).catch(() => {});
+    }
+    return () => { live = false; };
+  }, [items]);
+  return ok;
+}
+function Strip({ vibe, items: all, open }: { vibe: Kind; items: Pick[]; open: (set: Pick[], i: number) => void }) {
+  const ok = useDecoded(all);
+  const items = useMemo(() => all.filter((p) => ok.has(p.ev.id)), [all, ok]);
   const pages: Pick[][] = []; for (let i = 0; i + 4 <= items.length; i += 4) pages.push(items.slice(i, i + 4));
   const scroller = useRef<HTMLDivElement>(null);
+  if (!pages.length) return null; // fewer than 4 loaded images: skip the strip, never show blanks
   return (
     <section className="dd-ideas">
       <div className="dd-ideas-head">
         <div><p>More events for your night</p><h2>{VIBE[vibe]}</h2></div>
-        <button type="button" className="dd-arrow" aria-label="Open" onClick={() => open(0)}>
+        <button type="button" className="dd-arrow" aria-label="Open" onClick={() => open(items, 0)}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M4 12h15m-5.5-5.5L19 12l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       </div>
       <div className="dd-strips" ref={scroller}>
         {pages.map((pg, pi) => (
           <div className="dd-strip" key={pi}>
-            {pg.map((p, k) => <button type="button" key={p.ev.id} className="dd-st" aria-label={p.title} onClick={() => open(pi * 4 + k)}><Poster ev={p.ev} size="p" /></button>)}
+            {pg.map((p, k) => <button type="button" key={p.ev.id} className="dd-st" aria-label={p.title} onClick={() => open(items, pi * 4 + k)}><Poster ev={p.ev} size="p" /></button>)}
           </div>
         ))}
       </div>
@@ -190,7 +210,7 @@ export function DineD({ picks, d, now, header }: DirProps) {
       <Opening set={m.now} now={now} open={openSet(m.now)} variant={variant} d={d} />
       <TopTen set={m.top} open={openSet(m.top)} />
       {m.blocks.map((b, bi) => b.kind === "strip"
-        ? <Strip key={bi} vibe={b.vibe} items={b.items} open={openSet(b.items)} />
+        ? <Strip key={bi} vibe={b.vibe} items={b.items} open={(set, i) => setView({ set, i })} />
         : <Masonry key={bi} items={b.items} open={openSet(b.items)} share={(p) => d.share(p.ev)} />)}
       {view && <Viewer set={view.set} start={view.i} d={d} now={now} onClose={close} />}
     </main>
