@@ -42,9 +42,9 @@ for (const it of items) {
 const snap = { syncedAt: new Date().toISOString(), from: { repo: "fiveshare-dine", branch: git("branch", "--show-current"), commit: git("rev-parse", "--short", "HEAD"), dirty: Boolean(git("status", "--short", "public/dine/d/items.json")), file: "public/dine/d/items.json" }, items: out };
 fs.writeFileSync(path.join(root, "config/line-dine-items.json"), JSON.stringify(snap, null, 2) + "\n");
 
-const { dinePosts, lineRuleProblem } = await import("../worker/line-dine.mjs?" + Date.now());
+const { dineItemPosts: dinePosts, lineRuleProblem } = await import("../worker/line-dine.mjs?" + Date.now());
 const { seedIndex } = await import("../worker/line-seed.mjs");
-const r = dinePosts(snap, { now: Date.now(), existing: seedIndex({ withDine: false }) });
+const r = dinePosts(snap, { now: Date.now(), existing: seedIndex() });
 console.log("synced " + out.length + " Dine items from " + snap.from.branch + "@" + snap.from.commit + (snap.from.dirty ? " (+ uncommitted items.json)" : "") + " · " + out.filter((x) => x.image).length + " photos copied");
 console.log("Line posts: " + r.posts.length + " " + JSON.stringify(r.counts));
 for (const p of r.posts) console.log("  " + p.dine.as + " | " + (p.author?.name || p.source) + " | " + p.caption + (p.video ? " | video " + p.video.id : "") + (p.thread.length ? " (+" + p.thread.length + " line)" : ""));

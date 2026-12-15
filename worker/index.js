@@ -242,6 +242,27 @@ const shapeLine = (origin) => (r) => {
   return { ...rest, card: r.card || null, seeded: Boolean(r.seeded), isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), quote: r.quoteOf && r.quoteBody != null ? { id: r.quoteOf, body: r.quoteBody, name: r.quoteName, username: r.quoteHandle, createdAt: r.quoteAt } : null, imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
 };
 
+/** Engagement for the seeded posts on one page only (D1 binds at most 100 values, so in chunks). */
+async function engageSeeds(env, rows, me) {
+  const seeded = rows.filter((r) => r.seeded);
+  if (!seeded.length) return rows;
+  const done = new Map();
+  for (let i = 0; i < seeded.length; i += 60) for (const x of await seedEngagement(env, seeded.slice(i, i + 60), me)) done.set(x.id, x);
+  return rows.map((r) => done.get(r.id) || r);
+}
+
+/** Pinned posts stay on top in order; with a seed, the ranked rest is shuffled inside windows of 12, so quality order holds but each refresh is a new mix. */
+function mixWithSeed(items, seed) {
+  if (!seed) return items;
+  let a = seed >>> 0;
+  const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pinned = items.filter((it) => it.line.featured), rest = items.filter((it) => !it.line.featured);
+  for (let w = 0; w < rest.length; w += 12) {
+    for (let i = Math.min(rest.length, w + 12) - 1; i > w; i -= 1) { const j = w + Math.floor(rnd() * (i - w + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  }
+  return [...pinned, ...rest];
+}
+
 /** Loves, saves, seals and views for seeded posts live in D1 under the seed id, like any Line. */
 async function seedEngagement(env, seeds, me) {
   if (!seeds.length) return seeds;
@@ -373,13 +394,20 @@ async function listLines(env, url, user, origin) {
   const pool = curate ? 200 : limit;
   const r = await env.DB.prepare(LINE_SELECT + where + "ORDER BY p.created_at DESC LIMIT " + pool).bind(...binds).all();
   let rows = r.results;
-  let hidden = null;
+  let hidden = null, nextCursor = null, total = null;
   if (curate) {
     const mirrored = await mirrorPosts(env).catch(() => []);
     // Seeded posts (config/line-seed.json): only on the full ladder, not "since" polls or Following.
-    const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : await seedEngagement(env, seedLines({ hidden: await hiddenSeeds(env) }), me);
+    // Seeded posts (config/line-seed.json + the Dine pool, config/line-pool.json): only on the full ladder, not "since" polls or Following.
+    const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : seedLines({ hidden: await hiddenSeeds(env) });
     const ranked = curateLadder(rows.concat(mirrored, seeds), { viewer: user, rank: !url.searchParams.get("since") });
-    rows = ranked.kept.slice(0, limit).map((item) => ({ ...item.line, curation: item.curation }));
+    // Pages: ?cursor=<offset>&seed=<n>. The order is fixed for a given seed, so pages never repeat; pull-to-refresh sends a new seed for a fresh mix.
+    const order = mixWithSeed(ranked.kept, Number(url.searchParams.get("seed")) || 0);
+    const cursor = Math.max(0, Math.min(Number(url.searchParams.get("cursor")) || 0, 100000));
+    const pageItems = order.slice(cursor, cursor + limit);
+    nextCursor = cursor + limit < order.length ? cursor + limit : null;
+    total = order.length;
+    rows = await engageSeeds(env, pageItems.map((item) => ({ ...item.line, curation: item.curation })), me);
     // Event chains ride on their event post like a repost (public / followers only; invite only never shows). Not on "since" polls or Following.
     if (!url.searchParams.get("since") && (url.searchParams.get("tip") || "") !== "following") {
       rows = await attachEventChains(env, rows, user, { avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), resolve: (ids) => resolveLineRows(env, ids, me) });
@@ -397,7 +425,8 @@ async function listLines(env, url, user, origin) {
     delete shaped.unclaimed;
     return curation ? { ...shaped, curation } : shaped;
   });
-  return hidden ? { view, scope, lines, hidden } : { view, scope, lines };
+  const page = total == null ? {} : { nextCursor, total };
+  return hidden ? { view, scope, lines, hidden, ...page } : { view, scope, lines, ...page };
 }
 
 /* ------------------------------------------------ join the chain: the invite behind a shared Line link */

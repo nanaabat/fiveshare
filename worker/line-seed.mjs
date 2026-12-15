@@ -9,6 +9,7 @@ import featuredFile from "../config/line-featured.json" with { type: "json" };
 import ladderFile from "../config/line-ladder.json" with { type: "json" };
 import tintsFile from "../config/line-tints.json" with { type: "json" };
 import igStats from "../config/line-ig-stats.json" with { type: "json" };
+import poolFile from "../config/line-pool.json" with { type: "json" };
 import { allEventPosts } from "./line-events.mjs";
 import { sourceById } from "./line-sources.mjs";
 
@@ -27,7 +28,7 @@ function listed(config) {
  */
 function posts(config = file) {
   if (config !== file) return listed(config);
-  return [...curatedPosts(), ...extraPosts];
+  return [...curatedPosts(), ...poolPosts(), ...extraPosts];
 }
 
 function curatedPosts() {
@@ -42,6 +43,9 @@ function curatedPosts() {
  * They are ranked with the rest of the Ladder (never pinned) and served exactly like seeds.
  */
 let extraPosts = [];
+/** Line's post pool built from Dine's data by scripts/build-line-pool.mjs (config/line-pool.json): the new Dine feed first, then the catalog. */
+const poolPosts = () => (poolFile && Array.isArray(poolFile.posts) ? poolFile.posts : []);
+export const poolInfo = () => ({ builtAt: poolFile?.builtAt || null, total: poolPosts().length });
 export function setExtraSeeds(list) { extraPosts = Array.isArray(list) ? list.filter((p) => p && isSeedId(p.id)) : []; }
 export function extraSeedCount() { return extraPosts.length; }
 
