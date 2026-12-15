@@ -2,7 +2,7 @@
 /* Dock + icons ported from nanaabat/nana (new/esi): Ii1DesktopShell phone tabs, Ii1LineFloatingDock, Ii1LineDockIcons, Ii1ActionIcons, LineWaterDropIcon. */
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { lineFallbackAv } from "./avatar";
+import { liveLineFallbackAv } from "./avatar";
 
 export const Ico = {
   heart: (filled = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7.5a3.8 3.8 0 0 1 7 3.3C19 15.6 12 20 12 20Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={filled ? "currentColor" : "none"} /></svg>,
@@ -51,7 +51,7 @@ export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
 
 export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTiles = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; pineTiles?: string[]; dot?: PhoneTabId | null }) {
   const minePhoto = Boolean(avatarUrl);
-  const mineFace = avatarUrl || lineFallbackAv();
+  const mineFace = avatarUrl || liveLineFallbackAv();
   /* Pine: up to three equal tiles of what you engaged with most recently (people, event posts). App passes real, deduped images only; with none it falls back to the drawn glyph. */
   const pineShown = pineTiles.filter(Boolean).slice(0, 3);
   return (

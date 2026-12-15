@@ -5784,9 +5784,11 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 
 
 /* ===== Verified mark on the Ladder: nana's dial (ink disc, thin white gap, outer ring, 12 rays, white check). Ported from nanaabat/nana TimeMachineMark; first brought into five in 89d0712. ===== */
-.ii1-tm-mark--dial .ii1-tm-mark__fill { fill: #111111; }
-.ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: #111111; fill: none; }
-.ii1-tm-mark--dial .ii1-tm-mark__check { stroke: #ffffff; fill: none; stroke-width: 2.35; }
+/* Scoped to Ladder cards and their lines so Mine's own dial mark (nana-profile.css) stays exactly as live. */
+.ii1-line-card svg.ii1-tm-mark--dial, .ii1-line-cont svg.ii1-tm-mark--dial { filter: none; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__fill, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__fill { fill: #111111; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__tick, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: #111111; fill: none; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__check, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: #ffffff; fill: none; stroke-width: 2.35; }
 /* dial extent = 2.07x the name x-height, measured on Jesse's reference (143px dial / 69px x-height) */
 .ii1-line-card__name-row svg.ii1-tm-mark--dial { width: 15px; height: 15px; }
 .ii1-line-cont__head svg.ii1-tm-mark--dial { width: 16px; height: 16px; }
@@ -5823,3 +5825,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-card.is-text .ii1-line-rail__actions > * { flex: 1 1 0; min-width: 0; max-width: 49px; justify-content: flex-start; }
 .ii1-line-card.is-text .ii1-line-rail__actions .ii1-post__action { min-width: 26px; flex: 0 1 auto; }
 .ii1-line-card.is-text .ii1-line-rail__actions .ii1-line-rail__views { margin-right: 0; }
+
+/* Lines view sits above the live docks (Line dock z 85, tab dock z 80) so it covers the whole screen; Fork bubble scrolls inside it. */
+.ii1-line-detail { z-index: 120; }

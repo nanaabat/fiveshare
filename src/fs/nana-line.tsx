@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { FiveBar } from "./five-bar";
-import { lineFallbackAv } from "./avatar";
+import { lineFallbackAv, liveLineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
 
@@ -72,9 +72,9 @@ const ENT = ["movie", "film", "music", "concert", "album", "show", "comedy", "fe
 const topic = (l: NLine, kws: string[]) => { const h = (l.body + " " + (l.username || "") + " " + l.name).toLowerCase(); return kws.some((k) => h.includes(k)); };
 const viewed = new Set<string>();
 
-function Avatar({ src, name }: { src: string | null; name: string }) {
+function Avatar({ src, name, liveFallback = false }: { src: string | null; name: string; liveFallback?: boolean }) {
   const photo = Boolean(src);
-  return <span className={"ii1-msgs__avatar" + (photo ? "" : " is-fallback")} aria-hidden title={name}><img src={src || lineFallbackAv()} alt="" /></span>;
+  return <span className={"ii1-msgs__avatar" + (photo ? "" : " is-fallback")} aria-hidden title={name}><img src={src || (liveFallback ? liveLineFallbackAv() : lineFallbackAv())} alt="" /></span>;
 }
 function displayBody(line: NLine) {
   if (!line.permalink) return line.body || "";
@@ -841,7 +841,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           {!target ? <div className="ii1-line-feed__hint"><p>Sign in to see Yours: your Lines, replies and reposts.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div> : (
             <div className="ii1-line-yours__drop-zone">
               <div className="ii1-line-yours__identity"><div className="ii1-line-yours__profile-link" aria-label="Line profile">
-                <span className={"ii1-line-yours__avatar" + (prof?.avatarUrl ? "" : " is-fallback")} aria-hidden><img src={prof?.avatarUrl || lineFallbackAv()} alt="" /></span>
+                <span className={"ii1-line-yours__avatar" + (prof?.avatarUrl ? "" : " is-fallback")} aria-hidden><img src={prof?.avatarUrl || liveLineFallbackAv()} alt="" /></span>
                 <div className="ii1-line-yours__who"><p className="ii1-line-yours__handle">@{prof?.username || target}</p><p className="ii1-line-yours__name-row"><span className="ii1-line-yours__name">{cuteLineName({ name: prof?.name || target, username: prof?.username || target })}</span>{prof?.verified ? <TimeMachineMark title="Verified" /> : null}</p></div>
               </div></div>
               <ul className="ii1-line-yours__stats" aria-label="Followers and following">
@@ -1031,7 +1031,7 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
             {list.map((t) => (
               <li key={t.kind + t.id} className="ii1-msgs__thread-item"><button type="button" className={"ii1-msgs__thread" + (active?.id === t.id ? " is-active" : "") + (t.unread ? " is-unread" : "")} onClick={() => void open(t)}>
                 <span className="ii1-msgs__thread-rail" aria-hidden><span className="ii1-msgs__thread-rail-line" /><span className="ii1-msgs__thread-rail-node" /></span>
-                <Avatar src={t.avatarUrl} name={t.name} />
+                <Avatar src={t.avatarUrl} name={t.name} liveFallback />
                 <span className="ii1-msgs__thread-body">
                   <span className="ii1-msgs__thread-top"><span className="ii1-msgs__thread-name">{t.name}{t.kind === "line" ? <span className="ii1-msgs__kind">{t.started ? "Started" : "Sealed"}</span> : t.pending ? <span className="ii1-msgs__kind">Request</span> : null}</span><time className="ii1-msgs__thread-time" dateTime={t.at}>{feedTime(t.at)}</time></span>
                   <span className="ii1-msgs__thread-bottom"><span className="ii1-msgs__preview">{t.preview}</span>{t.unread && <span className="ii1-msgs__unread" aria-label="Unread" />}</span>
@@ -1072,7 +1072,7 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
               <ul className="ii1-msgs__compose-list">
                 {people.length === 0 ? <li className="ii1-msgs__hint">Search for someone to Line.</li> : people.map((p) => (
                   <li key={p.username}><button type="button" className="ii1-msgs__compose-row" disabled={cbusy === p.username} onClick={() => void startWith(p.username)}>
-                    <Avatar src={p.avatarUrl} name={p.name} />
+                    <Avatar src={p.avatarUrl} name={p.name} liveFallback />
                     <span className="ii1-msgs__compose-meta"><strong>{lineName(p.name) || p.username}</strong><small>@{p.username}</small></span>
                   </button></li>
                 ))}
@@ -1094,7 +1094,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
   const avatar = env.me?.avatarUrl;
   const items = [
     { id: "lines", label: "Ladder", icon: Ico.ladder },
-    { id: "yours", label: "Yours", icon: avatar ? <img src={avatar} alt="" className="ii1-line-dock__avatar" /> : (env.me ? <img src={lineFallbackAv()} alt="" className="ii1-line-dock__avatar is-fallback" /> : Ico.drop) },
+    { id: "yours", label: "Yours", icon: avatar ? <img src={avatar} alt="" className="ii1-line-dock__avatar" /> : (env.me ? <img src={liveLineFallbackAv()} alt="" className="ii1-line-dock__avatar is-fallback" /> : Ico.drop) },
     { id: "worlds", label: "Worlds", icon: Ico.worlds },
     { id: "inbox", label: "Chains", icon: Ico.chains },
   ];
