@@ -68,3 +68,11 @@ One-time label pill per row kind; localStorage fs_eng_hint_<kind>; dismiss on ta
 ## chain-name fix (Dec 15, 2026, ~2:42 AM ET) — LIVE
 - Default event-chain name now ends on a whole phrase (defaultChainName in src/fs/line-groupchain.ts; title first, then first line of post text; dangling words dropped; ellipsis only if cut mid-phrase; max 60). "going to a 3-step dezemba at" -> "going to a 3-step dezemba at future club". Worker unchanged (no server default beyond "going together").
 - Pages 055e7497-5a6a-4cfa-b355-1b0291af5da9 (Worker stays cf40eaaa-d71b-4247-8cbd-25ceb504a93a). Rollback: Pages 657dbffa-e596-4574-ad2a-e9eeb26b0c37. Upload dir: /workspace/five-line-ship-deploy/pages-chainname. Shots: /workspace/five-line-preview/chain-name/.
+
+## line-dine-feed (Dec 15, 2026, in progress, NOT deployed) — Five Line Feed
+Goal: Line feed runs on Dine's data. Pool of 1,000+ real posts, 20 per page, infinite scroll + pull-to-refresh.
+- Source of truth for Dine: NEW Dine feed in /workspace/fiveshare-dine (dine-feed, local only) public/dine/d/items.json (21 items), built by /workspace/dine-content/build_d.py; its catalog is /workspace/dine-curation/live-feed.json (= live data/v1/feed.json, 3,826 events, 1,744 photos).
+- scripts/sync-line-dine.mjs: copies Dine items + photos into a Line-owned snapshot (config/line-dine-items.json, public/line/dine/). Never writes to Dine.
+- worker/line-dine.mjs: dineItemPosts (new Dine items -> seed-dn-* posts, ranked first under the pinned Ladder; Line's own cards that Dine echoes are skipped) and dinePostsFrom (catalog -> seed-dine-* posts; opts.pool relaxes go-out caps to build the 1,000+ pool, drops broken images, past events except real-photo recaps, admin/academic, near-duplicates, anything Line curation would hide).
+- worker/line-seed.mjs: seedRow() + author fallback (sourceOf). Old request-time feed.json fetch in index.js was removed (index.js back to 8ab2cac).
+Next: scripts/build-line-pool.mjs -> config/line-pool.json; line-seed serves pool; /api/line cursor+seed pagination (engagement only for the page); nana-line infinite scroll (IntersectionObserver sentinel) + pull-to-refresh; tests; previews in /workspace/five-line-preview/line-dine-feed/.

@@ -259,8 +259,9 @@ export function dinePostsFrom(feed, news, opts = {}) {
     const t0 = Date.parse(e.start), t1 = e.end ? Date.parse(e.end) : t0 + 2 * 3600e3;
     if (!Number.isFinite(t0)) { skip(e.id, title, "no start time"); continue; }
     if (!e.img) { skip(e.id, title, "no photo"); continue; }
+    if (opts.imageExists && !opts.imageExists(e.img)) { skip(e.id, title, "broken image (photo file missing)"); continue; }
     if (!/^[a-z0-9-]{1,54}$/.test(e.id)) { skip(e.id, title, "id doesn't fit a Line id"); continue; }
-    const k = kindOf(e);
+    const k = kindOf(e) || (opts.pool ? { kind: "campus", weight: 1 } : null);
     const long = t1 - t0 > cfg.maxRunDays * DAY;
     const city = Boolean(ctx.schools.get(e.school)?.city);
     if (BAD.test(title)) { skip(e.id, title, "admin, academic or class listing"); continue; }
@@ -272,22 +273,22 @@ export function dinePostsFrom(feed, news, opts = {}) {
     if (t1 <= now) {
       if (now - t1 > cfg.recapDays * DAY) skip(e.id, title, "already happened (more than " + cfg.recapDays + " days ago)");
       else if (!e.own) skip(e.id, title, "already happened, and the photo isn't the event's own (no recap without real photos)");
-      else if (!k || !["music", "stage", "game"].includes(k.kind)) skip(e.id, title, "already happened, and not a show, concert or game people go to");
+      else if (!k || !["music", "stage", "game"].includes(k.kind) || e.allDay) skip(e.id, title, "already happened, and not a show, concert or game people go to");
       else recaps.push({ e, k, score: k.weight + (now - t1 < DAY ? 1 : 0) });
       continue;
     }
-    if (e.allDay) { skip(e.id, title, "all-day listing, no start time"); continue; }
+    if (e.allDay && !opts.pool) { skip(e.id, title, "all-day listing, no start time"); continue; }
     if (!k) { skip(e.id, title, "doesn't read as something to go to (no music, food, social, stage, seasonal, film or game signal)"); continue; }
     const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }).format(new Date(t0))) % 24;
     const days = (t0 - now) / DAY;
-    upcoming.push({ e, k, days, score: k.weight + (e.own ? 1.5 : 0) + (hour >= 17 ? 0.5 : 0) - days * 0.12 });
+    upcoming.push({ e, k, days, score: k.weight - (e.allDay ? 0.8 : 0) + (e.own ? 1.5 : 0) + (hour >= 17 ? 0.5 : 0) - days * 0.12 });
   }
 
   let window = cfg.windowDays;
   if (upcoming.filter((x) => x.days <= window).length < cfg.minUpcoming) window = cfg.widenDays;
   for (const x of upcoming) if (x.days > window) skip(x.e.id, x.e.title, "more than " + window + " days out");
 
-  const seenTitle = new Set(), seenImg = new Set();
+  const seenTitle = new Set(), seenImg = new Map();
   const pickFrom = (list, cap, mode) => {
     const seenVenue = new Set(), perSchool = new Map();
     let games = 0;
@@ -298,10 +299,10 @@ export function dinePostsFrom(feed, news, opts = {}) {
       const tk = norm(title), venue = norm(e.location || "") + "|" + e.school;
       const dup = dupOfExisting(title, e.url);
       if (dup) { skip(e.id, title, "duplicate of the Line card " + dup.id); continue; }
-      if (seenTitle.has(tk) || seenImg.has(e.img)) { skip(e.id, title, "duplicate (same title or same photo as another Dine pick)"); continue; }
-      if (mode === "event" && e.location && seenVenue.has(venue)) { skip(e.id, title, "same venue as another pick"); continue; }
+      if (seenTitle.has(tk) || (seenImg.get(e.img) || 0) >= (opts.pool ? 3 : 1)) { skip(e.id, title, "duplicate (same title or same photo as another Dine pick)"); continue; }
+      if (!opts.pool && mode === "event" && e.location && seenVenue.has(venue)) { skip(e.id, title, "same venue as another pick"); continue; }
       const n = perSchool.get(e.school) || 0;
-      if (n >= (city ? cfg.caps.perCity : cfg.caps.perSchool)) { skip(e.id, title, "cap of " + (city ? cfg.caps.perCity : cfg.caps.perSchool) + " per " + (city ? "city calendar" : "school") + " reached"); continue; }
+      if (!opts.pool && n >= (city ? cfg.caps.perCity : cfg.caps.perSchool)) { skip(e.id, title, "cap of " + (city ? cfg.caps.perCity : cfg.caps.perSchool) + " per " + (city ? "city calendar" : "school") + " reached"); continue; }
       if (x.k.kind === "game" && games >= cfg.caps.games) { skip(e.id, title, "cap of " + cfg.caps.games + " games reached"); continue; }
       const built = eventPost(e, ctx, x.k.kind, mode);
       if (built.skip) { skip(e.id, title, built.skip); continue; }
@@ -310,7 +311,7 @@ export function dinePostsFrom(feed, news, opts = {}) {
       const verdict = opts.curate === false ? null : curateLadder([seedRow(built.post, now)], { rank: false }).hidden[0];
       if (verdict) { skip(e.id, title, "Line curation: " + verdict.reason); continue; }
       if (picked.length >= cap) { skip(e.id, title, "over the cap of " + cap + " " + mode + " posts (lower ranked)"); continue; }
-      seenTitle.add(tk); seenImg.add(e.img); seenVenue.add(venue); perSchool.set(e.school, n + 1);
+      seenTitle.add(tk); seenImg.set(e.img, (seenImg.get(e.img) || 0) + 1); seenVenue.add(venue); perSchool.set(e.school, n + 1);
       if (x.k.kind === "game") games += 1;
       picked.push(built.post);
     }
@@ -360,4 +361,85 @@ export function coveredSourceRowIds(posts) {
     if (d.newsId) ids.add("src-" + d.newsId);
   }
   return ids;
+}
+
+
+/* ------------------------------------------------ the new Dine feed (fiveshare-dine public/dine/d/items.json, via config/line-dine-items.json) */
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+/** Last day named in Dine's "when" text ("Dec 28 – Jan 1", "Through Dec 24", "Dec 10–12, 2027"), as an ISO end of that day (ET), or null. */
+export function whenEnd(when, startIso, now = Date.now()) {
+  const w = decode(when);
+  if (!w) return null;
+  const yearM = /\b(20\d\d)\b/.exec(w);
+  const parts = [...w.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b|(?:[\u2013\u2014-]\s*)(\d{1,2})\b/gi)];
+  if (!parts.length) return null;
+  let month = null, day = null;
+  for (const m of parts) { if (m[1]) { month = MONTHS[m[1].toLowerCase().slice(0, 3)]; day = Number(m[2]); } else if (m[3] && month != null) day = Number(m[3]); }
+  if (month == null || !day) return null;
+  const ref = new Date(startIso ? Date.parse(startIso) : now);
+  let year = yearM ? Number(yearM[1]) : ref.getUTCFullYear();
+  let end = Date.UTC(year, month, day, 28, 59); // 11:59 PM ET is ~04:59 UTC next day
+  if (!yearM && end < ref.getTime() - 864e5) end = Date.UTC(year + 1, month, day, 28, 59);
+  return new Date(end).toISOString();
+}
+
+const siteOf = (u) => { try { const x = new URL(u); return /cdn|imgix|cloudfront|contentstack|warnermediacdn|website-files/.test(x.hostname) ? null : x.origin + "/"; } catch { return null; } };
+
+/** The new Dine feed's items as Line posts. They rank right under the pinned Ladder, in Dine's own order. */
+export function dineItemPosts(snap, opts = {}) {
+  const cfg = opts.config || cfgFile;
+  const now = opts.now ?? Date.now();
+  const existing = opts.existing || [];
+  const out = { posts: [], skipped: [] };
+  const skip = (it, reason) => out.skipped.push({ id: it.id, title: decode(it.title).slice(0, 90), reason });
+  const items = (snap && Array.isArray(snap.items) ? snap.items : []).slice().sort((a, b) => (a.top ?? 99) - (b.top ?? 99));
+  const vids = new Set(existing.map((x) => x.video).filter(Boolean));
+  for (const it of items) {
+    const title = decode(it.title);
+    if (/^line-/.test(it.id) || /\/line\/seed\//.test(it.src || "") || /^the line$/i.test(it.host || "")) { skip(it, "already on Line (Dine shows this Line card)"); continue; }
+    const dup = existing.find((x) => similar(x.title, title)) || (it.video && vids.has(it.video) ? { id: "video " + it.video } : null);
+    if (dup) { skip(it, "duplicate of the Line card " + dup.id); continue; }
+    if (!it.image) { skip(it, "no photo in Dine's copy (broken or missing image)"); continue; }
+    const film = it.kind === "film", game = it.kind === "game";
+    const end = whenEnd(it.when, it.start, now);
+    const startT = Date.parse(it.start || "");
+    const lastT = end ? Date.parse(end) : Number.isFinite(startT) ? startT + (it.dateonly ? 864e5 : 3 * 3600e3) : null;
+    if (!film && lastT != null && lastT < now) { skip(it, "already happened"); continue; }
+    if (film && Number.isFinite(startT) && startT + cfg.filmDays * 864e5 < now) { skip(it, "release is more than " + cfg.filmDays + " days old"); continue; }
+    const caption = dineCaption(title);
+    if (!caption) { skip(it, "title can't be cut to one sentence of 42 characters"); continue; }
+    const yt = it.video && /^[A-Za-z0-9_-]{11}$/.test(it.video) ? it.video : null;
+    const link = it.url || it.tix || (yt ? "https://www.youtube.com/watch?v=" + yt : null) || siteOf(it.imageSource);
+    if (!link) { skip(it, "no official link in Dine's item"); continue; }
+    const host = decode(it.host || "");
+    const alias = cfg.hostAlias && cfg.hostAlias[host];
+    const cfgSrc = alias ? null : sourceById(host.toLowerCase().replace(/[^a-z0-9]+/g, ""));
+    const author = alias ? { id: alias.id, type: "company", name: alias.name, ig: null, avatar: null, verified: false, claimed: false, adult: false }
+      : cfgSrc || { id: slug(host) || "dine", type: "company", name: host.toLowerCase(), ig: null, avatar: it.hostAvatar || null, verified: false, claimed: false, adult: false };
+    const popup = it.row === "popups" || (it.nodate && /visit/i.test(it.cta || ""));
+    const onsale = it.row === "onsale" && it.tix;
+    const as = film ? "film" : game ? "game" : popup ? "popup" : onsale ? "on sale" : "event";
+    const actions = film ? ["together"] : popup ? ["join"] : onsale ? ["reserve"] : ["tapin"];
+    const expires = film ? new Date((Number.isFinite(startT) ? startT : now) + cfg.filmDays * 864e5).toISOString()
+      : lastT != null ? new Date(lastT + 3 * 3600e3).toISOString() : new Date(now + cfg.defaultDays * 864e5).toISOString();
+    const post = {
+      id: "seed-dn-" + it.id, source: author.id, author, kind: film ? "movie" : game ? "game" : popup ? "popup" : "event",
+      seedKind: film ? "movie" : game ? "game" : popup ? "popup" : "event", category: "dine", eventId: null,
+      caption, thread: dineLines(it.snippet, title, 1, Infinity),
+      startsAt: it.nodate ? null : it.start || null, endsAt: end, place: decode(it.place || "") || null, city: null,
+      sourceUrl: link, imageUrl: it.image, image: null,
+      video: yt ? { provider: "youtube", id: yt, url: "https://www.youtube.com/watch?v=" + yt, title } : null,
+      postedAt: (snap && snap.syncedAt) || new Date(now).toISOString(), expiresAt: expires,
+      actions, reserveUrl: onsale ? it.tix : null, featured: null, dineTop: true,
+      dine: { as, from: "dine-d", itemId: it.id, row: it.row },
+      cardExtra: {
+        title, imageCredit: { label: "photo via " + (hostOf(it.imageSource) || author.name), url: it.imageSource || null },
+        ...(film ? { together: { kind: "movie", refId: "seed-dn-" + it.id, label: "Watch together" } } : popup ? { together: { kind: "place", refId: "seed-dn-" + it.id, label: "Go together" } } : actions[0] === "tapin" ? { together: { kind: "event", refId: "seed-dn-" + it.id, label: "Go together" }, ...(it.pick ? { pick: it.pick } : {}) } : {}),
+      },
+    };
+    const problem = lineRuleProblem(post);
+    if (problem) { skip(it, problem); continue; }
+    out.posts.push(post);
+  }
+  return out;
 }
