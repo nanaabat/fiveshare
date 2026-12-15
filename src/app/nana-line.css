@@ -5845,3 +5845,35 @@ body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }
 .ii1-line-card__hero iframe.ii1-line-vid__yt { position: absolute; top: 0; left: 50%; width: 222.23%; height: 100%; transform: translateX(-50%); border: 0; pointer-events: none; opacity: 0; }
 .ii1-line-card__hero iframe.ii1-line-vid__yt.is-on { opacity: 1; }
 .ii1-line-vid__sound { position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 2; margin: 0; border: 0; border-radius: 999px; padding: 0.15rem 0.5rem; font: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; color: #fff; background: #1D1D1F; cursor: pointer; }
+/* ===== Engagement rows per kind of post (event, recap, outing, video, photo, text). Same 44px boxes, 26px icons, 1.55 stroke and spacing as every other row;
+   only which actions show changes. Nothing here touches the card padding or the 46px tail under the row. ===== */
+.ii1-eng-wide { flex: 0 0 auto; }
+.ii1-line-card.is-text .ii1-line-rail__actions > .ii1-eng-wide { flex: 0 0 auto; max-width: none; }
+/* Who's going: three overlapped circles, the same circle avatars as the card head. */
+.ii1-eng-faces { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.3rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ii1-eng-faces__av { display: inline-flex; width: 22px; height: 22px; border-radius: 999px; overflow: hidden; border: 2px solid var(--esi-surface, #fff); box-sizing: content-box; background: #EAEAEC; }
+.ii1-eng-faces__av + .ii1-eng-faces__av { margin-left: -9px; }
+.ii1-eng-faces__av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ii1-eng-faces__more { margin-left: 0.3rem !important; }
+/* Bring a friend / who's going sheet */
+.ii1-eng-people { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; max-height: 17rem; overflow: auto; }
+.ii1-eng-people__row { display: flex; align-items: center; gap: 0.65rem; padding: 0.4rem 0; }
+.ii1-eng-people__row .ii1-msgs__avatar { width: 2.25rem; height: 2.25rem; }
+.ii1-eng-people__name { flex: 1 1 auto; min-width: 0; font-size: 0.9rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ii1-eng-people__empty { font-size: 0.82rem; color: var(--esi-text-muted, var(--ii1-muted)); padding: 0.4rem 0; }
+.ii1-eng-people__send, .ii1-eng-people__signin { border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; font: inherit; font-size: 0.8rem; font-weight: 650; cursor: pointer; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); }
+.ii1-eng-people__send.is-sent { background: transparent; color: var(--esi-text-muted, var(--ii1-muted)); box-shadow: inset 0 0 0 1px var(--esi-border-subtle, var(--ii1-border)); }
+.ii1-eng-people__signin { margin-bottom: 0.75rem; }
+/* Counts of three digits would touch the next icon; give a pair that carries a count a little air (rows without counts are unchanged). */
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail[data-eng-kind] .ii1-line-rail__pair:has(> .ii1-post__count) { margin-right: 0.3rem; }
+.ii1-eng-sheet.ii1-line-share { z-index: 130; }
+
+/* ===== Instagram numbers: followers beside the time, and the Instagram glyph's like count on rows without a love slot ===== */
+.ii1-line-card__ig-followers { margin-left: 0.4rem; font-size: 0.72rem; font-weight: 600; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; }
+.ii1-line-card__ig-followers::before { content: "\00b7"; margin-right: 0.4rem; }
+.ii1-line-rail__origin { display: inline-flex; align-items: center; gap: 0.2rem; }
+.ii1-line-rail__origin-n { color: var(--esi-text-muted, var(--ii1-muted)); }
+/* ===== One-time nudge naming the icons (once per kind of row, fs_eng_hint_<kind>). Same ink pill as the LIVE tag, lowercase, sits in the empty tail under the row. ===== */
+.ii1-line-rail[data-eng-kind] { position: relative; }
+.ii1-eng-hint { position: absolute; left: 0.25rem; top: calc(100% + 7px); z-index: 3; max-width: calc(100% - 0.5rem); margin: 0; padding: 0.34rem 0.75rem; border: 0; border-radius: 0.95rem; font: inherit; font-size: 0.72rem; font-weight: 650; line-height: 1.3; text-align: left; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); cursor: pointer; }
+.ii1-eng-hint::before { content: ""; position: absolute; top: -5px; left: 1.15rem; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--esi-accent, var(--ii1-accent)); }

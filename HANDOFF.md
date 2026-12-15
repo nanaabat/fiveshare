@@ -50,3 +50,9 @@ Build: Next.js static export (Node 22), `bash /workspace/five-build.sh prod` (pr
 2. Mine exact port from nana's profile code (nanaabat/nana: components/feed/Ii1ProfileView.tsx, Ii1ProfilePostsFeed.tsx, VaultverseProfileView.tsx). Live @nanaaba shows an empty grey area below the tab icons. Every tab must work (posts grid, pins, lines, lists, forks), empty states, pins masonry; +, stats, edit, send must act. Keep default avatar.
 3. Pine: "Post an event" (title, date/time, place, cover upload, school optional, description, link) saved to D1 via Worker; Pine feed lists user-posted events newest/upcoming first with Tap In, Save, share. Real data only; delete test rows.
 4. Make Wine Verse match nana's Verse exactly; apply Verse to Dine if still wanted.
+
+## IG numbers (config/line-ig-stats.json)
+Real counts as displayed on public instagram.com og:description, fetched 2026-12-15 (rounded ones marked approx). worker/line-seed.mjs igFor() merges them into card.ig. Nothing is invented; null = not captured.
+Refresh: sanctioned route is Graph API Business Discovery (IG_ACCESS_TOKEN, IG_BUSINESS_ACCOUNT_ID; followers_count, like_count, comments_count) on a Worker cron, rewriting this data. Add IG permalinks to featured posts and IG handles to line-sources.json so more rows resolve.
+## Row hint
+One-time label pill per row kind; localStorage fs_eng_hint_<kind>; dismiss on tap or scroll.

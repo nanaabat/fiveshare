@@ -6,6 +6,7 @@ import { cleanAttach, attachCard, youtubeId } from "./line-attach.mjs";
 import { validateSeed } from "../scripts/seed-line.mjs";
 import seedCfg from "../config/line-seed.json" with { type: "json" };
 import sources from "../config/line-sources.json" with { type: "json" };
+import stats from "../config/line-ig-stats.json" with { type: "json" };
 
 const NOW = Date.parse("2026-12-14T20:00:00.000Z");
 
@@ -72,4 +73,18 @@ test("attachments: real links only, and they turn into the same buttons", () => 
   assert.deepEqual(attachCard("p2", g).actions, ["tapin", "watch"]);
   assert.equal(cleanAttach({ kind: "game", title: "x game", videoUrl: "javascript:alert(1)" }), undefined);
   assert.equal(youtubeId("https://www.youtube.com/watch?v=DT_0VPfvDko&t=3"), "DT_0VPfvDko");
+});
+
+test("Instagram numbers on a seed are the recorded real ones, and missing ones stay null", () => {
+  for (const [code, p] of Object.entries(stats.posts)) { assert.match(p.sourceUrl, /^https:\/\/www\.instagram\.com\/p\//, code); assert.match(p.fetchedAt, /^\d{4}-\d\d-\d\d$/); }
+  for (const [h, a] of Object.entries(stats.accounts)) { assert.match(a.sourceUrl, /^https:\/\/www\.instagram\.com\//, h); assert.ok(a.followers > 0 && a.followersLabel); }
+  const lines = seedLines({ now: NOW });
+  const knicks = lines.find((l) => l.id === "seed-knicks-spurs-xmas");
+  assert.equal(knicks.card.ig.postLikes, stats.posts.DgyzaSPkV3S.likes);
+  assert.equal(knicks.card.ig.postComments, 92);
+  const landbar = lines.find((l) => l.id === "seed-landbar-tanaka-open");
+  assert.equal(landbar.card.ig.postLikes, null);
+  const afro = lines.find((l) => l.id === "seed-featured-afrofuture-dezemba");
+  assert.equal(afro.card.ig.followers, 164000);
+  assert.equal(afro.card.ig.postLikes, null);
 });

@@ -3,7 +3,7 @@
    Ii1LineSurface, Ii1ShipLineComposer, Ii1LineShareSheet, Ii1ProfileMessages "Chains", TimeMachineMark).
    Same markup and class names, wired to the Fiveshare API. Names render lowercase with no @handle. */
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { FiveBar } from "./five-bar";
@@ -11,6 +11,7 @@ import { lineFallbackAv, liveLineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
 import { shareLineUrl, shareProfileUrl } from "./share-urls";
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
+import { engagementKind, rowFor, INVITE_LABEL, engPreview, visibleActions, tapIdOf, hintLabels, hintKey, type IgStats, type ActionId, type EngKind } from "./line-engagement";
 
 export type NLine = {
   id: string; userId: string; world: string; eventId: string | null; body: string; imageUrl: string | null; createdAt: string; parentId: string | null; rootId: string | null;
@@ -48,7 +49,11 @@ const MAX = 280;
  *  A longer draft drops as a chain of lines, each one hanging off the line before it. */
 const DRAFT_MAX = MAX * 8;
 const PHOTOS_MAX = 4;
-const fmtCount = (n: number | null | undefined) => { if (!n || n <= 0) return null; if (n < 1000) return String(n); const k = n / 1000; return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10).toString().replace(/\.0$/, "") + "K"; };
+const fmtCount = (n: number | null | undefined) => {
+  if (!n || n <= 0) return null; if (n < 1000) return String(n);
+  const f = (v: number, d: number) => (Math.floor(v * d) / d).toString(); // Instagram truncates: 12,480 reads 12.4K
+  if (n < 1e5) return f(n / 1000, 10) + "K"; if (n < 1e6) return Math.floor(n / 1000) + "K"; if (n < 1e7) return f(n / 1e6, 10) + "M"; return Math.floor(n / 1e6) + "M";
+};
 export function feedTime(iso: string, now = new Date()) {
   const d = new Date(iso); if (Number.isNaN(d.getTime())) return "";
   const diff = now.getTime() - d.getTime(); if (diff < 60000) return "now";
@@ -137,7 +142,7 @@ function Body({ text, env }: { text: string; env: LineEnv }) {
 }
 
 /* ------------------------------------------------------------ rail */
-function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSave, onSeal, onSend, onLines, lineCount, origin, extra }: { eng: Eng; sealCount: number; sealVerb: string; onLove: () => void; onOmg: () => void; onRepost: () => void; onQuote: () => void; onSave: () => void; onSeal: () => void; onSend: () => void; onLines?: () => void; lineCount?: number; origin?: Origin | null; extra?: React.ReactNode }) {
+function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSave, onSeal, onSend, onLines, lineCount, origin, extra, slots, onInvite, invite, kind, igLikes = 0, igComments = 0, originCount = null, hint = null }: { eng: Eng; sealCount: number; sealVerb: string; onLove: () => void; onOmg: () => void; onRepost: () => void; onQuote: () => void; onSave: () => void; onSeal: () => void; onSend: () => void; onLines?: () => void; lineCount?: number; origin?: Origin | null; extra?: React.ReactNode; slots?: string[]; onInvite?: () => void; invite?: { aria: string }; kind?: EngKind; igLikes?: number; igComments?: number; originCount?: number | null; hint?: React.ReactNode }) {
   const [menu, setMenu] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -147,26 +152,33 @@ function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSa
     return () => { document.removeEventListener("mousedown", f); document.removeEventListener("touchstart", f); };
   }, [menu]);
   const c = (n: number) => { const s = fmtCount(n); return s ? <span className="ii1-post__count">{s}</span> : null; };
+  // One slot per action. The row for each kind of post (line-engagement.ts rowFor) just picks which slots show and in what order.
+  const items: Record<string, React.ReactNode> = {
+    love: <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (eng.lovedByMe ? " is-on" : "")} aria-pressed={eng.lovedByMe} aria-label="Love" title="Love" onClick={onLove}>{Ico.heart(eng.lovedByMe)}</button>{c(eng.loves + igLikes)}</span>,
+    omg: <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (eng.omgByMe ? " is-on" : "")} aria-pressed={eng.omgByMe} aria-label="OMG" title="OMG" onClick={onOmg}><span className="ii1-line-rail__omg" aria-hidden>OMG</span></button>{c(eng.omg)}</span>,
+    reply: <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className="ii1-post__action" aria-label={sealVerb} title={sealVerb} onClick={onSeal}>{Ico.comment}</button>{c(sealCount + igComments)}</span>,
+    repost: <span className="ii1-post__action-wrap ii1-line-rail__pair ii1-line-rail__repost" ref={ref}>
+      <button type="button" className={"ii1-post__action" + (eng.repostedByMe || menu ? " is-on" : "")} aria-pressed={eng.repostedByMe} aria-expanded={menu} aria-haspopup="menu" aria-label="Repost" title="Repost" onClick={() => setMenu((v) => !v)}>{Ico.repost}</button>{c(eng.reposts)}
+      {menu && <div className="ii1-line-rail__repost-menu" role="menu" aria-label="Repost options">
+        <button type="button" role="menuitem" className="ii1-line-rail__repost-item" onClick={() => { setMenu(false); onRepost(); }}>{eng.repostedByMe ? "Undo Repost" : "Repost"}</button>
+        <button type="button" role="menuitem" className="ii1-line-rail__repost-item" onClick={() => { setMenu(false); onQuote(); }}>Repost with quote</button>
+      </div>}
+    </span>,
+    save: <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (eng.savedByMe ? " is-on" : "")} aria-pressed={eng.savedByMe} aria-label="Save" title="Save" onClick={onSave}>{Ico.save(eng.savedByMe)}</button></span>,
+    views: fmtCount(eng.views) ? <span className="ii1-post__action-wrap ii1-line-rail__pair ii1-line-rail__views" aria-label={fmtCount(eng.views) + " views"}><span className="ii1-line-rail__stats-icon" aria-hidden>{Ico.stats}</span><span className="ii1-post__count">{fmtCount(eng.views)}</span></span> : null,
+    send: <button type="button" className="ii1-post__action" aria-label="Send" title="Send" onClick={onSend}>{Ico.share}</button>,
+    invite: onInvite ? <button type="button" className="ii1-post__action ii1-eng-invite" aria-label={invite?.aria || "Invite"} title={invite?.aria || "Invite"} onClick={onInvite}>{CIco.friend}</button> : null,
+    plan: extra,
+    lines: onLines ? (lineCount ? <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className="ii1-post__action ii1-post__action--fork" aria-label={"Lines, " + lineCount} title="Lines" onClick={onLines}>{Ico.fork}</button>{c(lineCount)}</span> : <button type="button" className="ii1-post__action ii1-post__action--fork" aria-label="Lines" title="Lines" onClick={onLines}>{Ico.fork}</button>) : null,
+    origin: origin ? <OriginTag origin={origin} count={originCount} /> : null,
+  };
+  const order = slots || ["love", "omg", "reply", "repost", "save", "views", "send", "plan", "lines", "origin"];
   return (
-    <div className="ii1-line-rail">
+    <div className="ii1-line-rail" data-eng-kind={kind}>
       <div className="ii1-line-rail__actions">
-        <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (eng.lovedByMe ? " is-on" : "")} aria-pressed={eng.lovedByMe} aria-label="Love" title="Love" onClick={onLove}>{Ico.heart(eng.lovedByMe)}</button>{c(eng.loves)}</span>
-        <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (eng.omgByMe ? " is-on" : "")} aria-pressed={eng.omgByMe} aria-label="OMG" title="OMG" onClick={onOmg}><span className="ii1-line-rail__omg" aria-hidden>OMG</span></button>{c(eng.omg)}</span>
-        <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className="ii1-post__action" aria-label={sealVerb} title={sealVerb} onClick={onSeal}>{Ico.comment}</button>{c(sealCount)}</span>
-        <span className="ii1-post__action-wrap ii1-line-rail__pair ii1-line-rail__repost" ref={ref}>
-          <button type="button" className={"ii1-post__action" + (eng.repostedByMe || menu ? " is-on" : "")} aria-pressed={eng.repostedByMe} aria-expanded={menu} aria-haspopup="menu" aria-label="Repost" title="Repost" onClick={() => setMenu((v) => !v)}>{Ico.repost}</button>{c(eng.reposts)}
-          {menu && <div className="ii1-line-rail__repost-menu" role="menu" aria-label="Repost options">
-            <button type="button" role="menuitem" className="ii1-line-rail__repost-item" onClick={() => { setMenu(false); onRepost(); }}>{eng.repostedByMe ? "Undo Repost" : "Repost"}</button>
-            <button type="button" role="menuitem" className="ii1-line-rail__repost-item" onClick={() => { setMenu(false); onQuote(); }}>Repost with quote</button>
-          </div>}
-        </span>
-        <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (eng.savedByMe ? " is-on" : "")} aria-pressed={eng.savedByMe} aria-label="Save" title="Save" onClick={onSave}>{Ico.save(eng.savedByMe)}</button></span>
-        {fmtCount(eng.views) && <span className="ii1-post__action-wrap ii1-line-rail__pair ii1-line-rail__views" aria-label={fmtCount(eng.views) + " views"}><span className="ii1-line-rail__stats-icon" aria-hidden>{Ico.stats}</span><span className="ii1-post__count">{fmtCount(eng.views)}</span></span>}
-        <button type="button" className="ii1-post__action" aria-label="Send" title="Send" onClick={onSend}>{Ico.share}</button>
-        {extra}
-        {onLines && (lineCount ? <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className="ii1-post__action ii1-post__action--fork" aria-label={"Lines, " + lineCount} title="Lines" onClick={onLines}>{Ico.fork}</button>{c(lineCount)}</span> : <button type="button" className="ii1-post__action ii1-post__action--fork" aria-label="Lines" title="Lines" onClick={onLines}>{Ico.fork}</button>)}
-        {origin && <OriginTag origin={origin} />}
+        {order.map((k) => <Fragment key={k}>{items[k] ?? null}</Fragment>)}
       </div>
+      {hint}
     </div>
   );
 }
@@ -358,6 +370,7 @@ export type LineCardData = {
   actions: string[]; reserveUrl: string | null; reserveAlt: { label: string; url: string }[]; imageCredit: { label: string | null; url: string } | null;
   video: { provider: string; id: string | null; url: string | null; title?: string | null; channel?: string | null; lengthSec?: number | null } | null;
   igPosts: { permalink: string; handle: string; name: string; relation: string }[]; tapinId: string; roomId: string;
+  ig?: IgStats | null; // real Instagram numbers (worker igFor); null/undefined when none were read
 };
 const ytEmbed = (id: string, start = 0, autoplay = false) => "https://www.youtube-nocookie.com/embed/" + id + "?rel=0&playsinline=1&modestbranding=1" + (start > 0 ? "&start=" + Math.floor(start) : "") + (autoplay ? "&autoplay=1&mute=1" : "");
 const whenLabel = (iso: string | null) => {
@@ -553,9 +566,9 @@ const OriginIcon = ({ kind }: { kind: Origin["kind"] }) => kind === "instagram"
   : kind === "pinterest"
   ? <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.55" aria-hidden><circle cx="12" cy="12" r="8.5" /><path d="M10.6 16.8l1.6-6.3M10.2 12.6c-.5-1.9.6-3.9 2.6-3.9 1.7 0 2.6 1.1 2.6 2.6 0 1.9-1 3.6-2.5 3.6-.8 0-1.4-.6-1.2-1.4" strokeLinecap="round" /></svg>
   : <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.55" aria-hidden><path d="M8 16L16 8M10 8h6v6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-export function OriginTag({ origin }: { origin: Origin }) {
+export function OriginTag({ origin, count = null }: { origin: Origin; count?: number | null }) {
   const label = origin.kind === "instagram" ? "Original post on Instagram" : origin.kind === "pinterest" ? "Original pin on Pinterest" : "Original source";
-  return <a className="ii1-post__action ii1-line-rail__origin" href={origin.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} onClick={(e) => e.stopPropagation()}><OriginIcon kind={origin.kind} /></a>;
+  return <a className="ii1-post__action ii1-line-rail__origin" href={origin.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} onClick={(e) => e.stopPropagation()}><OriginIcon kind={origin.kind} />{origin.kind === "instagram" && fmtCount(count) ? <span className="ii1-post__count ii1-line-rail__origin-n" title="Instagram likes">{fmtCount(count)}</span> : null}</a>;
 }
 
 /** A Line's continuation: the author's next lines in the chain, shown under it with the connector X and Threads use
@@ -609,8 +622,11 @@ function CardMore({ line, env }: { line: NLine; env: LineEnv }) {
   );
 }
 
-type Social = { goingCount: number; isGoing: boolean };
+type Face = { id: string; name: string; username: string | null; avatarUrl: string | null };
+type Social = { goingCount: number; isGoing: boolean; attendees?: Face[] };
 const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => { const d = new Date(Date.now() + i * 864e5); return { key: d.toLocaleDateString("en-CA", { timeZone: "America/New_York" }), label: i === 0 ? "tonight" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", timeZone: "America/New_York" }).toLowerCase() }; });
+// Preview-only counts for the two actions that have no backend yet (I was there, next one): stable per post, never shown to real users.
+const mockN = (s: string, m: number) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (h % m) + 3; };
 
 /** Icons that sit in the engagement row, same size and weight as heart/comment/repost: Tap In (events, games), Join a day + Reserve (restaurants), Watch together (videos). */
 const CIco = {
@@ -618,20 +634,28 @@ const CIco = {
   join: (on = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" stroke="currentColor" strokeWidth="1.55" fill={on ? "currentColor" : "none"} /><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" /><path d="M12 12.6v4.6M9.7 14.9h4.6" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" /></svg>,
   reserve: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M7.5 3.5v6.2a2 2 0 0 1-2 2M7.5 9.7a2 2 0 0 0 2 2M7.5 11.7v8.8M5.5 3.5v6M9.5 3.5v6M16.5 20.5V3.6c-2 .9-3 3.5-3 6.4v3.4h3" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   watch: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3" y="5" width="18" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.55" /><path d="M10.4 8.6v4.8l4-2.4-4-2.4Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /><path d="M8.5 20h7" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" /></svg>,
+  /* bring a friend / invite: a person and a plus, same 1.55 stroke */
+  friend: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="9.5" cy="8.6" r="3.5" stroke="currentColor" strokeWidth="1.55" /><path d="M3.4 19.6c1.5-2.9 3.5-4.3 6.1-4.3 1.5 0 2.8.4 3.8 1.2" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" /><path d="M18 9.4v6M15 12.4h6" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" /></svg>,
+  /* I was there: the Tap In pin with a solid dot (you were at this spot) */
+  was: (on = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={on ? "currentColor" : "none"} /><circle cx="12" cy="10" r="2.3" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" fill={on ? "var(--esi-surface, #fff)" : "currentColor"} /></svg>,
+  /* next one: a calendar with a forward arrow */
+  next: (on = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" stroke="currentColor" strokeWidth="1.55" fill={on ? "currentColor" : "none"} /><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" /><path d="M9 15h6M12.8 12.6 15.2 15l-2.4 2.4" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
-function CardActions({ line, card, env, onWatch }: { line: NLine; card: LineCardData; env: LineEnv; onWatch: () => void }) {
-  const has = (a: string) => card.actions.includes(a);
+function CardActions({ line, card, env, onWatch, plan, tapId, onGoing, onFaces, kind }: { line: NLine; card: LineCardData | null; env: LineEnv; onWatch: () => void; plan: ActionId[]; tapId: string; onGoing: (s: Social | null) => void; onFaces?: (n: number) => void; kind: EngKind }) {
+  const has = (a: ActionId) => plan.includes(a);
   const [tap, setTap] = useState<Social | null>(null);
   const [days, setDays] = useState<Record<string, number>>({});
   const [mine, setMine] = useState<string | null>(null);
   const [pop, setPop] = useState<"join" | "reserve" | null>(null);
+  // BACKEND NEEDED (preview only): "I was there" and "next one" have no endpoint yet, so they only toggle locally with a stable fake count.
+  const [was, setWas] = useState(false); const [nextOn, setNextOn] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   const opts = useMemo(() => nextDays(7), []);
-  const dayId = (k: string) => card.tapinId + ":" + k;
+  const dayId = (k: string) => tapId + ":" + k;
   useEffect(() => {
-    if (has("tapin")) env.api<Social>("/api/events/" + encodeURIComponent(card.tapinId) + "/social", { token: env.token }).then((s) => setTap({ goingCount: s.goingCount, isGoing: s.isGoing })).catch(() => {});
+    if (has("tapin") || has("going")) env.api<Social>("/api/events/" + encodeURIComponent(tapId) + "/social", { token: env.token }).then((s) => setTap({ goingCount: s.goingCount, isGoing: s.isGoing, attendees: s.attendees })).catch(() => {});
     if (has("join")) env.api<{ items: Record<string, { going: number }> }>("/api/events/activity?ids=" + encodeURIComponent(opts.map((o) => dayId(o.key)).join(",")), { token: env.token }).then((r) => { const m: Record<string, number> = {}; for (const o of opts) m[o.key] = r.items[dayId(o.key)]?.going ?? 0; setDays(m); }).catch(() => {});
-  }, [card.tapinId, env.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tapId, env.token]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!pop) return;
     const f = (e: MouseEvent | TouchEvent) => { if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) setPop(null); };
@@ -640,7 +664,7 @@ function CardActions({ line, card, env, onWatch }: { line: NLine; card: LineCard
   }, [pop]);
   const tapIn = async () => {
     if (!env.token) { env.signIn(); return; }
-    try { const s = await env.api<Social>("/api/events/" + encodeURIComponent(card.tapinId) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ title: line.body.slice(0, 120) }) }); setTap({ goingCount: s.goingCount, isGoing: s.isGoing }); env.flash(s.isGoing ? "You're in" : "Removed"); } catch (x) { env.flash((x as Error).message); }
+    try { const s = await env.api<Social>("/api/events/" + encodeURIComponent(tapId) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ title: line.body.slice(0, 120) }) }); setTap({ goingCount: s.goingCount, isGoing: s.isGoing, attendees: s.attendees ?? tap?.attendees }); env.flash(s.isGoing ? "You're in" : "Removed"); } catch (x) { env.flash((x as Error).message); }
   };
   const join = async (k: string) => {
     if (!env.token) { env.signIn(); return; }
@@ -652,20 +676,74 @@ function CardActions({ line, card, env, onWatch }: { line: NLine; card: LineCard
   };
   const joined = Object.values(days).reduce((a, b) => a + b, 0);
   const c = (n: number | undefined) => { const s = fmtCount(n); return s ? <span className="ii1-post__count">{s}</span> : null; };
-  const reserveAll = card.reserveUrl ? [{ label: "reserve", url: card.reserveUrl }, ...card.reserveAlt.map((r) => ({ label: "reserve " + r.label, url: r.url }))] : [];
+  const reserveAll = card?.reserveUrl ? [{ label: "reserve", url: card.reserveUrl }, ...card.reserveAlt.map((r) => ({ label: "reserve " + r.label, url: r.url }))] : [];
+  const wasN = mockN(tapId + "w", 60) + (was ? 1 : 0);
+  const faces = (tap?.attendees || []).slice(-3).reverse();
+  const moreFaces = Math.max(0, (tap?.goingCount || 0) - faces.length);
+  useEffect(() => { onFaces?.(faces.length); }, [faces.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const piece = (id: ActionId): React.ReactNode => {
+    switch (id) {
+      case "tapin": return <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (tap?.isGoing ? " is-on" : "")} aria-pressed={Boolean(tap?.isGoing)} aria-label={tap?.isGoing ? "Tapped in" : "Tap In"} title="Tap In" onClick={() => void tapIn()}>{CIco.tapin(Boolean(tap?.isGoing))}</button>{c(tap?.goingCount)}</span>;
+      case "going": return faces.length > 0 ? <button type="button" className="ii1-eng-faces ii1-eng-wide" aria-label={"Who's going, " + (tap?.goingCount || faces.length)} title="Who's going" onClick={() => onGoing(tap)}>{faces.map((f) => <span key={f.id} className="ii1-eng-faces__av"><img src={f.avatarUrl || lineFallbackAv()} alt="" /></span>)}{moreFaces > 0 && <span className="ii1-post__count ii1-eng-faces__more">+{fmtCount(moreFaces)}</span>}</button> : null;
+      case "join": return <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (mine || pop === "join" ? " is-on" : "")} aria-expanded={pop === "join"} aria-haspopup="dialog" aria-label={mine ? "Joined " + (opts.find((o) => o.key === mine)?.label || "") : "Join, pick a day"} title="Join" onClick={() => (env.token ? setPop((v) => (v === "join" ? null : "join")) : env.signIn())}>{CIco.join(Boolean(mine))}</button>{c(joined)}</span>;
+      case "reserve": return reserveAll.length === 1 ? <a className="ii1-post__action" href={reserveAll[0].url} target="_blank" rel="noopener noreferrer" aria-label="Reserve" title="Reserve">{CIco.reserve}</a>
+        : reserveAll.length > 1 ? <button type="button" className={"ii1-post__action" + (pop === "reserve" ? " is-on" : "")} aria-expanded={pop === "reserve"} aria-haspopup="menu" aria-label="Reserve" title="Reserve" onClick={() => setPop((v) => (v === "reserve" ? null : "reserve"))}>{CIco.reserve}</button> : null;
+      case "watch": return card?.video ? <button type="button" className="ii1-post__action" aria-label="Watch together" title="Watch together" onClick={onWatch}>{CIco.watch}</button> : null;
+      case "was": return <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (was ? " is-on" : "")} aria-pressed={was} aria-label={was ? "You were there" : "I was there"} title="I was there" onClick={() => { if (!env.token) { env.signIn(); return; } setWas((v) => !v); }}>{CIco.was(was)}</button>{c(wasN)}</span>;
+      case "next": return <button type="button" className={"ii1-post__action" + (nextOn ? " is-on" : "")} aria-pressed={nextOn} aria-label={nextOn ? "You'll hear about the next one" : "Next one"} title="Next one" onClick={() => { if (!env.token) { env.signIn(); return; } setNextOn((v) => !v); env.flash(nextOn ? "Okay, no reminder" : "We'll tell you about the next one"); }}>{CIco.next(nextOn)}</button>;
+      default: return null;
+    }
+  };
   return (
     <span className="ii1-line-rail__plan" ref={ref} onClick={(e) => e.stopPropagation()}>
-      {has("tapin") && <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (tap?.isGoing ? " is-on" : "")} aria-pressed={Boolean(tap?.isGoing)} aria-label={tap?.isGoing ? "Tapped in" : "Tap In"} title="Tap In" onClick={() => void tapIn()}>{CIco.tapin(Boolean(tap?.isGoing))}</button>{c(tap?.goingCount)}</span>}
-      {has("join") && <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className={"ii1-post__action" + (mine || pop === "join" ? " is-on" : "")} aria-expanded={pop === "join"} aria-haspopup="dialog" aria-label={mine ? "Joined " + (opts.find((o) => o.key === mine)?.label || "") : "Join, pick a day"} title="Join" onClick={() => (env.token ? setPop((v) => (v === "join" ? null : "join")) : env.signIn())}>{CIco.join(Boolean(mine))}</button>{c(joined)}</span>}
-      {has("reserve") && reserveAll.length === 1 && <a className="ii1-post__action" href={reserveAll[0].url} target="_blank" rel="noopener noreferrer" aria-label="Reserve" title="Reserve">{CIco.reserve}</a>}
-      {has("reserve") && reserveAll.length > 1 && <button type="button" className={"ii1-post__action" + (pop === "reserve" ? " is-on" : "")} aria-expanded={pop === "reserve"} aria-haspopup="menu" aria-label="Reserve" title="Reserve" onClick={() => setPop((v) => (v === "reserve" ? null : "reserve"))}>{CIco.reserve}</button>}
-      {has("watch") && card.video && <button type="button" className="ii1-post__action" aria-label="Watch together" title="Watch together" onClick={onWatch}>{CIco.watch}</button>}
+      {plan.map((id) => <Fragment key={id}>{piece(id)}</Fragment>)}
       {pop === "join" && <div className="ii1-line-plan-pop" role="dialog" aria-label="Pick a day">
         <p className="ii1-line-plan-pop__title">join a day</p>
         <div className="ii1-line-plan-pop__days">{opts.map((o) => <button key={o.key} type="button" className={"ii1-line-compose__chip" + (mine === o.key ? " is-on" : "")} aria-pressed={mine === o.key} onClick={() => void join(o.key)}>{o.label}{days[o.key] ? " · " + days[o.key] : ""}</button>)}</div>
       </div>}
       {pop === "reserve" && <div className="ii1-line-plan-pop" role="menu" aria-label="Reserve">{reserveAll.map((r) => <a key={r.url} role="menuitem" className="ii1-line-rail__repost-item" href={r.url} target="_blank" rel="noopener noreferrer" onClick={() => setPop(null)}>{r.label} ↗</a>)}</div>}
     </span>
+  );
+}
+
+/** Bring a friend / invite / send to a friend, and who's going. Sends go through the existing private Chains (POST /api/chains with a first message); the link is the same share link the Send sheet uses. */
+type FriendRow = { id: string; name: string; username: string | null; avatarUrl: string | null };
+function PeopleSheet({ mode, kind, line, link, tapId, going, env, onClose, onInvite }: { mode: "invite" | "going"; kind: EngKind; line: NLine; link: string; tapId: string | null; going: Social | null; env: LineEnv; onClose: () => void; onInvite: () => void }) {
+  const lab = INVITE_LABEL[kind];
+  const [people, setPeople] = useState<FriendRow[] | null>(null);
+  const [sent, setSent] = useState<Record<string, boolean>>({});
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (mode !== "invite" || !env.token) return;
+    env.api<{ people: (FriendRow & { iFollow: boolean })[] }>("/api/me/following", { token: env.token }).then((r) => setPeople(r.people.slice(0, 30))).catch(() => setPeople([]));
+  }, [mode, env.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  const title = (line.card?.title || line.body).slice(0, 80);
+  const message = (kind === "text" || kind === "photo" || kind === "video" ? title : "come with me to " + title.toLowerCase()) + " " + link;
+  const send = async (p: FriendRow) => {
+    if (!p.username || sent[p.id]) return;
+    try { await env.api("/api/chains", { method: "POST", token: env.token, body: JSON.stringify({ handle: p.username, body: message }) }); setSent((s) => ({ ...s, [p.id]: true })); env.flash("Sent to " + lineName(p.name, p.username) + " in Chains"); } catch (x) { setStatus((x as Error).message); }
+  };
+  const copy = async () => { try { await navigator.clipboard.writeText(link); setStatus("Link copied."); } catch { setStatus(link); } };
+  const native = async () => { try { if (navigator.share) { await navigator.share({ title: "five", text: title, url: link }); } else await copy(); } catch { /* cancelled */ } };
+  const faces = going?.attendees || [];
+  return (
+    <div className="ii1-line-share ii1-eng-sheet" role="dialog" aria-modal="true" aria-label={mode === "going" ? "Who's going" : lab.title}>
+      <button type="button" className="ii1-line-share__backdrop" aria-label="Close" onClick={onClose} />
+      <div className="ii1-line-share__panel">
+        <header className="ii1-line-share__head"><h2>{mode === "going" ? "who's going" + (going?.goingCount ? " · " + going.goingCount : "") : lab.title}</h2><button type="button" onClick={onClose}>Close</button></header>
+        <p className="ii1-line-share__hint">{mode === "going" ? "tap in to go too, or bring someone with you" : lab.hint}</p>
+        {mode === "going" && <ul className="ii1-eng-people">{faces.length === 0 && <li className="ii1-eng-people__empty">no one yet. be the first.</li>}{faces.slice(0, 50).map((f) => <li key={f.id} className="ii1-eng-people__row"><span className="ii1-msgs__avatar"><img src={f.avatarUrl || lineFallbackAv()} alt="" /></span><span className="ii1-eng-people__name">{lineName(f.name, f.username || "")}</span></li>)}</ul>}
+        {mode === "invite" && (env.token
+          ? <ul className="ii1-eng-people">{people == null && <li className="ii1-eng-people__empty">loading…</li>}{people && people.length === 0 && <li className="ii1-eng-people__empty">follow people to send it in a chain, or share the link below.</li>}{(people || []).map((p) => <li key={p.id} className="ii1-eng-people__row"><span className="ii1-msgs__avatar"><img src={p.avatarUrl || lineFallbackAv()} alt="" /></span><span className="ii1-eng-people__name">{lineName(p.name, p.username || "")}</span><button type="button" className={"ii1-eng-people__send" + (sent[p.id] ? " is-sent" : "")} disabled={!p.username || sent[p.id]} onClick={() => void send(p)}>{sent[p.id] ? "sent" : "send"}</button></li>)}</ul>
+          : <button type="button" className="ii1-eng-people__signin" onClick={() => env.signIn()}>sign in to send it in a chain</button>)}
+        <ul className="ii1-line-share__actions">
+          {mode === "going" && tapId && <li><button type="button" onClick={onInvite}>bring a friend</button></li>}
+          <li><button type="button" onClick={() => void native()}>Share…</button></li>
+          <li><button type="button" onClick={() => void copy()}>Copy link</button></li>
+        </ul>
+        {status && <p className="ii1-line-share__status" role="status">{status}</p>}
+      </div>
+    </div>
   );
 }
 
@@ -716,6 +794,8 @@ function WatchRoom({ line, card, env, onClose, onChain }: { line: NLine; card: L
   );
 }
 
+/** First card of each kind to show its rail claims the hint for this page load, so a feed full of events nudges once. */
+const hintClaimed: Record<string, string> = {};
 export function LineCard({ line, env, detailEnabled = false, inChain = false, rootAuthorId = null, onChanged, onDeleted, openLinesOnMount = false, onLinesClose }: { line: NLine; env: LineEnv; detailEnabled?: boolean; inChain?: boolean; rootAuthorId?: string | null; onChanged?: () => void; onDeleted?: (id: string) => void; openLinesOnMount?: boolean; onLinesClose?: () => void }) {
   const [eng, setEng] = useState<Eng>({ loves: line.likes, omg: line.omg, reposts: line.reposts, views: line.views, saves: 0, seals: line.seals, lovedByMe: line.liked, omgByMe: line.omgByMe, repostedByMe: line.repostedByMe, savedByMe: line.saved });
   useEffect(() => { setEng((e) => ({ ...e, loves: line.likes, omg: line.omg, reposts: line.reposts, views: Math.max(line.views, e.views), seals: line.seals, lovedByMe: line.liked, omgByMe: line.omgByMe, repostedByMe: line.repostedByMe, savedByMe: line.saved })); }, [line.likes, line.omg, line.reposts, line.views, line.seals, line.liked, line.omgByMe, line.repostedByMe, line.saved]);
@@ -724,7 +804,37 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const [omgPop, setOmgPop] = useState(false), [lovePop, setLovePop] = useState(false), [now, setNow] = useState(() => new Date());
   const [gone, setGone] = useState(false);
   const [watchOpen, setWatchOpen] = useState(false);
+  const [people, setPeople] = useState<{ mode: "invite" | "going"; going: Social | null } | null>(null);
   const card = (line.card || null) as LineCardData | null;
+  // The engagement row follows the kind of post (event, recap, outing, video, photo, text), see line-engagement.ts.
+  const kind = useMemo(() => engagementKind(line), [line]);
+  const tapId = tapIdOf(line);
+  const rowSpec = useMemo(() => rowFor(kind, card), [kind, card]);
+  const engOn = useMemo(() => ({ preview: engPreview() }), []);
+  const ig = card?.ig ?? null;
+  // One-time nudge naming the icons, once per kind of row (fs_eng_hint_<kind>); dismissed by a tap or by scrolling.
+  const [hintOn, setHintOn] = useState(false); const [facesN, setFacesN] = useState(0);
+  const dismissHint = useCallback(() => { setHintOn(false); try { localStorage.setItem(hintKey(kind), "1"); } catch {} }, [kind]);
+  useEffect(() => {
+    if (inChain || detailOpen || typeof IntersectionObserver === "undefined") return;
+    try { if (localStorage.getItem(hintKey(kind)) === "1") return; } catch {}
+    const rail = art.current?.querySelector(".ii1-line-rail"); if (!rail) return;
+    // Show it only once the row has been fully in view for a moment (a fast scroll past it does not use up the nudge).
+    let t = 0;
+    const inView = () => { const r = rail.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight - 170; };
+    const io = new IntersectionObserver((es) => { for (const e of es) {
+      window.clearTimeout(t);
+      if (e.isIntersecting && e.intersectionRatio >= 0.95) t = window.setTimeout(() => { if (inView() && (!hintClaimed[kind] || hintClaimed[kind] === line.id)) { hintClaimed[kind] = line.id; setHintOn(true); io.disconnect(); } }, 700);
+    } }, { threshold: [0, 0.95, 1], rootMargin: "0px 0px -170px 0px" });
+    io.observe(rail); return () => { window.clearTimeout(t); io.disconnect(); };
+  }, [kind, line.id, inChain, detailOpen]);
+  useEffect(() => {
+    if (!hintOn) return;
+    let armed = false; const t = window.setTimeout(() => { armed = true; }, 900);
+    const f = () => { if (armed) dismissHint(); };
+    document.addEventListener("scroll", f, true);
+    return () => { window.clearTimeout(t); document.removeEventListener("scroll", f, true); };
+  }, [hintOn, dismissHint]);
   const hasThread = (line.addons || 0) > 0;
   const lineCount = line.addons || 0;
   const [cont, setCont] = useState<NLine[]>([]);
@@ -779,6 +889,9 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const del = async () => { if (!env.token || !confirm("Delete this Line?")) return; try { await env.api("/api/line/" + line.id + "/delete", { method: "POST", token: env.token }); setGone(true); onDeleted?.(line.id); onChanged?.(); } catch (x) { env.flash((x as Error).message); } };
   if (gone) return null;
   const ev = line.eventId ? env.event(line.eventId) : null;
+  const planIds = visibleActions(rowSpec.plan, engOn.preview);
+  const engSlots = (rowSpec.rail as string[]).filter((k) => k !== "plan" || (planIds.length > 0 && Boolean(tapId)));
+  const inviteLink = line.eventId && !card ? env.site.replace(/\/+$/, "") + "/tap/" + encodeURIComponent(line.eventId) + (env.me?.username ? "?from=" + encodeURIComponent(env.me.username) : "") : shareLineUrl(env.site, line.id, env.me?.username);
   const inner = (
     <>
       {omgPop && <span className="ii1-line-card__omg-pop" aria-hidden>OMG</span>}
@@ -788,7 +901,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
             <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{!card && !line.imageUrl ? line.name : cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark variant="dial" title="Verified" /> : null}</span>
-            <span className="ii1-line-card__meta-row">{line.username && !line.seeded ? <span className="ii1-line-card__handle">@{line.username}</span> : null}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
+            <span className="ii1-line-card__meta-row">{line.username && !line.seeded ? <span className="ii1-line-card__handle">@{line.username}</span> : null}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time>{ig?.followers ? <span className="ii1-line-card__ig-followers" title={"Instagram followers on " + (ig.fetchedAt || "")}>{fmtCount(ig.followers)} followers</span> : null}</span>
           </span>
         </button>
         <span className="ii1-line-card__badges">
@@ -806,10 +919,13 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       {!(card && !inChain) && line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" onError={(e) => { const li = e.currentTarget.closest("ul"); if (li) (li as HTMLElement).style.display = "none"; }} /></li></ul>}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {isActive(line) && !inChain && (
-        <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add to line" : "Seal"}
+        <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add to line" : "Seal"} kind={kind}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
-          onSeal={openSeal} onSend={() => setShareOpen(true)} extra={card && !inChain ? <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} /> : null} origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onLines={openLines} lineCount={lineCount} />
+          onSeal={openSeal} onSend={() => setShareOpen(true)} slots={engSlots} invite={INVITE_LABEL[kind]} igLikes={engSlots.includes("love") ? ig?.postLikes ?? 0 : 0} igComments={engSlots.includes("reply") ? ig?.postComments ?? 0 : 0} originCount={engSlots.includes("love") ? null : ig?.postLikes ?? null}
+          hint={hintOn ? <button type="button" className="ii1-eng-hint" aria-live="polite" onClick={(e) => { e.stopPropagation(); dismissHint(); }}>{hintLabels(kind, card, engOn.preview, facesN > 0).join(" · ")}</button> : null} onInvite={() => setPeople({ mode: "invite", going: null })}
+          extra={planIds.length && tapId && !inChain ? <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} plan={planIds} tapId={tapId} kind={kind} onFaces={setFacesN} onGoing={(g) => setPeople({ mode: "going", going: g })} /> : null}
+          origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onLines={openLines} lineCount={lineCount} />
       )}
       {isOwn && !inChain && !detailOpen && <footer className="ii1-line-card__archive"><button type="button" className="ii1-line-card__action ii1-line-card__action--muted" onClick={() => void del()}>Delete</button></footer>}
       {!inChain && detailOpen && <ContLines lines={cont} env={env} showAll />}
@@ -828,6 +944,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         </div>
       )}
       {shareOpen && <ShareSheet line={line} env={env} onClose={() => setShareOpen(false)} />}
+      {people && createPortal(<PeopleSheet mode={people.mode} kind={kind} line={line} link={inviteLink} tapId={tapId} going={people.going} env={env} onClose={() => setPeople(null)} onInvite={() => setPeople({ mode: "invite", going: null })} />, document.body)}
       {watchOpen && card?.video && <WatchRoom line={line} card={card} env={env} onClose={() => setWatchOpen(false)} onChain={() => { setWatchOpen(false); setChainOpen(true); if (replies.length === 0) void loadChain(); }} />}
     </>
   );
