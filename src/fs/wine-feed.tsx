@@ -5,11 +5,13 @@
    EXAMPLE DATA ONLY: every post, name, count, handle, URL, image and video below is fake placeholder content (art from scripts/wine-example-art.py, 3 second
    loops made from it with ffmpeg in public/wine-example/video). Nothing is scraped, embedded or iframed from Instagram or Pinterest: the main card is five's own
    plain <video> (tap to play or pause, no link-out). Only the Instagram / Pinterest icon in the engagement row leaves five, to the creator's profile in a new tab.
-   Real clips replace WINE_EXAMPLE_POSTS later, and only when rightsCleared is true. No blur anywhere. */
+   Real clips replace WINE_EXAMPLE_POSTS later, and only with source "instagram_api" or "pinterest_api" (streamed from the API media URL, never downloaded or re-hosted). No blur anywhere. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "../app/wine-feed.css";
 import { PlatformGlyph, type WinePlatform } from "./wine-brand-icons";
 import { Ico } from "./nana-ui";
+import { WINE_CREDITS, type WineCredit } from "./wine-credits";
+import { WineMusicSheet, MusicRowIcon } from "./wine-music";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -18,6 +20,7 @@ export type WineKind = "party" | "trip" | "film" | "game" | "dinner" | "books";
 /** Post categories (data + search). Savor: restaurants and drinks. Watch: films, shows, screenings. Vibe: parties, music, DJ sets. Roam: trips, festivals, games. Unwind: stays, slow days, books to read, book clubs, reading spots. The dock filters on Savor (Eat), Roam (Trips) and Vibe; Watch and Unwind posts show only with no filter. */
 export type WineCategory = "savor" | "watch" | "vibe" | "roam" | "unwind";
 export const WINE_CATEGORIES: { id: WineCategory; label: string }[] = [{ id: "savor", label: "Savor" }, { id: "watch", label: "Watch" }, { id: "vibe", label: "Vibe" }, { id: "roam", label: "Roam" }, { id: "unwind", label: "Unwind" }];
+export type WineClipSource = "example" | "instagram_api" | "pinterest_api";
 export type WineClip = {
   id: string;
   poster: string; // still shown in the side thumbnail and as the video poster
@@ -27,8 +30,11 @@ export type WineClip = {
   creatorHandle: string; // creator's handle on that platform (EXAMPLE handle)
   profileUrl: string; // creator profile URL; only the engagement-row icon links here, in a new tab (EXAMPLE URL)
   postUrl: string; // URL of the original post on that platform (EXAMPLE URL; for credit and later takedowns, never embedded)
-  rightsCleared: boolean; // true only once the creator has given permission. Example clips are all false; real clips must be true before they ship.
+  /** Where the clip comes from. "example" = fake sample content (the Pexels stock loops below). "instagram_api" / "pinterest_api" = a real post
+      streamed straight from that API's media URL in the plain <video>: never downloaded, copied or re-hosted by five. Anything else is not shown. */
+  source: WineClipSource;
   example: boolean; // true = fake sample content
+  credit?: WineCredit; // media-file credit for the EXAMPLE loops: where the actual file came from (v6: real Pexels stock footage, Pexels License; credits also in public/wine-example/CREDITS.md)
 };
 export type WinePost = {
   id: string; kind: WineKind; category: WineCategory;
@@ -45,23 +51,23 @@ const HOST: Record<WinePlatform, { profile: string; post: string }> = { instagra
 /** rows: [label, platform, creator handle]. All URLs and handles are fake EXAMPLES. */
 const clips = (name: string, rows: [string, WinePlatform, string][]): WineClip[] => rows.map(([label, platform, creatorHandle], i) => ({
   id: name + (i + 1), poster: art(name, i + 1), video: vid(name, i + 1), label, platform, creatorHandle,
-  profileUrl: HOST[platform].profile + creatorHandle + "/", postUrl: HOST[platform].post + "example-" + name + "-" + (i + 1) + "/", rightsCleared: false, example: true,
+  profileUrl: HOST[platform].profile + creatorHandle + "/", postUrl: HOST[platform].post + "example-" + name + "-" + (i + 1) + "/", source: "example", example: true, credit: WINE_CREDITS[name + "-" + (i + 1)],
 }));
 
 /** EXAMPLE DATA. Fake December experiences; the labels say "Example" on purpose. */
 export const WINE_EXAMPLE_POSTS: WinePost[] = [
   { id: "ex-party", kind: "party", category: "vibe", who: "nye.rooftop", verified: true, title: "New Year's Eve rooftop · Dec 31", cta: "rsvp", loves: 0, sends: 1,
-    clips: clips("party", [["", "instagram", "example_guest_a"], ["the countdown", "pinterest", "example_guest_b"], ["the dance floor", "instagram", "example_guest_c"], ["the view", "instagram", "example_guest_d"]]) },
+    clips: clips("party", [["", "instagram", "example_guest_a"], ["the countdown", "pinterest", "example_guest_b"], ["the dance floor", "instagram", "example_guest_c"], ["the crowd", "instagram", "example_guest_d"]]) },
   { id: "ex-trip", kind: "trip", category: "roam", who: "alpine.weekend", title: "Snow weekend in the mountains · Dec 19 to 21", cta: "trip", loves: 3, sends: 0,
-    clips: clips("trip", [["", "pinterest", "example_host"], ["first snow", "instagram", "example_traveler_a"], ["the drive up", "pinterest", "example_traveler_b"]]) },
+    clips: clips("trip", [["", "pinterest", "example_host"], ["on the slopes", "instagram", "example_traveler_a"], ["the drive up", "pinterest", "example_traveler_b"]]) },
   { id: "ex-film", kind: "film", category: "watch", who: "film.fest.example", verified: true, title: "Film festival midnight screening · Dec 12", cta: "tickets", loves: 12, sends: 2,
-    clips: clips("film", [["", "instagram", "example_festival"], ["the Q and A", "instagram", "example_attendee_a"], ["the lobby", "instagram", "example_attendee_b"], ["opening night", "instagram", "example_attendee_c"]]) },
+    clips: clips("film", [["", "instagram", "example_festival"], ["the front row", "instagram", "example_attendee_a"], ["the glow", "instagram", "example_attendee_b"], ["popcorn and 3D", "instagram", "example_attendee_c"]]) },
   { id: "ex-game", kind: "game", category: "roam", who: "game.night.club", title: "Board game night · Dec 17", cta: "join", loves: 0, sends: 0,
     clips: clips("game", [["", "pinterest", "example_host"], ["a round of cards", "pinterest", "example_player_a"], ["the finale", "pinterest", "example_player_b"]]) },
   { id: "ex-dinner", kind: "dinner", category: "savor", who: "candle.table", title: "Holiday tasting dinner · Dec 20", cta: "table", loves: 5, sends: 1,
-    clips: clips("dinner", [["", "instagram", "example_restaurant"], ["the first course", "pinterest", "example_diner_a"], ["the table", "instagram", "example_diner_b"], ["dessert", "instagram", "example_diner_c"]]) },
+    clips: clips("dinner", [["", "instagram", "example_restaurant"], ["the toast", "pinterest", "example_diner_a"], ["the table", "instagram", "example_diner_b"], ["the feast", "instagram", "example_diner_c"]]) },
   { id: "ex-books", kind: "books", category: "unwind", who: "book.club.nights", title: "Book club night + reading list · Dec 18", cta: "join", loves: 2, sends: 0,
-    clips: clips("books", [["", "instagram", "example_book_club"], ["the reading list", "pinterest", "example_reader_a"], ["the reading nook", "instagram", "example_reader_b"]]) },
+    clips: clips("books", [["", "instagram", "example_book_club"], ["the library", "pinterest", "example_reader_a"], ["reading together", "instagram", "example_reader_b"]]) },
 ];
 
 /* ---- icons: nana's own (VaultTraceIcon, Ii1HeartIcon, Ii1ForkActionIcon, Ii1ShareIcon, VaultsFloatingDock) ---- */
@@ -101,6 +107,7 @@ function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan }: { p
   const [activeId, setActiveId] = useState(post.clips[0].id);
   const [loved, setLoved] = useState(false);
   const [forked, setForked] = useState(false);
+  const [music, setMusic] = useState(false);
   const platforms = (["instagram", "pinterest"] as WinePlatform[]).filter((pl) => post.clips.some((c) => c.platform === pl));
   const active = post.clips.find((c) => c.id === activeId) || post.clips[0];
   const [playing, setPlaying] = useState(false);
@@ -151,8 +158,10 @@ function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan }: { p
             return <span className="wf-pair" key={pl}><a className="wf-btn wf-btn--brand" href={src.profileUrl} target="_blank" rel="noopener noreferrer" aria-label={name + " profile of @" + src.creatorHandle + " (example data)"} title={name + " profile (example)"}><PlatformGlyph platform={pl} size={20} /></a></span>;
           })}
           <span className="wf-pair"><button type="button" className={"wf-btn wf-btn--cta" + (inPlan ? " is-on" : "")} aria-pressed={inPlan} aria-label={CTA_LABEL[post.cta] + (inPlan ? " (in your plans)" : "")} title={CTA_LABEL[post.cta]} onClick={onTogglePlan}><CtaIcon cta={post.cta} /></button></span>
+          {post.category === "vibe" && <span className="wf-pair"><button type="button" className="wf-btn wf-btn--music" aria-label="Playlist" title="Playlist" onClick={() => setMusic(true)}><MusicRowIcon /></button></span>}
         </div>
       </div>
+      {music && <WineMusicSheet post={post} onClose={() => setMusic(false)} />}
     </article>
   );
 }
@@ -218,7 +227,7 @@ export function WineFeed({ onMenu, onPlus, locationLabel, onLocation, posts = WI
   const shown = useMemo(() => posts
     .filter((p) => !tab || (tab === "plans" ? plans.includes(p.id) : p.category === TAB_CATEGORY[tab]))
     .filter((p) => terms.every((t) => haystack(p).includes(t)))
-    .map((p) => ({ ...p, clips: p.clips.filter((c) => c.example || c.rightsCleared) })) // permission gate: a real (non-example) clip shows only once rightsCleared is true
+    .map((p) => ({ ...p, clips: p.clips.filter((c) => c.example || c.source === "instagram_api" || c.source === "pinterest_api") })) // source gate: example clips and API-streamed clips show; every clip keeps creatorHandle + profileUrl (the only link out is the row icon)
     .filter((p) => p.clips.length > 0), [posts, tab, plans, query]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickTab = (id: string) => {
     setTab(tab === id ? null : (id as WineTab));
