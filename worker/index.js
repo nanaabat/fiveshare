@@ -12,6 +12,7 @@ import { ensureMembers, inviteGate, chainRootOf, UNAVAILABLE } from "./line-invi
 import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, placeMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
 import { renderCard, avatarData } from "./og-render.mjs";
 import { buildWrapped, parseWrappedQuery, wrappedOpen } from "./wrapped.mjs";
+import { validateBirthday, validateSex, passwordProblem, needsProfile } from "./auth-rules.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://five.omanano.com
@@ -46,7 +47,8 @@ function headers(req, extra = {}) {
   return h;
 }
 const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: headers(req) });
-const fail = (req, status, error) => json(req, { error }, status);
+// extra: machine-readable { code, field } so the app can put the message on the right step.
+const fail = (req, status, error, extra) => json(req, extra ? { error, ...extra } : { error }, status);
 
 const b64 = (buf) => { let s = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -72,6 +74,9 @@ async function verifyPassword(password, stored) {
   for (let i = 0; i < bits.length; i++) diff |= bits[i] ^ want[i];
   return diff === 0;
 }
+// Verified against when the account does not exist, so "no such account" and "wrong password" take the same time.
+let dummyHash = null;
+async function burnVerify(password) { dummyHash = dummyHash || hashPassword("not-a-real-password-" + randomToken(8)); await verifyPassword(password, await dummyHash); }
 async function sha(s) { const d = await crypto.subtle.digest("SHA-256", enc.encode(s)); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 
 async function body(req, max = 8192) {
@@ -161,7 +166,9 @@ function cleanImage(v, limit) {
   try { const u = new URL(v); return u.protocol === "https:" && v.length <= 600 ? v : undefined; } catch { return undefined; }
 }
 const imgUrl = (origin, kind, id, v) => (!v ? null : v.startsWith("data:") ? origin + "/api/" + kind + "/" + encodeURIComponent(id) + "?v=" + v.length.toString(36) + v.slice(-8).replace(/[^A-Za-z0-9]/g, "") : v);
-const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email), verified: Boolean(u.verified), verifiedType: u.verified ? (u.verified_type || "school") : null, eduConfirmed: Boolean(u.edu_confirmed), showSchool: Boolean(u.edu_confirmed && u.show_school) });
+const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email), verified: Boolean(u.verified), verifiedType: u.verified ? (u.verified_type || "school") : null, eduConfirmed: Boolean(u.edu_confirmed), showSchool: Boolean(u.edu_confirmed && u.show_school),
+  // Owner-only: profile() is called for the signed-in user's own row and never for anyone else. Public routes select their own explicit columns.
+  birthday: u.birthday || null, sex: u.sex || null, sexOther: u.sex_other || null, needsProfile: needsProfile(u) });
 
 async function newSession(env, userId) {
   const token = randomToken(32);
@@ -172,11 +179,16 @@ async function newSession(env, userId) {
 async function currentUser(req, env) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("Authorization") || "");
   if (!m) return null;
-  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.verified, u.verified_type, u.edu_confirmed, u.show_school, u.location, u.bio, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
+  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.verified, u.verified_type, u.edu_confirmed, u.show_school, u.location, u.bio, u.created_at, u.birthday, u.sex, u.sex_other, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
   if (!row) return null;
   if (row.expires_at < nowIso()) {
     await env.DB.prepare("DELETE FROM sessions WHERE token = ?1").bind(m[1]).run();
     return null;
+  }
+  // Sliding session: anyone who keeps using five stays signed in. One write per ~10 days at most.
+  if (row.expires_at < new Date(Date.now() + (SESSION_DAYS - 10) * 864e5).toISOString()) {
+    row.expires_at = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
+    try { await env.DB.prepare("UPDATE sessions SET expires_at = ?1 WHERE token = ?2").bind(row.expires_at, m[1]).run(); } catch {}
   }
   return { ...row, token: m[1] };
 }
@@ -976,6 +988,7 @@ async function handle(req, env, ctx) {
     const avatar = cleanImage(b.avatarUrl ?? b.avatar ?? null, 110000);
     const location = cleanLoc(b.location ?? null);
     const bio = cleanBio(b.bio ?? null);
+    const bday = validateBirthday(b.birthday), sexv = validateSex(b.sex, b.sexOther ?? b.sex_other);
     if (bio === undefined || (bio && bio.length > 160)) return fail(req, 400, "Bio is 160 characters or fewer");
     if (location === undefined) return fail(req, 400, "Pick a campus or city for your location");
     if (!EMAIL.test(email) || email.length > 254) return fail(req, 400, "Enter a valid email");
@@ -983,23 +996,31 @@ async function handle(req, env, ctx) {
     // School is optional: people not on a campus join as "local" (East Coast city local).
     const schoolId = !school || school === "other" ? "local" : school;
     if (!SCHOOL_RE.test(schoolId)) return fail(req, 400, "Pick your school, or Not on campus");
-    if (password.length < 8 || password.length > 200) return fail(req, 400, "Password must be at least 8 characters");
-    if (username && !USERNAME.test(username)) return fail(req, 400, USERNAME_MSG);
-    if (username && (await reservedBlocked(env, username, null))) return fail(req, 409, "@" + username + " is taken");
+    if (!username) return fail(req, 400, "Pick an @username", { code: "username_required", field: "username" });
+    const pwProblem = passwordProblem(password, { email, username });
+    if (pwProblem) return fail(req, 400, pwProblem, { code: "weak_password", field: "password" });
+    if (!bday.ok) {
+      if (bday.code === "under_13") { await logActivity(env, "age_block", null, null, { context: "signup" }); return fail(req, 403, "You need to be 13 or older to use five. We haven't saved anything.", { code: "under_13", field: "birthday" }); }
+      return fail(req, 400, bday.message, { code: "birthday_" + bday.code, field: "birthday" });
+    }
+    if (!sexv.ok) return fail(req, 400, sexv.message, { code: "sex_" + sexv.code, field: "sex" });
+    if (username && !USERNAME.test(username)) return fail(req, 400, USERNAME_MSG, { code: "username_invalid", field: "username" });
+    if (username && (await reservedBlocked(env, username, null))) return fail(req, 409, "@" + username + " is taken", { code: "username_taken", field: "username" });
     if (username && sourceById(username)?.profile && sourceById(username).claimed === false && !(await approvedClaim(env, username))) return fail(req, 409, "@" + username + " is reserved until that profile is claimed");
     if (avatar === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link");
     if (limited("signup:" + (req.headers.get("CF-Connecting-IP") || ""), 8)) return fail(req, 429, "Slow down a little");
     const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(email).first();
-    if (exists) return fail(req, 409, "An account with that email already exists");
-    if (username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(username).first())) return fail(req, 409, "@" + username + " is taken");
+    if (exists) return fail(req, 409, "An account with that email already exists. Log in instead?", { code: "email_taken", field: "email" });
+    if (username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(username).first())) return fail(req, 409, "@" + username + " is taken", { code: "username_taken", field: "username" });
     const id = crypto.randomUUID();
     const hash = await hashPassword(password);
     const created = nowIso();
     try {
-      await env.DB.prepare("INSERT INTO users (id, email, name, school, password_hash, created_at, username, avatar_url, location, bio) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)").bind(id, email, name, schoolId, hash, created, username, avatar, location, bio).run();
+      await env.DB.prepare("INSERT INTO users (id, email, name, school, password_hash, created_at, username, avatar_url, location, bio, birthday, sex, sex_other) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)").bind(id, email, name, schoolId, hash, created, username, avatar, location, bio, bday.date, sexv.sex, sexv.sexOther).run();
     } catch { return fail(req, 409, "An account with that email or username already exists"); }
     const s = await newSession(env, id);
-    const u = { id, email, name, school: schoolId, username, avatar_url: avatar, location, bio, created_at: created };
+    const u = { id, email, name, school: schoolId, username, avatar_url: avatar, location, bio, created_at: created, birthday: bday.date, sex: sexv.sex, sex_other: sexv.sexOther };
+    // The activity log never gets the birthday or sex.
     await logActivity(env, "signup", u, null, { hasUsername: Boolean(username), hasAvatar: Boolean(avatar), location });
     return json(req, { token: s.token, expiresAt: s.expiresAt, user: profile(u, origin) }, 201);
   }
@@ -1013,9 +1034,11 @@ async function handle(req, env, ctx) {
     const email = idRaw.includes("@") && !idRaw.startsWith("@") ? cleanEmail(idRaw) : null;
     const uname = !email ? idRaw.replace(/^@+/, "") : null;
     if ((!email && !(uname && USERNAME.test(uname))) || !password || password.length > 200) return fail(req, 400, "Email or @username and password are required");
-    if (limited("login:" + (email || uname), 10)) return fail(req, 429, "Too many tries. Wait a minute.");
+    if (limited("login:" + (email || uname), 10) || limited("loginip:" + (req.headers.get("CF-Connecting-IP") || ""), 40)) return fail(req, 429, "Too many tries. Wait a minute and try again.", { code: "rate_limited" });
     const u = email ? await env.DB.prepare("SELECT * FROM users WHERE email = ?1").bind(email).first() : await env.DB.prepare("SELECT * FROM users WHERE username = ?1").bind(uname).first();
-    if (!u || !(await verifyPassword(password, u.password_hash))) return fail(req, 401, email ? "Wrong email or password" : "Wrong @username or password");
+    if (!u) { await burnVerify(password); return fail(req, 401, email ? "Wrong email or password" : "Wrong @username or password", { code: "bad_credentials" }); }
+    if (!(await verifyPassword(password, u.password_hash))) return fail(req, 401, email ? "Wrong email or password" : "Wrong @username or password", { code: "bad_credentials" });
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?1 AND expires_at < ?2").bind(u.id, nowIso()).run().catch(() => {});
     const s = await newSession(env, u.id);
     await logActivity(env, "login", u, null, null);
     return json(req, { token: s.token, expiresAt: s.expiresAt, user: profile(u, origin) });
@@ -1033,7 +1056,7 @@ async function handle(req, env, ctx) {
     if (!u) return fail(req, 401, "Not signed in");
     const b = await body(req, 120000);
     if (!b) return fail(req, 400, "Invalid JSON body (photo must be under 80KB)");
-    const next = { name: u.name, school: u.school, username: u.username, avatar_url: u.avatar_url, location: u.location || null, bio: u.bio || null };
+    const next = { name: u.name, school: u.school, username: u.username, avatar_url: u.avatar_url, location: u.location || null, bio: u.bio || null, birthday: u.birthday || null, sex: u.sex || null, sex_other: u.sex_other || null };
     if (b.bio !== undefined) { const bi = cleanBio(b.bio); if (bi === undefined || (bi && bi.length > 160)) return fail(req, 400, "Bio is 160 characters or fewer"); next.bio = bi; }
     if (b.location !== undefined) { const l = cleanLoc(b.location); if (l === undefined) return fail(req, 400, "Pick a campus or city for your location"); next.location = l; }
     if (b.name !== undefined) { const n = cleanName(b.name); if (n.length < 1 || n.length > 60) return fail(req, 400, "Name must be 1-60 characters"); next.name = n; }
@@ -1045,11 +1068,49 @@ async function handle(req, env, ctx) {
       if (un && un !== u.username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(un).first())) return fail(req, 409, "@" + un + " is taken");
       next.username = un;
     }
+    // Birthday is set once (the 13+ gate can't be walked back by editing it) and only for the owner. Under 13: nothing is stored.
+    if (b.birthday !== undefined) {
+      const bd = validateBirthday(b.birthday);
+      if (!bd.ok) {
+        if (bd.code === "under_13") { await logActivity(env, "age_block", u, null, { context: "profile" }); return fail(req, 403, "You need to be 13 or older to use five. We haven't saved your birthday.", { code: "under_13", field: "birthday" }); }
+        return fail(req, 400, bd.message, { code: "birthday_" + bd.code, field: "birthday" });
+      }
+      if (u.birthday && u.birthday !== bd.date) return fail(req, 409, "Your birthday is already set and can't be changed here.", { code: "birthday_locked", field: "birthday" });
+      next.birthday = bd.date;
+    }
+    if (b.sex !== undefined) { const sx = validateSex(b.sex, b.sexOther ?? b.sex_other); if (!sx.ok) return fail(req, 400, sx.message, { code: "sex_" + sx.code, field: "sex" }); next.sex = sx.sex; next.sex_other = sx.sexOther; }
     if (b.avatarUrl !== undefined || b.avatar !== undefined) { const a = cleanImage(b.avatarUrl ?? b.avatar, 110000); if (a === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link"); next.avatar_url = a; }
-    await env.DB.prepare("UPDATE users SET name = ?1, school = ?2, username = ?3, avatar_url = ?4, location = ?5, bio = ?7 WHERE id = ?6").bind(next.name, next.school, next.username, next.avatar_url, next.location, u.id, next.bio).run();
+    await env.DB.prepare("UPDATE users SET name = ?1, school = ?2, username = ?3, avatar_url = ?4, location = ?5, bio = ?7, birthday = ?8, sex = ?9, sex_other = ?10 WHERE id = ?6").bind(next.name, next.school, next.username, next.avatar_url, next.location, u.id, next.bio, next.birthday, next.sex, next.sex_other).run();
     if (b.showSchool !== undefined) { next.show_school = b.showSchool && u.edu_confirmed ? 1 : 0; await env.DB.prepare("UPDATE users SET show_school = ?1 WHERE id = ?2").bind(next.show_school, u.id).run(); }
-    await logActivity(env, "profile_update", { ...u, school: next.school }, null, { fields: Object.keys(b).filter((k) => ["name", "school", "username", "avatarUrl", "avatar", "location", "bio"].includes(k)) });
+    await logActivity(env, "profile_update", { ...u, school: next.school }, null, { fields: Object.keys(b).filter((k) => ["name", "school", "username", "avatarUrl", "avatar", "location", "bio", "birthday", "sex"].includes(k)) });
     return json(req, { user: profile({ ...u, ...next }, origin) });
+  }
+
+  // Sign-up step 1 asks this so "you already have an account" shows before the person fills in three more steps.
+  if (p === "/api/auth/email-check" && req.method === "GET") {
+    if (limited("emailchk:" + (req.headers.get("CF-Connecting-IP") || ""), 30)) return fail(req, 429, "Slow down a little", { code: "rate_limited" });
+    const e = cleanEmail(url.searchParams.get("email"));
+    if (!EMAIL.test(e) || e.length > 254) return json(req, { valid: false, available: false });
+    const row = await env.DB.prepare("SELECT 1 AS x FROM users WHERE email = ?1").bind(e).first();
+    return json(req, { valid: true, available: !row });
+  }
+
+  // Change password while signed in (current password required). Other sessions are signed out. No email involved.
+  if (p === "/api/auth/password" && req.method === "POST") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Not signed in");
+    const b = await body(req);
+    if (!b) return fail(req, 400, "Invalid JSON body");
+    const cur = typeof b.currentPassword === "string" ? b.currentPassword : "", next = typeof b.newPassword === "string" ? b.newPassword : "";
+    if (limited("pw:" + u.id, 6)) return fail(req, 429, "Too many tries. Wait a minute and try again.", { code: "rate_limited" });
+    const row = await env.DB.prepare("SELECT password_hash FROM users WHERE id = ?1").bind(u.id).first();
+    if (!cur || cur.length > 200 || !row || !(await verifyPassword(cur, row.password_hash))) return fail(req, 401, "Your current password isn't right", { code: "bad_credentials", field: "currentPassword" });
+    const prob = passwordProblem(next, { email: u.email, username: u.username });
+    if (prob) return fail(req, 400, prob, { code: "weak_password", field: "newPassword" });
+    await env.DB.prepare("UPDATE users SET password_hash = ?1 WHERE id = ?2").bind(await hashPassword(next), u.id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?1 AND token != ?2").bind(u.id, u.token).run();
+    await logActivity(env, "password_change", u, null, null);
+    return json(req, { ok: true });
   }
 
   if (p === "/api/auth/logout" && req.method === "POST") {

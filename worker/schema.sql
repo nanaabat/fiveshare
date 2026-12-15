@@ -70,3 +70,8 @@ CREATE INDEX IF NOT EXISTS idx_line_chain_members_user ON line_chain_members (us
 
 -- five Wrapped: optional index for loves given (same as worker/migrations/0003_wrapped_indexes.sql)
 CREATE INDEX IF NOT EXISTS idx_line_likes_user ON line_likes (user_id, created_at);
+
+-- sign-up: birthday (13+ gate) and sex, owner-only (same as worker/migrations/0005_auth_profile.sql)
+ALTER TABLE users ADD COLUMN birthday TEXT; -- run once
+ALTER TABLE users ADD COLUMN sex TEXT; -- run once
+ALTER TABLE users ADD COLUMN sex_other TEXT; -- run once

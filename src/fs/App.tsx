@@ -13,6 +13,7 @@ import { sharePage, setPageItems } from "./page-share";
 import { WrappedBanner, WrappedEntry, WrappedHost, openWrapped } from "./wrapped";
 import { wrappedSeason, wrappedAvailable, type EventInfo, type WrappedApi } from "./wrapped-model";
 import { InviteLanding, type InviteSpec } from "./invite-landing";
+import { passwordChecks, passwordProblem, validateBirthday, SEX_LABELS } from "../../worker/auth-rules.mjs";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
 /* ------------------------------------------------------------------ types */
@@ -23,7 +24,7 @@ type Ev = {
   imageUrl?: string | null; userEvent?: boolean; price?: string | null; host?: Person | null; tapin?: Tapin | null;
 };
 type Feed = { generatedAt: string; schools: School[]; harvardSchools: Record<string, number>; events: Ev[] };
-type User = { id: string; email: string; name: string; school: string; username: string | null; avatarUrl: string | null; isAdmin: boolean; verified?: boolean; verifiedType?: "school" | "student" | null; createdAt?: string; location?: string | null; bio?: string | null; eduConfirmed?: boolean; showSchool?: boolean };
+type User = { id: string; email: string; name: string; school: string; username: string | null; avatarUrl: string | null; isAdmin: boolean; verified?: boolean; verifiedType?: "school" | "student" | null; createdAt?: string; location?: string | null; bio?: string | null; eduConfirmed?: boolean; showSchool?: boolean; birthday?: string | null; sex?: string | null; sexOther?: string | null; needsProfile?: boolean };
 type Person = { id?: string; userId?: string; name: string; school: string; username?: string | null; avatarUrl?: string | null };
 type Msg = Person & { id: string; userId: string; body: string; createdAt: string };
 type Social = { goingCount: number; attendees: Person[]; messages: Msg[]; isGoing: boolean };
@@ -35,7 +36,7 @@ type Line = {
 type News = { id: string; title: string; summary: string; url: string; source: string; schoolId: string; schoolName: string; publishedAt: string; image: string | null };
 type PublicProfile = { user: { verified?: boolean; verifiedType?: "school" | "student" | null; bio?: string | null; name: string; username: string; avatarUrl: string | null; school: string; location: string | null; createdAt: string; isYou: boolean }; lines: Line[]; lineCount: number; goingEventIds: string[]; hostedEvents?: Ev[] };
 type Tab = PhoneTabId | "search";
-type Overlay = null | "schools" | "signin" | "admin" | "profile" | "location";
+type Overlay = null | "schools" | "signin" | "admin" | "profile" | "location" | "finish";
 type Theme = "light" | "dark";
 type DropCtx = { news?: News | null; event?: Ev | null; parent?: Line | null; addon?: boolean; fork?: Line | null; world?: string };
 
@@ -43,6 +44,7 @@ const API = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const SITE = "https://five.omanano.com";
 const TZ = "America/New_York";
+const FINISH_SEEN_KEY = "fs_finish_seen";
 const TOKEN_KEY = "fs_token", SAVED_KEY = "fs_saved", PENDING_TAP_KEY = "fs_pending_tap", FOLLOW_KEY = "fs_follows", MYSCHOOL_KEY = "fs_myschool", LOC_KEY = "fs_location", THEME_KEY = "fs_theme";
 /** Schools that count as local for the current location (set by App, read by matches("near")). */
 let LOCAL: Set<string> = new Set();
@@ -202,12 +204,14 @@ function pineLoads(u: string): Promise<boolean> {
   if (!p) { p = new Promise<boolean>((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 1); i.onerror = () => res(false); i.src = u; }); pineOk.set(u, p); }
   return p;
 }
+class ApiError extends Error { constructor(message: string, public status: number, public code?: string, public field?: string) { super(message); } }
 async function api<T>(path: string, init: RequestInit & { token?: string | null } = {}): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (init.token) headers.Authorization = "Bearer " + init.token;
-  const res = await fetch(API + path, { ...init, headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error || "Request failed (" + res.status + ")");
+  let res: Response;
+  try { res = await fetch(API + path, { ...init, headers }); } catch { throw new ApiError("Can’t reach five right now. Check your connection and try again.", 0, "network"); }
+  const data = (await res.json().catch(() => ({}))) as { error?: string; code?: string; field?: string };
+  if (!res.ok) throw new ApiError(data.error || "Something went wrong (" + res.status + "). Try again.", res.status, data.code, data.field);
   return data as T;
 }
 let telToken: string | null = null;
@@ -487,7 +491,16 @@ export default function App() {
     const t = localStorage.getItem(TOKEN_KEY);
     if (t && API) {
       setToken(t);
-      api<{ user: User; going: string[] }>("/api/auth/me", { token: t }).then((d) => { setUser(d.user); setGoing(new Set(d.going)); }).catch(() => { localStorage.removeItem(TOKEN_KEY); setToken(null); });
+      const restore = (n: number) => api<{ user: User; going: string[] }>("/api/auth/me", { token: t }).then((d) => {
+        setUser(d.user); setGoing(new Set(d.going));
+        let seen = false; try { seen = sessionStorage.getItem(FINISH_SEEN_KEY) === "1"; } catch {}
+        if (d.user.needsProfile && !seen) setOverlay((o) => o ?? "finish");
+      }).catch((x: ApiError) => {
+        // Only a 401 means the session is gone. A dropped connection or a 5xx must not sign you out: try again a few times.
+        if (x.status === 401) { localStorage.removeItem(TOKEN_KEY); setToken(null); }
+        else if (n < 4) window.setTimeout(() => restore(n + 1), 2500 * (n + 1));
+      });
+      restore(0);
     }
     const onScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -558,15 +571,23 @@ export default function App() {
 
   const signedIn = useCallback((t: string, u: User, g: string[] = []) => {
     localStorage.setItem(TOKEN_KEY, t);
-    setToken(t); setUser(u); setGoing(new Set(g)); setOverlay(null);
+    setToken(t); setUser(u); setGoing(new Set(g)); setOverlay(u.needsProfile ? "finish" : null);
     if (u.school && u.school !== "other") {
       localStorage.setItem(MYSCHOOL_KEY, u.school); setMySchoolLocal(u.school);
       setFollows((cur) => { if (cur.has("school:" + u.school)) return cur; const n = new Set(cur); n.add("school:" + u.school); localStorage.setItem(FOLLOW_KEY, JSON.stringify([...n])); return n; });
     }
     flash("Welcome, " + u.name.split(" ")[0] + "!");
+    // Someone who still owes birthday or sex sees "finish your profile" first; the action they came for runs right after it closes.
+    if (u.needsProfile) return;
     const next = afterSignIn.current; afterSignIn.current = null;
     if (next) { try { localStorage.removeItem(PENDING_TAP_KEY); } catch {} window.setTimeout(next, 50); }
   }, [flash]);
+  const closeFinish = useCallback(() => {
+    try { sessionStorage.setItem(FINISH_SEEN_KEY, "1"); } catch {}
+    setOverlay(null);
+    const next = afterSignIn.current; afterSignIn.current = null;
+    if (next) { try { localStorage.removeItem(PENDING_TAP_KEY); } catch {} window.setTimeout(next, 50); }
+  }, []);
   const signOut = useCallback(async () => {
     if (token) await api("/api/auth/logout", { method: "POST", token }).catch(() => {});
     localStorage.removeItem(TOKEN_KEY); setToken(null); setUser(null); setGoing(new Set()); flash("Signed out");
@@ -644,7 +665,10 @@ export default function App() {
   OPEN_CHAIN = (id) => { setOpen(null); setChainOpen(id); setLineRoom("inbox"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); };
   START_SESSION = (k) => { if (!token) { requireSignIn(() => setSessionKind(k)); return; } setSessionKind(k); };
   if (!feed) {
-    return (<div className="app"><TopBar scrolled={false} user={null} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort="" onLocation={() => {}} onSearch={() => {}} onAccount={() => {}} /><div className="boot">{err || <div className="spinner" />}</div></div>);
+    return (<div className="app"><TopBar scrolled={false} user={null} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort="" onLocation={() => {}} onSearch={() => {}} onAccount={() => requireSignIn()} /><div className="boot">{err ? <div className="boot-err"><p>{err}</p><button className="auth-pill ghost" onClick={() => window.location.reload()}>Try again</button></div> : <div className="spinner" />}</div>
+      {/* Signing in must not depend on the event feed loading. */}
+      {overlay === "signin" && <SignIn schools={[]} initialLoc={guestLoc} note={signinNote} onClose={() => { afterSignIn.current = null; setSigninNote(""); setOverlay(null); }} onDone={(t, u, g) => { setSigninNote(""); signedIn(t, u, g); }} />}
+    </div>);
   }
   const startCreate = () => { if (!token) { requireSignIn(() => setCreating(true)); return; } setCreating(true); };
   const ctx: Ctx = { onEventsChanged: loadUserEvents, news, feed, now, schoolMap, open: openEvent, going, saved, follows, toggleFollow, toggleSave, loc, locName, locShort, toggleGoing, tapIn, tapSheet, openLine, share };
@@ -676,6 +700,7 @@ export default function App() {
       {overlay === "schools" && <SchoolPicker feed={feed} filter={filter} follows={follows} onFollow={toggleFollow} onPick={(f) => { setFilter(f); setTab("wine"); setOverlay(null); }} onClose={() => setOverlay(null)} />}
       {overlay === "location" && <LocationPicker schools={feed.schools} value={loc} onClose={() => setOverlay(null)} onPick={setLocation} onPlace={(l) => { void placeLocation(l, false); }} suggest={!user} />}
       {overlay === "signin" && <SignIn schools={feed.schools} initialLoc={guestLoc} note={signinNote} onClose={() => { afterSignIn.current = null; setSigninNote(""); setOverlay(null); }} onDone={(t, u, g) => { setSigninNote(""); signedIn(t, u, g); }} />}
+      {overlay === "finish" && user && token && <FinishProfile user={user} token={token} onDone={(u) => { setUser(u); closeFinish(); }} onLater={closeFinish} onSignOut={() => { setOverlay(null); void signOut(); }} />}
       {overlay === "profile" && user && token && <ProfileEdit user={user} token={token} schools={feed.schools} onClose={() => setOverlay(null)} onSaved={(u) => { setUser(u); setOverlay(null); flash("Profile updated"); }} />}
       {overlay === "admin" && user?.isAdmin && token && <AdminDash token={token} schools={schoolMap} events={feed.events} onClose={() => setOverlay(null)} />}
       {drop && token && user && <DropSheet ctx={drop} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setDrop(null)} onDone={() => { setDrop(null); setLineTick((t) => t + 1); setTab("line"); setLineRoom("lines"); flash("Dropped on the Line"); }} />}
@@ -1317,8 +1342,9 @@ function useHandleCheck(raw: string, token?: string | null) {
   }, [raw, token]);
   return st;
 }
-function HandleField({ value, onChange, token, autoFocus }: { value: string; onChange: (v: string) => void; token?: string | null; autoFocus?: boolean }) {
-  const st = useHandleCheck(value, token);
+function HandleField({ value, onChange, token, autoFocus, check }: { value: string; onChange: (v: string) => void; token?: string | null; autoFocus?: boolean; check?: ReturnType<typeof useHandleCheck> }) {
+  const own = useHandleCheck(check ? "" : value, token);
+  const st = check ?? own;
   return (
     <>
       <div className={"auth-at " + st.status}><span>@</span><input value={value} onChange={(e) => onChange(cleanHandle(e.target.value))} placeholder="username" aria-label="Username" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus={autoFocus} maxLength={30} />
@@ -1328,116 +1354,269 @@ function HandleField({ value, onChange, token, autoFocus }: { value: string; onC
     </>
   );
 }
+/* --- age gate memory: someone who said they're under 13 isn't asked again on this device for a day --- */
+const U13_KEY = "fs_u13";
+const u13Blocked = () => { try { return Number(localStorage.getItem(U13_KEY) || 0) > Date.now() - 864e5; } catch { return false; } };
+const markU13 = () => { try { localStorage.setItem(U13_KEY, String(Date.now())); } catch {} };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+type Bday = { m: string; d: string; y: string };
+const bdayIso = (b: Bday) => (b.m && b.d && b.y ? b.y + "-" + b.m.padStart(2, "0") + "-" + b.d.padStart(2, "0") : "");
+const daysIn = (m: string, y: string) => (m ? new Date(Date.UTC(Number(y) || 2000, Number(m), 0)).getUTCDate() : 31);
+function BirthdayField({ v, onChange }: { v: Bday; onChange: (b: Bday) => void }) {
+  const thisYear = new Date().getFullYear();
+  const set = (k: keyof Bday, val: string) => { const n = { ...v, [k]: val }; const max = daysIn(n.m, n.y); if (n.d && Number(n.d) > max) n.d = String(max); onChange(n); };
+  return (
+    <div className="auth-bday" role="group" aria-label="Birthday">
+      <select className="auth-in" value={v.m} onChange={(e) => set("m", e.target.value)} aria-label="Birth month"><option value="">Month</option>{MONTHS.map((n, i) => <option key={n} value={String(i + 1)}>{n}</option>)}</select>
+      <select className="auth-in" value={v.d} onChange={(e) => set("d", e.target.value)} aria-label="Birth day"><option value="">Day</option>{Array.from({ length: daysIn(v.m, v.y) }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}</select>
+      <select className="auth-in" value={v.y} onChange={(e) => set("y", e.target.value)} aria-label="Birth year"><option value="">Year</option>{Array.from({ length: 111 }, (_, i) => thisYear - i).map((y) => <option key={y} value={String(y)}>{y}</option>)}</select>
+    </div>
+  );
+}
+function SexField({ sex, other, onChange }: { sex: string; other: string; onChange: (sex: string, other: string) => void }) {
+  return (
+    <div className="auth-sexwrap">
+      <div className="auth-sex" role="radiogroup" aria-label="Sex">
+        {(["female", "male", "prefer_not", "other"] as const).map((k) => (
+          <button type="button" key={k} role="radio" aria-checked={sex === k} className={sex === k ? "on" : ""} onClick={() => onChange(k, k === "other" ? other : "")}>{SEX_LABELS[k]}</button>
+        ))}
+      </div>
+      {sex === "other" && <input className="auth-in" value={other} onChange={(e) => onChange("other", e.target.value.slice(0, 30))} placeholder="Tell us if you like (optional)" maxLength={30} aria-label="Other, optional" autoComplete="off" />}
+    </div>
+  );
+}
+function PasswordField({ value, onChange, autoComplete, placeholder, label, autoFocus, rules }: { value: string; onChange: (v: string) => void; autoComplete: string; placeholder: string; label: string; autoFocus?: boolean; rules?: { id: string; label: string; ok: boolean }[] }) {
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <div className="auth-pw">
+        <input className="auth-in" type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoComplete={autoComplete} aria-label={label} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus={autoFocus} maxLength={200} />
+        <button type="button" className="auth-eye" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}>{show ? "Hide" : "Show"}</button>
+      </div>
+      {rules && value.length > 0 && <ul className="auth-rules" aria-label="Password rules">{rules.map((r) => <li key={r.id} className={r.ok ? "ok" : ""}><i aria-hidden>{r.ok ? "✓" : "•"}</i>{r.label}</li>)}</ul>}
+    </>
+  );
+}
+const EMAIL_OK = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
+const STEP_OF: Record<string, "up1" | "up2" | "up3"> = { name: "up1", email: "up1", password: "up1", username: "up2", birthday: "up2", sex: "up2", location: "up3" };
+function UnderAge({ onClose, onSignOut }: { onClose: () => void; onSignOut?: () => void }) {
+  return (
+    <div className="auth-form auth-block">
+      <h2 className="auth-h">five is for ages 13 and up</h2>
+      <p className="auth-p">Thanks for being upfront. We can’t make you an account right now, and we haven’t saved anything you entered.</p>
+      <button className="auth-btn" onClick={onClose}>Okay</button>
+      {onSignOut && <button type="button" className="auth-link" onClick={onSignOut}>Sign out</button>}
+    </div>
+  );
+}
 function SignIn({ schools, initialLoc, note, inline, onClose, onDone }: { schools: School[]; initialLoc?: string | null; note?: string; inline?: boolean; onClose: () => void; onDone: (t: string, u: User, g?: string[]) => void }) {
-  const [step, setStep] = useState<"landing" | "in" | "up1" | "up2" | "up3" | "up4">("landing");
-  const [location, setLocation] = useState(initialLoc || "");
-  const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [name, setName] = useState(""), [school, setSchool] = useState(""), [username, setUsername] = useState("");
-  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [forgot, setForgot] = useState(false);
-  const [acct, setAcct] = useState<{ token: string; user: User } | null>(null);
-  const chk = useHandleCheck(username);
-  const go = (s: typeof step) => { setError(""); setForgot(false); setStep(s); };
+  const [step, setStep] = useState<"landing" | "in" | "up1" | "up2" | "up3" | "blocked">("landing");
+  const [ident, setIdent] = useState(""), [password, setPassword] = useState("");
+  const [name, setName] = useState(""), [email, setEmail] = useState(""), [username, setUsername] = useState("");
+  const [bday, setBday] = useState<Bday>({ m: "", d: "", y: "" }), [sex, setSex] = useState(""), [sexOther, setSexOther] = useState("");
+  const [location, setLocation] = useState(initialLoc || ""), [avatar, setAvatar] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [forgot, setForgot] = useState(false), [emailTaken, setEmailTaken] = useState(false);
+  const chk = useHandleCheck(step === "up2" ? username : "");
+  const rules = passwordChecks(password, { email, username });
+  const go = (s: typeof step) => { setError(""); setForgot(false); setEmailTaken(false); setStep(s); };
   const signIn = async (e: React.FormEvent) => {
-    e.preventDefault(); setError(""); setBusy(true);
-    try {
-      const r = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ identifier: email.trim(), password }) });
-      const me = await api<{ user: User; going: string[] }>("/api/auth/me", { token: r.token }).catch(() => ({ user: r.user, going: [] as string[] }));
-      onDone(r.token, me.user, me.going);
-    } catch (x) { setError((x as Error).message); }
-    setBusy(false);
-  };
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault(); setError(""); setBusy(true);
-    try {
-      const r = await api<{ token: string; user: User }>("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password, name, school: school || "local", username: username || undefined, location: location || undefined }) });
-      setAcct(r); setStep("up4");
-    } catch (x) { setError((x as Error).message); }
-    setBusy(false);
-  };
-  const finish = async (save: boolean) => {
-    if (!acct) return;
-    if (!save || (!school && !location)) { onDone(acct.token, acct.user, []); return; }
+    e.preventDefault(); if (busy) return; setError("");
+    if (!ident.trim()) { setError("Enter your email or @username"); return; }
+    if (!password) { setError("Enter your password"); return; }
     setBusy(true);
     try {
-      const body: Record<string, string> = {}; if (school) body.school = school; if (location) body.location = location;
-      const r = await api<{ user: User }>("/api/auth/profile", { method: "PATCH", token: acct.token, body: JSON.stringify(body) });
-      onDone(acct.token, r.user, []);
-    } catch { onDone(acct.token, acct.user, []); }
+      const r = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ identifier: ident.trim(), password }) });
+      const me = await api<{ user: User; going: string[] }>("/api/auth/me", { token: r.token }).catch(() => ({ user: r.user, going: [] as string[] }));
+      onDone(r.token, me.user, me.going); return;
+    } catch (x) { setError((x as Error).message); }
     setBusy(false);
   };
-  const dots = step.startsWith("up") ? <div className="auth-dots" aria-hidden>{["up1", "up2", "up3", "up4"].map((k) => <i key={k} className={k === step ? "on" : ""} />)}</div> : null;
+  const step1 = async (e: React.FormEvent) => {
+    e.preventDefault(); if (busy) return; setError(""); setEmailTaken(false);
+    if (u13Blocked()) { setStep("blocked"); return; }
+    if (!name.trim()) { setError("What should we call you?"); return; }
+    if (!EMAIL_OK.test(email.trim())) { setError("Enter a valid email"); return; }
+    const pw = passwordProblem(password, { email, username }); if (pw) { setError(pw); return; }
+    setBusy(true);
+    try {
+      const r = await api<{ available: boolean }>("/api/auth/email-check?email=" + encodeURIComponent(email.trim()));
+      if (!r.available) { setEmailTaken(true); setError("That email already has an account."); setBusy(false); return; }
+    } catch {}
+    setBusy(false); setStep("up2");
+  };
+  const step2 = (e: React.FormEvent) => {
+    e.preventDefault(); setError("");
+    if (chk.status === "checking") { setError("Checking that @username…"); return; }
+    if (!username || chk.status !== "ok") { setError(chk.status === "bad" && chk.reason ? chk.reason : "Pick an available @username"); return; }
+    const iso = bdayIso(bday); if (!iso) { setError("Add your birthday"); return; }
+    const v = validateBirthday(iso);
+    if (!v.ok) { if (v.code === "under_13") { markU13(); setStep("blocked"); return; } setError(v.message); return; }
+    if (!sex) { setError("Pick one for sex"); return; }
+    setStep("up3");
+  };
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault(); if (busy) return; setError("");
+    if (!location) { setError("Pick your campus or city"); return; }
+    setBusy(true);
+    try {
+      const school = CAMPUS[location] && !location.endsWith("-city") ? location : "local";
+      const r = await api<{ token: string; user: User }>("/api/auth/signup", { method: "POST", body: JSON.stringify({ name: name.trim(), email: email.trim(), password, username, birthday: bdayIso(bday), sex, sexOther: sex === "other" ? sexOther : undefined, location, school, avatarUrl: avatar || undefined }) });
+      onDone(r.token, r.user, []); return;
+    } catch (x) {
+      const ex = x as ApiError;
+      if (ex.code === "under_13") { markU13(); setStep("blocked"); }
+      else { setError(ex.message); if (ex.code === "email_taken") setEmailTaken(true); const back = ex.field ? STEP_OF[ex.field] : undefined; if (back) setStep(back); }
+    }
+    setBusy(false);
+  };
+  const dots = step === "up1" || step === "up2" || step === "up3" ? <div className="auth-dots" role="img" aria-label={"Step " + step.slice(2) + " of 3"}>{["up1", "up2", "up3"].map((k) => <i key={k} className={k === step ? "on" : ""} />)}</div> : null;
+  const errEl = error && <p className="auth-err" role="alert">{error}{emailTaken && <> <button type="button" className="auth-inl" onClick={() => { setIdent(email); go("in"); }}>Log in instead</button></>}</p>;
   return (
     <Wrap inline={inline} onClose={onClose}>
       <div className="auth">
         {!inline && <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>}
         <img className="auth-logo" src={BASE + "/icon.svg"} alt="five" width={64} height={64} />
-        {note && step !== "up4" && <p className="auth-note">{note}</p>}
+        {note && step !== "blocked" && <p className="auth-note">{note}</p>}
         {step === "landing" && (
           <div className="auth-landing">
             <h2 className="auth-big">What’s happening,<br />near you.</h2>
             <div className="auth-stack">
-              <button className="auth-pill solid" onClick={() => go("up1")}>Create account</button>
+              <button className="auth-pill solid" onClick={() => go(u13Blocked() ? "blocked" : "up1")}>Create account</button>
               <button className="auth-pill ghost" onClick={() => go("in")}>Sign in</button>
             </div>
           </div>
         )}
         {step === "in" && (
-          <form className="auth-form" onSubmit={signIn}>
-            <input className="auth-in" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Username or email" autoComplete="username" autoCapitalize="none" autoCorrect="off" aria-label="Username or email" autoFocus />
-            <input className="auth-in" required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" autoComplete="current-password" aria-label="Password" />
-            {error && <p className="auth-err" role="alert">{error}</p>}
-            <button className="auth-btn" disabled={busy}>{busy ? "…" : "Log in"}</button>
-            <button type="button" className="auth-link" onClick={() => setForgot(true)}>Forgot password?</button>
-            {forgot && <p className="auth-hint">Password reset isn’t available yet. Sign in with your @username or email.</p>}
+          <form className="auth-form" onSubmit={signIn} noValidate>
+            <h2 className="auth-h">Welcome back</h2>
+            <input className="auth-in" value={ident} onChange={(e) => setIdent(e.target.value)} placeholder="Email or @username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Email or @username" autoFocus />
+            <PasswordField value={password} onChange={setPassword} autoComplete="current-password" placeholder="Password" label="Password" />
+            {errEl}
+            <button className="auth-btn" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
+            <button type="button" className="auth-link" onClick={() => setForgot((f) => !f)} aria-expanded={forgot}>Forgot password?</button>
+            {forgot && <p className="auth-hint auth-left" role="status">Resetting by email isn’t set up on five yet. If you’re still signed in on another device, open Edit profile and use Change password there.</p>}
           </form>
         )}
         {step === "up1" && (
-          <form className="auth-form" onSubmit={(e) => { e.preventDefault(); go("up2"); }}>
+          <form className="auth-form" onSubmit={step1} noValidate>
             <h2 className="auth-h">Create your account</h2>
-            <input className="auth-in" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" autoComplete="name" maxLength={60} aria-label="Name" autoFocus />
-            <input className="auth-in" required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" aria-label="Email" />
-            <button className="auth-btn">Next</button>
+            <input className="auth-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" autoComplete="name" maxLength={60} aria-label="Name" autoFocus />
+            <input className="auth-in" type="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setEmailTaken(false); }} placeholder="Email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Email" />
+            <PasswordField value={password} onChange={setPassword} autoComplete="new-password" placeholder="Password" label="Password" rules={rules} />
+            {errEl}
+            <button className="auth-btn" disabled={busy}>{busy ? "Checking…" : "Next"}</button>
           </form>
         )}
         {step === "up2" && (
-          <form className="auth-form" onSubmit={(e) => { e.preventDefault(); go("up3"); }}>
-            <h2 className="auth-h">Choose a password</h2>
-            <input className="auth-in" required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (8+ characters)" minLength={8} autoComplete="new-password" aria-label="Password" autoFocus />
+          <form className="auth-form" onSubmit={step2} noValidate>
+            <h2 className="auth-h">About you</h2>
+            <HandleField value={username} onChange={setUsername} check={chk} autoFocus />
+            <label className="auth-l" id="bday-l">Birthday</label>
+            <BirthdayField v={bday} onChange={setBday} />
+            <label className="auth-l">Sex</label>
+            <SexField sex={sex} other={sexOther} onChange={(s, o) => { setSex(s); setSexOther(o); }} />
+            <p className="auth-private">Your birthday and sex are only for you. They never show on your profile or to anyone else.</p>
+            {errEl}
             <button className="auth-btn">Next</button>
             <button type="button" className="auth-link" onClick={() => go("up1")}>Back</button>
           </form>
         )}
         {step === "up3" && (
-          <form className="auth-form" onSubmit={create}>
-            <h2 className="auth-h">Pick your @username</h2>
-            <HandleField value={username} onChange={setUsername} autoFocus />
-            {error && <p className="auth-err" role="alert">{error}</p>}
-            <button className="auth-btn" disabled={busy || chk.status === "bad" || chk.status === "checking"}>{busy ? "…" : "Create account"}</button>
+          <form className="auth-form" onSubmit={create} noValidate>
+            <h2 className="auth-h">Where are you?</h2>
+            <LocationSelect schools={schools} value={location} onChange={setLocation} />
+            <AvatarPicker value={avatar} name={name || "five"} school="local" onChange={setAvatar} />
+            <p className="auth-hint">A photo is optional. You can add one later.</p>
+            {errEl}
+            <button className="auth-btn" disabled={busy}>{busy ? "Creating your account…" : "Create account"}</button>
             <button type="button" className="auth-link" onClick={() => go("up2")}>Back</button>
           </form>
         )}
-        {step === "up4" && (
-          <div className="auth-form">
-            <h2 className="auth-h">Where are you?</h2>
-            <LocationSelect schools={schools} value={location} onChange={(v) => { setLocation(v); if ((!school || school === "local") && CAMPUS[v] && !v.endsWith("-city")) setSchool(v); }} />
-            <SchoolSelect optional schools={schools} value={school || "local"} onChange={(v) => { setSchool(v); if (!location && v && v !== "other" && v !== "local") setLocation(v); }} />
-            <button className="auth-btn" disabled={busy} onClick={() => void finish(true)}>{busy ? "…" : "Done"}</button>
-            <button type="button" className="auth-link" onClick={() => void finish(false)}>Skip for now</button>
-          </div>
-        )}
+        {step === "blocked" && <UnderAge onClose={onClose} />}
         {dots}
-        {(step === "in" || step.startsWith("up")) && step !== "up4" && (
-          <p className="auth-switch">{step === "in" ? <>Don’t have an account? <button type="button" onClick={() => go("up1")}>Sign up</button></> : <>Have an account? <button type="button" onClick={() => go("in")}>Log in</button></>}</p>
+        {(step === "in" || step === "up1" || step === "up2" || step === "up3") && (
+          <p className="auth-switch">{step === "in" ? <>Don’t have an account? <button type="button" onClick={() => go(u13Blocked() ? "blocked" : "up1")}>Sign up</button></> : <>Have an account? <button type="button" onClick={() => go("in")}>Log in</button></>}</p>
         )}
       </div>
     </Wrap>
   );
 }
 
-function Wrap({ inline, onClose, children }: { inline?: boolean; onClose: () => void; children: React.ReactNode }) {
+/** One-time "finish your profile" for accounts made before birthday and sex were collected. Only asks for what's missing. */
+function FinishProfile({ user, token, onDone, onLater, onSignOut }: { user: User; token: string; onDone: (u: User) => void; onLater: () => void; onSignOut: () => void }) {
+  const [bday, setBday] = useState<Bday>({ m: "", d: "", y: "" }), [sex, setSex] = useState(user.sex || ""), [other, setOther] = useState(user.sexOther || "");
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [blocked, setBlocked] = useState(false);
+  const needB = !user.birthday, needS = !user.sex;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault(); if (busy) return; setError("");
+    const body: Record<string, unknown> = {};
+    if (needB) {
+      const iso = bdayIso(bday); if (!iso) { setError("Add your birthday"); return; }
+      const v = validateBirthday(iso);
+      if (!v.ok) { if (v.code === "under_13") { markU13(); setBlocked(true); return; } setError(v.message); return; }
+      body.birthday = iso;
+    }
+    if (needS) { if (!sex) { setError("Pick one for sex"); return; } body.sex = sex; if (sex === "other") body.sexOther = other; }
+    setBusy(true);
+    try { const r = await api<{ user: User }>("/api/auth/profile", { method: "PATCH", token, body: JSON.stringify(body) }); onDone(r.user); return; }
+    catch (x) { if ((x as ApiError).code === "under_13") { markU13(); setBlocked(true); } else setError((x as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <Wrap onClose={onLater} label="Finish your profile">
+      <div className="auth">
+        <img className="auth-logo" src={BASE + "/icon.svg"} alt="five" width={64} height={64} />
+        {blocked ? <UnderAge onClose={onSignOut} /> : (
+          <form className="auth-form" onSubmit={save} noValidate>
+            <h2 className="auth-h">Finish your profile</h2>
+            <p className="auth-p">{needB && needS ? "Two quick things." : "One quick thing."} They’re only for you and never show to anyone else.</p>
+            {needB && <><label className="auth-l">Birthday</label><BirthdayField v={bday} onChange={setBday} /></>}
+            {needS && <><label className="auth-l">Sex</label><SexField sex={sex} other={other} onChange={(s, o) => { setSex(s); setOther(o); }} /></>}
+            {error && <p className="auth-err" role="alert">{error}</p>}
+            <button className="auth-btn" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+            <button type="button" className="auth-link" onClick={onLater}>Not now</button>
+          </form>
+        )}
+      </div>
+    </Wrap>
+  );
+}
+
+/** Change password (current password required). Other devices are signed out. */
+function ChangePassword({ user, token }: { user: User; token: string }) {
+  const [open, setOpen] = useState(false), [cur, setCur] = useState(""), [next, setNext] = useState("");
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const rules = passwordChecks(next, { email: user.email, username: user.username || "" });
+  const submit = async () => {
+    if (busy) return; setMsg(null);
+    if (!cur) { setMsg({ ok: false, t: "Enter your current password" }); return; }
+    const p = passwordProblem(next, { email: user.email, username: user.username || "" }); if (p) { setMsg({ ok: false, t: p }); return; }
+    setBusy(true);
+    try { await api("/api/auth/password", { method: "POST", token, body: JSON.stringify({ currentPassword: cur, newPassword: next }) }); setMsg({ ok: true, t: "Password changed. Other devices were signed out." }); setCur(""); setNext(""); setOpen(false); }
+    catch (x) { setMsg({ ok: false, t: (x as Error).message }); }
+    setBusy(false);
+  };
+  return (
+    <div className="edit-row is-top"><span>Password</span>
+      <div className="edit-pw">
+        {!open ? <button type="button" className="link" onClick={() => { setOpen(true); setMsg(null); }}>Change password</button> : (
+          <div className="auth-form edit-pw-form">
+            <PasswordField value={cur} onChange={setCur} autoComplete="current-password" placeholder="Current password" label="Current password" />
+            <PasswordField value={next} onChange={setNext} autoComplete="new-password" placeholder="New password" label="New password" rules={rules} />
+            <button type="button" className="btn-dark sm" disabled={busy} onClick={() => void submit()}>{busy ? "Saving…" : "Update password"}</button>
+          </div>
+        )}
+        {msg && <small className={msg.ok ? "mute" : "form-err"} role="status">{msg.t}</small>}
+      </div>
+    </div>
+  );
+}
+
+function Wrap({ inline, onClose, label, children }: { inline?: boolean; onClose: () => void; label?: string; children: React.ReactNode }) {
   if (inline) return <div className="signin signin-inline">{children}</div>;
   return (
     <div className="sheet-back" onClick={onClose}>
-      <div className="sheet signin" role="dialog" aria-modal="true" aria-label="Sign in" onClick={(e) => e.stopPropagation()}>{children}</div>
+      <div className="sheet signin" role="dialog" aria-modal="true" aria-label={label || "Sign in"} onClick={(e) => e.stopPropagation()}>{children}</div>
     </div>
   );
 }
@@ -1485,6 +1664,7 @@ function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; t
           <div className="edit-row is-top"><span>School</span><div><SchoolSelect optional schools={schools} value={school === "other" ? "other" : school || "local"} onChange={setSchool} /></div></div>
           <div className="edit-row is-top"><span>Location</span><div><LocationSelect schools={schools} value={location} onChange={setLocation} /></div></div>
           <div className="edit-row is-top"><span>Show school</span><div><label className="five-switch"><input type="checkbox" checked={showSchool} disabled={!user.eduConfirmed} onChange={(e) => setShowSchool(e.target.checked)} /><i /></label><small className="mute">{user.eduConfirmed ? "Show your school on your profile." : "Confirm a .edu email to show your school. Off by default."}</small></div></div>
+          <ChangePassword user={user} token={token} />
           {error && <p className="form-err" role="alert">{error}</p>}
           <button className="btn-primary big" disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button>
         </form>
