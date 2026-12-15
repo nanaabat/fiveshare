@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chainState, spotsLeft, countLabel, createBody, defaultChainName, cleanChainName, tidyTitle, canApprove, mutualsLabel, chatMode, requestsLabel, CHAIN_LIMITS } from "./line-groupchain";
+import { chainState, spotsLeft, countLabel, createBody, defaultChainName, cleanChainName, tidyTitle, canApprove, mutualsLabel, chatMode, requestsLabel, CHAIN_LIMITS, CHAIN_NAME_MAX } from "./line-groupchain";
 
 const base = { status: "open" as const, isMember: false, isCreator: false, count: 3, limit: 8, privacy: "public" as const, invited: false, myRequest: "none" as const };
 test("state: no auto join, everything is a request", () => {
@@ -54,11 +54,39 @@ test("create body", () => {
   assert.equal(createBody({ eventId: "e1", name: "", privacy: "public", limit: 4, invite: ["a", "b", "c", "d", "e"] }).invite.length, 3);
   assert.equal(createBody({ eventId: "e1", name: "", privacy: "public", limit: 4, invite: [] }).name, "going together");
 });
-test("default name is lowercase, short and ends on a whole word", () => {
-  assert.equal(defaultChainName("Afrofuture: A 3-step Dezemba at Future Club"), "going to afrofuture a 3-step");
+test("default name is lowercase, short and ends on a whole phrase", () => {
+  assert.equal(defaultChainName("A 3-step Dezemba at Future Club"), "going to a 3-step dezemba at future club");
+  assert.equal(defaultChainName("Afrofuture: A 3-step Dezemba at Future Club"), "going to afrofuture a 3-step dezemba at future club");
   assert.equal(defaultChainName("Knicks vs Spurs"), "going to knicks vs spurs");
   assert.equal(defaultChainName(""), "going together");
-  assert.ok(defaultChainName("x".repeat(200)).length <= 60);
+  assert.equal(defaultChainName("", ""), "going together");
+  assert.ok(defaultChainName("x".repeat(200)).length <= CHAIN_NAME_MAX);
   assert.equal(cleanChainName("a".repeat(100)).length, 60);
   assert.equal(tidyTitle("virginia-northwestern at yankee stadium."), "virginia-northwestern at yankee stadium");
+});
+test("default name: trailing punctuation and dangling words never end the name", () => {
+  assert.equal(defaultChainName("Rooftop party!!!"), "going to rooftop party");
+  assert.equal(defaultChainName("Rooftop party at"), "going to rooftop party");
+  assert.equal(defaultChainName("Night market & "), "going to night market");
+  assert.equal(defaultChainName("Open mic - "), "going to open mic");
+  assert.equal(defaultChainName("at the"), "going together");
+  assert.equal(defaultChainName("Dinner for two in the"), "going to dinner for two");
+});
+test("default name: too long cuts at a word, drops dangling words, adds an ellipsis only mid-phrase", () => {
+  const long = "Afrofuture: a 3-step dezemba at future club with the whole crew and friends from everywhere";
+  const n = defaultChainName(long);
+  assert.ok(n.length <= CHAIN_NAME_MAX, n);
+  assert.ok(n.endsWith("…"), n);
+  assert.ok(!/\b(at|to|the|a|of|in|on|for|and|with)…$/.test(n), n);
+  assert.equal(n, "going to afrofuture a 3-step dezemba at future club…");
+  // cut would land right after "with": it is dropped too
+  assert.equal(defaultChainName("Afrofuture a 3-step dezemba at future club with friends and family"), "going to afrofuture a 3-step dezemba at future club…");
+  // one very long word is hard cut
+  const w = defaultChainName("x".repeat(200));
+  assert.ok(w.length <= CHAIN_NAME_MAX && w.endsWith("…"));
+});
+test("default name falls back to the post text: first line, no links", () => {
+  assert.equal(defaultChainName("", "Pull up to the rooftop Friday\nhttps://x.co/abc"), "going to pull up to the rooftop friday");
+  assert.equal(defaultChainName("", "https://x.co/abc"), "going together");
+  assert.equal(defaultChainName("Real title", "other text"), "going to real title");
 });

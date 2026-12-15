@@ -60,12 +60,30 @@ export function chatMode(c: Pick<GroupChain, "isMember" | "isCreator">, eventEnd
 }
 
 export function cleanChainName(v: string): string { return String(v || "").replace(/\s+/g, " ").trim().slice(0, CHAIN_NAME_MAX); }
-export function defaultChainName(eventTitle: string): string {
-  const clean = cleanChainName(eventTitle).toLowerCase().replace(/[^a-z0-9 '&-]/g, "").replace(/\s+/g, " ").trim();
-  if (!clean) return "going together";
-  let short = clean.slice(0, 26);
-  if (clean.length > 26) short = short.replace(/\s+\S*$/, "") || short; // end on a whole word
-  return "going to " + short;
+/** Words a chain name must never end on ("going to a 3-step dezemba at"). */
+const DANGLING = new Set(["at", "to", "the", "a", "an", "of", "in", "on", "for", "and", "with", "&", "-", "·", "vs", "by", "from", "or", "w/", "@"]);
+const DEFAULT_PREFIX = "going to ";
+/**
+ * Default chain name: "going to <event title>". The title comes first, the post text is the fallback (first line, no links).
+ * Lowercase, trailing punctuation dropped. Longer than CHAIN_NAME_MAX: cut at a word boundary, drop dangling short words
+ * (at, to, the, a, of, in, on, for, and, with, &, -, ·), and add an ellipsis only when the phrase is still unfinished.
+ */
+export function defaultChainName(eventTitle: string, postText = ""): string {
+  const tidy = (v: string) => String(v || "").split(/\r?\n/)[0].replace(/https?:\/\/\S+/gi, " ").toLowerCase().replace(/[^\p{L}\p{N} '&-]/gu, " ").replace(/\s+/g, " ").trim();
+  const clean = tidy(eventTitle) || tidy(postText);
+  const room = CHAIN_NAME_MAX - DEFAULT_PREFIX.length - 1; // one spare char for the ellipsis
+  const trimTail = (words: string[]) => { while (words.length && DANGLING.has(words[words.length - 1].replace(/^['-]+|['-]+$/g, "") || "-")) words.pop(); return words; };
+  const words = clean.split(" ").filter(Boolean);
+  let out: string[] = []; let cut = false;
+  if (clean.length <= CHAIN_NAME_MAX - DEFAULT_PREFIX.length) out = trimTail(words);
+  else {
+    for (const w of words) { if ((out.concat(w).join(" ")).length > room) { cut = true; break; } out.push(w); }
+    if (!out.length && words.length) out = [words[0].slice(0, room)]; // one huge word: hard cut
+    out = trimTail(out);
+  }
+  const phrase = out.join(" ").replace(/[\s'&-]+$/g, "");
+  if (!phrase) return "going together";
+  return DEFAULT_PREFIX + phrase + (cut ? "…" : "");
 }
 /** Event titles can end in a period or colon; drop it before putting the title in a sentence. */
 export const tidyTitle = (t: string) => t.replace(/[\s.:;,!-]+$/, "");

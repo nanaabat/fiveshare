@@ -64,3 +64,7 @@ One-time label pill per row kind; localStorage fs_eng_hint_<kind>; dismiss on ta
 - Merged on release-dec15 5d308c6: line-autoplay 8d802b6, line-deeplink feeee5c, line-engagement f9ddb08, line-groupchain ad7aed8 + real event chains (worker/event-chains.mjs).
 - D1: worker/migrations/0004_event_chains.sql applied (event_chains, event_chain_members, event_chain_blocks, event_chain_reports + indexes). Additive only.
 - Upload dir: /workspace/five-line-ship-deploy/pages (+ .manifest.json/.meta.json); worker bundle /workspace/five-line-ship-deploy/worker-min. Shots: /workspace/five-line-preview/line-ship-live/.
+
+## chain-name fix (Dec 15, 2026, ~2:42 AM ET) — LIVE
+- Default event-chain name now ends on a whole phrase (defaultChainName in src/fs/line-groupchain.ts; title first, then first line of post text; dangling words dropped; ellipsis only if cut mid-phrase; max 60). "going to a 3-step dezemba at" -> "going to a 3-step dezemba at future club". Worker unchanged (no server default beyond "going together").
+- Pages 055e7497-5a6a-4cfa-b355-1b0291af5da9 (Worker stays cf40eaaa-d71b-4247-8cbd-25ceb504a93a). Rollback: Pages 657dbffa-e596-4574-ad2a-e9eeb26b0c37. Upload dir: /workspace/five-line-ship-deploy/pages-chainname. Shots: /workspace/five-line-preview/chain-name/.
