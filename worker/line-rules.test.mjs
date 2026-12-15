@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { LINE_LIMITS, sentences, isOneSentence, mediaCaptionOk, splitIntoLines } from "./line-rules.mjs";
+import seed from "../config/line-seed.json" with { type: "json" };
 
 test("limits match X for text and one line for media", () => {
   assert.equal(LINE_LIMITS.text, 280);
@@ -33,3 +34,6 @@ test("long drafts become a chain of lines", () => {
   assert.ok(cut[0].length <= 42 && !cut[0].endsWith(" "));
 });
 
+test("every live seeded caption obeys the media rule", () => {
+  for (const p of seed.posts.filter((x) => !x.hold)) assert.ok(mediaCaptionOk(p.caption), p.id + ": " + p.caption);
+});

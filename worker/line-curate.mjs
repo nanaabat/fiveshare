@@ -33,10 +33,13 @@ const ARTS = /\b(recital|quartet|jazz|ensemble|exhibition|gallery|concert|musica
 const SOCIAL = /\b(trivia|bob ross|unwind|breakfast)\b/i;
 const BETTING = /\b(betting|sportsbook|moneyline|parlay|point spread|odds)\b/i;
 const SEASON_ONLY = /^(fall|spring|summer|winter)\s+20\d{2}$/i;
+const CAMPUS_WORD = /\b(campus|college|university|students?|quad|dorms?|greek life|on tour)\b/i;
 const LOGO_URL = /\/media\/ig\/|logo|wordmark|favicon|app-icon|seal\b|badge|\/themes\//;
 const FLYER_URL = /flyer|poster|screenshot|clip-?art|adobestock|shutterstock|gettyimages|placeholder|picsart|collage|montage/;
 const NEON_URL = /neon|glitch|rave/;
 const LOWRES_URL = /(?:[-_])(?:thumb|small|150x150|320x)|[?&]w=\d{2,3}(?:&|$)/;
+
+const SEED_CATEGORY = { game: "sports", popup: "brand", restaurant: "dinner", trailer: "screen", event: "brand", travel: "dinner", campus: "brand", movie: "screen" };
 
 function titleOf(line) {
   return String(line.body || "").split("\n")[0].trim().slice(0, 140);
@@ -92,6 +95,7 @@ export function aesthetic(line) {
   if (FLYER_URL.test(hay)) return { hide: true, delta: 0, note: "flyer, poster, or stock graphic" };
   if (NEON_URL.test(hay)) return { hide: false, delta: -18, note: "harsh graphic" };
   if (LOWRES_URL.test(hay)) return { hide: false, delta: -12, note: "low-res image" };
+  if (/^\/line\/seed\//.test(url)) return { hide: false, delta: 14, note: "editorial seed photo" };
   if (kind === "photo" || /\/media\/fs\/|wp-content\/uploads\//.test(hay)) return { hide: false, delta: 12, note: "soft editorial photo" };
   return { hide: false, delta: 4, note: "has a photo" };
 }
@@ -104,6 +108,8 @@ export function isSourcePost(line) {
 }
 
 function classify(line, cfg) {
+  // Featured Ladder posts (config/line-featured.json) are pinned above the ranked feed, in their "featured" order.
+  if (line.featured) return { hide: false, category: "featured", score: 1000 - Number(line.featured), reason: "featured · pinned to the top" };
   const text = blob(line);
   const school = String(line.school || "").toLowerCase();
   const world = String(line.world || "").toLowerCase();
@@ -129,9 +135,10 @@ function classify(line, cfg) {
   if (source && look.hide) return { hide: true, category: "aesthetic", reason: look.note };
   if (line.mirrored && look.delta < 0) return { hide: true, category: "aesthetic", reason: look.note };
 
-  let category = null;
+  let category = line.seeded && SEED_CATEGORY[line.seedKind] ? SEED_CATEGORY[line.seedKind] : null;
   const sports = SPORTS_WORD.test(text) && (EVENT_SPORT.test(text) || SPORT_FIXTURE.test(text));
-  if (sports) category = "sports";
+  if (category) { /* seeded kind decides */ }
+  else if (sports) category = "sports";
   else if ((cfg.brands || []).some((b) => brandHit(text, b)) || /\b(streetwear|sneaker drop|pop-up|popup)\b/i.test(text)) category = "brand";
   else if ((cfg.celebrities || []).some((b) => wordHit(text, b)) || /\b(red carpet|meet and greet|appearance)\b/i.test(text)) category = "celebrity";
   else if (CONFERENCE.test(text)) category = "conference";
@@ -153,14 +160,45 @@ function classify(line, cfg) {
   }
   if (!category) category = "campus";
 
-  let score = WEIGHT[category] || WEIGHT.campus;
+  const weights = { ...WEIGHT, ...(cfg.weights || {}) };
+  let score = weights[category] || weights.campus;
   const reasons = [category === "sports" ? "college sports" : category];
-  if (!source) { score += cfg.realUserBoost ?? 6; reasons.push("real user"); }
+  if (line.seeded) {
+    const kindBoost = (cfg.seedKindBoost || {})[line.seedKind] || 0;
+    score += kindBoost;
+    reasons.push("seeded " + line.seedKind);
+  }
+  const startsAt = Date.parse(line.card?.startsAt || "");
+  if (line.seeded && Number.isFinite(startsAt)) {
+    const until = (startsAt - Date.now()) / 36e5;
+    const soon = until <= 0 ? (cfg.soonBoost?.now ?? 4) : until <= 72 ? (cfg.soonBoost?.within72h ?? 6) : until <= 168 ? (cfg.soonBoost?.within7d ?? 3) : 0;
+    if (soon) { score += soon; reasons.push(until <= 0 ? "happening now" : "soon"); }
+  }
+  if (category === "brand" && CAMPUS_WORD.test(text)) {
+    score += cfg.campusBrandBoost ?? 10;
+    reasons.push("brand on campus");
+  }
+  if (!source) {
+    score += cfg.realUserBoost ?? 6;
+    reasons.push("real user");
+  }
   score += look.hide ? -20 : look.delta;
   reasons.push(look.note);
   const hours = Math.max(0, (Date.now() - Date.parse(line.createdAt || line.created_at || 0)) / 36e5);
   if (Number.isFinite(hours)) score += Math.max(0, 8 - hours / 18);
   return { hide: false, category, score, reason: reasons.join(" · ") };
+}
+
+/** Keep the ladder balanced: no two cards of the same kind back to back when a different one is close behind. */
+export function mixKinds(items, lookahead = 3) {
+  const kindOf = (it) => it.line.seedKind || it.curation.category;
+  for (let i = 1; i < items.length; i += 1) {
+    if (kindOf(items[i]) !== kindOf(items[i - 1])) continue;
+    for (let j = i + 1; j < Math.min(items.length, i + 1 + lookahead); j += 1) {
+      if (kindOf(items[j]) !== kindOf(items[i - 1])) { const [pick] = items.splice(j, 1); items.splice(i, 0, pick); break; }
+    }
+  }
+  return items;
 }
 
 /**
@@ -184,6 +222,10 @@ export function curateLadder(lines, opts = {}) {
   if (rank) {
     kept.sort((a, b) => b.curation.score - a.curation.score || String(b.line.createdAt || "").localeCompare(String(a.line.createdAt || "")));
   }
+  const pinned = rank ? kept.filter((it) => it.line.featured).sort((a, b) => a.line.featured - b.line.featured) : [];
+  if (pinned.length) kept.splice(0, kept.length, ...kept.filter((it) => !it.line.featured));
+  if (rank) mixKinds(kept);
+  if (pinned.length) kept.unshift(...pinned);
   const seen = new Set();
   const unique = [];
   for (const item of kept) {
