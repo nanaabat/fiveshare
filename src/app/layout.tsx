@@ -6,6 +6,8 @@ import "./five.css";
 import "./nana-profile.css";
 import "./mine-topbar.css";
 import "./five-bar.css";
+import "./ig-edge.css";
+import { TopEdgeFade } from "../fs/top-edge-fade";
 
 // Same font load as nanaabat/nana (new/esi/app/layout.tsx): Inter via next/font, exposed as --esi-font-inter.
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--esi-font-inter" });
@@ -37,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={inter.variable} data-esi-theme="dark" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
-      <body><div className="fs-top-edge" aria-hidden="true" />{children}</body>
+      <body><div className="fs-top-edge" aria-hidden="true" /><TopEdgeFade />{children}</body>
     </html>
   );
 }

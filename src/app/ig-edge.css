@@ -1,0 +1,53 @@
+/* ig-edge: Instagram-measured header, margins and an edge-to-edge top. Measured from Jesse's Instagram screenshot (1179x2556 = 393x852pt @3x, status bar 59pt).
+   IG header: +/heart glyph centres 83.8pt (= 24.8pt below the status bar); wordmark centred, baseline 34.7pt below the status bar, cap height 18.7pt, x-height 14pt;
+   post header: avatar ring 10.7pt from the edge, 31.7pt wide, name starts at 53.3pt; action icons, "liked by" and captions start at 12.7pt. */
+:root { --ig-pad: 12px; --ig-avatar: 32px; --ig-name-x: 53px; }
+
+/* ---------- Dine + Wine header: IG row, wordmark centred, no stories ---------- */
+.fs-bar--ig { --fs-bar-top: env(safe-area-inset-top, 0px); --fs-bar-row: 40px; --fs-bar-h: calc(env(safe-area-inset-top, 0px) + 40px); }
+.fs-bar--ig .fs-bar__row { top: calc(var(--fs-bar-top) + 4.8px); height: 40px; padding: 0 20px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0; }
+.fs-bar--ig .fs-bar__c { justify-content: center; }
+.fs-bar--ig .fs-bar__c .brand { display: flex; align-items: center; justify-content: center; height: 40px; padding: 0; margin: 0; line-height: 0; }
+.fs-bar--ig .five-wm { height: 21px; width: auto; display: block; transform: translateY(-.5px); }   /* x-height 14pt and baseline 34.7pt below the status bar, like IG wordmark */
+.fs-bar--ig .fs-bar__r { gap: 2px; }
+.fs-bar--ig .icon-btn { width: 36px; height: 36px; }
+.fs-bar--ig .icon-btn svg { width: 22px; height: 22px; }
+.five-dine .fs-bar--ig .fs-bar__row { padding: 0 var(--ig-pad); }
+@supports not (padding: env(safe-area-inset-top)) { .fs-bar--ig { --fs-bar-top: 0px; } }
+
+/* ---------- text starts where Instagram's does (12px) ---------- */
+/* Dine (verse feed): post header like IG, title, sub, actions */
+.verse-feed { padding-top: 0; }
+.verse-who { gap: 10px; padding: 0 var(--ig-pad) 10px 11px; }
+.verse-who__av { width: var(--ig-avatar); height: var(--ig-avatar); }
+.verse-stage { padding: 0 var(--ig-pad); }
+.verse-title { margin-left: var(--ig-pad); margin-right: var(--ig-pad); }
+.verse-sub { margin-left: var(--ig-pad); margin-right: var(--ig-pad); }
+.verse-acts { padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+/* Wine: headings, chips and rails start at 12px */
+.nfh-chips { padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+.five-wine-seg { padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+.pills { padding-left: var(--ig-pad); padding-right: var(--ig-pad); scroll-padding-left: var(--ig-pad); }
+.hbar { padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+.row-head { padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+.rail { padding-left: var(--ig-pad); padding-right: var(--ig-pad); scroll-padding: var(--ig-pad); }
+.five-h { padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+.five-hrow { padding-left: var(--ig-pad); padding-right: var(--ig-pad); scroll-padding-left: var(--ig-pad); }
+/* Line cards: full width like an Instagram post (no card chrome on the sides), 12px text margin, 32px avatar, name at 53px */
+.ii1-line-feed--public .ii1-line-feed__list { padding: 0 0 1rem; gap: 0; }
+.ii1-line-feed--public .ii1-line-feed__item { border-bottom: 1px solid var(--esi-border-subtle, rgba(0,0,0,.08)); }
+.ii1-line-feed--public .ii1-line-card { border-left-width: 0; border-right-width: 0; border-top-width: 0; border-bottom-width: 0; border-radius: 0; padding-left: var(--ig-pad); padding-right: var(--ig-pad); box-shadow: none; }
+.ii1-line-feed--public .ii1-line-card.has-work { border-left-width: 0; }
+.ii1-line-feed--public .ii1-line-card__profile { gap: 10px; }
+.ii1-line-feed--public .ii1-line-card__head .ii1-msgs__avatar { width: var(--ig-avatar); height: var(--ig-avatar); }
+
+/* ---------- edge-to-edge top ----------
+   Safari tab: the page already runs under the status bar to the phone edge; nothing of ours paints in the safe area (the strip below has no visible paint).
+   Home-screen app: iOS (26.1+) does not let a web page draw under the status bar without its own scrim (Apple: "Home Screen web apps do not support drawing arbitrary content below the status bar").
+   So the page starts below the status bar, and instead of a hard cut there is a soft fade in the page colour (no blur, no dark tint) that eases content into the status bar colour as it scrolls up. */
+.fs-top-fade { display: none; position: fixed; top: 0; left: 0; right: 0; height: 30px; z-index: 2147482999; pointer-events: none; opacity: var(--fs-fade-o, 0);
+  background: linear-gradient(to bottom, var(--esi-bg, #f5f5f7) 0%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 88%, transparent) 14%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 62%, transparent) 34%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 30%, transparent) 58%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 8%, transparent) 82%, transparent 100%); }
+html.is-standalone .fs-top-fade { display: block; }
+body:has(.sheet-back) .fs-top-fade, body:has(.ii1-line-detail) .fs-top-fade { opacity: 0 !important; }
+.fs-top-edge { height: 11px; }
+

@@ -688,7 +688,7 @@ function FollowBtn({ on, onClick, small }: { on: boolean; onClick: () => void; s
 function TopBar({ scrolled: _scrolled, overlay, brand = false, user, theme, onTheme, onSearch, onAccount }: { scrolled: boolean; overlay?: boolean; brand?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
   return (
     <FiveBar className="fs-bar--ig"
-      left={brand ? <BrandLink /> : null}
+      center={brand ? <BrandLink /> : null}
       right={<>
         <button className="icon-btn" onClick={onTheme} aria-label={theme === "dark" ? "Switch to Light" : "Switch to Dark"} title={theme === "dark" ? "Light" : "Dark"}>{theme === "dark" ? I.sun : I.moon}</button>
         <button className="icon-btn" onClick={onSearch} aria-label="Search">{I.search}</button>
@@ -3598,7 +3598,7 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
   const anchorLabel = anchorEv ? "near " + decode(anchorEv.title).slice(0, 30) + (anchorLL?.approx ? " (campus area)" : "") : "near you";
   return (
     <section className="five-dine ii1-line-surface">
-      <FiveBar className="fs-bar--ig" left={<BrandLink />} right={<button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button>} />
+      <FiveBar className="fs-bar--ig" center={<BrandLink />} right={<button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button>} />
       <VerseWine ctx={ctx} cart={cart} eat={(eat.data?.items ?? [])} shop={(shop.data?.items ?? [])} trips={trips} sessions={sessions} plans={plans} loved={loved} userMetro={userMetro} onLocation={onLocation} flash={flash} openCart={openCart} />
       {(plans.length > 0 || !user) && <section id="dine-plans" className="five-sec">
         <h2 className="five-h">Your plans<small>Tickets and going</small></h2>
