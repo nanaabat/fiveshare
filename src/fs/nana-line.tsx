@@ -11,6 +11,8 @@ import { lineFallbackAv, liveLineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
 import { shareLineUrl, shareProfileUrl } from "./share-urls";
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
+import { ChainByline, ChainPage, ChainStrip, LeaveChainConfirm, RequestsSheet, StartChainSheet } from "./line-groupchain-ui";
+import { chainPreview, type GroupChain } from "./line-groupchain";
 import { engagementKind, rowFor, INVITE_LABEL, engPreview, visibleActions, tapIdOf, hintLabels, hintKey, type IgStats, type ActionId, type EngKind } from "./line-engagement";
 
 export type NLine = {
@@ -26,6 +28,8 @@ export type NLine = {
   quote: { id: string; body: string; name: string; username: string | null; createdAt: string } | null; forkHandle: string | null; forkName: string | null;
   lastAt?: string; lastBody?: string; lastHandle?: string;
   seeded?: boolean; featured?: number | null; tint?: string | null; tone?: string | null; card?: LineCardData | null; handle?: string | null;
+  /** Event chain this feed row is a repost of (see SPEC.md, line-groupchain.ts). Absent on every real row until the Worker returns it. */
+  chain?: GroupChain | null;
 };
 type Eng = { loves: number; omg: number; reposts: number; views: number; saves: number; seals: number; lovedByMe: boolean; omgByMe: boolean; repostedByMe: boolean; savedByMe: boolean };
 type EvLite = { id: string; title: string; when: string; img: string | null };
@@ -641,7 +645,7 @@ const CIco = {
   /* next one: a calendar with a forward arrow */
   next: (on = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" stroke="currentColor" strokeWidth="1.55" fill={on ? "currentColor" : "none"} /><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" /><path d="M9 15h6M12.8 12.6 15.2 15l-2.4 2.4" stroke={on ? "var(--esi-surface, #fff)" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
-function CardActions({ line, card, env, onWatch, plan, tapId, onGoing, onFaces, kind }: { line: NLine; card: LineCardData | null; env: LineEnv; onWatch: () => void; plan: ActionId[]; tapId: string; onGoing: (s: Social | null) => void; onFaces?: (n: number) => void; kind: EngKind }) {
+function CardActions({ line, card, env, onWatch, plan, tapId, onGoing, onFaces, kind, chainMember = null, onLeaveChain }: { chainMember?: GroupChain | null; onLeaveChain?: () => Promise<void> | void; line: NLine; card: LineCardData | null; env: LineEnv; onWatch: () => void; plan: ActionId[]; tapId: string; onGoing: (s: Social | null) => void; onFaces?: (n: number) => void; kind: EngKind }) {
   const has = (a: ActionId) => plan.includes(a);
   const [tap, setTap] = useState<Social | null>(null);
   const [days, setDays] = useState<Record<string, number>>({});
@@ -662,7 +666,10 @@ function CardActions({ line, card, env, onWatch, plan, tapId, onGoing, onFaces, 
     document.addEventListener("mousedown", f); document.addEventListener("touchstart", f);
     return () => { document.removeEventListener("mousedown", f); document.removeEventListener("touchstart", f); };
   }, [pop]);
-  const tapIn = async () => {
+  const [askLeave, setAskLeave] = useState(false);
+  // Tapping out of an event you are chained to asks first: leave the chain too?
+  const tapIn = async () => { if (tap?.isGoing && chainMember) { setAskLeave(true); return; } await doTapIn(); };
+  const doTapIn = async () => {
     if (!env.token) { env.signIn(); return; }
     try { const s = await env.api<Social>("/api/events/" + encodeURIComponent(tapId) + "/rsvp", { method: "POST", token: env.token, body: JSON.stringify({ title: line.body.slice(0, 120) }) }); setTap({ goingCount: s.goingCount, isGoing: s.isGoing, attendees: s.attendees ?? tap?.attendees }); env.flash(s.isGoing ? "You're in" : "Removed"); } catch (x) { env.flash((x as Error).message); }
   };
@@ -696,6 +703,7 @@ function CardActions({ line, card, env, onWatch, plan, tapId, onGoing, onFaces, 
   };
   return (
     <span className="ii1-line-rail__plan" ref={ref} onClick={(e) => e.stopPropagation()}>
+      {askLeave && chainMember && createPortal(<LeaveChainConfirm chain={chainMember} onClose={() => setAskLeave(false)} onTapOutOnly={() => { setAskLeave(false); void doTapIn(); }} onBoth={() => { setAskLeave(false); void Promise.resolve(onLeaveChain?.()).then(() => doTapIn()); }} />, document.body)}
       {plan.map((id) => <Fragment key={id}>{piece(id)}</Fragment>)}
       {pop === "join" && <div className="ii1-line-plan-pop" role="dialog" aria-label="Pick a day">
         <p className="ii1-line-plan-pop__title">join a day</p>
@@ -707,8 +715,9 @@ function CardActions({ line, card, env, onWatch, plan, tapId, onGoing, onFaces, 
 }
 
 /** Bring a friend / invite / send to a friend, and who's going. Sends go through the existing private Chains (POST /api/chains with a first message); the link is the same share link the Send sheet uses. */
+const CHAIN_ICO = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M8.5 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM15.5 18.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" stroke="currentColor" strokeWidth="1.55" /><path d="M10.5 9.2 13.5 14.8" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" /></svg>;
 type FriendRow = { id: string; name: string; username: string | null; avatarUrl: string | null };
-function PeopleSheet({ mode, kind, line, link, tapId, going, env, onClose, onInvite }: { mode: "invite" | "going"; kind: EngKind; line: NLine; link: string; tapId: string | null; going: Social | null; env: LineEnv; onClose: () => void; onInvite: () => void }) {
+function PeopleSheet({ mode, kind, line, link, tapId, going, env, onClose, onInvite, onStartChain }: { mode: "invite" | "going"; kind: EngKind; line: NLine; link: string; tapId: string | null; going: Social | null; env: LineEnv; onClose: () => void; onInvite: () => void; onStartChain?: () => void }) {
   const lab = INVITE_LABEL[kind];
   const [people, setPeople] = useState<FriendRow[] | null>(null);
   const [sent, setSent] = useState<Record<string, boolean>>({});
@@ -733,6 +742,7 @@ function PeopleSheet({ mode, kind, line, link, tapId, going, env, onClose, onInv
         <header className="ii1-line-share__head"><h2>{mode === "going" ? "who's going" + (going?.goingCount ? " · " + going.goingCount : "") : lab.title}</h2><button type="button" onClick={onClose}>Close</button></header>
         <p className="ii1-line-share__hint">{mode === "going" ? "tap in to go too, or bring someone with you" : lab.hint}</p>
         {mode === "going" && <ul className="ii1-eng-people">{faces.length === 0 && <li className="ii1-eng-people__empty">no one yet. be the first.</li>}{faces.slice(0, 50).map((f) => <li key={f.id} className="ii1-eng-people__row"><span className="ii1-msgs__avatar"><img src={f.avatarUrl || lineFallbackAv()} alt="" /></span><span className="ii1-eng-people__name">{lineName(f.name, f.username || "")}</span></li>)}</ul>}
+        {mode === "invite" && onStartChain && <button type="button" className="ii1-msgs__compose-row ii1-gchain-start" onClick={onStartChain}><span className="ii1-gchain-start__ic" aria-hidden>{CHAIN_ICO}</span><span className="ii1-msgs__compose-meta"><strong>start a chain</strong><small>pick who can see it and how many. people ask to join, you approve each one.</small></span><span aria-hidden className="ii1-gchain-start__go">›</span></button>}
         {mode === "invite" && (env.token
           ? <ul className="ii1-eng-people">{people == null && <li className="ii1-eng-people__empty">loading…</li>}{people && people.length === 0 && <li className="ii1-eng-people__empty">follow people to send it in a chain, or share the link below.</li>}{(people || []).map((p) => <li key={p.id} className="ii1-eng-people__row"><span className="ii1-msgs__avatar"><img src={p.avatarUrl || lineFallbackAv()} alt="" /></span><span className="ii1-eng-people__name">{lineName(p.name, p.username || "")}</span><button type="button" className={"ii1-eng-people__send" + (sent[p.id] ? " is-sent" : "")} disabled={!p.username || sent[p.id]} onClick={() => void send(p)}>{sent[p.id] ? "sent" : "send"}</button></li>)}</ul>
           : <button type="button" className="ii1-eng-people__signin" onClick={() => env.signIn()}>sign in to send it in a chain</button>)}
@@ -805,6 +815,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const [gone, setGone] = useState(false);
   const [watchOpen, setWatchOpen] = useState(false);
   const [people, setPeople] = useState<{ mode: "invite" | "going"; going: Social | null } | null>(null);
+  const [gc, setGc] = useState<GroupChain | null>(line.chain || null); const [gcBusy, setGcBusy] = useState(false); const [gcPage, setGcPage] = useState(false); const [startOpen, setStartOpen] = useState(false); const [reqOpen, setReqOpen] = useState(false); const [tapKey, setTapKey] = useState(0);
   const card = (line.card || null) as LineCardData | null;
   // The engagement row follows the kind of post (event, recap, outing, video, photo, text), see line-engagement.ts.
   const kind = useMemo(() => engagementKind(line), [line]);
@@ -886,6 +897,16 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const deepOpened = useRef(false), deepWasOpen = useRef(false);
   useEffect(() => { if (openLinesOnMount && !deepOpened.current) { deepOpened.current = true; openLines(); } }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (detailOpen) deepWasOpen.current = true; else if (deepWasOpen.current) { deepWasOpen.current = false; onLinesClose?.(); } }, [detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Nobody joins a chain by tapping: they ask, and only the creator approves (see SPEC.md).
+  const chainCall = async (path: string, msg: string) => {
+    if (!gc) return; if (!env.token) { env.signIn(); return; }
+    setGcBusy(true);
+    try { const r = await env.api<{ chain: GroupChain }>("/api/event-chains/" + encodeURIComponent(gc.id) + "/" + path, { method: "POST", token: env.token }); setGc(r.chain); env.flash(msg); } catch (x) { env.flash((x as Error).message); }
+    setGcBusy(false);
+  };
+  const requestJoin = () => chainCall("request", "Request sent. " + (gc?.by.name || "they").toLowerCase() + " decides");
+  const cancelRequest = () => chainCall("cancel", "Request cancelled");
+  const leaveChain = () => chainCall("leave", "You left the chain");
   const del = async () => { if (!env.token || !confirm("Delete this Line?")) return; try { await env.api("/api/line/" + line.id + "/delete", { method: "POST", token: env.token }); setGone(true); onDeleted?.(line.id); onChanged?.(); } catch (x) { env.flash((x as Error).message); } };
   if (gone) return null;
   const ev = line.eventId ? env.event(line.eventId) : null;
@@ -896,6 +917,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     <>
       {omgPop && <span className="ii1-line-card__omg-pop" aria-hidden>OMG</span>}
       {lovePop && <span className="ii1-line-card__love-pop" aria-hidden>{Ico.heart(true)}</span>}
+      {gc && !inChain && <ChainByline chain={gc} />}
       <header className="ii1-line-card__head">
         <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) env.onProfile?.(line.username); }} aria-label={line.name + ", view Line profile"}>
           <Avatar src={line.avatarUrl} name={line.name} />
@@ -918,13 +940,14 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       {card && !inChain && <CardMedia line={line} card={card} />}
       {!(card && !inChain) && line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" onError={(e) => { const li = e.currentTarget.closest("ul"); if (li) (li as HTMLElement).style.display = "none"; }} /></li></ul>}
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
+      {gc && !inChain && <ChainStrip chain={gc} busy={gcBusy} onRequest={() => void requestJoin()} onCancel={() => void cancelRequest()} onReview={() => setReqOpen(true)} onOpen={() => setGcPage(true)} />}
       {isActive(line) && !inChain && (
         <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add to line" : "Seal"} kind={kind}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
           onSeal={openSeal} onSend={() => setShareOpen(true)} slots={engSlots} invite={INVITE_LABEL[kind]} igLikes={engSlots.includes("love") ? ig?.postLikes ?? 0 : 0} igComments={engSlots.includes("reply") ? ig?.postComments ?? 0 : 0} originCount={engSlots.includes("love") ? null : ig?.postLikes ?? null}
           hint={hintOn ? <button type="button" className="ii1-eng-hint" aria-live="polite" onClick={(e) => { e.stopPropagation(); dismissHint(); }}>{hintLabels(kind, card, engOn.preview, facesN > 0).join(" · ")}</button> : null} onInvite={() => setPeople({ mode: "invite", going: null })}
-          extra={planIds.length && tapId && !inChain ? <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} plan={planIds} tapId={tapId} kind={kind} onFaces={setFacesN} onGoing={(g) => setPeople({ mode: "going", going: g })} /> : null}
+          extra={planIds.length && tapId && !inChain ? <CardActions key={tapKey} chainMember={gc && gc.isMember && !gc.isCreator ? gc : null} onLeaveChain={leaveChain} line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} plan={planIds} tapId={tapId} kind={kind} onFaces={setFacesN} onGoing={(g) => setPeople({ mode: "going", going: g })} /> : null}
           origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onLines={openLines} lineCount={lineCount} />
       )}
       {isOwn && !inChain && !detailOpen && <footer className="ii1-line-card__archive"><button type="button" className="ii1-line-card__action ii1-line-card__action--muted" onClick={() => void del()}>Delete</button></footer>}
@@ -944,7 +967,10 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         </div>
       )}
       {shareOpen && <ShareSheet line={line} env={env} onClose={() => setShareOpen(false)} />}
-      {people && createPortal(<PeopleSheet mode={people.mode} kind={kind} line={line} link={inviteLink} tapId={tapId} going={people.going} env={env} onClose={() => setPeople(null)} onInvite={() => setPeople({ mode: "invite", going: null })} />, document.body)}
+      {people && createPortal(<PeopleSheet mode={people.mode} kind={kind} line={line} link={inviteLink} tapId={tapId} going={people.going} env={env} onClose={() => setPeople(null)} onInvite={() => setPeople({ mode: "invite", going: null })} onStartChain={chainPreview() && (kind === "event" || kind === "outing") && tapId ? () => { setPeople(null); setStartOpen(true); } : undefined} />, document.body)}
+      {startOpen && tapId && createPortal(<StartChainSheet env={env} eventId={tapId} postId={line.id} title={(card?.title || line.body).slice(0, 80)} when={[whenLabel(card?.startsAt ?? null), card?.place].filter(Boolean).join(" · ")} image={line.imageUrl} onClose={() => setStartOpen(false)} onStarted={(c) => { setGc(c); onChanged?.(); }} />, document.body)}
+      {gc && gcPage && createPortal(<ChainPage env={env} chain={gc} title={(card?.title || line.body).slice(0, 80)} busy={gcBusy} onRequest={() => void requestJoin()} onCancel={() => void cancelRequest()} onReview={() => { setGcPage(false); setReqOpen(true); }} onChanged={setGc} onClose={() => setGcPage(false)} />, document.body)}
+      {gc && reqOpen && createPortal(<RequestsSheet env={env} chain={gc} onClose={() => setReqOpen(false)} onChanged={setGc} />, document.body)}
       {watchOpen && card?.video && <WatchRoom line={line} card={card} env={env} onClose={() => setWatchOpen(false)} onChain={() => { setWatchOpen(false); setChainOpen(true); if (replies.length === 0) void loadChain(); }} />}
     </>
   );
