@@ -3,6 +3,8 @@ import { attachSourceAvatars } from "./line-avatars.mjs";
 import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
+import { handleChains } from "./line-chains.mjs";
+import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
@@ -301,6 +303,7 @@ async function listLines(env, url, user, origin) {
     if (scope === "campus") { if (!user) return { error: "Sign in to see your campus", status: 401 }; where += "AND p.world = ?3 "; binds.push(user.school); }
     else if (scope !== "all") { if (!WORLD.test(scope)) return { error: "Bad scope" }; where += "AND p.world = ?3 "; binds.push(scope); }
   }
+  where += "AND (p.world != 'followers' OR p.user_id = ?1 OR EXISTS(SELECT 1 FROM user_follows vf WHERE vf.follower_id = ?1 AND vf.followee_id = p.user_id)) "; // Followers-only Lines: the author and people who follow them
   const qs = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/[^a-z0-9_@.# ]/g, "").slice(0, 40);
   if (qs.length >= 2) { where += "AND (lower(p.body) LIKE ?" + (binds.length + 1) + " OR lower(u.username) LIKE ?" + (binds.length + 1) + ") "; binds.push("%" + qs.replace(/^@/, "") + "%"); }
   const ev = url.searchParams.get("event");
@@ -373,6 +376,7 @@ async function dropLine(req, env, user, origin) {
   let world = typeof b.world === "string" ? b.world.toLowerCase() : typeof b.scope === "string" ? b.scope.toLowerCase() : user.school;
   if (world === "campus") world = user.school;
   if (!WORLD.test(world)) return fail(req, 400, "Pick a World");
+  if (hasImg && !mediaCaptionOk(text)) return fail(req, 400, "With a photo, a Line is one sentence on one line (" + LINE_LIMITS.media + " characters or fewer). Continue it in the next line");
   const eventId = typeof b.eventId === "string" && EVENT_ID.test(b.eventId) ? b.eventId : typeof b.event_id === "string" && EVENT_ID.test(b.event_id) ? b.event_id : null;
   let parentId = null, rootId = null, isAddon = 0, forkFrom = null;
   if (b.parentId) {
@@ -756,7 +760,7 @@ async function handle(req, env, ctx) {
     const num = (v) => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; return Number.isFinite(n) ? n : null; };
     return json(req, { city: cf.city || null, region: cf.region || null, regionCode: cf.regionCode || null, country: cf.country || null, latitude: num(cf.latitude), longitude: num(cf.longitude), approximate: true });
   }
-  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "line-omg", "line-repost", "line-views", "follow", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo", "activity", "nearby", "geocode", "cart", "sessions", "music-oembed"] });
+  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "line-omg", "line-repost", "line-views", "follow", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo", "activity", "nearby", "geocode", "cart", "sessions", "music-oembed", "chains"] });
 
   // Small images stored as data URLs are served as real images (keeps JSON lean).
   const im = /^\/api\/(avatar|line-image|event-image)\/([A-Za-z0-9_-]{1,64})$/.exec(p);
@@ -957,7 +961,7 @@ async function handle(req, env, ctx) {
       return fail(req, 404, "No one on five goes by @" + um[1].toLowerCase());
     }
     const [lines, cnt, going, hosted] = await env.DB.batch([
-      env.DB.prepare(LINE_SELECT + "AND p.user_id = ?3 ORDER BY p.created_at DESC LIMIT 50").bind(viewer ? viewer.id : "", nowIso(), row.id),
+      env.DB.prepare(LINE_SELECT + "AND p.user_id = ?3 AND (p.world != 'followers' OR p.user_id = ?1 OR EXISTS(SELECT 1 FROM user_follows vf WHERE vf.follower_id = ?1 AND vf.followee_id = p.user_id)) ORDER BY p.created_at DESC LIMIT 50").bind(viewer ? viewer.id : "", nowIso(), row.id),
       env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE user_id = ?1 AND (expires_at IS NULL OR expires_at > ?2)").bind(row.id, nowIso()),
       env.DB.prepare("SELECT event_id FROM rsvps WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 200").bind(row.id),
       env.DB.prepare(UE_SELECT + "WHERE e.user_id = ?1 ORDER BY e.start_iso ASC LIMIT 100").bind(row.id),
@@ -1062,7 +1066,9 @@ async function handle(req, env, ctx) {
     const has = await env.DB.prepare("SELECT 1 AS y FROM user_follows WHERE follower_id = ?1 AND followee_id = ?2").bind(u.id, t.id).first();
     if (has) await env.DB.prepare("DELETE FROM user_follows WHERE follower_id = ?1 AND followee_id = ?2").bind(u.id, t.id).run();
     else { await env.DB.prepare("INSERT OR IGNORE INTO user_follows (follower_id, followee_id, created_at) VALUES (?1, ?2, ?3)").bind(u.id, t.id, nowIso()).run(); await logActivity(env, "follow", u, t.id, null); }
-    return json(req, { following: !has, ...(await followCounts(env, t.id)) });
+    // followCounts also has a "following" count; spread it first so the boolean the client reads is not overwritten by a number.
+    const fc = await followCounts(env, t.id);
+    return json(req, { followers: fc.followers, followingCount: fc.following, following: !has });
   }
   if ((p === "/api/me/following" || p === "/api/me/followers") && req.method === "GET") {
     const u = await currentUser(req, env);
@@ -1075,6 +1081,10 @@ async function handle(req, env, ctx) {
     const u = await currentUser(req, env);
     if (!u) return fail(req, 401, "Sign in first");
     return json(req, { items: await pineRecent(env, u, origin) });
+  }
+  if (p === "/api/chains" || p.startsWith("/api/chains/")) {
+    const r = await handleChains(req, env, p, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso });
+    if (r) return r;
   }
   if (p === "/api/users" && req.method === "GET") {
     const u = await currentUser(req, env);

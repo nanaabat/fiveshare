@@ -96,6 +96,13 @@ export function aesthetic(line) {
   return { hide: false, delta: 4, note: "has a photo" };
 }
 
+/** Seeded, mirrored, or school-feed posts (not a real person's own Line). Date, link and editorial rules apply only to these
+ *  (copied from line-editorial-feed); a person's own Line is never hidden for having no event date or link. */
+export function isSourcePost(line) {
+  const uid = String(line.userId || line.user_id || "");
+  return Boolean(line.seeded || line.mirrored || line.external || !uid || uid.startsWith("src-"));
+}
+
 function classify(line, cfg) {
   const text = blob(line);
   const school = String(line.school || "").toLowerCase();
@@ -103,22 +110,23 @@ function classify(line, cfg) {
   const east = (cfg.eastCoast || []).includes(school) || (cfg.eastCoast || []).includes(world)
     || /\b(boston|new york|nyc|manhattan|cambridge|brooklyn)\b/i.test(text);
 
+  const source = isSourcePost(line);
   const alcohol = line.adult || (cfg.alcoholBrands || []).some((b) => wordHit(text, b)) || /\b(tequila|happy hour|open bar|wine tasting)\b/i.test(text);
   const betting = BETTING.test(text);
   if ((alcohol || betting) && !canSee21(line.viewer)) {
     return { hide: true, category: "restricted", reason: alcohol ? "21+ alcohol brand, hidden from unverified viewers" : "21+ betting or odds, hidden from unverified viewers" };
   }
-  if (RELIGIOUS.test(text)) return { hide: true, category: "religious", reason: "Religious service" };
-  if (CAREER.test(text)) return { hide: true, category: "admin", reason: "Career-office or internship notice" };
-  if (ADMIN.test(text)) return { hide: true, category: "admin", reason: "Campus admin notice" };
-  if (ACADEMIC.test(text)) return { hide: true, category: "academic", reason: "Dry academic or professional panel" };
-  if (!hasDateOrLink(line)) return { hide: true, category: "undated", reason: "No event date and no link" };
-  if (FLYER_WORD.test(text) && String(line.body || "").length < 80) return { hide: true, category: "flyer", reason: "Flyer-only post" };
-  if (SEASON_ONLY.test(titleOf(line))) return { hide: true, category: "admin", reason: "Calendar placeholder, not an event" };
-  if (ESSAY.test(titleOf(line))) return { hide: true, category: "academic", reason: "Explainer with no plan to attend" };
+  if (source && RELIGIOUS.test(text)) return { hide: true, category: "religious", reason: "Religious service" };
+  if (source && CAREER.test(text)) return { hide: true, category: "admin", reason: "Career-office or internship notice" };
+  if (source && ADMIN.test(text)) return { hide: true, category: "admin", reason: "Campus admin notice" };
+  if (source && ACADEMIC.test(text)) return { hide: true, category: "academic", reason: "Dry academic or professional panel" };
+  if (source && !hasDateOrLink(line)) return { hide: true, category: "undated", reason: "No event date and no link" };
+  if (source && FLYER_WORD.test(text) && String(line.body || "").length < 80) return { hide: true, category: "flyer", reason: "Flyer-only post" };
+  if (source && SEASON_ONLY.test(titleOf(line))) return { hide: true, category: "admin", reason: "Calendar placeholder, not an event" };
+  if (source && ESSAY.test(titleOf(line))) return { hide: true, category: "academic", reason: "Explainer with no plan to attend" };
 
   const look = aesthetic(line);
-  if (look.hide) return { hide: true, category: "aesthetic", reason: look.note };
+  if (source && look.hide) return { hide: true, category: "aesthetic", reason: look.note };
   if (line.mirrored && look.delta < 0) return { hide: true, category: "aesthetic", reason: look.note };
 
   let category = null;
@@ -137,17 +145,18 @@ function classify(line, cfg) {
 
   const nationwide = category && ["sports", "brand", "celebrity", "conference", "screen", "dinner"].includes(category);
   const news = !line.eventId && !line.event_id;
-  if (news && !nationwide && category !== "arts") {
+  if (source && news && !nationwide && category !== "arts") {
     return { hide: true, category: category || "news", reason: "News item with no event to attend" };
   }
-  if (!nationwide && !east) {
+  if (source && !nationwide && !east) {
     return { hide: true, category: category || "other", reason: "Outside the East Coast, and not a nationwide category" };
   }
   if (!category) category = "campus";
 
   let score = WEIGHT[category] || WEIGHT.campus;
   const reasons = [category === "sports" ? "college sports" : category];
-  score += look.delta;
+  if (!source) { score += cfg.realUserBoost ?? 6; reasons.push("real user"); }
+  score += look.hide ? -20 : look.delta;
   reasons.push(look.note);
   const hours = Math.max(0, (Date.now() - Date.parse(line.createdAt || line.created_at || 0)) / 36e5);
   if (Number.isFinite(hours)) score += Math.max(0, 8 - hours / 18);

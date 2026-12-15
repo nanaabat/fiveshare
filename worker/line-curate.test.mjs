@@ -74,3 +74,9 @@ test("a post with no date and no link is hidden", () => {
   const { hidden } = curateLadder([line("Should we talk to chatbots?", { eventId: null, id: "chat", school: "harvard", world: "harvard" })]);
   assert.equal(hidden[0].category, "undated");
 });
+
+test("a person's own Line is never hidden for having no event, date or link", () => {
+  const { kept, hidden } = curateLadder([line("Becoming obsessed", { eventId: null, id: "me1", userId: "u-123", school: "local", world: "all" })]);
+  assert.equal(hidden.length, 0);
+  assert.equal(kept[0].line.id, "me1");
+});
