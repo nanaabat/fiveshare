@@ -1448,11 +1448,11 @@ function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; t
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setResizing(true); try { setAvatar(await shrink(f, 400, 82000)); } catch (x) { setError((x as Error).message); } setResizing(false); }} />
           </div>
           <label className="edit-row"><span>Name</span><input required value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder="Name" aria-label="Name" /></label>
-          <div className="edit-row top"><span>Username</span><div><HandleField value={username} onChange={setUsername} token={token} /></div></div>
-          <label className="edit-row top"><span>Bio</span><div className="bio-wrap"><textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Tell people what you’re into" rows={3} aria-label="Bio" /><small className={bio.length > 150 ? "warn" : ""}>{bio.length}/160</small></div></label>
-          <div className="edit-row top"><span>School</span><div><SchoolSelect optional schools={schools} value={school === "other" ? "other" : school || "local"} onChange={setSchool} /></div></div>
-          <div className="edit-row top"><span>Location</span><div><LocationSelect schools={schools} value={location} onChange={setLocation} /></div></div>
-          <div className="edit-row top"><span>Show school</span><div><label className="five-switch"><input type="checkbox" checked={showSchool} disabled={!user.eduConfirmed} onChange={(e) => setShowSchool(e.target.checked)} /><i /></label><small className="mute">{user.eduConfirmed ? "Show your school on your profile." : "Confirm a .edu email to show your school. Off by default."}</small></div></div>
+          <div className="edit-row is-top"><span>Username</span><div><HandleField value={username} onChange={setUsername} token={token} /></div></div>
+          <label className="edit-row is-top"><span>Bio</span><div className="bio-wrap"><textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Tell people what you’re into" rows={3} aria-label="Bio" /><small className={bio.length > 150 ? "warn" : ""}>{bio.length}/160</small></div></label>
+          <div className="edit-row is-top"><span>School</span><div><SchoolSelect optional schools={schools} value={school === "other" ? "other" : school || "local"} onChange={setSchool} /></div></div>
+          <div className="edit-row is-top"><span>Location</span><div><LocationSelect schools={schools} value={location} onChange={setLocation} /></div></div>
+          <div className="edit-row is-top"><span>Show school</span><div><label className="five-switch"><input type="checkbox" checked={showSchool} disabled={!user.eduConfirmed} onChange={(e) => setShowSchool(e.target.checked)} /><i /></label><small className="mute">{user.eduConfirmed ? "Show your school on your profile." : "Confirm a .edu email to show your school. Off by default."}</small></div></div>
           {error && <p className="form-err" role="alert">{error}</p>}
           <button className="btn-primary big" disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button>
         </form>

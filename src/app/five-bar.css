@@ -1,6 +1,6 @@
-/* Shared top bar (FiveBar): pinned and fully transparent; the controls float crisp over the content, which scrolls underneath (no blur, no tint). */
-:root { --fs-bar-row: 52px; --fs-bar-top: env(safe-area-inset-top, 0px); --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); --fs-bar-fade: 30px; }
-.fs-bar { position: sticky; top: 0; z-index: 40; height: var(--fs-bar-h); margin-bottom: 0; pointer-events: none; background: none; border: 0; box-shadow: none; padding: 0; }
+/* Shared top bar (FiveBar): NOT pinned. It sits in normal document flow and scrolls away with the content (page or sheet); no blur, no tint, no strip. The first row pads by env(safe-area-inset-top) so it clears the notch at scroll 0. */
+:root { --fs-bar-row: 52px; --fs-edge: 12px; --fs-bar-top: max(env(safe-area-inset-top, 0px), var(--fs-edge)); --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); --fs-bar-fade: 30px; }
+.fs-bar { position: relative; z-index: 2; height: var(--fs-bar-h); margin-bottom: 0; pointer-events: none; background: none; border: 0; box-shadow: none; padding: 0; }  /* normal document flow: scrolls away with the content */
 .fs-bar--ov { margin-bottom: calc(var(--fs-bar-h) * -1); }   /* a hero may sit under the bar */
 .fs-bar__row { position: absolute; left: 0; right: 0; top: var(--fs-bar-top); height: var(--fs-bar-row); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .5rem; padding: 0 .85rem; }
 .fs-bar__l, .fs-bar__c, .fs-bar__r { display: flex; align-items: center; min-width: 0; pointer-events: none; }
@@ -10,44 +10,37 @@
 .fs-bar .brand img { height: 38px; width: 38px; }
 /* sticky needs every ancestor to leave overflow alone */
 html:has(.fs-bar) body { overflow-x: clip; }
-/* Line feed sticky bits sit just under the bar */
-.ii1-line-feed__new-pill { top: calc(var(--fs-bar-h) + .35rem); }
-.ii1-line-feed__tip-bar { top: calc(var(--fs-bar-h) + .2rem); }
-.ii1-line-drop-flight--ladder { top: calc(var(--fs-bar-h) + .3rem); }
-/* Mine: tab row pins below the bar */
-.five-mine .ii1-profile__tabs-row { top: var(--fs-bar-h); }
+/* Line feed notice pills (new posts / tip) pin just below the status bar; they are notices, not headers */
+.ii1-line-feed__new-pill { top: calc(var(--fs-bar-top) + .35rem); }
+.ii1-line-feed__tip-bar { top: calc(var(--fs-bar-top) + .2rem); }
+.ii1-line-drop-flight--ladder { top: calc(var(--fs-bar-top) + .3rem); }
+/* Mine: the tab row scrolls with the page too (nothing is pinned to the top) */
+.five-mine .ii1-profile__tabs-row, .five-mine .ii1-profile__tabs { position: static !important; }
 /* profile display names are shown lowercase (display only; stored names are unchanged) */
 .ii1-profile__name, .ig-id h2 { text-transform: lowercase; }
-/* Controls float crisp over the content: no blur, no backdrop-filter, no tint, no solid strip. The bar only pins. */
+/* No blur, no backdrop-filter, no tint, no strip. */
 .fs-bar__row { z-index: 1; isolation: isolate; }
 .fs-bar--mine .five-top-handle { box-shadow: none; }
 .fs-bar__title { margin: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -.02em; color: var(--esi-text); white-space: nowrap; }
 .fs-bar .ii1-line-surface__back { font: inherit; font-weight: 650; border: 0; background: none; color: var(--esi-text); padding: .35rem .5rem; }
-/* overflow:hidden would make the surface the sticky container; clip keeps the bar pinned to the page */
+/* clip (not hidden) keeps the surface from becoming a scroll container */
 .ii1-line-surface { overflow: clip; }
 
 /* ===== iOS Safari + home-screen (standalone) hardening, sheets, chains ===== */
-/* Document pages: the bar is a spacer in flow; its control row is position:fixed so they stay pinned through iOS rubber-band overscroll. The fixed layers sit under no transform/filter/overflow ancestor. */
-.fs-bar { position: relative; top: auto; height: var(--fs-bar-h); --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); }
-.fs-bar__row { position: fixed; left: 0; right: 0; margin-left: auto; margin-right: auto; max-width: 760px; }
-.fs-bar__row { top: var(--fs-bar-top); }
-/* Sheets scroll inside their own container, so their bar pins there (sticky). The Chains inbox and thread scroll with the page, so they use the fixed bar like every other screen. */
-.fs-bar--sheet { position: sticky; top: 0; }
-.fs-bar--sheet .fs-bar__row { position: absolute; max-width: none; margin: 0; }
 .fs-bar--sheet { --fs-bar-top: 0px; margin-bottom: .4rem; }
-.sheet.dropsheet .fs-bar--sheet, .sheet.photosheet .fs-bar--sheet, .sheet.editsheet .fs-bar--sheet, .sheet.createsheet .fs-bar--sheet { --fs-bar-top: env(safe-area-inset-top, 0px); }
+.sheet.dropsheet .fs-bar--sheet, .sheet.photosheet .fs-bar--sheet, .sheet.editsheet .fs-bar--sheet, .sheet.createsheet .fs-bar--sheet { --fs-bar-top: max(env(safe-area-inset-top, 0px), var(--fs-edge)); }
 .sheet:has(> .fs-bar--sheet) { padding-top: 0 !important; }
 .sheet.dropsheet .fs-bar--sheet, .sheet.chainsheet .fs-bar--sheet, .sheet.admin .fs-bar--sheet { margin-left: -1.1rem; margin-right: -1.1rem; }
 .fs-bar--sheet .drop-title { max-width: 62vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fs-bar--sheet .fs-bar__r { gap: .4rem; }
 .fs-bar--sheet .live-dot { font-size: .62rem; }
 .sheet:has(> .fs-bar--sheet) .sheet-x { top: calc(var(--fs-bar-row) + .3rem); }
-/* Chains inbox: the whole column scrolls under the bar */
+/* Chains inbox */
 .ii1-line-surface__panel--inbox .ii1-msgs__inbox { position: relative; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .ii1-line-surface__panel--inbox .ii1-msgs__inbox .ii1-msgs__thread-list { flex: none; overflow: visible; }
 .ii1-msgs__sub-hint { margin: 0 .95rem .4rem; }
 .ii1-msgs__inbox .fs-bar--chains { flex: none; }
-/* Chains thread: bubbles scroll under the bar */
+/* Chains thread */
 .ii1-msgs__pane { position: relative; }
 .fs-bar--chat .ii1-msgs__chat-peer-btn { display: flex; align-items: center; gap: .5rem; border: 0; background: none; padding: 0; }
 .fs-bar--chat .ii1-msgs__chat-close, .fs-bar--chat .ii1-msgs__back { width: 2.1rem; height: 2.1rem; border-radius: 999px; border: 0; background: var(--esi-surface, var(--pill)); color: var(--esi-text); font-size: 1.15rem; display: grid; place-items: center; }
@@ -56,8 +49,6 @@ html:has(.fs-bar) body { overflow-x: clip; }
 .sheet { max-height: 94vh; max-height: 94dvh; }
 html { -webkit-text-size-adjust: 100%; }
 
-/* sheet bars sit above any sticky .top rows inside forms (the old global .top class is z-index 40) */
-.fs-bar--sheet { z-index: 60; }
 .ii1-msgs__sub-hint { margin-top: .5rem; }
 /* visually hidden labels (the class was used but never defined, so labels like "Search chains" and "Line text" showed up as stray text) */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -68,36 +59,10 @@ main.page .ig3 .g-tile img { width: 100%; height: 100%; object-fit: cover; displ
 main.page .ig3 .g-tile .g-type { display: grid; place-items: center; height: 100%; padding: .5rem; font-size: .72rem; font-weight: 700; text-align: center; }
 main.page .ig3 .g-tile .g-when { position: absolute; left: .3rem; bottom: .3rem; font-size: .6rem; font-weight: 700; padding: .1rem .35rem; border-radius: 999px; }
 main.page .ig3 .g-tile .five-seal-tag { position: absolute; right: .3rem; top: .3rem; }
-/* ===== Solid pills: every control in the bar is opaque so scrolling content never shows through the text. Same chip as the Mine + / menu buttons (white, 1px #e1e1e3 border, 36px). No blur, no full-width strip. ===== */
-.fs-bar { --chip-h: 36px; --chip-bg: #fff; --chip-bd: #e1e1e3; --chip-ink: #161616; --chip-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
-/* secondary actions + plain-text buttons -> white pill */
-.fs-bar .link, .fs-bar .ii1-line-surface__back, .fs-bar .chip-btn, .fs-bar .ii1-msgs__refresh, .fs-bar .live-dot {
-  display: inline-flex; align-items: center; justify-content: center; gap: .3rem; height: var(--chip-h); min-width: 0; padding: 0 14px; margin: 0; border-radius: 999px;
-  background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); font-size: .88rem; font-weight: 650; letter-spacing: -.01em; line-height: 1; white-space: nowrap; text-decoration: none; }
-.fs-bar .chip-btn svg { width: 14px; height: 14px; }
-.fs-bar .live-dot { font-size: .66rem; letter-spacing: .06em; padding: 0 12px; }
-/* title -> white pill */
-.fs-bar .fs-bar__title, .fs-bar .drop-title, .fs-bar .five-handle {
-  display: inline-flex; align-items: center; justify-content: center; gap: .35rem; height: var(--chip-h); max-width: 100%; margin: 0; padding: 0 16px; border-radius: 999px; box-sizing: border-box;
-  background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); font-size: .95rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fs-bar--sheet .drop-title { max-width: 58vw; }
-.fs-bar .drop-title svg { width: 16px; height: 16px; flex: none; }
-/* primary action -> black pill, white text */
-.fs-bar .ig-save, .fs-bar .btn-primary.sm {
-  display: inline-flex; align-items: center; justify-content: center; height: var(--chip-h); padding: 0 16px; border-radius: 999px; border: 0; background: #161616; color: #fff; font-size: .88rem; font-weight: 700; letter-spacing: -.01em; line-height: 1; white-space: nowrap; box-shadow: none; }
-.fs-bar .ig-save:disabled, .fs-bar .btn-primary.sm:disabled { background: #a1a1a6; color: #fff; opacity: 1; }
-/* icon-only controls (theme, search) -> same white chip as the Mine + button */
-.fs-bar .icon-btn { width: var(--chip-h); height: var(--chip-h); border-radius: 12px; background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); }
-.fs-bar .icon-btn:hover { background: var(--chip-bg); }
-.fs-bar .icon-btn svg { width: 18px; height: 18px; }
-.fs-bar .avatar-pill { box-shadow: var(--chip-shadow); }
-/* five wordmark -> white chip, matching the + button */
-.fs-bar a.five-logo, .fs-bar a.brand { display: inline-flex; align-items: center; justify-content: center; height: var(--chip-h); padding: 0 12px; border-radius: 12px; background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); }
-.fs-bar .five-wm { height: 20px; width: auto; }
-/* Chains thread header: back / close round chips, peer in a white pill */
-.fs-bar--chat .ii1-msgs__back, .fs-bar--chat .ii1-msgs__chat-close { width: var(--chip-h); height: var(--chip-h); background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); }
-.fs-bar--chat .ii1-msgs__chat-peer-btn { height: 44px; padding: 0 16px 0 5px; border-radius: 999px; background: var(--chip-bg); border: 1px solid var(--chip-bd); box-shadow: var(--chip-shadow); color: var(--chip-ink); max-width: 100%; }
-.fs-bar--chat .ii1-msgs__chat-peer { min-width: 0; line-height: 1.15; }
-.fs-bar--chat .ii1-msgs__chat-peer strong, .fs-bar--chat .ii1-msgs__chat-peer span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--chip-ink); }
-.fs-bar--chat .ii1-msgs__chat-peer span { font-size: .68rem; opacity: .6; }
-.fs-bar__r { gap: .4rem; }
+
+/* Nothing is pinned to the top: neutralise every old sticky/fixed header class */
+.top, .top.solid, .top.ov, .five-tabs, .ig-tabs, .five-brandbar { position: static !important; top: auto !important; left: auto !important; transform: none !important; max-width: none; }
+.top.ov { width: auto; }
+
+/* iOS 26.1+ home-screen apps draw a system scroll-edge blur/scrim under the status bar unless WebKit finds a solid, fixed, near-full-width box (>10px tall) at the very top edge. This strip is that box: fixed, 100% wide, 12px, opaque page colour, but background-clip:text with no text, so it paints nothing. It is not a bar, it never scrolls content, and the bar below it still scrolls away. Pair with status-bar-style "default" (page starts below the status bar). */
+.fs-top-edge { position: fixed; top: 0; left: 0; right: 0; height: var(--fs-edge); z-index: 2147483000; background-color: var(--esi-bg, #f7f7f5); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 0; pointer-events: auto; }

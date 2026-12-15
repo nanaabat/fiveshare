@@ -21,13 +21,13 @@ export const metadata: Metadata = {
   openGraph: { title: "five", description: "What’s happening, near you. Tap in.", siteName: "five", images: [{ url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/og.png", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image", title: "five", images: [(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/og.png"] },
   robots: { index: false, follow: false },
-  // Add to Home Screen: full-screen standalone, status bar translucent so content (and the blur) runs under it
-  other: { "apple-mobile-web-app-capable": "yes", "mobile-web-app-capable": "yes", "apple-mobile-web-app-status-bar-style": "black-translucent", "apple-mobile-web-app-title": "five", "format-detection": "telephone=no" },
+  // Add to Home Screen: standalone. Status bar style "default" (not black-translucent): iOS 26.1+ draws its own scrim/blur over a black-translucent status bar and smears the top controls. With default, the page starts below the status bar and iOS colours the bar from the invisible top-edge strip below.
+  other: { "apple-mobile-web-app-capable": "yes", "mobile-web-app-capable": "yes", "apple-mobile-web-app-status-bar-style": "default", "apple-mobile-web-app-title": "five", "format-detection": "telephone=no" },
 };
 
 export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f7f7f5" }, { media: "(prefers-color-scheme: dark)", color: "#161616" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f5f5f7" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }],
 };
 
 // Resolve the theme before first paint: saved choice, else the OS (prefers-color-scheme). Same attribute nana uses.
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={inter.variable} data-esi-theme="dark" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
-      <body>{children}</body>
+      <body><div className="fs-top-edge" aria-hidden="true" />{children}</body>
     </html>
   );
 }

@@ -626,9 +626,9 @@ input:focus, select:focus, textarea:focus { border-color: color-mix(in srgb, var
 .edit-av-actions .link { font-weight: 650;}
 .link.danger { color: var(--esi-text); text-decoration: underline;}
 .edit-row { display: grid; grid-template-columns: 5.2rem 1fr; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--esi-border);}
-.edit-row.top { align-items: start;}
+.edit-row.is-top { align-items: start;}
 .edit-row > span { font-size: 0.86rem; font-weight: 650; color: var(--esi-text-muted); padding-top: 0.7rem;}
-.edit-row:not(.top) > span { padding-top: 0;}
+.edit-row:not(.is-top) > span { padding-top: 0;}
 .edit-row input, .edit-row textarea { width: 100%;}
 .bio-wrap { position: relative;}
 .bio-wrap textarea { height: auto; min-height: 5.2rem; border-radius: 1.1rem; padding: 0.7rem 1rem; line-height: 1.4; resize: none;}
