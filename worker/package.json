@@ -1,0 +1,12 @@
+{
+  "name": "fiveshare-api-worker",
+  "private": true,
+  "type": "module",
+  "description": "Runtime deps bundled into the fiveshare-api Worker (link-preview cards).",
+  "dependencies": {
+    "workers-og": "0.0.27"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5.3.2"
+  }
+}

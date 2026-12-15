@@ -7,6 +7,7 @@ import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroBy
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { watchBrokenImages } from "./broken-media";
+import { shareLineUrl, shareProfileUrl } from "./share-urls";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
 /* ------------------------------------------------------------------ types */
@@ -45,8 +46,8 @@ const CAMPUS_NAMES: Record<string, string> = {};
 let PROFILE: (handle: string) => void = () => {};
 let OPEN_CHAIN: (rootId: string) => void = () => {};
 let START_SESSION: (k: "music" | "game") => void = () => {};
-/** Tap-In share links are served by the API Worker (OG cards + redirect into the app). */
-const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
+/** Tap-In share links live on the site (fiveshare.pages.dev/tap/<id>); pages-edge/_worker.js hands crawlers the API Worker's OG card and people the app. */
+const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || SITE).replace(/\/+$/, "");
 const tapUrl = (e: Ev, from?: string | null) => TAP_BASE + "/tap/" + encodeURIComponent(e.id) + (from ? "?from=" + encodeURIComponent(from) : "");
 /** First dollar amount in a string: "$15 general" -> "15". Free / no price -> "". */
 const priceOf = (...parts: (string | null | undefined)[]) => { const m = /\$\s?(\d{1,4}(?:\.\d{1,2})?)(?!\d)/.exec(parts.filter(Boolean).join(" ")); return m && Number(m[1]) > 0 ? m[1].replace(/\.00$/, "") : ""; };
@@ -1713,7 +1714,7 @@ function LineCard({ line, ctx, user, onLike, onSave, onChain, onAddon, onSeal, o
   const s = ctx.schoolMap.get(line.school);
   const worldLabel = line.world === line.school ? s?.short ?? WORLD_LABEL(line.world, ctx.schoolMap) : WORLD_LABEL(line.world, ctx.schoolMap);
   const shareLine = async () => {
-    const url = SITE + BASE + "/?tab=line" + (line.username ? "&u=" + line.username : "");
+    const url = shareLineUrl(SITE + BASE, line.id, line.username);
     const t = "“" + line.body.slice(0, 120) + "” — " + (line.username ? "@" + line.username : line.name) + " on the five Line";
     tel("line_share", { targetId: line.id });
     try { if (navigator.share) await navigator.share({ text: t, url }); else await navigator.clipboard.writeText(t + " " + url); } catch {}
@@ -2625,7 +2626,7 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
   const where = p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name ?? CAMPUS_NAMES[id]) : "";
   const joined = p.createdAt ? new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(p.createdAt)) : "";
   const shareProfile = async () => {
-    const url = SITE + BASE + "/?u=" + p.username;
+    const url = shareProfileUrl(SITE + BASE, p.username);
     tel("profile_share", { value: p.username });
     try { if (navigator.share) await navigator.share({ title: p.name + " on five", url }); else { await navigator.clipboard.writeText(url); alert("Profile link copied"); } } catch {}
   };
@@ -3129,7 +3130,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
     <main className="five-mine"><FiveBar className="fs-bar--mine" center={<b className="five-handle">Mine</b>} />
       <div className="five-empty"><p>Sign in to see your profile, your events and your Lines.</p><button className="btn-primary big" onClick={onSignIn}>Sign in</button></div></main>
   );
-  const shareProfile = async () => { const url = SITE + "/?u=" + user.username; try { if (navigator.share) await navigator.share({ title: user.name + " on five", url }); else { await navigator.clipboard.writeText(url); env.flash("Profile link copied"); } } catch {} };
+  const shareProfile = async () => { const url = shareProfileUrl(SITE, user.username); try { if (navigator.share) await navigator.share({ title: user.name + " on five", url }); else { await navigator.clipboard.writeText(url); env.flash("Profile link copied"); } } catch {} };
   const open = (p: PinItem) => { if (p.ev) ctx.open(p.ev); else if (p.line?.eventId) { const e = ctx.feed.events.find((x) => x.id === p.line!.eventId); if (e) ctx.open(e); else onLine(); } else onLine(); };
   const Thumb = ({ p, cls }: { p: PinItem; cls?: string }) => p.img ? <img className={cls} src={p.img} alt="" loading="lazy" /> : <span className={"five-ph " + (cls || "")}>{p.title}</span>;
   return (
@@ -3437,7 +3438,7 @@ function VersePost({ it, first, ctx, cartOpen, flash, onOpenPlace, onSettings }:
   const title = cur ? cur.label : it.title;
   const openMain = () => { if (cur) { cur.open(); return; } if (it.place) onOpenPlace(it.place); else if (it.ev) ctx.open(it.ev); };
   const like = () => { const n = !liked; setLiked(n); try { localStorage.setItem("five_v_like_" + it.key, n ? "1" : "0"); } catch {} };
-  const share = async () => { const url = it.ev ? SITE + "/?event=" + encodeURIComponent(it.ev.id) : it.place ? goUrl([it.place.lat, it.place.lon], it.place.name).google : SITE; try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); flash("Link copied"); } setSent((s) => s + 1); } catch {} };
+  const share = async () => { const url = it.ev ? tapUrl(it.ev) : it.place ? goUrl([it.place.lat, it.place.lon], it.place.name).google : SITE; try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); flash("Link copied"); } setSent((s) => s + 1); } catch {} };
   const saved = it.ev ? ctx.saved.has(it.ev.id) : false;
   return (
     <article className="verse-post">
