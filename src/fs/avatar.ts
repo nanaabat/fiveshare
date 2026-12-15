@@ -10,8 +10,8 @@ const LINE_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'>
   + "<defs><clipPath id='t'><rect width='256' height='256' rx='77'/></clipPath></defs>"
   + "<rect width='256' height='256' rx='77' fill='#111111'/>"
   + "<g clip-path='url(#t)' fill='#ffffff'>"
-  + "<rect x='100' y='56' width='56' height='56' rx='17'/>"
-  + "<rect x='64' y='128' width='128' height='130' rx='38'/>"
+  + "<rect x='100' y='46' width='56' height='56' rx='17'/>"
+  + "<rect x='62' y='120' width='132' height='96' rx='38'/>"
   + "</g></svg>";
 const LINE_URI = "data:image/svg+xml;utf8," + encodeURIComponent(LINE_SVG);
 export function lineFallbackAv(_name?: string | null): string { return LINE_URI; }
