@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, genericMeta, shareHtml, lineCard, profileCard, clip, lineTextFit } from "./share-meta.mjs";
 
-const app = "https://fiveshare.pages.dev", api = "https://fiveshare-api.aprewaturkson.workers.dev";
+const app = "https://five.omanano.com", api = "https://fiveshare-api.aprewaturkson.workers.dev";
 const now = new Date("2026-12-14T12:00:00Z");
 
 test("crawlers are recognised, people are not", () => {

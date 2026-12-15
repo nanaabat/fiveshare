@@ -1,9 +1,9 @@
 /**
  * The links Share / Copy link hand out. These clean paths are the ones that get rich previews:
  * pages-edge/_worker.js gives crawlers per-item tags and a card, and sends people into the app (/?line=, /?u=).
- *   Line     https://fiveshare.pages.dev/l/<lineId>?from=<handle>
- *   Profile  https://fiveshare.pages.dev/@<handle>
- *   Event    https://fiveshare.pages.dev/tap/<eventId>?from=<handle>   (tapUrl in App.tsx)
+ *   Line     https://five.omanano.com/l/<lineId>?from=<handle>
+ *   Profile  https://five.omanano.com/@<handle>
+ *   Event    https://five.omanano.com/tap/<eventId>?from=<handle>   (tapUrl in App.tsx)
  */
 const trim = (site: string) => site.replace(/\/+$/, "");
 export function shareLineUrl(site: string, lineId: string, from?: string | null): string {

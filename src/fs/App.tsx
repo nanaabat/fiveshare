@@ -36,7 +36,7 @@ type DropCtx = { news?: News | null; event?: Ev | null; parent?: Line | null; ad
 
 const API = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-const SITE = "https://fiveshare.pages.dev";
+const SITE = "https://five.omanano.com";
 const TZ = "America/New_York";
 const TOKEN_KEY = "fs_token", SAVED_KEY = "fs_saved", PENDING_TAP_KEY = "fs_pending_tap", FOLLOW_KEY = "fs_follows", MYSCHOOL_KEY = "fs_myschool", LOC_KEY = "fs_location", THEME_KEY = "fs_theme";
 /** Schools that count as local for the current location (set by App, read by matches("near")). */
@@ -46,7 +46,7 @@ const CAMPUS_NAMES: Record<string, string> = {};
 let PROFILE: (handle: string) => void = () => {};
 let OPEN_CHAIN: (rootId: string) => void = () => {};
 let START_SESSION: (k: "music" | "game") => void = () => {};
-/** Tap-In share links live on the site (fiveshare.pages.dev/tap/<id>); pages-edge/_worker.js hands crawlers the API Worker's OG card and people the app. */
+/** Tap-In share links live on the site (five.omanano.com/tap/<id>); pages-edge/_worker.js hands crawlers the API Worker's OG card and people the app. */
 const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || SITE).replace(/\/+$/, "");
 const tapUrl = (e: Ev, from?: string | null) => TAP_BASE + "/tap/" + encodeURIComponent(e.id) + (from ? "?from=" + encodeURIComponent(from) : "");
 /** First dollar amount in a string: "$15 general" -> "15". Free / no price -> "". */
@@ -2810,7 +2810,7 @@ async function storyCard(ev: Ev, school: School | undefined, count: number, tagl
   g.font = "800 42px " + font; const pwid = g.measureText(pill).width + 80;
   g.fillStyle = "#161616"; rr(px, H - 252, pwid, 92, 46); g.fill(); g.fillStyle = "#fff"; g.fillText(pill, px + 40, H - 191);
   if (tagline) { g.font = "600 34px " + font; g.fillStyle = "#161616"; g.fillText(tagline, px + pwid + 28, H - 193, W - px * 2 - pwid - 28); }
-  g.font = "600 32px " + font; g.fillStyle = "rgba(22,22,22,0.5)"; g.fillText("fiveshare.pages.dev", px, H - 82);
+  g.font = "600 32px " + font; g.fillStyle = "rgba(22,22,22,0.5)"; g.fillText("five.omanano.com", px, H - 82);
   const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/png"));
   if (!blob) throw new Error("Couldn’t render the story card");
   (window as unknown as { __fsStory?: unknown }).__fsStory = { w: W, h: H, bytes: blob.size };

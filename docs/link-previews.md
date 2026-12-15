@@ -7,10 +7,10 @@ the right tags in its HTML. Every shareable thing now gets its own preview.
 
 | Item | URL | Crawler gets | A person gets |
 |---|---|---|---|
-| Line | https://fiveshare.pages.dev/l/<lineId>?from=<handle> | poster "Name (@handle) on five", the Line text, the Line photo, or a generated 1200x630 card for a text-only Line | 302 to /?line=<id>&from=<handle> |
-| Profile | https://fiveshare.pages.dev/@<handle> (also /u/<handle>) | "Name (@handle) on five", "N Followers · N Following · N Lines – bio", generated avatar card | 302 to /?u=<handle> |
-| Event | https://fiveshare.pages.dev/tap/<eventId>?from=<handle> | the existing Tap In card (title, when, where, who invited, event photo) | the existing redirect page into /?tap= |
-| Root | https://fiveshare.pages.dev/ | the site card (og.png) | the app |
+| Line | https://five.omanano.com/l/<lineId>?from=<handle> | poster "Name (@handle) on five", the Line text, the Line photo, or a generated 1200x630 card for a text-only Line | 302 to /?line=<id>&from=<handle> |
+| Profile | https://five.omanano.com/@<handle> (also /u/<handle>) | "Name (@handle) on five", "N Followers · N Following · N Lines – bio", generated avatar card | 302 to /?u=<handle> |
+| Event | https://five.omanano.com/tap/<eventId>?from=<handle> | the existing Tap In card (title, when, where, who invited, event photo) | the existing redirect page into /?tap= |
+| Root | https://five.omanano.com/ | the site card (og.png) | the app |
 
 Older links keep working: /?line=, /?u=, /?tap= and /?event= give crawlers the same per-item tags; people get the app as before.
 Worlds have no shareable URL today (a Line shared from Worlds uses the Line link). Chains are private: no URL, and a
@@ -18,7 +18,7 @@ Worlds have no shareable URL today (a Line shared from Worlds uses the Line link
 
 ## How
 
-- pages-edge/_worker.js (Pages advanced mode) runs only on the paths in pages-edge/_routes.json: "/", /l/*, /@*, /u/*, /tap/*, /og/*.
+- pages-edge/_worker.js (Pages advanced mode) runs on every path except /_next/*, /data/* and /media/* (pages-edge/_routes.json). It sends people straight into the app, proxies crawlers to the API Worker, and 301s the old fiveshare.pages.dev host (GET/HEAD, all paths except /data/* and /media/*) to the same path + query on https://five.omanano.com. Kill switch without a deploy: Pages env var OLD_HOST_REDIRECT=off. Run scripts/check-domain-ready.sh before shipping with the redirect on.
   Everything else stays plain static. It sends people straight into the app and proxies crawlers to the API Worker.
 - worker/index.js (fiveshare-api) serves /l/<id>, /u/<handle> (and /@), /tap/<id>, /og/l/<id>.png and /og/u/<handle>.png.
   It reads D1 directly, so privacy is decided in one place.
@@ -49,5 +49,5 @@ Unknown profiles get a 404 with the site card. Chains never get a preview.
    into the upload and keeps them out of the asset manifest. Create the deployment with two extra form fields:
    _worker.js (application/javascript+module) and _routes.json, alongside manifest, _headers and _redirects. No project
    setting or env var changes (API_ORIGIN is optional, only for local tests).
-3. Check: curl -A "facebookexternalhit/1.1 Facebot Twitterbot/1.0" https://fiveshare.pages.dev/l/<id> and the og:image it names.
+3. Check: curl -A "facebookexternalhit/1.1 Facebot Twitterbot/1.0" https://five.omanano.com/l/<id> and the og:image it names.
    Rollback: the previous Pages deployment and the previous fiveshare-api version.

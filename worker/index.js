@@ -9,7 +9,7 @@ import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, genericMeta, shar
 import { renderCard, avatarData } from "./og-render.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
-// activity recording and an admin dashboard for https://fiveshare.pages.dev
+// activity recording and an admin dashboard for https://five.omanano.com
 // Cloudflare Worker bound to D1 database "fiveshare-db" as env.DB.
 const SCHOOL_RE = /^[a-z0-9-]{2,32}$/;
 const LOC_RE = /^[a-z0-9:-]{2,48}$/; // "mit" (campus) or "metro:boston" (city / area)
@@ -24,7 +24,7 @@ function corsOrigin(origin) {
   if (!origin) return null;
   try {
     const u = new URL(origin);
-    if (u.protocol === "https:" && (u.hostname === "fiveshare.pages.dev" || u.hostname.endsWith(".fiveshare.pages.dev"))) return origin;
+    if (u.protocol === "https:" && (u.hostname === "five.omanano.com" || u.hostname === "fiveshare.pages.dev" || u.hostname.endsWith(".fiveshare.pages.dev"))) return origin; // five.omanano.com is the canonical site; fiveshare.pages.dev (and its previews) stay allowed so the old host and rollbacks keep working
     if ((u.protocol === "http:" || u.protocol === "https:") && (u.hostname === "localhost" || u.hostname === "127.0.0.1")) return origin;
   } catch {}
   return null;
@@ -452,12 +452,15 @@ async function adminExport(env) {
 /* ------------------------------------------------------------ Tap In share pages */
 // /tap/<eventId>?from=<handle>: real OG / Twitter card tags for social crawlers (live RSVP count from D1),
 // then an instant redirect for people into the app's Tap In view.
-// Production API (fiveshare-api.*) -> https://fiveshare.pages.dev. Only a "-preview" Worker host points at the preview app.
-const PROD_APP = "https://fiveshare.pages.dev", PREVIEW_APP = "https://nana-preview.fiveshare.pages.dev";
+// Production API (fiveshare-api.*) -> https://five.omanano.com (the old fiveshare.pages.dev 301s there). Only a "-preview" Worker host points at the preview app.
+const PROD_APP = "https://five.omanano.com", PREVIEW_APP = "https://nana-preview.fiveshare.pages.dev";
 const appOrigin = (url, env) => (env && typeof env.APP_ORIGIN === "string" && /^https:\/\//.test(env.APP_ORIGIN) ? env.APP_ORIGIN.replace(/\/+$/, "") : /-preview\./.test(url.hostname) ? PREVIEW_APP : PROD_APP);
 const TZ = "America/New_York";
 let feedMem = null; // { at, origin, events: Map, schools: Map }
+// Feed reads are server-to-server, so they go to the Pages hostname (the pages.dev host never redirects /data/*), not the public domain.
+const dataOrigin = (origin) => (origin === PROD_APP ? "https://fiveshare.pages.dev" : origin);
 async function loadFeed(ctx, origin) {
+  origin = dataOrigin(origin);
   if (feedMem && feedMem.origin === origin && Date.now() - feedMem.at < 10 * 60000) return feedMem;
   const url = origin + "/data/v1/feed.json";
   const cache = caches.default;
@@ -493,7 +496,7 @@ const venueText = (e, school) => {
 // Link-preview crawlers get the tags and no redirect. Real in-app browsers (Instagram, X, LinkedInApp, FBAN...) are NOT matched here, so they redirect.
 // BOT_UA (link-preview crawlers) lives in share-meta.mjs.
 /* ---------------------------------------------------------------- link previews: /l/<id>, /@<handle>, /og/... */
-// Crawlers get per-item tags (share-meta.mjs); people are sent straight into the app. Served on fiveshare.pages.dev
+// Crawlers get per-item tags (share-meta.mjs); people are sent straight into the app. Served on five.omanano.com
 // through pages-edge/_worker.js, and directly on this Worker's host.
 const SHARE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=120", "Vary": "User-Agent", "X-Content-Type-Options": "nosniff" };
 const shareDay = (iso) => { try { return new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric" }).format(new Date(iso)); } catch { return ""; } };
@@ -631,7 +634,7 @@ async function overpass(query) {
   for (const ep of OVERPASS) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
-      const res = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "fiveshare-preview/1.0 (https://fiveshare.pages.dev)" }, body: "data=" + encodeURIComponent(query), signal: ctl.signal });
+      const res = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "fiveshare-preview/1.0 (https://five.omanano.com)" }, body: "data=" + encodeURIComponent(query), signal: ctl.signal });
       clearTimeout(t);
       if (!res.ok) { last = ep + " " + res.status; continue; }
       const j = await res.json();
@@ -684,7 +687,7 @@ async function placeImage(req, ctx, url) {
   let image = null;
   try {
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 6000);
-    const res = await fetch(t.href, { headers: { "User-Agent": "Mozilla/5.0 (compatible; five/1.0; +https://fiveshare.pages.dev)", Accept: "text/html" }, redirect: "follow", signal: ctl.signal });
+    const res = await fetch(t.href, { headers: { "User-Agent": "Mozilla/5.0 (compatible; five/1.0; +https://five.omanano.com)", Accept: "text/html" }, redirect: "follow", signal: ctl.signal });
     clearTimeout(timer);
     if (res.ok && /html/.test(res.headers.get("content-type") || "")) {
       const html = (await res.text()).slice(0, 400000);
@@ -705,7 +708,7 @@ async function geocode(req, ctx, url) {
   if (hit) return json(req, { ...(await hit.json()), cached: true });
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
-    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q), { headers: { "User-Agent": "fiveshare-preview/1.0 (https://fiveshare.pages.dev)" }, signal: ctl.signal });
+    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q), { headers: { "User-Agent": "fiveshare-preview/1.0 (https://five.omanano.com)" }, signal: ctl.signal });
     clearTimeout(t);
     if (!res.ok) return fail(req, 502, "OpenStreetMap geocoder answered " + res.status);
     const j = await res.json();
@@ -744,7 +747,7 @@ async function resolveMusic(link) {
     const clean = "https://music.apple.com" + path + (q ? "?i=" + q[1] : "");
     let title = null, art = null, src = "url-slug";
     try {
-      const res = await timedFetch(clean, { headers: { "User-Agent": "Mozilla/5.0 (compatible; fiveshare-preview/1.0; +https://fiveshare.pages.dev)", "Accept-Language": "en-US,en;q=0.9" } }, 6000);
+      const res = await timedFetch(clean, { headers: { "User-Agent": "Mozilla/5.0 (compatible; fiveshare-preview/1.0; +https://five.omanano.com)", "Accept-Language": "en-US,en;q=0.9" } }, 6000);
       if (res.ok) { const html = (await res.text()).slice(0, 200000); const t = metaTag(html, "og:title"), im = metaTag(html, "og:image"); if (t) { title = t.replace(/\s+on Apple Music$/i, "").slice(0, 120); src = "apple-og"; } if (im && /^https:\/\//.test(im)) art = im.replace(/\{w\}x\{h\}[a-z]*\.\{f\}/, "600x600bb.jpg"); }
     } catch { /* fall back to the slug */ }
     if (!title) title = slugTitle(m[3]).slice(0, 120);
