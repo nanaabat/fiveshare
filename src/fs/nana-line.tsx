@@ -169,7 +169,7 @@ function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSa
 
 /* -------------------------------------------------------- composer */
 type CompMode = { reply?: NLine; addon?: boolean; quote?: NLine; fork?: NLine };
-function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onClose, open = true, keepOnDone = false }: { keepOnDone?: boolean; env: LineEnv; mode?: CompMode; variant: "inline" | "sheet"; placeholder?: string; seedEvent?: EvLite | null; onDone: (l: NLine) => void; onClose?: () => void; open?: boolean }) {
+function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onClose, open = true, keepOnDone = false, leaving = false }: { keepOnDone?: boolean; leaving?: boolean; env: LineEnv; mode?: CompMode; variant: "inline" | "sheet"; placeholder?: string; seedEvent?: EvLite | null; onDone: (l: NLine) => void; onClose?: () => void; open?: boolean }) {
   const [body, setBody] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const photo = photos[0] ?? null;
@@ -180,6 +180,15 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  // iPhone keyboard: keep the sheet sitting right on top of it (visualViewport shrinks, the layout viewport does not).
+  useEffect(() => {
+    if (variant !== "sheet" || typeof window === "undefined" || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const fit = () => { const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); sheetRef.current?.style.setProperty("--kb", kb + "px"); sheetRef.current?.classList.toggle("has-kb", kb > 60); };
+    fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); };
+  }, [variant]);
   // Sheet open: freeze the page where it is (no scroll jump, no layout shift), restore on close.
   useEffect(() => {
     if (variant !== "sheet") return;
@@ -230,13 +239,13 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
       <label className="ii1-line-compose__field"><span className="sr-only">Line text</span>
         <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, chainable ? DRAFT_MAX : MAX))} maxLength={chainable ? DRAFT_MAX : MAX} rows={variant === "inline" ? (isReply ? 2 : 3) : 4} placeholder={ph} aria-label="Line text" ref={taRef} />
       </label>
-      {(hasMedia || total > 1 || over) && body.length > 0 && <p className={"ii1-line-compose__limit" + (over ? " is-over" : "")} role="status"><span className="ii1-line-compose__count">{firstLen}/{limit}</span>{hasMedia ? " · one sentence with a photo" : ""}{total > 1 ? " · the rest continues as " + (total - 1 === 1 ? "1 more line" : total - 1 + " more lines") : over ? (hasMedia ? ", keep it to one sentence on one line" : ", keep it to " + LINE_LIMITS.text) : ""}</p>}
+      {(hasMedia || total > 1 || over) && body.length > 0 && <p className={"ii1-line-compose__limit" + (over ? " is-over" : "")} role="status">{variant === "sheet" ? (hasMedia ? "One sentence with a photo" : "") : <><span className="ii1-line-compose__count">{firstLen}/{limit}</span>{hasMedia ? " · one sentence with a photo" : ""}</>}{total > 1 ? " · the rest continues as " + (total - 1 === 1 ? "1 more line" : total - 1 + " more lines") : over ? (hasMedia ? ", keep it to one sentence on one line" : ", keep it to " + LINE_LIMITS.text) : ""}</p>}
       {event && <div className="ii1-line-embed ii1-line-embed--link"><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{event.title}</span><span className="ii1-line-embed__cta">{event.when} · <button type="button" className="ii1-line-card__mention" onClick={() => setEvent(null)}>Remove</button></span></span></div>}
       <div className="ii1-line-compose__bar">
         {!isReply && !isQuote && (
           <div className="ii1-line-compose__chips" role="group" aria-label="Line options">
-            <button type="button" className="ii1-line-compose__chip" onClick={() => fileRef.current?.click()} disabled={photos.length >= PHOTOS_MAX}>Attach{photos.length ? " (" + photos.length + ")" : ""}</button>
-            <button type="button" className={"ii1-line-compose__chip" + (event ? " is-on" : "")} onClick={() => setEvOpen((v) => !v)}>Event</button>
+            <button type="button" className="ii1-line-compose__chip" onClick={() => fileRef.current?.click()} disabled={photos.length >= PHOTOS_MAX}>Attach{photos.length && variant !== "sheet" ? " (" + photos.length + ")" : ""}</button>
+            {variant !== "sheet" && <button type="button" className={"ii1-line-compose__chip" + (event ? " is-on" : "")} onClick={() => setEvOpen((v) => !v)}>Event</button>}
             <button type="button" className={"ii1-line-compose__chip" + (expiry === "24h" ? " is-on" : "")} aria-pressed={expiry === "24h"} onClick={() => setExpiry("24h")}>24h</button>
             <button type="button" className={"ii1-line-compose__chip" + (expiry === "keep" ? " is-on" : "")} aria-pressed={expiry === "keep"} onClick={() => setExpiry("keep")}>Keep</button>
             <button type="button" className={"ii1-line-compose__chip" + (everyone ? " is-on" : "")} aria-pressed={everyone} onClick={() => setEveryone(true)}>Everyone</button>
@@ -257,10 +266,10 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   );
   if (variant === "inline") return form;
   return (
-    <div className="ii1-ship-line ii1-ship-line--teardrop ii1-ship-line--bubble" role="dialog" aria-modal="true" aria-label="Drop a Line">
+    <div ref={sheetRef} className={"ii1-ship-line ii1-ship-line--teardrop ii1-ship-line--five" + (leaving ? " is-leaving" : "")} role="dialog" aria-modal="true" aria-label={verb}>
       <button type="button" className="ii1-ship-line__backdrop" aria-label="Close" onClick={onClose} />
-      <div className="ii1-ship-line__panel ii1-ship-line__panel--bubble">
-        <button type="button" className="ii1-ship-line__bubble-close" onClick={onClose} aria-label="Close">×</button>
+      <div className="ii1-ship-line__panel">
+        <header className="ii1-ship-line__head"><h2>{verb}</h2><button type="button" className="ii1-ship-line__close" onClick={onClose}>Close</button></header>
         {form}
       </div>
     </div>
@@ -463,7 +472,7 @@ function withFresh(lines: NLine[], who: string | null): NLine[] {
    tail, the drop falls (ease-in, slight stretch) and splashes where landY says, then onInsert gets the new line while the
    bubble's space closes up. Timing ~1.2s: 0-0.3s shrink, 0.16-0.68s fall, ~0.66s splash, 0.9s insert, 1.24s closed.
    prefers-reduced-motion skips the fall and just fades. */
-export function DropBubble({ env, anchor, landY, onInsert, onClose, onDismiss, mode, placeholder, className = "", up = false }: { up?: boolean;
+export function DropBubble({ env, anchor, landY, onInsert, onClose, onDismiss, mode, placeholder, className = "" }: {
   env: LineEnv; anchor: (bubble: HTMLElement) => HTMLElement | null; landY?: (bubble: HTMLElement) => number | null;
   onInsert: (l: NLine) => void; onClose: () => void; onDismiss?: () => void; mode?: CompMode; placeholder?: string; className?: string;
 }) {
@@ -484,17 +493,17 @@ export function DropBubble({ env, anchor, landY, onInsert, onClose, onDismiss, m
     if (reduce) { setMorph(br.height); window.setTimeout(() => { onInsert(line); onClose(); }, 200); return; }
     const x = br.left + (tailX ?? br.width / 2), y0 = br.top + br.height / 2;
     const y1 = (landY ? landY(b) : null) ?? br.bottom + 26;
-    setMorph(br.height); setFall({ x, y0, dy: up ? Math.min(-60, y1 - y0) : Math.max(60, y1 - y0) });
+    setMorph(br.height); setFall({ x, y0, dy: Math.max(60, y1 - y0) });
     window.setTimeout(() => { setCollapsing(true); onInsert(line); }, 900);
     window.setTimeout(() => setFall(null), 1000);
     window.setTimeout(onClose, 1240);
   };
   return (
-    <div ref={ref} className={"ii1-drop-bubble" + (up ? " ii1-drop-bubble--up" : "") + (className ? " " + className : "") + (morph != null ? " is-morphing" : "") + (collapsing ? " is-collapsing" : "")}
+    <div ref={ref} className={"ii1-drop-bubble" + (className ? " " + className : "") + (morph != null ? " is-morphing" : "") + (collapsing ? " is-collapsing" : "")}
       style={{ ...(tailX != null ? { "--tail-x": tailX + "px" } : {}), ...(morph != null ? { "--bh": morph + "px" } : {}) } as React.CSSProperties}>
       {onDismiss && morph == null && <button type="button" className="ii1-drop-bubble__close" aria-label="Close" onClick={onDismiss}>×</button>}
       <Compose env={env} variant="inline" keepOnDone mode={mode} placeholder={placeholder} onDone={dropped} />
-      {fall && typeof document !== "undefined" && createPortal(<div className={"ii1-drop-fall" + (up ? " is-rise" : "")} aria-hidden style={{ "--x": fall.x + "px", "--y0": fall.y0 + "px", "--dy": fall.dy + "px" } as React.CSSProperties}><span className="ii1-drop-fall__drop">{Ico.drop}</span><span className="ii1-drop-fall__ripple" /><span className="ii1-drop-fall__ripple is-2" /></div>, document.body)}
+      {fall && typeof document !== "undefined" && createPortal(<div className={"ii1-drop-fall"} aria-hidden style={{ "--x": fall.x + "px", "--y0": fall.y0 + "px", "--dy": fall.dy + "px" } as React.CSSProperties}><span className="ii1-drop-fall__drop">{Ico.drop}</span><span className="ii1-drop-fall__ripple" /><span className="ii1-drop-fall__ripple is-2" /></div>, document.body)}
     </div>
   );
 }
@@ -517,11 +526,25 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const insertFresh = (line: NLine) => { if (profileModeRef.current) setTab("posts"); setLines((ls) => [line, ...ls.filter((x) => x.id !== line.id)]); setFreshId(line.id); window.setTimeout(() => setFreshId(null), 1300); window.setTimeout(() => setTick((t) => t + 1), 1600); };
   const profileModeRef = useRef(scope === "mine"); profileModeRef.current = scope === "mine";
   const penAnchor = useCallback(() => penRef.current, []);
-  const pillAnchor = useCallback(() => document.querySelector<HTMLElement>("[aria-label='Line navigation'] .ii1-line-dock__drop"), []);
-  const [dockGap, setDockGap] = useState(150);
-  useLayoutEffect(() => { if (!composeOpen) return; const m = () => { const d = document.querySelector<HTMLElement>("[aria-label='Line navigation']"); if (d) setDockGap(Math.round(window.innerHeight - d.getBoundingClientRect().top + 12)); }; m(); window.addEventListener("resize", m); return () => window.removeEventListener("resize", m); }, [composeOpen]);
+  /* Drop a Line send: the text folds into the drop button (0-0.22s), a water drop rises from there to the top of the feed
+     (0.1-0.66s, stretched), splashes, the sheet slides away (0.18-0.46s), and the new line lands first (0.66s). */
+  const [leaving, setLeaving] = useState(false);
+  const [rise, setRise] = useState<{ x: number; y0: number; dy: number } | null>(null);
+  const sheetDone = (l: NLine) => {
+    rememberDrop(l);
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const btn = document.querySelector<HTMLElement>(".ii1-ship-line .ii1-line-compose__submit");
+    const list = feedRef.current?.querySelector<HTMLElement>(".ii1-line-feed__list");
+    setLeaving(true);
+    if (reduce || !btn) { window.setTimeout(() => { onComposeClose?.(); setLeaving(false); insertFresh(l); }, 200); return; }
+    const b = btn.getBoundingClientRect(); const x = b.left + b.width / 2, y0 = b.top + b.height / 2;
+    const land = Math.max(72, (list?.getBoundingClientRect().top ?? 90) + 8);
+    setRise({ x, y0, dy: Math.min(-80, land - y0) });
+    window.setTimeout(() => { onComposeClose?.(); setLeaving(false); }, 460);
+    window.setTimeout(() => insertFresh(l), 660);
+    window.setTimeout(() => setRise(null), 1150);
+  };
   const tabsLand = useCallback(() => { const t = feedRef.current?.querySelector<HTMLElement>(".ii1-line-yours__tabs"); return t ? t.getBoundingClientRect().bottom - 14 : null; }, []);
-  const listLand = useCallback(() => { const u = feedRef.current?.querySelector<HTMLElement>(".ii1-line-feed__list"); return u ? Math.max(70, u.getBoundingClientRect().top + 4) : null; }, []);
   const newest = useRef<string>("");
   const anchorRef = useRef<{ id: string; top: number } | null>(null);
   useLayoutEffect(() => { const a = anchorRef.current; if (!a) return; anchorRef.current = null; if (window.scrollY < 40) return; const el = document.getElementById(a.id); if (!el) return; const d = el.getBoundingClientRect().top - a.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }, [lines]);
@@ -568,7 +591,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const emptyHint = profileMode ? (tab === "replies" ? "No replies yet." : tab === "reposts" ? "No reposts yet." : "No posts yet. Drop a Line.") : tip === "following" ? "Nothing from people you follow yet. Follow people in Pine to fill this." : "No Lines yet. Drop the first one.";
   const isYou = Boolean(prof?.isYou);
   return (
-    <div ref={feedRef} className={"ii1-line-feed" + (profileMode ? " ii1-line-feed--ladder-yours" : " ii1-line-feed--public")} aria-label={profileMode ? "Line profile" : "Line feed"}>
+    <div ref={feedRef} className={"ii1-line-feed" + (profileMode ? " ii1-line-feed--ladder-yours" : " ii1-line-feed--public") + (rise ? " is-dropping" : "")} aria-label={profileMode ? "Line profile" : "Line feed"}>
       {profileMode && (
         <header className="ii1-line-yours">
           {!target ? <div className="ii1-line-feed__hint"><p>Sign in to see Yours: your Lines, replies and reposts.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div> : (
@@ -603,13 +626,8 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           {pending.length > 0 && <button type="button" className="ii1-line-feed__new-pill" onClick={() => { setLines((l) => [...pending, ...l]); newest.current = pending[0].createdAt; setPending([]); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{pending.length <= 1 ? "New Lines" : pending.length + " new Lines"}{tip === "following" ? " · Following" : ""}</button>}
         </div>
       )}
-      {scope === "feed" && composeOpen && env.token && typeof document !== "undefined" && createPortal(
-        <div className="ii1-line-drop-up" style={{ "--dock-gap": dockGap + "px" } as React.CSSProperties}>
-          <button type="button" className="ii1-line-drop-up__away" aria-label="Close" onClick={() => onComposeClose?.()} />
-          <div className="ii1-line-drop-up__holder">
-            <DropBubble env={env} up anchor={pillAnchor} landY={listLand} onInsert={insertFresh} onClose={() => onComposeClose?.()} onDismiss={() => onComposeClose?.()} />
-          </div>
-        </div>, document.body)}
+      {scope === "feed" && composeOpen && env.token && <Compose env={env} variant="sheet" keepOnDone leaving={leaving} onClose={() => onComposeClose?.()} onDone={sheetDone} />}
+      {rise && typeof document !== "undefined" && createPortal(<div className="ii1-drop-fall is-rise" aria-hidden style={{ "--x": rise.x + "px", "--y0": rise.y0 + "px", "--dy": rise.dy + "px" } as React.CSSProperties}><span className="ii1-drop-fall__drop">{Ico.drop}</span><span className="ii1-drop-fall__ripple" /><span className="ii1-drop-fall__ripple is-2" /></div>, document.body)}
       {loading && lines.length === 0 && <p className="ii1-line-feed__hint">Loading…</p>}
       {error && <p className="ii1-line-feed__error" role="alert">{error}</p>}
       {!loading && !error && shown.length === 0 && (target || !profileMode) && <p className="ii1-line-feed__hint">{emptyHint}</p>}
