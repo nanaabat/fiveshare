@@ -56,3 +56,62 @@ body:has(.sheet-back) .fs-top-fade, body:has(.ii1-line-detail) .fs-top-fade { op
 .nfh::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 1; pointer-events: none;
   background: linear-gradient(to bottom, var(--esi-bg, #f5f5f7) 0%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 82%, transparent) 25%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 45%, transparent) 55%, color-mix(in srgb, var(--esi-bg, #f5f5f7) 12%, transparent) 82%, transparent 100%); }
 
+
+
+/* ===================== every feed starts the Instagram way (ig-edge, part 2) =====================
+   One rhythm for every screen, measured from the IG reference (status bar bottom = 0):
+   - a header row is 40pt high with its controls centred 24.8pt down (IG's +, logo, heart), 12pt side margins
+   - screens with no header (Line: Ladder, Yours, Worlds, Chains) have no empty band: content starts at 12pt (Ladder's chips sit in the header-row slot)
+   - first content starts right under the row; text margins are 12pt everywhere */
+.fs-bar { --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); }   /* the root-level calc ignored per-bar overrides, leaving a 64pt band on every bar */
+.fs-bar:not(.fs-bar--sheet):not(.fs-bar--bare):not(.fs-bar--chat) { --fs-bar-top: env(safe-area-inset-top, 0px); --fs-bar-row: 40px; }
+.fs-bar:not(.fs-bar--sheet):not(.fs-bar--bare):not(.fs-bar--chat) .fs-bar__row { top: calc(var(--fs-bar-top) + 4.8px); height: 40px; padding: 0 var(--ig-pad); }
+.fs-bar--bare { --fs-bar-top: env(safe-area-inset-top, 0px); --fs-bar-row: 0px; }
+.fs-bar--chains { margin: 0; }
+/* Mine / Search / Pine controls sit on the same 36pt rhythm */
+.fs-bar--mine .five-top-btn, .fs-bar--mine .five-top-handle { height: 36px; }
+.fs-bar--mine .five-top-btn { width: 36px; }
+
+/* Line: Ladder chips sit in the header-row slot (IG's top row) with even spacing, first post right under */
+.ii1-line-feed { padding-top: 0; }
+.ii1-line-feed__tip-bar { top: 5px; margin: 5px 12px 0; padding: 0; height: 40px; gap: 6px; flex-wrap: nowrap; }
+.ii1-line-feed__tip-scope { font-size: .8rem; padding: 0 .85rem; height: 30px; display: inline-flex; align-items: center; }
+.ii1-line-card__brand { margin: 0 0 6px; }
+.ii1-line-feed .ii1-line-card:not(.is-compact) { padding: 10px var(--ig-pad) 8px; }
+.ii1-line-worlds .ii1-line-feed__item .ii1-line-card:not(.is-compact) { border: 0 !important; border-radius: 0; box-shadow: none; }
+.ii1-line-worlds .ii1-line-feed__item { border-bottom: 1px solid var(--esi-border-subtle, rgba(0,0,0,.08)); }
+.ii1-line-worlds .ii1-line-feed__list { gap: 0; padding: 0; }
+.ii1-line-worlds .ii1-line-card__profile { gap: 10px; }
+.ii1-line-worlds .ii1-line-card__head .ii1-msgs__avatar { width: var(--ig-avatar); height: var(--ig-avatar); }
+/* Yours: no empty band, 12pt margins, tabs full width like IG's profile tabs */
+.ii1-line-yours { padding: 12px var(--ig-pad) 0; margin-bottom: 0; }
+.ii1-line-yours__tabs { margin: 12px calc(var(--ig-pad) * -1) 0; padding: 0 var(--ig-pad); }
+.ii1-line-feed__hint { margin-left: var(--ig-pad); margin-right: var(--ig-pad); }
+/* Worlds: the search field is the first row (IG search), the caption line above it goes */
+.ii1-line-worlds__head { padding: 12px var(--ig-pad) 8px; }
+.ii1-line-worlds__tag { display: none; }
+.ii1-line-worlds__search { margin: 0 0 8px; }
+.ii1-line-worlds__search input { padding-top: .45rem; padding-bottom: .45rem; }
+/* Chains inbox */
+.ii1-msgs__inbox .ii1-msgs__search, .ii1-msgs__inbox .ii1-msgs__folders, .ii1-msgs__inbox .ii1-msgs__world { margin-left: var(--ig-pad); margin-right: var(--ig-pad); }
+.ii1-msgs__inbox .ii1-msgs__hint, .ii1-msgs__inbox .ii1-msgs__sub-hint { margin-left: var(--ig-pad); margin-right: var(--ig-pad); }
+.ii1-msgs__inbox .ii1-msgs__empty { padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+/* Pine (rooms), Search: 12pt margins, first content right under the 40pt row */
+main.page .page-hd, main.page .searchbox, main.page .page-h { margin-left: 0; margin-right: 0; padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+main.page .page-hd { padding-top: 2px; padding-bottom: 8px; }
+main.page .rooms { padding-left: var(--ig-pad); padding-right: var(--ig-pad); }
+main.page .rooms .region-h, main.page .rooms .room-card { margin-left: 0; margin-right: 0; }
+main.page .rooms .region-h { padding-left: 0; padding-right: 0; }
+main.page .rooms .room-card { width: 100%; box-sizing: border-box; }
+main.page .searchbox { margin-top: 2px; }
+/* Mine: profile starts right under the 40pt row (IG profile top), 12pt left margin */
+.five-mine .ii1-profile.five-mine-profile { padding: var(--ig-pad) 0 0 var(--ig-pad); }
+.five-mine .ii1-profile__tabs-row, .five-mine .ii1-profile__tabs { padding-left: 0; padding-right: 0; }
+/* Wine hero card lines up with the 12pt chip/heading margin */
+.nfh-card { width: calc(100% - 24px); max-width: none; }
+
+
+.ii1-line-surface__panel--inbox .ii1-msgs__inbox { padding-top: 0; border-right: 0; }
+.ii1-line-worlds .ii1-line-feed__item .ii1-line-card:not(.is-compact) { padding-left: var(--ig-pad) !important; padding-right: var(--ig-pad) !important; }
+/* posts sit on the page colour (no white card against a grey band right under the chips), separated by hairlines like IG */
+.ii1-line-feed--public .ii1-line-card:not(.is-compact), .ii1-line-worlds .ii1-line-feed__item .ii1-line-card:not(.is-compact) { background: transparent; }
