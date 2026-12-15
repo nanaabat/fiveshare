@@ -1,0 +1,5174 @@
+{
+ "version": 1,
+ "generated": "2026-12-15",
+ "posts": [
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {
+    "watchOn": {
+     "label": "Prime Video",
+     "url": "https://www.primevideo.com/detail/0P3CYGEBRJPVPXCBTT883N9SV8"
+    }
+   },
+   "sources": [
+    {
+     "label": "About Amazon: Prime Video December 2026",
+     "url": "https://www.aboutamazon.com/news/entertainment/prime-video-december-films-shows-sports-2026",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "TV Docket: Prime premieres Dec 2026",
+     "url": "https://tvdocket.com/new/prime-video/2026-12/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "prime",
+    "competition",
+    "mrbeast"
+   ],
+   "id": "prime-beast-s3",
+   "date": "2026-12-16",
+   "group": "prime",
+   "who": "primevideo",
+   "title": "Beast Games Season 3 premieres · Dec 16",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "MwTXyhfxnN0",
+       "channel": "Prime Video"
+      },
+      "label": "Official trailer: World Champions",
+      "handle": "Prime Video"
+     },
+     {
+      "yt": {
+       "id": "u5j52IitSYY",
+       "channel": "Prime Video AU & NZ"
+      },
+      "label": "Teaser: Season 3",
+      "handle": "Prime Video AU & NZ"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 165,
+    "going": 149,
+    "chain": 6,
+    "loves": 10,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Deadline: Call Me Bae S2 launch date",
+     "url": "https://deadline.com/2026/11/call-me-bae-season-2-release-date-prime-video-1237224995/",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "Mid-day: Call Me Bae 2 on Dec 17",
+     "url": "https://www.mid-day.com/entertainment/web-series/article/call-me-bae-2-ananya-pandays-shruti-haasan-",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "prime",
+    "comedy"
+   ],
+   "id": "prime-callmebae-s2",
+   "date": "2026-12-17",
+   "group": "prime",
+   "who": "primevideoin",
+   "title": "Call Me Bae Season 2 · Dec 17",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "7NvpvLDMDss",
+       "channel": "Prime Video India"
+      },
+      "label": "Official trailer",
+      "handle": "Prime Video India"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 121,
+    "going": 109,
+    "chain": 3,
+    "loves": 46,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {
+    "watchOn": {
+     "label": "Prime Video",
+     "url": "https://www.primevideo.com/detail/0KNW7EGFPTSTAD0R3T05LT9JVU"
+    }
+   },
+   "sources": [
+    {
+     "label": "Prime Video: The Man with the Bag",
+     "url": "https://www.primevideo.com/detail/0KNW7EGFPTSTAD0R3T05LT9JVU",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "About Amazon: Prime Video December 2026",
+     "url": "https://www.aboutamazon.com/news/entertainment/prime-video-december-films-shows-sports-2026",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "prime",
+    "holiday",
+    "film"
+   ],
+   "id": "prime-bag-watchnight",
+   "date": "2026-12-24",
+   "group": "prime",
+   "who": "primevideo",
+   "title": "Christmas Eve watch night: The Man with the Bag (streaming now)",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "PEVkJHLq4rQ",
+       "channel": "Prime Video"
+      },
+      "label": "Official trailer",
+      "handle": "Prime Video"
+     },
+     {
+      "yt": {
+       "id": "GOI_5HpOcF8",
+       "channel": "Prime Video Canada"
+      },
+      "label": "Official trailer",
+      "handle": "Prime Video Canada"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 49,
+    "going": 44,
+    "chain": 5,
+    "loves": 44,
+    "sends": 9,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "TV Docket: One Night in Idaho Season 2 premiere Dec 28",
+     "url": "https://tvdocket.com/new/prime-video/2026-12/",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "About Amazon: Prime Video December 2026",
+     "url": "https://www.aboutamazon.com/news/entertainment/prime-video-december-films-shows-sports-2026",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "prime",
+    "true-crime",
+    "doc"
+   ],
+   "id": "prime-idaho-s2",
+   "date": "2026-12-28",
+   "group": "prime",
+   "who": "primevideo",
+   "title": "One Night in Idaho: Catching a Killer · Dec 28",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "8E-pyuegRqw",
+       "channel": "Prime Video"
+      },
+      "label": "Official trailer",
+      "handle": "Prime Video"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 190,
+    "going": 171,
+    "chain": 4,
+    "loves": 55,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "About Netflix: Tantara date announcement",
+     "url": "http://about.netflix.com/en/news/tantara-date-announcement",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "K-Cult: December 2026 K-drama calendar",
+     "url": "https://www.k-cult.com/cult-k-dramas/december-2026-k-drama-calendar-4584.html",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "KoreaTrendly: December 2026 K-dramas",
+     "url": "https://koreatrendly.com/k-dramas-december-2026/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "kdrama",
+    "netflix",
+    "music"
+   ],
+   "id": "kd-tantara-p2",
+   "date": "2026-12-18",
+   "group": "kdrama",
+   "who": "netflixkcontent",
+   "title": "Tantara · episodes 9 to 15 land on Netflix, Dec 18",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "qX9_1nsO1E0",
+       "channel": "Netflix K-Content"
+      },
+      "label": "Part 2 trailer",
+      "handle": "Netflix K-Content"
+     },
+     {
+      "yt": {
+       "id": "jotnnMcKTBU",
+       "channel": "Netflix K-Content"
+      },
+      "label": "Official trailer",
+      "handle": "Netflix K-Content"
+     },
+     {
+      "yt": {
+       "id": "A0niUtf-pXU",
+       "channel": "Netflix K-Content"
+      },
+      "label": "Official teaser",
+      "handle": "Netflix K-Content"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 169,
+    "going": 152,
+    "chain": 7,
+    "loves": 74,
+    "sends": 9,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "K-Cult: December 2026 K-drama calendar",
+     "url": "https://www.k-cult.com/cult-k-dramas/december-2026-k-drama-calendar-4584.html",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "KoreaTrendly: December 2026 K-dramas",
+     "url": "https://koreatrendly.com/k-dramas-december-2026/",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "Soompi: 11 new K-dramas in December 2026",
+     "url": "https://www.soompi.com/article/1892465wpp/11-new-k-dramas-to-check-out-in-december-2026",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "kdrama",
+    "fantasy"
+   ],
+   "id": "kd-familymatters2",
+   "date": "2026-12-18",
+   "group": "kdrama",
+   "who": "coupangplay",
+   "title": "Family Matters 2 premieres · Dec 18 (Coupang Play; US streaming not confirmed)",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "yuoliDipGJQ",
+       "channel": "Coupang Play"
+      },
+      "label": "Main trailer",
+      "handle": "Coupang Play"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 117,
+    "going": 105,
+    "chain": 5,
+    "loves": 32,
+    "sends": 9,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {
+    "watchOn": {
+     "label": "Netflix",
+     "url": "https://www.netflix.com/title/83132023"
+    }
+   },
+   "sources": [
+    {
+     "label": "Netflix: Gift",
+     "url": "https://www.netflix.com/title/83132023",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "K-Cult: December 2026 K-drama calendar",
+     "url": "https://www.k-cult.com/cult-k-dramas/december-2026-k-drama-calendar-4584.html",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "KoreaTrendly: December 2026 K-dramas",
+     "url": "https://koreatrendly.com/k-dramas-december-2026/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "kdrama",
+    "netflix",
+    "baseball"
+   ],
+   "id": "kd-gift",
+   "date": "2026-12-19",
+   "group": "kdrama",
+   "who": "netflixkcontent",
+   "title": "Gift · new weekend episodes, Dec 19 to 20",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "pBKCq3m-f8s",
+       "channel": "Netflix K-Content"
+      },
+      "label": "Official trailer",
+      "handle": "Netflix K-Content"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 153,
+    "going": 138,
+    "chain": 6,
+    "loves": 18,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "K-Cult: December 2026 K-drama calendar",
+     "url": "https://www.k-cult.com/cult-k-dramas/december-2026-k-drama-calendar-4584.html",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "KoreaTrendly: December 2026 K-dramas",
+     "url": "https://koreatrendly.com/k-dramas-december-2026/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "kdrama",
+    "prime",
+    "historical"
+   ],
+   "id": "kd-sacredjewel",
+   "date": "2026-12-19",
+   "group": "kdrama",
+   "who": "primevideoin",
+   "title": "Sacred Jewel · Goryeo adventure on Prime Video, new episode Dec 19",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "RHNxvLQGXg8",
+       "channel": "Prime Video India"
+      },
+      "label": "Official trailer",
+      "handle": "Prime Video India"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 108,
+    "going": 97,
+    "chain": 1,
+    "loves": 63,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "K-Cult: December 2026 K-drama calendar",
+     "url": "https://www.k-cult.com/cult-k-dramas/december-2026-k-drama-calendar-4584.html",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "KoreaTrendly: December 2026 K-dramas",
+     "url": "https://koreatrendly.com/k-dramas-december-2026/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "kdrama",
+    "thriller"
+   ],
+   "id": "kd-signal2",
+   "date": "2026-12-21",
+   "group": "kdrama",
+   "who": "tvndrama",
+   "title": "Signal: Part 2 · Monday episode, Dec 21 (tvN; US streaming not confirmed)",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "4BoKOq43TD0",
+       "channel": "tvN DRAMA"
+      },
+      "label": "Main trailer",
+      "handle": "tvN DRAMA"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 169,
+    "going": 152,
+    "chain": 2,
+    "loves": 94,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "About Netflix: Tantara date announcement",
+     "url": "http://about.netflix.com/en/news/tantara-date-announcement",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "K-Cult: December 2026 K-drama calendar",
+     "url": "https://www.k-cult.com/cult-k-dramas/december-2026-k-drama-calendar-4584.html",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "KoreaTrendly: December 2026 K-dramas",
+     "url": "https://koreatrendly.com/k-dramas-december-2026/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "kdrama",
+    "netflix",
+    "music"
+   ],
+   "id": "kd-tantara-finale",
+   "date": "2026-12-25",
+   "group": "kdrama",
+   "who": "netflixkcontent",
+   "title": "Tantara finale · episodes 16 to 22, Dec 25",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "jotnnMcKTBU",
+       "channel": "Netflix K-Content"
+      },
+      "label": "Official trailer",
+      "handle": "Netflix K-Content"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 170,
+    "going": 153,
+    "chain": 4,
+    "loves": 65,
+    "sends": 6,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "DramaLens: December 2026 K-dramas",
+     "url": "https://dramalens.com/news/new-kdramas-december-2026",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "kdrama",
+    "netflix",
+    "film",
+    "action"
+   ],
+   "id": "kd-missioncross2",
+   "date": "2026-12-25",
+   "group": "kdrama",
+   "who": "netflixkcontent",
+   "title": "Mission: Cross 2 · Christmas Day on Netflix",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "aDrr_NnPoAY",
+       "channel": "Netflix K-Content"
+      },
+      "label": "Official trailer",
+      "handle": "Netflix K-Content"
+     },
+     {
+      "yt": {
+       "id": "VZ7k_XUDTpM",
+       "channel": "Netflix K-Content"
+      },
+      "label": "Official teaser",
+      "handle": "Netflix K-Content"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 63,
+    "going": 57,
+    "chain": 7,
+    "loves": 8,
+    "sends": 3,
+    "example": true
+   }
+  },
+  {
+   "kind": "game",
+   "category": "watch",
+   "verified": false,
+   "cta": "join",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Game Release Wall: Dec 14 to 20",
+     "url": "https://gamereleasewall.com/week/2026-12-14/",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "Buffwire: Dec 14 to 20 releases",
+     "url": "https://buffwire.com/new-releases/game-releases-dec-14-2026/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "games",
+    "strategy",
+    "pc"
+   ],
+   "id": "game-defilade",
+   "date": "2026-12-15",
+   "group": "game",
+   "who": "defilade.rts",
+   "title": "Defilade · Early Access on Steam, Dec 15",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "utx3ikZpeR0",
+       "channel": "Defilade-RTS"
+      },
+      "label": "Gameplay trailer",
+      "handle": "Defilade-RTS"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 128,
+    "going": 115,
+    "chain": 2,
+    "loves": 13,
+    "sends": 8,
+    "example": true
+   }
+  },
+  {
+   "kind": "game",
+   "category": "watch",
+   "verified": false,
+   "cta": "join",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Game Release Wall: Dec 14 to 20",
+     "url": "https://gamereleasewall.com/week/2026-12-14/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "games",
+    "platformer",
+    "switch",
+    "ps5",
+    "pc"
+   ],
+   "id": "game-yooka",
+   "date": "2026-12-15",
+   "group": "game",
+   "who": "playtonic",
+   "title": "Yooka-Laylee and the Impossible Lair: Definitive Edition · Dec 15",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "bMUMhk3fP4g",
+       "channel": "Playtonic"
+      },
+      "label": "Announcement trailer",
+      "handle": "Playtonic"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 163,
+    "going": 147,
+    "chain": 5,
+    "loves": 8,
+    "sends": 3,
+    "example": true
+   }
+  },
+  {
+   "kind": "game",
+   "category": "watch",
+   "verified": false,
+   "cta": "join",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Game Release Wall: Dec 14 to 20",
+     "url": "https://gamereleasewall.com/week/2026-12-14/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "games",
+    "rpg",
+    "strategy",
+    "switch",
+    "ps5"
+   ],
+   "id": "game-dicegambit",
+   "date": "2026-12-17",
+   "group": "game",
+   "who": "playstation",
+   "title": "Dice Gambit · Switch, PS4 and PS5, Dec 17",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "kDoJHgykOa8",
+       "channel": "PlayStation"
+      },
+      "label": "Announcement trailer",
+      "handle": "PlayStation"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 123,
+    "going": 111,
+    "chain": 5,
+    "loves": 8,
+    "sends": 3,
+    "example": true
+   }
+  },
+  {
+   "kind": "game",
+   "category": "watch",
+   "verified": false,
+   "cta": "join",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Gematsu: The Precinct on Switch 2, Dec 17",
+     "url": "https://www.gematsu.com/2026/12/the-precinct-coming-to-switch-2-on-december-17",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "games",
+    "action",
+    "switch2"
+   ],
+   "id": "game-precinct",
+   "date": "2026-12-17",
+   "group": "game",
+   "who": "xbox",
+   "title": "The Precinct comes to Switch 2 · Dec 17",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "nXPX01y0Pmk",
+       "channel": "XBOX"
+      },
+      "label": "Launch trailer",
+      "handle": "XBOX"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 180,
+    "going": 162,
+    "chain": 6,
+    "loves": 45,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "game",
+   "category": "watch",
+   "verified": false,
+   "cta": "join",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Buffwire: Dec 14 to 20 releases",
+     "url": "https://buffwire.com/new-releases/game-releases-dec-14-2026/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "games",
+    "space",
+    "pc"
+   ],
+   "id": "game-galaxyunwritten",
+   "date": "2026-12-18",
+   "group": "game",
+   "who": "exopoint.initiative.games",
+   "title": "Galaxy Unwritten · space sandbox on PC, Dec 18",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "PezSTuWpZKg",
+       "channel": "Exopoint Initiative Games"
+      },
+      "label": "Developer diary #04",
+      "handle": "Exopoint Initiative Games"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 44,
+    "going": 40,
+    "chain": 4,
+    "loves": 49,
+    "sends": 8,
+    "example": true
+   }
+  },
+  {
+   "kind": "game",
+   "category": "watch",
+   "verified": false,
+   "cta": "join",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Game Release Wall: Dec 28 to Jan 3",
+     "url": "https://gamereleasewall.com/week/2026-12-28/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "games",
+    "adventure",
+    "xbox"
+   ],
+   "id": "game-badmagpie",
+   "date": "2026-12-30",
+   "group": "game",
+   "who": "xbox",
+   "title": "Bad Magpie · Xbox, Dec 30",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "ixtwifLrU5M",
+       "channel": "XBOX"
+      },
+      "label": "Official announce trailer",
+      "handle": "XBOX"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 122,
+    "going": 110,
+    "chain": 1,
+    "loves": 87,
+    "sends": 10,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": "nyc",
+   "links": {},
+   "sources": [
+    {
+     "label": "News From Broadway: Christmas and New Year's 2026 performance schedule",
+     "url": "https://news.frombroadway.com/post/broadway-christmas-new-years-2026-holiday-performance-schedule",
+     "checked": "2026-12-07"
+    }
+   ],
+   "tags": [
+    "theater",
+    "musical",
+    "broadway"
+   ],
+   "id": "th-wicked",
+   "date": "2026-12-25",
+   "group": "theater",
+   "who": "wicked.musical",
+   "title": "Wicked · Christmas Day, 7pm, Gershwin Theatre",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "AoON1CyhQAM",
+       "channel": "WICKED The Musical"
+      },
+      "label": "Defying Gravity, 20th anniversary",
+      "handle": "WICKED The Musical"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 47,
+    "going": 42,
+    "chain": 2,
+    "loves": 72,
+    "sends": 7,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": "nyc",
+   "links": {},
+   "sources": [
+    {
+     "label": "News From Broadway: Christmas and New Year's 2026 performance schedule",
+     "url": "https://news.frombroadway.com/post/broadway-christmas-new-years-2026-holiday-performance-schedule",
+     "checked": "2026-12-07"
+    }
+   ],
+   "tags": [
+    "theater",
+    "musical",
+    "broadway",
+    "pop"
+   ],
+   "id": "th-mj",
+   "date": "2026-12-25",
+   "group": "theater",
+   "who": "mj.musical",
+   "title": "MJ The Musical · Christmas Day, 7pm",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "SQnSagWrgpU",
+       "channel": "MJ"
+      },
+      "label": "Coming to Broadway",
+      "handle": "MJ"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 69,
+    "going": 62,
+    "chain": 3,
+    "loves": 44,
+    "sends": 9,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": "nyc",
+   "links": {
+    "tickets": "https://www.broadway.com/shows/the-lion-king/schedule/"
+   },
+   "sources": [
+    {
+     "label": "News From Broadway: Christmas and New Year's 2026 performance schedule",
+     "url": "https://news.frombroadway.com/post/broadway-christmas-new-years-2026-holiday-performance-schedule",
+     "checked": "2026-12-07"
+    },
+    {
+     "label": "Broadway.com: The Lion King schedule",
+     "url": "https://www.broadway.com/shows/the-lion-king/schedule/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "theater",
+    "musical",
+    "broadway",
+    "family"
+   ],
+   "id": "th-lionking",
+   "date": "2026-12-24",
+   "group": "theater",
+   "who": "lionking",
+   "title": "The Lion King · Christmas Eve, 1pm",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "PApM8iQndTM",
+       "channel": "Disney On Broadway"
+      },
+      "label": "The world's #1 musical",
+      "handle": "Disney On Broadway"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 47,
+    "going": 42,
+    "chain": 1,
+    "loves": 22,
+    "sends": 11,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": "nyc",
+   "links": {},
+   "sources": [
+    {
+     "label": "News From Broadway: Christmas and New Year's 2026 performance schedule",
+     "url": "https://news.frombroadway.com/post/broadway-christmas-new-years-2026-holiday-performance-schedule",
+     "checked": "2026-12-07"
+    },
+    {
+     "label": "New York Theatre Guide: December 2026",
+     "url": "https://www.newyorktheatreguide.com/theatre-news/news/top-theatre-to-see-in-new-york-in-december",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "theater",
+    "musical",
+    "broadway",
+    "pop"
+   ],
+   "id": "th-juliet",
+   "date": "2026-12-24",
+   "group": "theater",
+   "who": "andjuliet",
+   "title": "& Juliet · Christmas Eve, 2pm (last-chance run)",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "cI2z4VdrQpo",
+       "channel": "& Juliet Broadway"
+      },
+      "label": "Official Broadway trailer 2",
+      "handle": "& Juliet Broadway"
+     },
+     {
+      "yt": {
+       "id": "OdSSfa1Oz5w",
+       "channel": "& Juliet Broadway"
+      },
+      "label": "Official Broadway trailer",
+      "handle": "& Juliet Broadway"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 183,
+    "going": 165,
+    "chain": 1,
+    "loves": 78,
+    "sends": 7,
+    "example": true
+   }
+  },
+  {
+   "kind": "film",
+   "category": "watch",
+   "verified": true,
+   "cta": "tickets",
+   "city": "nyc",
+   "links": {},
+   "sources": [
+    {
+     "label": "News From Broadway: Christmas and New Year's 2026 performance schedule",
+     "url": "https://news.frombroadway.com/post/broadway-christmas-new-years-2026-holiday-performance-schedule",
+     "checked": "2026-12-07"
+    }
+   ],
+   "tags": [
+    "theater",
+    "musical",
+    "broadway",
+    "family"
+   ],
+   "id": "th-aladdin",
+   "date": "2026-12-24",
+   "group": "theater",
+   "who": "aladdin",
+   "title": "Aladdin · Christmas Eve, 1pm",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "39haHNoM2_E",
+       "channel": "Disney On Broadway"
+      },
+      "label": "Broadway teaser",
+      "handle": "Disney On Broadway"
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 169,
+    "going": 152,
+    "chain": 3,
+    "loves": 84,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "nyc",
+   "links": {
+    "reserve": "https://resy.com/cities/new-york-ny/venues/le-veau-dor-ny"
+   },
+   "sources": [
+    {
+     "label": "The Infatuation: Top 25 restaurants in NYC",
+     "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+     "checked": "2026-12-14"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "french",
+    "nyc"
+   ],
+   "id": "rest-nyc-le-veau-d-or",
+   "date": "2026-12-23",
+   "group": "restaurant",
+   "who": "le.veau.d.or",
+   "title": "Le Veau d'Or · French, Upper East Side · New York City",
+   "address": "129 E 60th St, New York, NY 10022",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-12.jpg",
+      "video": "wine-example/video/rest-12.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Couple Celebrating Dinner Date",
+       "pageUrl": "https://www.pexels.com/video/couple-celebrating-dinner-date-6839671/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.7,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+    "asOf": "2026-12-14"
+   },
+   "engagement": {
+    "tapins": 37,
+    "going": 33,
+    "chain": 6,
+    "loves": 26,
+    "sends": 3,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "nyc",
+   "links": {
+    "reserve": "https://resy.com/cities/new-york-ny/venues/thai-diner"
+   },
+   "sources": [
+    {
+     "label": "The Infatuation: Top 25 restaurants in NYC",
+     "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+     "checked": "2026-12-14"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "thai",
+    "nyc"
+   ],
+   "id": "rest-nyc-thai-diner",
+   "date": "2026-12-26",
+   "group": "restaurant",
+   "who": "thai.diner",
+   "title": "Thai Diner · Thai, Nolita · New York City",
+   "address": "186 Mott St, New York, NY 10012",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-2.jpg",
+      "video": "wine-example/video/rest-2.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "David Lomax",
+       "title": "Delicious Stir Fry in a Wok on Gas Stove",
+       "pageUrl": "https://www.pexels.com/video/delicious-stir-fry-in-a-wok-on-gas-stove-37327476/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.6,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+    "asOf": "2026-12-14"
+   },
+   "engagement": {
+    "tapins": 6,
+    "going": 5,
+    "chain": 2,
+    "loves": 55,
+    "sends": 8,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "nyc",
+   "links": {
+    "menu": "https://www.viacarota.com/menu",
+    "site": "https://www.viacarota.com/"
+   },
+   "sources": [
+    {
+     "label": "The Infatuation: Top 25 restaurants in NYC",
+     "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+     "checked": "2026-12-14"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "pasta",
+    "nyc"
+   ],
+   "id": "rest-nyc-via-carota",
+   "date": "2026-12-29",
+   "group": "restaurant",
+   "who": "via.carota",
+   "title": "Via Carota · Pasta, West Village · New York City",
+   "address": "51 Grove St, New York, NY 10014",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-6.jpg",
+      "video": "wine-example/video/rest-6.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Smitha Nittur",
+       "title": "Professional Chef Tossing Fresh Pasta on Hot Griddle",
+       "pageUrl": "https://www.pexels.com/video/professional-chef-tossing-fresh-pasta-on-hot-griddle-41605564/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.5,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+    "asOf": "2026-12-14"
+   },
+   "engagement": {
+    "tapins": 34,
+    "going": 31,
+    "chain": 6,
+    "loves": 93,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "nyc",
+   "links": {
+    "reserve": "https://resy.com/cities/new-york-ny/venues/penny",
+    "site": "https://www.penny-nyc.com/"
+   },
+   "sources": [
+    {
+     "label": "The Infatuation: Top 25 restaurants in NYC",
+     "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+     "checked": "2026-12-14"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "seafood",
+    "nyc"
+   ],
+   "id": "rest-nyc-penny",
+   "date": "2026-12-17",
+   "group": "restaurant",
+   "who": "penny",
+   "title": "Penny · Seafood, East Village · New York City",
+   "address": "90 E 10th St, New York, NY 10003",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-8.jpg",
+      "video": "wine-example/video/rest-8.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "A Person Putting Oysters on a Plate With Ice",
+       "pageUrl": "https://www.pexels.com/video/a-person-putting-oysters-on-a-plate-with-ice-6952917/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.4,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+    "asOf": "2026-12-14"
+   },
+   "engagement": {
+    "tapins": 21,
+    "going": 19,
+    "chain": 7,
+    "loves": 10,
+    "sends": 11,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "nyc",
+   "links": {
+    "menu": "https://chodanggolnyc.com/menu",
+    "site": "https://chodanggolnyc.com/"
+   },
+   "sources": [
+    {
+     "label": "The Infatuation: Top 25 restaurants in NYC",
+     "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+     "checked": "2026-12-14"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "korean",
+    "nyc"
+   ],
+   "id": "rest-nyc-cho-dang-gol",
+   "date": "2026-12-20",
+   "group": "restaurant",
+   "who": "cho.dang.gol",
+   "title": "Cho Dang Gol · Korean, Koreatown · New York City",
+   "address": "55 W 35th St, New York, NY 10001",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-11.jpg",
+      "video": "wine-example/video/rest-11.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "IslandHopper X",
+       "title": "Steamy Korean Kimchi Stew in Black Pot",
+       "pageUrl": "https://www.pexels.com/video/steamy-korean-kimchi-stew-in-black-pot-30729530/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.3,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-nyc",
+    "asOf": "2026-12-14"
+   },
+   "engagement": {
+    "tapins": 27,
+    "going": 24,
+    "chain": 6,
+    "loves": 6,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "boston",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/boston/guides/best-restaurants-in-boston-greatest-hits-list",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "pasta",
+    "boston"
+   ],
+   "id": "rest-boston-srv",
+   "date": "2026-12-28",
+   "group": "restaurant",
+   "who": "srv",
+   "title": "SRV · Pasta, South End · Boston",
+   "address": "569 Columbus Ave, Boston, MA 02118",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-6.jpg",
+      "video": "wine-example/video/rest-6.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Smitha Nittur",
+       "title": "Professional Chef Tossing Fresh Pasta on Hot Griddle",
+       "pageUrl": "https://www.pexels.com/video/professional-chef-tossing-fresh-pasta-on-hot-griddle-41605564/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/boston/guides/best-restaurants-in-boston-greatest-hits-list",
+    "asOf": "2026-09-18"
+   },
+   "engagement": {
+    "tapins": 35,
+    "going": 32,
+    "chain": 3,
+    "loves": 64,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "boston",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/boston/guides/best-restaurants-in-boston-greatest-hits-list",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "north end",
+    "boston"
+   ],
+   "id": "rest-boston-neptune-oyster",
+   "date": "2026-12-16",
+   "group": "restaurant",
+   "who": "neptune.oyster",
+   "title": "Neptune Oyster · North End · Boston",
+   "address": "63 Salem St, Boston, MA 02113",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-8.jpg",
+      "video": "wine-example/video/rest-8.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "A Person Putting Oysters on a Plate With Ice",
+       "pageUrl": "https://www.pexels.com/video/a-person-putting-oysters-on-a-plate-with-ice-6952917/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/boston/guides/best-restaurants-in-boston-greatest-hits-list",
+    "asOf": "2026-09-18"
+   },
+   "engagement": {
+    "tapins": 20,
+    "going": 18,
+    "chain": 1,
+    "loves": 69,
+    "sends": 10,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "philly",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/philadelphia/guides/the-best-restaurants-in-philadelphia",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "french",
+    "philly"
+   ],
+   "id": "rest-philly-provenance",
+   "date": "2026-12-21",
+   "group": "restaurant",
+   "who": "provenance",
+   "title": "Provenance · French, Society Hill · Philadelphia",
+   "address": "408 S Second St, Philadelphia, Pennsylvania 19147",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-12.jpg",
+      "video": "wine-example/video/rest-12.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Couple Celebrating Dinner Date",
+       "pageUrl": "https://www.pexels.com/video/couple-celebrating-dinner-date-6839671/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.8,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/philadelphia/guides/the-best-restaurants-in-philadelphia",
+    "asOf": "2026-10-19"
+   },
+   "engagement": {
+    "tapins": 6,
+    "going": 5,
+    "chain": 6,
+    "loves": 65,
+    "sends": 0,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "philly",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/philadelphia/guides/the-best-restaurants-in-philadelphia",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "thai",
+    "philly"
+   ],
+   "id": "rest-philly-kalaya",
+   "date": "2026-12-24",
+   "group": "restaurant",
+   "who": "kalaya",
+   "title": "Kalaya · Thai, Fishtown · Philadelphia",
+   "address": "4 West Palmer Street, Philadelphia, PA 19125",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-2.jpg",
+      "video": "wine-example/video/rest-2.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "David Lomax",
+       "title": "Delicious Stir Fry in a Wok on Gas Stove",
+       "pageUrl": "https://www.pexels.com/video/delicious-stir-fry-in-a-wok-on-gas-stove-37327476/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.5,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/philadelphia/guides/the-best-restaurants-in-philadelphia",
+    "asOf": "2026-10-19"
+   },
+   "engagement": {
+    "tapins": 24,
+    "going": 22,
+    "chain": 3,
+    "loves": 43,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "dc",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/washington-dc/guides/best-restaurants-washington-dc",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "french",
+    "dc"
+   ],
+   "id": "rest-dc-lut-ce",
+   "date": "2026-12-30",
+   "group": "restaurant",
+   "who": "lut.ce",
+   "title": "Lutèce · French, Georgetown · Washington, DC",
+   "address": "1522 Wisconsin Ave NW, Washington, DC 20007",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-12.jpg",
+      "video": "wine-example/video/rest-12.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Couple Celebrating Dinner Date",
+       "pageUrl": "https://www.pexels.com/video/couple-celebrating-dinner-date-6839671/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.4,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/washington-dc/guides/best-restaurants-washington-dc",
+    "asOf": "2026-12-07"
+   },
+   "engagement": {
+    "tapins": 16,
+    "going": 14,
+    "chain": 3,
+    "loves": 55,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "dc",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/washington-dc/guides/best-restaurants-washington-dc",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "palestinian",
+    "dc"
+   ],
+   "id": "rest-dc-albi",
+   "date": "2026-12-18",
+   "group": "restaurant",
+   "who": "albi",
+   "title": "Albi · Palestinian, Navy Yard · Washington, DC",
+   "address": "1346 4th St SE, Washington, D.C. 20003",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-4.jpg",
+      "video": "wine-example/video/dinner-4.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Feast on the Table",
+       "pageUrl": "https://www.pexels.com/video/feast-on-the-table-6289660/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.7,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/washington-dc/guides/best-restaurants-washington-dc",
+    "asOf": "2026-12-07"
+   },
+   "engagement": {
+    "tapins": 8,
+    "going": 7,
+    "chain": 7,
+    "loves": 77,
+    "sends": 6,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "atlanta",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/atlanta/guides/best-restaurants-atlanta",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "steaks",
+    "atlanta"
+   ],
+   "id": "rest-atlanta-marcel",
+   "date": "2026-12-26",
+   "group": "restaurant",
+   "who": "marcel",
+   "title": "Marcel · Steaks, West Midtown · Atlanta",
+   "address": "1170 Howell Mill Rd NW, Atlanta, GA 30318",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-10.jpg",
+      "video": "wine-example/video/rest-10.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Aida Shukuhi",
+       "title": "Sizzling Steak Grilling with Perfect Flames",
+       "pageUrl": "https://www.pexels.com/video/sizzling-steak-grilling-with-perfect-flames-33461237/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.6,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/atlanta/guides/best-restaurants-atlanta",
+    "asOf": "2026-11-03"
+   },
+   "engagement": {
+    "tapins": 30,
+    "going": 27,
+    "chain": 7,
+    "loves": 79,
+    "sends": 8,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "atlanta",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/atlanta/guides/best-restaurants-atlanta",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "filipino",
+    "atlanta"
+   ],
+   "id": "rest-atlanta-kamayan-atl",
+   "date": "2026-12-29",
+   "group": "restaurant",
+   "who": "kamayan.atl",
+   "title": "Kamayan ATL · Filipino, Buford Highway · Atlanta",
+   "address": "5150 Buford Hwy NE Suite A230, Doraville, GA 30340",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-4.jpg",
+      "video": "wine-example/video/dinner-4.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Feast on the Table",
+       "pageUrl": "https://www.pexels.com/video/feast-on-the-table-6289660/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.6,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/atlanta/guides/best-restaurants-atlanta",
+    "asOf": "2026-11-03"
+   },
+   "engagement": {
+    "tapins": 10,
+    "going": 9,
+    "chain": 1,
+    "loves": 9,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "miami",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/miami/guides/best-restaurants-in-miami",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "steaks",
+    "miami"
+   ],
+   "id": "rest-miami-sunny-s",
+   "date": "2026-12-26",
+   "group": "restaurant",
+   "who": "sunny.s",
+   "title": "Sunny’s · Steaks, Little River · Miami",
+   "address": "7357 NW Miami Ct, Miami, FL 33150",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-10.jpg",
+      "video": "wine-example/video/rest-10.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Aida Shukuhi",
+       "title": "Sizzling Steak Grilling with Perfect Flames",
+       "pageUrl": "https://www.pexels.com/video/sizzling-steak-grilling-with-perfect-flames-33461237/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.8,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/miami/guides/best-restaurants-in-miami",
+    "asOf": "2026-11-05"
+   },
+   "engagement": {
+    "tapins": 23,
+    "going": 21,
+    "chain": 2,
+    "loves": 22,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "miami",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/miami/guides/best-restaurants-in-miami",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "american",
+    "miami"
+   ],
+   "id": "rest-miami-recoveco",
+   "date": "2026-12-29",
+   "group": "restaurant",
+   "who": "recoveco",
+   "title": "Recoveco · American, South Miami · Miami",
+   "address": "6000 SW 74th St, South Miami, Florida 33143",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-1.jpg",
+      "video": "wine-example/video/rest-1.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "ArtHouse Studio",
+       "title": "Pouring a Cocktail Drink on a Crystal Glass",
+       "pageUrl": "https://www.pexels.com/video/pouring-a-cocktail-drink-on-a-crystal-glass-7219888/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.7,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/miami/guides/best-restaurants-in-miami",
+    "asOf": "2026-11-05"
+   },
+   "engagement": {
+    "tapins": 34,
+    "going": 31,
+    "chain": 3,
+    "loves": 13,
+    "sends": 8,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "chicago",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/chicago/guides/best-restaurants-chicago",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "filipino",
+    "chicago"
+   ],
+   "id": "rest-chicago-kasama",
+   "date": "2026-12-16",
+   "group": "restaurant",
+   "who": "kasama",
+   "title": "Kasama · Filipino, Ukrainian Village · Chicago",
+   "address": "1001 N Winchester Ave, Chicago, Illinois 60622",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-4.jpg",
+      "video": "wine-example/video/dinner-4.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Feast on the Table",
+       "pageUrl": "https://www.pexels.com/video/feast-on-the-table-6289660/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.5,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/chicago/guides/best-restaurants-chicago",
+    "asOf": "2026-11-13"
+   },
+   "engagement": {
+    "tapins": 19,
+    "going": 17,
+    "chain": 2,
+    "loves": 78,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "chicago",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/chicago/guides/best-restaurants-chicago",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "mexican",
+    "chicago"
+   ],
+   "id": "rest-chicago-cari-o",
+   "date": "2026-12-19",
+   "group": "restaurant",
+   "who": "cari.o",
+   "title": "Cariño · Mexican, Uptown · Chicago",
+   "address": "4662 N Broadway St, Chicago, Illinois 60640",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/plate-2.jpg",
+      "video": "",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Susan Flores",
+       "title": "Authentic Mexican Tacos on Colorful Table",
+       "pageUrl": "https://www.pexels.com/photo/authentic-mexican-tacos-on-colorful-table-37331926/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.5,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/chicago/guides/best-restaurants-chicago",
+    "asOf": "2026-11-13"
+   },
+   "engagement": {
+    "tapins": 38,
+    "going": 34,
+    "chain": 3,
+    "loves": 17,
+    "sends": 0,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "austin",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/austin/guides/best-restaurants-austin",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "bbq",
+    "austin"
+   ],
+   "id": "rest-austin-leroy-and-lewis-barbecue",
+   "date": "2026-12-17",
+   "group": "restaurant",
+   "who": "leroy.and.lewis.barbecue",
+   "title": "LeRoy And Lewis Barbecue · BBQ, South Austin · Austin",
+   "address": "5621 Emerald Forest Dr, Austin, Texas 78745",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-10.jpg",
+      "video": "wine-example/video/rest-10.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Aida Shukuhi",
+       "title": "Sizzling Steak Grilling with Perfect Flames",
+       "pageUrl": "https://www.pexels.com/video/sizzling-steak-grilling-with-perfect-flames-33461237/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.5,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/austin/guides/best-restaurants-austin",
+    "asOf": "2026-11-17"
+   },
+   "engagement": {
+    "tapins": 33,
+    "going": 30,
+    "chain": 4,
+    "loves": 12,
+    "sends": 7,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "austin",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/austin/guides/best-restaurants-austin",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "texan",
+    "austin"
+   ],
+   "id": "rest-austin-odd-duck",
+   "date": "2026-12-20",
+   "group": "restaurant",
+   "who": "odd.duck",
+   "title": "Odd Duck · Texan, South Lamar · Austin",
+   "address": "1201 S Lamar Blvd, Austin, TX 78704",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-2.jpg",
+      "video": "wine-example/video/dinner-2.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "People Having a Toast Over Dinner",
+       "pageUrl": "https://www.pexels.com/video/people-having-a-toast-over-dinner-6289664/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.7,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/austin/guides/best-restaurants-austin",
+    "asOf": "2026-11-17"
+   },
+   "engagement": {
+    "tapins": 16,
+    "going": 14,
+    "chain": 1,
+    "loves": 55,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "houston",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/houston/guides/best-houston-restaurants",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "american",
+    "houston"
+   ],
+   "id": "rest-houston-nancy-s-hustle",
+   "date": "2026-12-21",
+   "group": "restaurant",
+   "who": "nancy.s.hustle",
+   "title": "Nancy’s Hustle · American, East Downtown · Houston",
+   "address": "2704 Polk St, Houston, TX 77003",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-1.jpg",
+      "video": "wine-example/video/rest-1.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "ArtHouse Studio",
+       "title": "Pouring a Cocktail Drink on a Crystal Glass",
+       "pageUrl": "https://www.pexels.com/video/pouring-a-cocktail-drink-on-a-crystal-glass-7219888/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.7,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/houston/guides/best-houston-restaurants",
+    "asOf": "2026-11-18"
+   },
+   "engagement": {
+    "tapins": 42,
+    "going": 38,
+    "chain": 2,
+    "loves": 81,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "houston",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/houston/guides/best-houston-restaurants",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "steakhouse",
+    "houston"
+   ],
+   "id": "rest-houston-pappas-bros-steakhouse",
+   "date": "2026-12-24",
+   "group": "restaurant",
+   "who": "pappas.bros.steakhouse",
+   "title": "Pappas Bros. Steakhouse · Steakhouse · Houston",
+   "address": "5839 Westheimer Rd, Houston, TX 77057",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-10.jpg",
+      "video": "wine-example/video/rest-10.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Aida Shukuhi",
+       "title": "Sizzling Steak Grilling with Perfect Flames",
+       "pageUrl": "https://www.pexels.com/video/sizzling-steak-grilling-with-perfect-flames-33461237/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.6,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/houston/guides/best-houston-restaurants",
+    "asOf": "2026-11-18"
+   },
+   "engagement": {
+    "tapins": 32,
+    "going": 29,
+    "chain": 3,
+    "loves": 71,
+    "sends": 6,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "la",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/los-angeles/guides/best-restaurants-los-angeles",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "thai",
+    "la"
+   ],
+   "id": "rest-la-anajak-thai",
+   "date": "2026-12-20",
+   "group": "restaurant",
+   "who": "anajak.thai",
+   "title": "Anajak Thai · Thai, Sherman Oaks · Los Angeles",
+   "address": "14704 Ventura Blvd, Sherman Oaks, CA 91403",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-2.jpg",
+      "video": "wine-example/video/rest-2.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "David Lomax",
+       "title": "Delicious Stir Fry in a Wok on Gas Stove",
+       "pageUrl": "https://www.pexels.com/video/delicious-stir-fry-in-a-wok-on-gas-stove-37327476/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.6,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/los-angeles/guides/best-restaurants-los-angeles",
+    "asOf": "2026-11-05"
+   },
+   "engagement": {
+    "tapins": 17,
+    "going": 15,
+    "chain": 2,
+    "loves": 56,
+    "sends": 3,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "la",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/los-angeles/guides/best-restaurants-los-angeles",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "mexican",
+    "la"
+   ],
+   "id": "rest-la-holbox",
+   "date": "2026-12-23",
+   "group": "restaurant",
+   "who": "holbox",
+   "title": "Holbox · Mexican, Historic South Central · Los Angeles",
+   "address": "3655 S. Grand Ave, Los Angeles, CA 90007",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/plate-2.jpg",
+      "video": "",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Susan Flores",
+       "title": "Authentic Mexican Tacos on Colorful Table",
+       "pageUrl": "https://www.pexels.com/photo/authentic-mexican-tacos-on-colorful-table-37331926/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.5,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/los-angeles/guides/best-restaurants-los-angeles",
+    "asOf": "2026-11-05"
+   },
+   "engagement": {
+    "tapins": 10,
+    "going": 9,
+    "chain": 6,
+    "loves": 89,
+    "sends": 0,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "sf",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/san-francisco/guides/best-restaurants-in-san-francisco",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "korean",
+    "sf"
+   ],
+   "id": "rest-sf-san-ho-won",
+   "date": "2026-12-21",
+   "group": "restaurant",
+   "who": "san.ho.won",
+   "title": "San Ho Won · Korean, Galbi so legendary you’ll happily join a month-long waitlist. · San Francisco Bay Area",
+   "address": "2170 Bryant St, San Francisco, CA 94110",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-11.jpg",
+      "video": "wine-example/video/rest-11.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "IslandHopper X",
+       "title": "Steamy Korean Kimchi Stew in Black Pot",
+       "pageUrl": "https://www.pexels.com/video/steamy-korean-kimchi-stew-in-black-pot-30729530/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.5,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/san-francisco/guides/best-restaurants-in-san-francisco",
+    "asOf": "2026-11-04"
+   },
+   "engagement": {
+    "tapins": 27,
+    "going": 24,
+    "chain": 4,
+    "loves": 66,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "sf",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/san-francisco/guides/best-restaurants-in-san-francisco",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "burmese",
+    "sf"
+   ],
+   "id": "rest-sf-mandalay",
+   "date": "2026-12-24",
+   "group": "restaurant",
+   "who": "mandalay",
+   "title": "Mandalay · Burmese, Richmond · San Francisco Bay Area",
+   "address": "4348 California St, San Francisco, CA 94118",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-4.jpg",
+      "video": "wine-example/video/dinner-4.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Feast on the Table",
+       "pageUrl": "https://www.pexels.com/video/feast-on-the-table-6289660/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.4,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/san-francisco/guides/best-restaurants-in-san-francisco",
+    "asOf": "2026-11-04"
+   },
+   "engagement": {
+    "tapins": 33,
+    "going": 30,
+    "chain": 7,
+    "loves": 42,
+    "sends": 7,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "seattle",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/seattle/guides/best-restaurants-seattle",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "italian",
+    "seattle"
+   ],
+   "id": "rest-seattle-spinasse",
+   "date": "2026-12-28",
+   "group": "restaurant",
+   "who": "spinasse",
+   "title": "Spinasse · Italian, Capitol Hill · Seattle",
+   "address": "1531 14th Ave, Seattle, WA 98122",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-6.jpg",
+      "video": "wine-example/video/rest-6.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Smitha Nittur",
+       "title": "Professional Chef Tossing Fresh Pasta on Hot Griddle",
+       "pageUrl": "https://www.pexels.com/video/professional-chef-tossing-fresh-pasta-on-hot-griddle-41605564/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.5,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/seattle/guides/best-restaurants-seattle",
+    "asOf": "2026-09-03"
+   },
+   "engagement": {
+    "tapins": 37,
+    "going": 33,
+    "chain": 2,
+    "loves": 46,
+    "sends": 11,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "seattle",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/seattle/guides/best-restaurants-seattle",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "filipino",
+    "seattle"
+   ],
+   "id": "rest-seattle-musang",
+   "date": "2026-12-16",
+   "group": "restaurant",
+   "who": "musang",
+   "title": "Musang · Filipino, Beacon Hill · Seattle",
+   "address": "2524 Beacon Ave S, Seattle, WA 98144",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-4.jpg",
+      "video": "wine-example/video/dinner-4.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Feast on the Table",
+       "pageUrl": "https://www.pexels.com/video/feast-on-the-table-6289660/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.4,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/seattle/guides/best-restaurants-seattle",
+    "asOf": "2026-09-03"
+   },
+   "engagement": {
+    "tapins": 42,
+    "going": 38,
+    "chain": 5,
+    "loves": 91,
+    "sends": 8,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "nashville",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/nashville/guides/nashville-restaurants",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "american",
+    "nashville"
+   ],
+   "id": "rest-nashville-the-catbird-seat",
+   "date": "2026-12-17",
+   "group": "restaurant",
+   "who": "the.catbird.seat",
+   "title": "The Catbird Seat · American, The Gulch · Nashville",
+   "address": "700 8th Ave S, Nashville, Tennessee 37203",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-1.jpg",
+      "video": "wine-example/video/rest-1.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "ArtHouse Studio",
+       "title": "Pouring a Cocktail Drink on a Crystal Glass",
+       "pageUrl": "https://www.pexels.com/video/pouring-a-cocktail-drink-on-a-crystal-glass-7219888/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.8,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/nashville/guides/nashville-restaurants",
+    "asOf": "2026-10-27"
+   },
+   "engagement": {
+    "tapins": 8,
+    "going": 7,
+    "chain": 3,
+    "loves": 67,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "nashville",
+   "links": {},
+   "sources": [
+    {
+     "label": "The Infatuation: best restaurants guide",
+     "url": "https://www.theinfatuation.com/nashville/guides/nashville-restaurants",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "irish",
+    "nashville"
+   ],
+   "id": "rest-nashville-locust",
+   "date": "2026-12-20",
+   "group": "restaurant",
+   "who": "locust",
+   "title": "Locust · Irish, 12 South · Nashville",
+   "address": "2305 12th Ave S, Nashville, TN 37204",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-3.jpg",
+      "video": "wine-example/video/dinner-3.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Couple Friends Hagging Out In Dining Table",
+       "pageUrl": "https://www.pexels.com/video/couple-friends-hagging-out-in-dining-table-6289662/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 9.6,
+    "scale": 10,
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/nashville/guides/nashville-restaurants",
+    "asOf": "2026-10-27"
+   },
+   "engagement": {
+    "tapins": 7,
+    "going": 6,
+    "chain": 3,
+    "loves": 86,
+    "sends": 9,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "hartford",
+   "links": {
+    "reserve": "https://www.opentable.com/r/gather55-hartford"
+   },
+   "sources": [
+    {
+     "label": "OpenTable Diners' Choice: Best overall in Hartford (updated Dec 5, 2026)",
+     "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "contemporary american",
+    "hartford"
+   ],
+   "id": "rest-hartford-gather55",
+   "date": "2026-12-24",
+   "group": "restaurant",
+   "who": "gather55",
+   "title": "Gather55 · Contemporary American · Hartford, CT",
+   "address": "Hartford, CT",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-3.jpg",
+      "video": "wine-example/video/dinner-3.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Couple Friends Hagging Out In Dining Table",
+       "pageUrl": "https://www.pexels.com/video/couple-friends-hagging-out-in-dining-table-6289662/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.9,
+    "scale": 5,
+    "count": 424,
+    "source": "OpenTable diners",
+    "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+    "asOf": "2026-12-05"
+   },
+   "engagement": {
+    "tapins": 6,
+    "going": 5,
+    "chain": 4,
+    "loves": 85,
+    "sends": 8,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "hartford",
+   "links": {
+    "reserve": "https://www.opentable.com/ruths-chris-steak-house-hartford"
+   },
+   "sources": [
+    {
+     "label": "OpenTable Diners' Choice: Best overall in Hartford (updated Dec 5, 2026)",
+     "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "steakhouse",
+    "hartford"
+   ],
+   "id": "rest-hartford-ruth-s-chris-steak-house",
+   "date": "2026-12-27",
+   "group": "restaurant",
+   "who": "ruth.s.chris.steak.house",
+   "title": "Ruth's Chris Steak House · Steakhouse · Hartford, CT",
+   "address": "Hartford, CT",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-10.jpg",
+      "video": "wine-example/video/rest-10.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Aida Shukuhi",
+       "title": "Sizzling Steak Grilling with Perfect Flames",
+       "pageUrl": "https://www.pexels.com/video/sizzling-steak-grilling-with-perfect-flames-33461237/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.8,
+    "scale": 5,
+    "count": 2018,
+    "source": "OpenTable diners",
+    "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+    "asOf": "2026-12-05"
+   },
+   "engagement": {
+    "tapins": 14,
+    "going": 13,
+    "chain": 2,
+    "loves": 23,
+    "sends": 0,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "hartford",
+   "links": {
+    "reserve": "https://www.opentable.com/flemings-steakhouse-west-hartford",
+    "site": "https://www.flemingssteakhouse.com/locations/ct/west-hartford"
+   },
+   "sources": [
+    {
+     "label": "OpenTable Diners' Choice: Best overall in Hartford (updated Dec 5, 2026)",
+     "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "steakhouse",
+    "hartford"
+   ],
+   "id": "rest-hartford-fleming-s-prime-steakhouse",
+   "date": "2026-12-30",
+   "group": "restaurant",
+   "who": "fleming.s.prime.steakhouse",
+   "title": "Fleming's Prime Steakhouse · Steakhouse, West Hartford · Hartford, CT",
+   "address": "West Hartford, CT",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-2.jpg",
+      "video": "wine-example/video/dinner-2.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "People Having a Toast Over Dinner",
+       "pageUrl": "https://www.pexels.com/video/people-having-a-toast-over-dinner-6289664/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.8,
+    "scale": 5,
+    "count": 1749,
+    "source": "OpenTable diners",
+    "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+    "asOf": "2026-12-05"
+   },
+   "engagement": {
+    "tapins": 16,
+    "going": 14,
+    "chain": 2,
+    "loves": 25,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "hartford",
+   "links": {
+    "reserve": "https://www.opentable.com/r/the-laurel-west-hartford",
+    "site": "https://www.thelaurelrestaurantandbar.com/"
+   },
+   "sources": [
+    {
+     "label": "OpenTable Diners' Choice: Best overall in Hartford (updated Dec 5, 2026)",
+     "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "contemporary american",
+    "hartford"
+   ],
+   "id": "rest-hartford-the-laurel",
+   "date": "2026-12-18",
+   "group": "restaurant",
+   "who": "the.laurel",
+   "title": "The Laurel · Contemporary American, West Hartford · Hartford, CT",
+   "address": "West Hartford, CT",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-1.jpg",
+      "video": "wine-example/video/rest-1.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "ArtHouse Studio",
+       "title": "Pouring a Cocktail Drink on a Crystal Glass",
+       "pageUrl": "https://www.pexels.com/video/pouring-a-cocktail-drink-on-a-crystal-glass-7219888/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.8,
+    "scale": 5,
+    "count": 216,
+    "source": "OpenTable diners",
+    "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+    "asOf": "2026-12-05"
+   },
+   "engagement": {
+    "tapins": 32,
+    "going": 29,
+    "chain": 6,
+    "loves": 21,
+    "sends": 10,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "hartford",
+   "links": {
+    "reserve": "https://www.opentable.com/r/cafe-aura-manchester",
+    "site": "https://www.cafeaura.com/"
+   },
+   "sources": [
+    {
+     "label": "OpenTable Diners' Choice: Best overall in Hartford (updated Dec 5, 2026)",
+     "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "italian",
+    "hartford"
+   ],
+   "id": "rest-hartford-cafe-aura",
+   "date": "2026-12-21",
+   "group": "restaurant",
+   "who": "cafe.aura",
+   "title": "Cafe Aura · Italian, Manchester · Hartford, CT",
+   "address": "Manchester, CT",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-6.jpg",
+      "video": "wine-example/video/rest-6.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Smitha Nittur",
+       "title": "Professional Chef Tossing Fresh Pasta on Hot Griddle",
+       "pageUrl": "https://www.pexels.com/video/professional-chef-tossing-fresh-pasta-on-hot-griddle-41605564/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.8,
+    "scale": 5,
+    "count": 920,
+    "source": "OpenTable diners",
+    "url": "https://www.opentable.com/s/dinerschoice?metroid=3572&regionids=10839&topic=Overall",
+    "asOf": "2026-12-05"
+   },
+   "engagement": {
+    "tapins": 18,
+    "going": 16,
+    "chain": 1,
+    "loves": 87,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "accra",
+   "links": {
+    "site": "https://bit.ly/LepetitOiseaughmenu"
+   },
+   "sources": [
+    {
+     "label": "Exa Places: restaurants near Osu Klottey (Google ratings)",
+     "url": "https://exa.ai/library/places?ids=y2qf8vshf42%2C24f6d5kqm21%2Cbf1znqzb2rk%2Cllfk56dft5k%2Cqxc1zt9c927%2C5t0tn7dm7pw%2C67lhwz65bz7%2Czr4y6jxyfjv%2C51ct96h9wfc%2C51yys5234n2",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "restaurant",
+    "accra"
+   ],
+   "id": "rest-accra-le-petit-oiseau",
+   "date": "2026-12-30",
+   "group": "restaurant",
+   "who": "le.petit.oiseau",
+   "title": "Le Petit Oiseau · Restaurant, Osu · Accra",
+   "address": "Ring Rd E, Kpeshie, Accra",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-2.jpg",
+      "video": "wine-example/video/dinner-2.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "People Having a Toast Over Dinner",
+       "pageUrl": "https://www.pexels.com/video/people-having-a-toast-over-dinner-6289664/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.8,
+    "scale": 5,
+    "count": 678,
+    "source": "Google Maps ratings via Exa Places",
+    "url": "https://exa.ai/library/places?ids=y2qf8vshf42%2C24f6d5kqm21%2Cbf1znqzb2rk%2Cllfk56dft5k%2Cqxc1zt9c927%2C5t0tn7dm7pw%2C67lhwz65bz7%2Czr4y6jxyfjv%2C51ct96h9wfc%2C51yys5234n2",
+    "asOf": "2026-12-15"
+   },
+   "engagement": {
+    "tapins": 14,
+    "going": 13,
+    "chain": 7,
+    "loves": 33,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "accra",
+   "links": {},
+   "sources": [
+    {
+     "label": "Exa Places: restaurants near Osu Klottey (Google ratings)",
+     "url": "https://exa.ai/library/places?ids=y2qf8vshf42%2C24f6d5kqm21%2Cbf1znqzb2rk%2Cllfk56dft5k%2Cqxc1zt9c927%2C5t0tn7dm7pw%2C67lhwz65bz7%2Czr4y6jxyfjv%2C51ct96h9wfc%2C51yys5234n2",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "southern food and bar",
+    "accra"
+   ],
+   "id": "rest-accra-the-lenox-bar-restaurant",
+   "date": "2026-12-18",
+   "group": "restaurant",
+   "who": "the.lenox.bar.restaurant",
+   "title": "The Lenox Bar & Restaurant · Southern food and bar, Kpeshie · Accra",
+   "address": "Atlantic Towers, Kpeshie, Accra",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/rest-1.jpg",
+      "video": "wine-example/video/rest-1.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "ArtHouse Studio",
+       "title": "Pouring a Cocktail Drink on a Crystal Glass",
+       "pageUrl": "https://www.pexels.com/video/pouring-a-cocktail-drink-on-a-crystal-glass-7219888/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.8,
+    "scale": 5,
+    "count": 442,
+    "source": "Google Maps ratings via Exa Places",
+    "url": "https://exa.ai/library/places?ids=y2qf8vshf42%2C24f6d5kqm21%2Cbf1znqzb2rk%2Cllfk56dft5k%2Cqxc1zt9c927%2C5t0tn7dm7pw%2C67lhwz65bz7%2Czr4y6jxyfjv%2C51ct96h9wfc%2C51yys5234n2",
+    "asOf": "2026-12-15"
+   },
+   "engagement": {
+    "tapins": 25,
+    "going": 23,
+    "chain": 2,
+    "loves": 54,
+    "sends": 7,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "accra",
+   "links": {
+    "site": "http://www.tatalevegan.com/"
+   },
+   "sources": [
+    {
+     "label": "Exa Places: restaurants near Osu Klottey (Google ratings)",
+     "url": "https://exa.ai/library/places?ids=y2qf8vshf42%2C24f6d5kqm21%2Cbf1znqzb2rk%2Cllfk56dft5k%2Cqxc1zt9c927%2C5t0tn7dm7pw%2C67lhwz65bz7%2Czr4y6jxyfjv%2C51ct96h9wfc%2C51yys5234n2",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "vegan and vegetarian",
+    "accra"
+   ],
+   "id": "rest-accra-tatale-vegan-restaurant",
+   "date": "2026-12-21",
+   "group": "restaurant",
+   "who": "tatale.vegan.restaurant",
+   "title": "Tatale Vegan Restaurant · Vegan and vegetarian, Osu · Accra",
+   "address": "18th Ln, Osu, Accra",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-4.jpg",
+      "video": "wine-example/video/dinner-4.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Feast on the Table",
+       "pageUrl": "https://www.pexels.com/video/feast-on-the-table-6289660/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.8,
+    "scale": 5,
+    "count": 350,
+    "source": "Google Maps ratings via Exa Places",
+    "url": "https://exa.ai/library/places?ids=y2qf8vshf42%2C24f6d5kqm21%2Cbf1znqzb2rk%2Cllfk56dft5k%2Cqxc1zt9c927%2C5t0tn7dm7pw%2C67lhwz65bz7%2Czr4y6jxyfjv%2C51ct96h9wfc%2C51yys5234n2",
+    "asOf": "2026-12-15"
+   },
+   "engagement": {
+    "tapins": 8,
+    "going": 7,
+    "chain": 5,
+    "loves": 47,
+    "sends": 6,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "lagos",
+   "links": {},
+   "sources": [
+    {
+     "label": "Exa Places: NOK by Alara (Google rating)",
+     "url": "https://exa.ai/library/place/nv780jcymk1",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "new african",
+    "lagos"
+   ],
+   "id": "rest-lagos-nok-by-alara",
+   "date": "2026-12-16",
+   "group": "restaurant",
+   "who": "nok.by.alara",
+   "title": "NOK by Alara · New African, Victoria Island · Lagos",
+   "address": "12A Akin Olugbade St, Victoria Island, Lagos",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-3.jpg",
+      "video": "wine-example/video/dinner-3.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Couple Friends Hagging Out In Dining Table",
+       "pageUrl": "https://www.pexels.com/video/couple-friends-hagging-out-in-dining-table-6289662/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.3,
+    "scale": 5,
+    "count": 2076,
+    "source": "Google Maps ratings via Exa Places",
+    "url": "https://exa.ai/library/place/nv780jcymk1",
+    "asOf": "2026-12-15"
+   },
+   "engagement": {
+    "tapins": 13,
+    "going": 12,
+    "chain": 3,
+    "loves": 82,
+    "sends": 11,
+    "example": true
+   }
+  },
+  {
+   "kind": "dinner",
+   "category": "savor",
+   "verified": false,
+   "cta": "table",
+   "city": "lagos",
+   "links": {},
+   "sources": [
+    {
+     "label": "Exa Places: Yellow Chilli (Google rating)",
+     "url": "https://exa.ai/library/place/jc4jflsh8g9",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "restaurant",
+    "african",
+    "lagos"
+   ],
+   "id": "rest-lagos-yellow-chilli-restaurant-bar",
+   "date": "2026-12-19",
+   "group": "restaurant",
+   "who": "yellow.chilli.restaurant.bar",
+   "title": "Yellow Chilli Restaurant & Bar · African, Ikeja GRA · Lagos",
+   "address": "35 Joel Ogunnaike St, Ikeja GRA, Lagos",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/dinner-4.jpg",
+      "video": "wine-example/video/dinner-4.mp4",
+      "label": "mood clip, not the restaurant's own",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "cottonbro studio",
+       "title": "Feast on the Table",
+       "pageUrl": "https://www.pexels.com/video/feast-on-the-table-6289660/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "rating": {
+    "score": 4.2,
+    "scale": 5,
+    "count": 4659,
+    "source": "Google Maps ratings via Exa Places",
+    "url": "https://exa.ai/library/place/jc4jflsh8g9",
+    "asOf": "2026-12-15"
+   },
+   "engagement": {
+    "tapins": 29,
+    "going": 26,
+    "chain": 4,
+    "loves": 38,
+    "sends": 3,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "nyc",
+   "links": {
+    "site": "https://www.timessquarenyc.org/nye/nye-live"
+   },
+   "sources": [
+    {
+     "label": "Times Square NYC: NYE live schedule (page still shows last year's date, check before going)",
+     "url": "https://www.timessquarenyc.org/nye/nye-live",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "nye",
+    "fireworks"
+   ],
+   "id": "ev-nyc-timessquare",
+   "date": "2026-12-31",
+   "group": "event",
+   "who": "timessquarenyc",
+   "title": "New Year's Eve in Times Square · Dec 31",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/party-2.jpg",
+      "video": "wine-example/video/party-2.mp4",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Ravi Kant",
+       "title": "Nighttime Rooftop Fireworks Sparkle in the Sky",
+       "pageUrl": "https://www.pexels.com/video/nighttime-rooftop-fireworks-sparkle-in-the-sky-34736749/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 81,
+    "going": 73,
+    "chain": 2,
+    "loves": 46,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "hartford",
+   "links": {
+    "site": "https://firstnighthartford.org/home--1"
+   },
+   "sources": [
+    {
+     "label": "First Night Hartford: 2027 press release",
+     "url": "https://firstnighthartford.org/new-page-2",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "First Night Hartford: 2026 guide",
+     "url": "https://firstnighthartford.org/home--1",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "nye",
+    "family"
+   ],
+   "id": "ev-hartford-firstnight",
+   "date": "2026-12-31",
+   "group": "event",
+   "who": "firstnighthartford",
+   "title": "First Night Hartford · Dec 31, from 2pm, fireworks at 6pm and midnight",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/party-2.jpg",
+      "video": "wine-example/video/party-2.mp4",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Ravi Kant",
+       "title": "Nighttime Rooftop Fireworks Sparkle in the Sky",
+       "pageUrl": "https://www.pexels.com/video/nighttime-rooftop-fireworks-sparkle-in-the-sky-34736749/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 40,
+    "going": 36,
+    "chain": 3,
+    "loves": 35,
+    "sends": 0,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "accra",
+   "links": {
+    "tickets": "https://www.afrofuture.com/events",
+    "site": "https://www.afrofuture.com/futureclub"
+   },
+   "sources": [
+    {
+     "label": "AfroFuture: Detty December 2026 in Accra",
+     "url": "https://www.afrofuture.com/events",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "club"
+   ],
+   "id": "ev-accra-futureclub",
+   "date": "2026-12-16",
+   "group": "event",
+   "who": "afrofuture",
+   "title": "Future Club opens at 1 Shiashie · Dec 16, 6pm",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-9.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Zeal Creative Studios",
+       "title": "Vibrant Street Photography in Accra, Ghana",
+       "pageUrl": "https://www.pexels.com/photo/vibrant-street-photography-in-accra-ghana-33762908/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 105,
+    "going": 95,
+    "chain": 4,
+    "loves": 70,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "accra",
+   "links": {
+    "tickets": "https://www.afrofuture.com/events"
+   },
+   "sources": [
+    {
+     "label": "AfroFuture: Detty December 2026 in Accra",
+     "url": "https://www.afrofuture.com/events",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "amapiano"
+   ],
+   "id": "ev-accra-amapiano-brunch",
+   "date": "2026-12-20",
+   "group": "event",
+   "who": "afrofuture",
+   "title": "Amapiano & Brunch with Jazzwrld and Thukuthela · Dec 20",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-9.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Zeal Creative Studios",
+       "title": "Vibrant Street Photography in Accra, Ghana",
+       "pageUrl": "https://www.pexels.com/photo/vibrant-street-photography-in-accra-ghana-33762908/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 65,
+    "going": 59,
+    "chain": 5,
+    "loves": 90,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "accra",
+   "links": {},
+   "sources": [
+    {
+     "label": "Afro Yard: Detty December 2026 Ghana events",
+     "url": "https://afroyard.net/detty-december-2026-ghana-events/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "concert"
+   ],
+   "id": "ev-accra-bhim",
+   "date": "2026-12-24",
+   "group": "event",
+   "who": "stonebwoy",
+   "title": "Stonebwoy's BHIM Concert · Dec 24, Legon Sports Stadium",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-9.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Zeal Creative Studios",
+       "title": "Vibrant Street Photography in Accra, Ghana",
+       "pageUrl": "https://www.pexels.com/photo/vibrant-street-photography-in-accra-ghana-33762908/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 134,
+    "going": 121,
+    "chain": 3,
+    "loves": 79,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "accra",
+   "links": {},
+   "sources": [
+    {
+     "label": "Afro Yard: Detty December 2026 Ghana events",
+     "url": "https://afroyard.net/detty-december-2026-ghana-events/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "concert"
+   ],
+   "id": "ev-accra-rapperholic",
+   "date": "2026-12-25",
+   "group": "event",
+   "who": "sarkodie",
+   "title": "Sarkodie's Rapperholic · Dec 25 (venue to be confirmed)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-9.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Zeal Creative Studios",
+       "title": "Vibrant Street Photography in Accra, Ghana",
+       "pageUrl": "https://www.pexels.com/photo/vibrant-street-photography-in-accra-ghana-33762908/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 89,
+    "going": 80,
+    "chain": 6,
+    "loves": 64,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "accra",
+   "links": {
+    "tickets": "https://dettyrave.com/",
+    "site": "https://dettyrave.com/"
+   },
+   "sources": [
+    {
+     "label": "Detty Rave 2026",
+     "url": "https://dettyrave.com/",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "Afro Yard: Detty December 2026 Ghana events",
+     "url": "https://afroyard.net/detty-december-2026-ghana-events/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "rave"
+   ],
+   "id": "ev-accra-dettyrave",
+   "date": "2026-12-27",
+   "group": "event",
+   "who": "dettyrave",
+   "title": "Mr Eazi's Detty Rave · Dec 27 to 28 (location drops soon)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-9.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Zeal Creative Studios",
+       "title": "Vibrant Street Photography in Accra, Ghana",
+       "pageUrl": "https://www.pexels.com/photo/vibrant-street-photography-in-accra-ghana-33762908/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 72,
+    "going": 65,
+    "chain": 5,
+    "loves": 27,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "lagos",
+   "links": {
+    "tickets": "https://dettydecfest.com/",
+    "site": "https://dettydecfest.com/"
+   },
+   "sources": [
+    {
+     "label": "Detty December Fest 2026",
+     "url": "https://dettydecfest.com/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "concert"
+   ],
+   "id": "ev-lagos-wizkid",
+   "date": "2026-12-18",
+   "group": "event",
+   "who": "dettydecfest",
+   "title": "Detty December Fest opens with Wizkid · Dec 18",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-10.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Bamidele Olamilekan",
+       "title": "Bustling Lagos Street Market Scene at Sunset",
+       "pageUrl": "https://www.pexels.com/photo/bustling-lagos-street-market-scene-at-sunset-30583818/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 94,
+    "going": 85,
+    "chain": 1,
+    "loves": 79,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "lagos",
+   "links": {
+    "tickets": "https://dettydecfest.com/"
+   },
+   "sources": [
+    {
+     "label": "Detty December Fest 2026",
+     "url": "https://dettydecfest.com/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "concert"
+   ],
+   "id": "ev-lagos-laurynhill",
+   "date": "2026-12-21",
+   "group": "event",
+   "who": "dettydecfest",
+   "title": "Lauryn Hill with YG Marley and Zion Marley · Dec 21, Detty Village",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-10.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Bamidele Olamilekan",
+       "title": "Bustling Lagos Street Market Scene at Sunset",
+       "pageUrl": "https://www.pexels.com/photo/bustling-lagos-street-market-scene-at-sunset-30583818/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 56,
+    "going": 50,
+    "chain": 1,
+    "loves": 21,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "lagos",
+   "links": {},
+   "sources": [
+    {
+     "label": "Punch: Lagos December events 2026 (state calendar)",
+     "url": "https://punchng.com/full-list-dates-venues-for-over-30-lagos-december-events-featuring-wizkid-asake-",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "festival"
+   ],
+   "id": "ev-lagos-flytime",
+   "date": "2026-12-22",
+   "group": "event",
+   "who": "flytimefest",
+   "title": "Flytime Fest · Dec 22, Eko Convention Centre",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-10.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Bamidele Olamilekan",
+       "title": "Bustling Lagos Street Market Scene at Sunset",
+       "pageUrl": "https://www.pexels.com/photo/bustling-lagos-street-market-scene-at-sunset-30583818/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 160,
+    "going": 144,
+    "chain": 1,
+    "loves": 75,
+    "sends": 4,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "lagos",
+   "links": {
+    "tickets": "https://dettydecfest.com/"
+   },
+   "sources": [
+    {
+     "label": "Detty December Fest 2026",
+     "url": "https://dettydecfest.com/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "detty-december",
+    "christmas"
+   ],
+   "id": "ev-lagos-tungba",
+   "date": "2026-12-25",
+   "group": "event",
+   "who": "dettydecfest",
+   "title": "Tungba Christmas · Dec 25, Detty Pulse Stage",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-10.jpg",
+      "video": "",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Bamidele Olamilekan",
+       "title": "Bustling Lagos Street Market Scene at Sunset",
+       "pageUrl": "https://www.pexels.com/photo/bustling-lagos-street-market-scene-at-sunset-30583818/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 189,
+    "going": 170,
+    "chain": 7,
+    "loves": 54,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "party",
+   "category": "vibe",
+   "verified": false,
+   "cta": "rsvp",
+   "city": "lagos",
+   "links": {},
+   "sources": [
+    {
+     "label": "Zono: Detty December Lagos 2026 (reported from the state calendar)",
+     "url": "https://zonolive.com/en/guides/detty-december-lagos-2026",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "event",
+    "nye",
+    "detty-december"
+   ],
+   "id": "ev-lagos-countdown",
+   "date": "2026-12-31",
+   "group": "event",
+   "who": "lagos.countdown",
+   "title": "Greater Lagos Countdown · Dec 31, Tafawa Balewa Square",
+   "media": {
+    "type": "video",
+    "clips": [
+     {
+      "poster": "wine-example/party-2.jpg",
+      "video": "wine-example/video/party-2.mp4",
+      "label": "mood image, not from the event",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Ravi Kant",
+       "title": "Nighttime Rooftop Fireworks Sparkle in the Sky",
+       "pageUrl": "https://www.pexels.com/video/nighttime-rooftop-fireworks-sparkle-in-the-sky-34736749/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "engagement": {
+    "tapins": 107,
+    "going": 96,
+    "chain": 5,
+    "loves": 32,
+    "sends": 3,
+    "example": true
+   }
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "trip",
+    "spring-break",
+    "beach",
+    "mexico"
+   ],
+   "id": "trip-cancun",
+   "date": "2026-12-16",
+   "group": "trip",
+   "who": "cancun.trips",
+   "title": "Cancún spring break · Mar 13 to 20 (example dates)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-4.jpg",
+      "video": "",
+      "label": "mood image",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Pimon Kumsri",
+       "title": "Aerial View of Tropical Beach Resort with Turquoise Waters",
+       "pageUrl": "https://www.pexels.com/photo/aerial-view-of-tropical-beach-resort-with-turquoise-waters-39550243/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Cancún, Mexico",
+    "iata": "CUN",
+    "start": "2027-03-13",
+    "end": "2027-03-20",
+    "estTotal": 2400,
+    "exampleDates": true,
+    "exampleTotal": true
+   },
+   "engagement": {
+    "tapins": 87,
+    "going": 78,
+    "chain": 7,
+    "loves": 82,
+    "sends": 11,
+    "example": true
+   }
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "trip",
+    "spring-break",
+    "beach",
+    "city"
+   ],
+   "id": "trip-miami",
+   "date": "2026-12-17",
+   "group": "trip",
+   "who": "miami.trips",
+   "title": "Miami spring break · Mar 13 to 20 (example dates)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-5.jpg",
+      "video": "",
+      "label": "mood image",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Tamara G.P",
+       "title": "Vibrant Miami Beachfront Hotels at Dusk",
+       "pageUrl": "https://www.pexels.com/photo/vibrant-miami-beachfront-hotels-at-dusk-37680039/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Miami, Florida",
+    "iata": "MIA",
+    "start": "2027-03-13",
+    "end": "2027-03-20",
+    "estTotal": 2100,
+    "exampleDates": true,
+    "exampleTotal": true
+   },
+   "engagement": {
+    "tapins": 64,
+    "going": 58,
+    "chain": 1,
+    "loves": 19,
+    "sends": 8,
+    "example": true
+   }
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "trip",
+    "detty-december",
+    "ghana"
+   ],
+   "id": "trip-accra",
+   "date": "2026-12-19",
+   "group": "trip",
+   "who": "accra.trips",
+   "title": "Detty December in Accra · Dec 26 to Jan 2 (example dates)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-9.jpg",
+      "video": "",
+      "label": "mood image",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Zeal Creative Studios",
+       "title": "Vibrant Street Photography in Accra, Ghana",
+       "pageUrl": "https://www.pexels.com/photo/vibrant-street-photography-in-accra-ghana-33762908/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Accra, Ghana",
+    "iata": "ACC",
+    "start": "2026-12-26",
+    "end": "2027-01-02",
+    "estTotal": 3200,
+    "exampleDates": true,
+    "exampleTotal": true
+   },
+   "engagement": {
+    "tapins": 45,
+    "going": 41,
+    "chain": 4,
+    "loves": 90,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "trip",
+    "detty-december",
+    "nigeria"
+   ],
+   "id": "trip-lagos",
+   "date": "2026-12-20",
+   "group": "trip",
+   "who": "lagos.trips",
+   "title": "Detty December in Lagos · Dec 26 to Jan 2 (example dates)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-10.jpg",
+      "video": "",
+      "label": "mood image",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Bamidele Olamilekan",
+       "title": "Bustling Lagos Street Market Scene at Sunset",
+       "pageUrl": "https://www.pexels.com/photo/bustling-lagos-street-market-scene-at-sunset-30583818/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Lagos, Nigeria",
+    "iata": "LOS",
+    "start": "2026-12-26",
+    "end": "2027-01-02",
+    "estTotal": 3000,
+    "exampleDates": true,
+    "exampleTotal": true
+   },
+   "engagement": {
+    "tapins": 197,
+    "going": 177,
+    "chain": 1,
+    "loves": 12,
+    "sends": 1,
+    "example": true
+   }
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "trip",
+    "spring-break",
+    "beach",
+    "puerto-rico"
+   ],
+   "id": "trip-sanjuan",
+   "date": "2026-12-21",
+   "group": "trip",
+   "who": "sanjuan.trips",
+   "title": "San Juan, Puerto Rico · Mar 20 to 27 (example dates)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-6.jpg",
+      "video": "",
+      "label": "mood image",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Sayefotograf",
+       "title": "Silhouette of Friends at Sunset",
+       "pageUrl": "https://www.pexels.com/photo/silhouette-of-friends-at-sunset-28462804/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "trip": {
+    "destination": "San Juan, Puerto Rico",
+    "iata": "SJU",
+    "start": "2027-03-20",
+    "end": "2027-03-27",
+    "estTotal": 2000,
+    "exampleDates": true,
+    "exampleTotal": true
+   },
+   "engagement": {
+    "tapins": 105,
+    "going": 95,
+    "chain": 7,
+    "loves": 40,
+    "sends": 5,
+    "example": true
+   }
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "trip",
+    "spring-break",
+    "beach"
+   ],
+   "id": "trip-puntacana",
+   "date": "2026-12-23",
+   "group": "trip",
+   "who": "puntacana.trips",
+   "title": "Punta Cana · Mar 13 to 20 (example dates)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-7.jpg",
+      "video": "",
+      "label": "mood image",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Chris The Island",
+       "title": "Aerial View of Luxury Beachfront Resorts in Anguilla",
+       "pageUrl": "https://www.pexels.com/photo/aerial-view-of-luxury-beachfront-resorts-in-anguilla-38856940/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Punta Cana, Dominican Republic",
+    "iata": "PUJ",
+    "start": "2027-03-13",
+    "end": "2027-03-20",
+    "estTotal": 2500,
+    "exampleDates": true,
+    "exampleTotal": true
+   },
+   "engagement": {
+    "tapins": 118,
+    "going": 106,
+    "chain": 3,
+    "loves": 63,
+    "sends": 10,
+    "example": true
+   }
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "trip",
+    "spring-break",
+    "beach"
+   ],
+   "id": "trip-nassau",
+   "date": "2026-12-26",
+   "group": "trip",
+   "who": "nassau.trips",
+   "title": "Nassau, Bahamas · Mar 20 to 27 (example dates)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-8.jpg",
+      "video": "",
+      "label": "mood image",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Asad Photo Maldives",
+       "title": "Tropical Resort on an Island",
+       "pageUrl": "https://www.pexels.com/photo/tropical-resort-on-an-island-27099924/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Nassau, Bahamas",
+    "iata": "NAS",
+    "start": "2027-03-20",
+    "end": "2027-03-27",
+    "estTotal": 2300,
+    "exampleDates": true,
+    "exampleTotal": true,
+    "note": "Mood image is a generic island resort, not Nassau."
+   },
+   "engagement": {
+    "tapins": 176,
+    "going": 158,
+    "chain": 2,
+    "loves": 11,
+    "sends": 0,
+    "example": true
+   }
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "trip",
+    "winter",
+    "ski"
+   ],
+   "id": "trip-ski-mlk",
+   "date": "2026-12-28",
+   "group": "trip",
+   "who": "ski-mlk.trips",
+   "title": "MLK weekend ski trip · Jan 15 to 18, 2027",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/trip-11.jpg",
+      "video": "",
+      "label": "mood image",
+      "handle": "experience.reel",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Gustavo Fring",
+       "title": "Group of Snowboarders and Skiiers",
+       "pageUrl": "https://www.pexels.com/photo/group-of-snowboarders-and-skiiers-6699206/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Burlington, Vermont",
+    "iata": "BTV",
+    "start": "2027-01-15",
+    "end": "2027-01-18",
+    "estTotal": 900,
+    "exampleDates": true,
+    "exampleTotal": true,
+    "note": "Mood image is generic."
+   },
+   "engagement": {
+    "tapins": 111,
+    "going": 100,
+    "chain": 2,
+    "loves": 56,
+    "sends": 3,
+    "example": true
+   }
+  },
+  {
+   "kind": "recipe",
+   "category": "savor",
+   "verified": false,
+   "cta": "cook",
+   "city": null,
+   "links": {
+    "source": "https://www.africanbites.com/nigerian-jollof-rice/"
+   },
+   "sources": [
+    {
+     "label": "Recipe: Nigerian jollof rice by Immaculate Bites (African Bites)",
+     "url": "https://www.africanbites.com/nigerian-jollof-rice/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "recipe",
+    "nigerian",
+    "west-african",
+    "rice"
+   ],
+   "id": "rec-jollof",
+   "date": "2026-12-17",
+   "group": "recipe",
+   "who": "immaculatebites",
+   "title": "Nigerian jollof rice",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/rec-1.jpg",
+      "video": "",
+      "label": "mood image of the dish, not the author's photo",
+      "handle": "editorial.kitchen",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Diana Teronpi",
+       "title": "Delicious West African Jollof Rice and Grilled Fish Meal",
+       "pageUrl": "https://www.pexels.com/photo/delicious-west-african-jollof-rice-and-grilled-fish-meal-38936634/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "recipe": {
+    "author": "Immaculate Bites (African Bites)",
+    "url": "https://www.africanbites.com/nigerian-jollof-rice/",
+    "servings": "",
+    "ingredients": [
+     "1 medium onion",
+     "4 large tomatoes",
+     "3 cloves garlic",
+     "1-inch knob of ginger",
+     "2 red bell peppers",
+     "2 red habanero peppers (optional)",
+     "cooking oil",
+     "fresh thyme",
+     "tomato paste",
+     "curry powder"
+    ]
+   },
+   "engagement": {
+    "tapins": 98,
+    "going": 88,
+    "chain": 2,
+    "loves": 73,
+    "sends": 2,
+    "example": true
+   }
+  },
+  {
+   "kind": "recipe",
+   "category": "savor",
+   "verified": false,
+   "cta": "cook",
+   "city": null,
+   "links": {
+    "source": "https://www.mydiasporakitchen.com/kelewele-ghanaian-spicy-plantains/"
+   },
+   "sources": [
+    {
+     "label": "Recipe: Kelewele · Ghanaian spicy fried plantain by Chichi Uguru (My Diaspora Kitchen)",
+     "url": "https://www.mydiasporakitchen.com/kelewele-ghanaian-spicy-plantains/",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "recipe",
+    "ghanaian",
+    "west-african",
+    "snack"
+   ],
+   "id": "rec-kelewele",
+   "date": "2026-12-22",
+   "group": "recipe",
+   "who": "mydiasporakitchen",
+   "title": "Kelewele · Ghanaian spicy fried plantain",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/rec-2.jpg",
+      "video": "",
+      "label": "mood image of the dish, not the author's photo",
+      "handle": "editorial.kitchen",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Ophelia Acquah",
+       "title": "Fried Plantains with Peanuts in a Bowl",
+       "pageUrl": "https://www.pexels.com/photo/fried-plantains-with-peanuts-in-a-bowl-35136066/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "recipe": {
+    "author": "Chichi Uguru (My Diaspora Kitchen)",
+    "url": "https://www.mydiasporakitchen.com/kelewele-ghanaian-spicy-plantains/",
+    "servings": "",
+    "ingredients": [
+     "4 large ripe plantains",
+     "1 scotch bonnet or habanero pepper",
+     "1/2 small onion",
+     "1 tbsp fresh grated ginger",
+     "2 cloves garlic",
+     "salt",
+     "bouillon powder",
+     "oil for deep frying"
+    ]
+   },
+   "engagement": {
+    "tapins": 40,
+    "going": 36,
+    "chain": 1,
+    "loves": 35,
+    "sends": 0,
+    "example": true
+   }
+  },
+  {
+   "kind": "recipe",
+   "category": "savor",
+   "verified": false,
+   "cta": "cook",
+   "city": null,
+   "links": {
+    "source": "https://www.maangchi.com/recipe/kimchi-jjigae"
+   },
+   "sources": [
+    {
+     "label": "Recipe: Kimchi stew (kimchi jjigae) by Maangchi",
+     "url": "https://www.maangchi.com/recipe/kimchi-jjigae",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "recipe",
+    "korean",
+    "stew"
+   ],
+   "id": "rec-jjigae",
+   "date": "2026-12-19",
+   "group": "recipe",
+   "who": "maangchi",
+   "title": "Kimchi stew (kimchi jjigae)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/rec-3.jpg",
+      "video": "",
+      "label": "mood image of the dish, not the author's photo",
+      "handle": "editorial.kitchen",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "Sóc Năng Động",
+       "title": "Delicious Korean Kimchi Stew with Tofu",
+       "pageUrl": "https://www.pexels.com/photo/delicious-korean-kimchi-stew-with-tofu-39531119/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "recipe": {
+    "author": "Maangchi",
+    "url": "https://www.maangchi.com/recipe/kimchi-jjigae",
+    "servings": "Serves 2 to 3",
+    "ingredients": [
+     "1 pound kimchi",
+     "1/4 cup kimchi brine",
+     "1/2 pound pork shoulder or belly",
+     "1/2 package tofu (optional)",
+     "3 green onions",
+     "1 medium onion",
+     "kosher salt",
+     "sugar",
+     "gochugaru",
+     "gochujang",
+     "toasted sesame oil",
+     "anchovy stock or broth"
+    ]
+   },
+   "engagement": {
+    "tapins": 174,
+    "going": 157,
+    "chain": 2,
+    "loves": 9,
+    "sends": 10,
+    "example": true
+   }
+  },
+  {
+   "kind": "recipe",
+   "category": "savor",
+   "verified": false,
+   "cta": "cook",
+   "city": null,
+   "links": {
+    "source": "https://www.maangchi.com/recipe/tteokbokki"
+   },
+   "sources": [
+    {
+     "label": "Recipe: Hot and spicy rice cakes (tteokbokki) by Maangchi",
+     "url": "https://www.maangchi.com/recipe/tteokbokki",
+     "checked": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "recipe",
+    "korean",
+    "street-food"
+   ],
+   "id": "rec-tteokbokki",
+   "date": "2026-12-29",
+   "group": "recipe",
+   "who": "maangchi",
+   "title": "Hot and spicy rice cakes (tteokbokki)",
+   "media": {
+    "type": "photo",
+    "clips": [
+     {
+      "poster": "wine-example/rec-4.jpg",
+      "video": "",
+      "label": "mood image of the dish, not the author's photo",
+      "handle": "editorial.kitchen",
+      "platform": "instagram",
+      "credit": {
+       "site": "Pexels",
+       "creator": "pip pip",
+       "title": "A Flatlay of Tteokbokki in a Bowl",
+       "pageUrl": "https://www.pexels.com/photo/a-flatlay-of-tteokbokki-in-a-bowl-12963392/",
+       "license": "Pexels License",
+       "licenseUrl": "https://www.pexels.com/license/",
+       "mood": true
+      },
+      "moodImage": true
+     }
+    ]
+   },
+   "recipe": {
+    "author": "Maangchi",
+    "url": "https://www.maangchi.com/recipe/tteokbokki",
+    "servings": "Serves 3 to 4",
+    "ingredients": [
+     "1 pound cylinder-shaped rice cakes (tteok)",
+     "7 large dried anchovies",
+     "dried kelp",
+     "gochujang",
+     "gochugaru",
+     "sugar",
+     "3 green onions",
+     "2 hard-boiled eggs (optional)",
+     "fish cakes (optional)"
+    ]
+   },
+   "engagement": {
+    "tapins": 143,
+    "going": 129,
+    "chain": 4,
+    "loves": 8,
+    "sends": 3,
+    "example": true
+   }
+  }
+ ]
+}

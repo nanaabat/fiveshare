@@ -78,10 +78,10 @@ export const EX_TRACKS: MusicTrack[] = tracks("a5", "b3", "a1", "b1", "a2", "a4"
 
 /** The viewer's own playlists per service (example list shown in the share flow). */
 const MY_LISTS: Omit<MusicPlaylist, "service" | "owner" | "example">[] = [
-  { id: "rooftop", title: "Rooftop Run-up", cover: BASE + "/wine-example/party-1.jpg", tracks: tracks("a1", "a2", "a3", "a4", "a5", "b1") },
-  { id: "neon", title: "Late Night Neon", cover: BASE + "/wine-example/party-3.jpg", tracks: tracks("b1", "b2", "b3", "b4", "a3") },
-  { id: "sunday", title: "Sunday Reset", cover: BASE + "/wine-example/books-1.jpg", tracks: tracks("c2", "c3", "a2", "b3") },
-  { id: "snow", title: "Snow Day Drive", cover: BASE + "/wine-example/trip-3.jpg", tracks: tracks("c1", "a4", "b4", "a5") },
+  { id: "rooftop", title: "Rooftop Run-up", cover: BASE + "/wine-example/party-2.jpg", tracks: tracks("a1", "a2", "a3", "a4", "a5", "b1") },
+  { id: "neon", title: "Late Night Neon", cover: BASE + "/wine-example/party-2.jpg", tracks: tracks("b1", "b2", "b3", "b4", "a3") },
+  { id: "sunday", title: "Sunday Reset", cover: BASE + "/wine-example/dinner-3.jpg", tracks: tracks("c2", "c3", "a2", "b3") },
+  { id: "snow", title: "Snow Day Drive", cover: BASE + "/wine-example/trip-4.jpg", tracks: tracks("c1", "a4", "b4", "a5") },
 ];
 export const EX_FRIENDS: MusicHost[] = [
   { name: "Ama", handle: "example_ama", service: "spotify" }, { name: "Jo", handle: "example_jo", service: "spotify" }, { name: "Kofi", handle: "example_kofi", service: "spotify" },
@@ -146,7 +146,7 @@ export const EX_JAM_URL = "https://support.spotify.com/article/jam/";
 
 /** What a shared playlist post carries. playlistUrl = what "Join playlist" opens (a plain playlist link, a collaborative invite or a Blend invite); jamUrl = the host's Jam link, if added. */
 export type SharedPlaylist = { id: string; service: MusicServiceId; title: string; cover: string; tracks: MusicTrack[]; host: MusicHost; spotifyId?: string; thumbs: string[]; playlistUrl: string; jamUrl?: string; pasted: boolean; kind?: SharedKind };
-const THUMBS = [BASE + "/wine-example/party-2.jpg", BASE + "/wine-example/party-4.jpg", BASE + "/wine-example/party-3.jpg"];
+const THUMBS = [BASE + "/wine-example/party-2.jpg", BASE + "/wine-example/party-2.jpg", BASE + "/wine-example/party-2.jpg"];
 export function sharedFrom(p: MusicPlaylist, host: MusicHost, jamUrl?: string, kind: SharedKind = "playlist"): SharedPlaylist {
   return { kind, id: p.id, service: p.service, title: p.title, cover: p.cover, tracks: p.tracks, host, spotifyId: p.spotifyId, thumbs: THUMBS, playlistUrl: spotifyPlaylistUrl(p), jamUrl, pasted: false };
 }
@@ -178,7 +178,7 @@ export async function fetchSpotifyPreview(url: string): Promise<{ title: string;
 }
 /** Builds the post for a pasted link. Tracks are the example list: the real track list needs the Web API (connect Spotify, later). */
 export function sharedFromLink(o: { url: string; kind: SpotifyLinkKind; jamUrl?: string; title?: string; cover?: string; host: MusicHost }): SharedPlaylist {
-  return { id: "link-" + Date.now(), service: "spotify", title: o.title || "Spotify playlist", cover: o.cover || BASE + "/wine-example/party-3.jpg", tracks: EX_TRACKS, host: o.host, thumbs: THUMBS, playlistUrl: o.url, jamUrl: o.jamUrl, pasted: true, kind: o.kind };
+  return { id: "link-" + Date.now(), service: "spotify", title: o.title || "Spotify playlist", cover: o.cover || BASE + "/wine-example/party-2.jpg", tracks: EX_TRACKS, host: o.host, thumbs: THUMBS, playlistUrl: o.url, jamUrl: o.jamUrl, pasted: true, kind: o.kind };
 }
 
 /* ---- music profiles (EXAMPLE people; the songs, artists and covers are real) ---- */
@@ -188,14 +188,14 @@ const AV = (n: string) => BASE + "/wine-example/avatar/" + n + ".jpg";
 const PL = (id: string, title: string, cover: string, ids: string[]): ProfilePlaylist => ({ id, title, sub: "Playlist · " + ids.length + " songs", cover: BASE + "/wine-example/" + cover + ".jpg", tracks: ids });
 export const PROFILES: Record<string, MusicProfile> = {
   example_ama: { handle: "example_ama", name: "Ama", avatar: AV("ama"), followers: 128, following: 64, topArtists: EX_TOPS.example_ama.artists, topTracks: EX_TOPS.example_ama.tracks,
-    playlists: [PL("p1", "Countdown Cuts", "party-2", ["a5", "b3", "a1", "b1", "a2"]), PL("p2", "Rooftop Run-up", "party-1", ["b2", "a4", "c1", "a3"]), PL("p3", "Late Night Neon", "party-3", ["b3", "b4", "d1"]), PL("p4", "Taxi Home 2AM", "trip-3", ["c3", "a2", "c2"])] },
+    playlists: [PL("p1", "Countdown Cuts", "party-2", ["a5", "b3", "a1", "b1", "a2"]), PL("p2", "Rooftop Run-up", "party-2", ["b2", "a4", "c1", "a3"]), PL("p3", "Late Night Neon", "party-2", ["b3", "b4", "d1"]), PL("p4", "Taxi Home 2AM", "trip-4", ["c3", "a2", "c2"])] },
   example_jo: { handle: "example_jo", name: "Jo", avatar: AV("jo"), followers: 342, following: 120, topArtists: EX_TOPS.example_jo.artists, topTracks: EX_TOPS.example_jo.tracks,
-    playlists: [PL("p1", "Gym Night", "game-1", ["d1", "d2", "b3"]), PL("p2", "Pregame", "party-4", ["b1", "b4", "c2", "d1"]), PL("p3", "Sunday Reset", "books-1", ["a3", "c3"]), PL("p4", "Road Trip", "trip-1", ["a5", "a4", "b2"])] },
+    playlists: [PL("p1", "Gym Night", "party-2", ["d1", "d2", "b3"]), PL("p2", "Pregame", "party-2", ["b1", "b4", "c2", "d1"]), PL("p3", "Sunday Reset", "dinner-3", ["a3", "c3"]), PL("p4", "Road Trip", "trip-6", ["a5", "a4", "b2"])] },
   example_kofi: { handle: "example_kofi", name: "Kofi", avatar: AV("kofi"), followers: 89, following: 201, topArtists: EX_TOPS.example_kofi.artists, topTracks: EX_TOPS.example_kofi.tracks,
-    playlists: [PL("p1", "Candlelight Course", "dinner-3", ["c3", "a3", "a2", "c1"]), PL("p2", "Book Club Hum", "books-2", ["a3", "c3"]), PL("p3", "Dinner Party", "dinner-1", ["a2", "c1", "a5"]), PL("p4", "Slow Sunday", "dinner-4", ["c3", "a3"])] },
+    playlists: [PL("p1", "Candlelight Course", "dinner-3", ["c3", "a3", "a2", "c1"]), PL("p2", "Book Club Hum", "dinner-2", ["a3", "c3"]), PL("p3", "Dinner Party", "dinner-4", ["a2", "c1", "a5"]), PL("p4", "Slow Sunday", "dinner-4", ["c3", "a3"])] },
   example_zoe: { handle: "example_zoe", name: "Zoe", avatar: AV("zoe"), followers: 215, following: 98, topArtists: EX_TOPS.example_zoe.artists, topTracks: EX_TOPS.example_zoe.tracks,
-    playlists: [PL("p1", "Dance It Out", "party-4", ["b2", "c2", "b1"]), PL("p2", "Film Night", "film-1", ["a1", "c1"]), PL("p3", "Sparkler Season", "party-2", ["a5", "b3", "a2"]), PL("p4", "Snow Day Drive", "trip-2", ["a4", "c1", "b2"])] },
+    playlists: [PL("p1", "Dance It Out", "party-2", ["b2", "c2", "b1"]), PL("p2", "Film Night", "party-2", ["a1", "c1"]), PL("p3", "Sparkler Season", "party-2", ["a5", "b3", "a2"]), PL("p4", "Snow Day Drive", "trip-5", ["a4", "c1", "b2"])] },
   example_you: { handle: "example_you", name: "You", avatar: AV("you"), followers: 12, following: 31, topArtists: EX_TOPS.you.artists, topTracks: EX_TOPS.you.tracks,
-    playlists: [PL("p1", "Rooftop Run-up", "party-1", ["a5", "b3", "a1", "b1"]), PL("p2", "Late Night Neon", "party-3", ["b3", "b4", "d1"]), PL("p3", "Sunday Reset", "books-1", ["a3", "c3"]), PL("p4", "Snow Day Drive", "trip-3", ["a4", "c1"])] },
+    playlists: [PL("p1", "Rooftop Run-up", "party-2", ["a5", "b3", "a1", "b1"]), PL("p2", "Late Night Neon", "party-2", ["b3", "b4", "d1"]), PL("p3", "Sunday Reset", "dinner-3", ["a3", "c3"]), PL("p4", "Snow Day Drive", "trip-4", ["a4", "c1"])] },
 };
 export const profileFor = (handle: string): MusicProfile => PROFILES[handle] ?? { ...PROFILES.example_ama, handle, name: handleName(handle.replace(/^example_/, "")) };
