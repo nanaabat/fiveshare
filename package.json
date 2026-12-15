@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0",
     "ingest": "tsx src/ingest/cli.ts",
-    "test": "tsx --test src/ingest/ics.test.ts src/ingest/verify.test.ts src/lib/images.test.ts src/lib/crop.test.ts src/fs/line-names.test.ts src/fs/share-urls.test.ts src/fs/share-card.test.ts && node --test worker/line-curate.test.mjs worker/line-avatars.test.mjs worker/line-mirror.test.mjs worker/line-rules.test.mjs worker/line-chains.test.mjs worker/share-meta.test.mjs worker/line-invite.test.mjs pages-edge/_worker.test.mjs",
+    "test": "tsx --test src/ingest/ics.test.ts src/ingest/verify.test.ts src/lib/images.test.ts src/lib/crop.test.ts src/fs/line-names.test.ts src/fs/share-urls.test.ts src/fs/share-card.test.ts src/fs/wrapped-model.test.ts && node --test worker/line-curate.test.mjs worker/line-avatars.test.mjs worker/line-mirror.test.mjs worker/line-rules.test.mjs worker/line-chains.test.mjs worker/share-meta.test.mjs worker/line-invite.test.mjs worker/wrapped.test.mjs pages-edge/_worker.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

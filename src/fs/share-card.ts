@@ -4,26 +4,31 @@
  * No filter/backdrop blur is used: the photo style fakes its soft background by scaling a tiny copy of the photo up (works on iOS canvas).
  */
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
+import type { Slide } from "./wrapped-model";
 
 export type ShareTarget =
   | { kind: "line"; url: string; body: string; name: string; handle: string | null; avatarUrl: string | null; imageUrl: string | null; chain: boolean }
   | { kind: "profile"; url: string; name: string; handle: string; bio: string | null; avatarUrl: string | null }
   | { kind: "event" | "place"; url: string; title: string; when: string; where: string; imageUrl: string | null }
-  | { kind: "page"; url: string; title: string; tagline: string; kicker: string; items: PageItem[] };
+  | { kind: "page"; url: string; title: string; tagline: string; kicker: string; items: PageItem[] }
+  /** One slide of five Wrapped, drawn by wrapped-draw.ts at 1080x1920 (the Story size). */
+  | { kind: "wrapped"; url: string; slide: Slide; name: string; handle: string | null; year: number };
 /** One tile of a page collage: a photo (when it has one) or a text tile. */
 export type PageItem = { imageUrl: string | null; label: string; sub?: string };
+/** Everything the line / profile / event cards know how to draw (Wrapped slides have their own renderer). */
+export type CardTarget = Exclude<ShareTarget, { kind: "wrapped" }>;
 export type Variant = "line" | "photo" | "story" | "profile" | "event" | "page";
 export type Bg = "white" | "black" | "orange" | "photo";
-export type Imgs = { avatar: CanvasImageSource | null; photo: CanvasImageSource | null; tiles?: (CanvasImageSource | null)[] };
+export type Imgs = { avatar: CanvasImageSource | null; photo: CanvasImageSource | null; tiles?: (CanvasImageSource | null)[]; /** Wrapped slides: the slide's own pictures, in slideImageUrls order */ extra?: (CanvasImageSource | null)[] };
 
 export const VARIANT_LABEL: Record<Variant, string> = { line: "Line", photo: "Photo", story: "Story", profile: "Profile", event: "Event", page: "Page" };
 export const BG_LABEL: Record<Bg, string> = { white: "White", black: "Black", orange: "Orange", photo: "Photo" };
 export const BRAND_ORANGE = "#FF5A00";
 
-export const mainImage = (t: ShareTarget): string | null => (t.kind === "profile" ? t.avatarUrl : t.kind === "page" ? t.items.find((i) => i.imageUrl)?.imageUrl ?? null : t.imageUrl);
+export const mainImage = (t: ShareTarget): string | null => (t.kind === "wrapped" ? null : t.kind === "profile" ? t.avatarUrl : t.kind === "page" ? t.items.find((i) => i.imageUrl)?.imageUrl ?? null : t.imageUrl);
 export const variantsFor = (t: ShareTarget): Variant[] =>
-  t.kind === "line" ? (t.imageUrl ? ["line", "photo", "story"] : ["line", "story"]) : t.kind === "profile" ? ["profile", "story"] : t.kind === "page" ? ["page", "story"] : ["event", "story"];
-export const bgsFor = (t: ShareTarget): Bg[] => (mainImage(t) ? ["white", "black", "orange", "photo"] : ["white", "black", "orange"]);
+  t.kind === "wrapped" ? ["story"] : t.kind === "line" ? (t.imageUrl ? ["line", "photo", "story"] : ["line", "story"]) : t.kind === "profile" ? ["profile", "story"] : t.kind === "page" ? ["page", "story"] : ["event", "story"];
+export const bgsFor = (t: ShareTarget): Bg[] => (t.kind === "wrapped" ? [] : mainImage(t) ? ["white", "black", "orange", "photo"] : ["white", "black", "orange"]);
 export const sizeOf = (v: Variant) => (v === "story" ? { w: 1080, h: 1920 } : { w: 1080, h: 1350 });
 
 /**
@@ -31,7 +36,7 @@ export const sizeOf = (v: Variant) => (v === "story" ? { w: 1080, h: 1920 } : { 
  * a Line with a chain -> join the chain; a fresh Line -> seal it; a profile -> follow; an event -> tap in; a spot -> see it.
  */
 export const kickerOf = (t: ShareTarget) =>
-  t.kind === "page" ? t.kicker : t.kind === "line" ? (t.chain ? "join the chain on five" : "seal this line on five") : t.kind === "profile" ? "follow @" + t.handle + " on five" : t.kind === "place" ? "see this spot on five" : "tap in on five"; 
+  t.kind === "wrapped" ? "my " + t.year + " on five" : t.kind === "page" ? t.kicker : t.kind === "line" ? (t.chain ? "join the chain on five" : "seal this line on five") : t.kind === "profile" ? "follow @" + t.handle + " on five" : t.kind === "place" ? "see this spot on five" : "tap in on five"; 
 /** The tiles a page collage uses: photos first (they make the collage), then text tiles, at most four. */
 export const pickTiles = (list: PageItem[], max = 4): PageItem[] => [...list.filter((i) => i.imageUrl), ...list.filter((i) => !i.imageUrl)].slice(0, max);
 export const linkText = (url: string) => url.replace(/^https?:\/\//, "");
@@ -58,13 +63,13 @@ export async function loadImage(url: string | null): Promise<HTMLImageElement | 
   } catch { return null; }
 }
 
-function rr(g: G, x: number, y: number, w: number, h: number, r: number) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+export function rr(g: G, x: number, y: number, w: number, h: number, r: number) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 const size = (im: CanvasImageSource) => ({ w: (im as HTMLImageElement).naturalWidth || (im as HTMLCanvasElement).width, h: (im as HTMLImageElement).naturalHeight || (im as HTMLCanvasElement).height });
-function cover(g: G, im: CanvasImageSource, x: number, y: number, w: number, h: number, r = 0) {
+export function cover(g: G, im: CanvasImageSource, x: number, y: number, w: number, h: number, r = 0) {
   const s = size(im); const k = Math.max(w / s.w, h / s.h); const sw = w / k, sh = h / k;
   g.save(); rr(g, x, y, w, h, r); g.clip(); g.drawImage(im, (s.w - sw) / 2, (s.h - sh) / 2, sw, sh, x, y, w, h); g.restore();
 }
-function wrap(g: G, text: string, maxW: number): string[] {
+export function wrap(g: G, text: string, maxW: number): string[] {
   const out: string[] = [];
   for (const para of text.split(/\n+/)) {
     let line = "";
@@ -80,7 +85,7 @@ function wrap(g: G, text: string, maxW: number): string[] {
   return out;
 }
 /** Largest font size (from max down to min) at which the text fits the box; ellipsizes at min when it still doesn't. */
-function fit(g: G, text: string, font: (px: number) => string, maxW: number, maxH: number, max: number, min: number, lh = 1.2) {
+export function fit(g: G, text: string, font: (px: number) => string, maxW: number, maxH: number, max: number, min: number, lh = 1.2) {
   let px = max, lines: string[] = [];
   for (; px >= min; px -= 4) { g.font = font(px); lines = wrap(g, text, maxW); if (lines.length * px * lh <= maxH) return { px, lines }; }
   px = min; g.font = font(px); lines = wrap(g, text, maxW);
@@ -88,12 +93,12 @@ function fit(g: G, text: string, font: (px: number) => string, maxW: number, max
   if (lines.length > cap) { lines = lines.slice(0, cap); let last = lines[cap - 1]; while (last.length > 1 && g.measureText(last + "…").width > maxW) last = last.slice(0, -1); lines[cap - 1] = last.replace(/[\s.,;:!?-]+$/, "") + "…"; }
   return { px, lines };
 }
-function ellipsize(g: G, text: string, maxW: number) { if (g.measureText(text).width <= maxW) return text; let t = text; while (t.length > 4 && g.measureText(t + "…").width > maxW) t = t.slice(0, -1); return t + "…"; }
+export function ellipsize(g: G, text: string, maxW: number) { if (g.measureText(text).width <= maxW) return text; let t = text; while (t.length > 4 && g.measureText(t + "…").width > maxW) t = t.slice(0, -1); return t + "…"; }
 
-function wordmark(g: G, x: number, y: number, h: number, color: string) {
+export function wordmark(g: G, x: number, y: number, h: number, color: string) {
   g.save(); g.translate(x, y); g.scale(h / 100, h / 100); g.fillStyle = color; g.fill(new Path2D(WORDMARK_D)); g.restore();
 }
-const wordmarkW = (h: number) => (h / 100) * WORDMARK_W;
+export const wordmarkW = (h: number) => (h / 100) * WORDMARK_W;
 
 function paintBg(g: G, W: number, H: number, bg: Bg, imgs: Imgs) {
   const p = PAL[bg];
@@ -111,7 +116,7 @@ function paintBg(g: G, W: number, H: number, bg: Bg, imgs: Imgs) {
     g.fillStyle = "rgba(0,0,0,0.38)"; g.fillRect(0, 0, W, H);
   }
 }
-function avatar(g: G, im: CanvasImageSource | null, name: string, cx: number, cy: number, r: number, chip: string, ink: string) {
+export function avatar(g: G, im: CanvasImageSource | null, name: string, cx: number, cy: number, r: number, chip: string, ink: string) {
   g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
   if (im) cover(g, im, cx - r, cy - r, r * 2, r * 2); else { g.fillStyle = chip; g.fillRect(cx - r, cy - r, r * 2, r * 2); g.fillStyle = ink; g.font = "800 " + Math.round(r * 1.05) + "px " + FONT; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText((name.replace(/^@/, "").trim()[0] || "5").toUpperCase(), cx, cy + r * 0.04); }
   g.restore(); g.textAlign = "left"; g.textBaseline = "alphabetic";
@@ -211,7 +216,7 @@ function pageCard(g: G, W: number, H: number, t: Extract<ShareTarget, { kind: "p
   }
 }
 
-export function drawCard(t: ShareTarget, variant: Variant, bg: Bg, imgs: Imgs): HTMLCanvasElement {
+export function drawCard(t: CardTarget, variant: Variant, bg: Bg, imgs: Imgs): HTMLCanvasElement {
   const { w: W, h: H } = sizeOf(variant);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d")!; g.textBaseline = "alphabetic";
@@ -258,7 +263,7 @@ export function drawCard(t: ShareTarget, variant: Variant, bg: Bg, imgs: Imgs): 
   return c;
 }
 
-function story(g: G, W: number, H: number, t: ShareTarget, bg: Bg, imgs: Imgs, kicker: string) {
+function story(g: G, W: number, H: number, t: CardTarget, bg: Bg, imgs: Imgs, kicker: string) {
   const p = PAL[bg];
   const wh = 84; wordmark(g, (W - wordmarkW(wh)) / 2, 150, wh, p.ink);
   const x = 72, cw = W - 144, pad = 56;

@@ -8,6 +8,7 @@ import { ensureMembers, inviteGate, chainRootOf, UNAVAILABLE } from "./line-invi
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, placeMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
 import { renderCard, avatarData } from "./og-render.mjs";
+import { buildWrapped, parseWrappedQuery, wrappedOpen } from "./wrapped.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://five.omanano.com
@@ -1232,6 +1233,16 @@ async function handle(req, env, ctx) {
     const out = p.endsWith("following");
     const r = await env.DB.prepare("SELECT x.id, x.name, x.username, x.school, x.avatar_url, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = ?1 AND b.followee_id = x.id) AS iFollow, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = x.id AND b.followee_id = ?1) AS followsMe FROM user_follows f JOIN users x ON x.id = " + (out ? "f.followee_id" : "f.follower_id") + " WHERE " + (out ? "f.follower_id" : "f.followee_id") + " = ?1 AND x.username IS NOT NULL ORDER BY f.created_at DESC LIMIT 200").bind(u.id).all();
     return json(req, { people: r.results.map((x) => ({ id: x.id, name: x.name, username: x.username, school: x.school, avatarUrl: imgUrl(origin, "avatar", x.id, x.avatar_url), iFollow: Boolean(x.iFollow), followsMe: Boolean(x.followsMe) })) });
+  }
+  // five Wrapped: your year on five. Only the signed-in user's own aggregates (worker/wrapped.mjs has the privacy rules).
+  if (p === "/api/wrapped" && req.method === "GET") {
+    if (!wrappedOpen(env)) return fail(req, 404, "Not found"); // release gate: nothing before 30 Dec 2026
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in to see your Wrapped");
+    const q = parseWrappedQuery(url.searchParams);
+    if (q.error) return fail(req, 400, q.error);
+    if (limited("wrapped:" + u.id, 20)) return fail(req, 429, "Slow down a little");
+    return json(req, await buildWrapped(env, u, { year: q.year, tz: q.tz, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw) }));
   }
   if (p === "/api/me/pine-recent" && req.method === "GET") {
     const u = await currentUser(req, env);
