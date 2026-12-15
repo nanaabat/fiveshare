@@ -5606,3 +5606,10 @@ html .ii1-msgs__avatar.is-fallback, html .ii1-line-yours__avatar.is-fallback, ht
 html .ii1-msgs__avatar.is-fallback img, html .ii1-line-yours__avatar.is-fallback img, html .ii1-line-share__avatar.is-fallback img,
 html .ii1-phone-tabs__avatar.is-fallback, html .ii1-line-dock__avatar.is-fallback, html .ii1-phone-tabs__ours-face.is-fallback,
 html .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar.is-fallback { border: none; border-radius: 30%; background: transparent; box-shadow: none; object-fit: cover; }
+
+/* ===== Text-only Ladder cards: the live/v7 text card (Jesse's text-card-ref.jpg), minus the LINE kicker. Media cards (.is-seed) keep the flush layout above. ===== */
+.ii1-line-card:not(.is-seed) { padding: 0.9rem 0.85rem 0.75rem; }
+.ii1-line-card:not(.is-seed) .ii1-line-rail { margin-top: 0.45rem; padding-top: 0.15rem; }
+.ii1-line-card:not(.is-seed) .ii1-line-rail__actions { flex-wrap: wrap; gap: 0.25rem 0.42rem; justify-content: flex-start; }
+.ii1-line-card:not(.is-seed) .ii1-line-rail__actions .ii1-post__action { flex: 0 0 auto; min-width: 2.75rem; min-height: 2.75rem; }
+.ii1-line-card:not(.is-seed) .ii1-line-rail__actions .ii1-line-rail__pair { flex: 0 0 auto; gap: 0.05rem !important; }
