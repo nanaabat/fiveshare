@@ -2,8 +2,7 @@
  * Event chains: a chain a person starts from an event post, with a privacy setting and a member limit.
  * It shows on the Ladder like a repost from the person who started it. EVERY chain is approval based:
  * people ask to join, only the creator approves. Pure logic only (no React), unit tested.
- * FRONTEND MOCK: the Worker endpoints in SPEC.md do not exist yet, so the feature is hidden unless chainPreview()
- * is on and the feed row carries a `chain`.
+ * Served by the Worker (worker/event-chains.mjs): Ladder rows carry a chain object; actions POST to /api/event-chains/:id/*.
  */
 export type ChainPrivacy = "public" | "followers" | "invite";
 export type ChainFace = { id: string; name: string; username: string | null; avatarUrl: string | null };
@@ -75,9 +74,4 @@ export function createBody(o: { eventId: string; postId?: string | null; name: s
   const limit = (CHAIN_LIMITS as readonly number[]).includes(o.limit) ? o.limit : 8;
   const invite = [...new Set(o.invite.map((h) => h.replace(/^@/, "").toLowerCase()))].slice(0, limit - 1);
   return { eventId: o.eventId, postId: o.postId || null, name: cleanChainName(o.name) || "going together", privacy: o.privacy, limit, invite };
-}
-
-/** Preview gate, like engPreview(): ?chainpreview=1 or localStorage fs_chain_preview=1. */
-export function chainPreview(): boolean {
-  try { return /[?&]chainpreview=1/.test(location.search) || localStorage.getItem("fs_chain_preview") === "1"; } catch { return false; }
 }

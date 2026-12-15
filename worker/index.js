@@ -7,6 +7,7 @@ import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-s
 import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 import { handleChains } from "./line-chains.mjs";
+import { handleEventChains, attachEventChains, onTapOut } from "./event-chains.mjs";
 import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
 import { renderCard, avatarData } from "./og-render.mjs";
 
@@ -297,6 +298,25 @@ async function pineRecent(env, user, origin) {
   return out.slice(0, 24).map(({ kind, key, at, why, username, name, imageUrl, eventId }) => ({ kind, key, at, why, username: username || null, name: name || null, imageUrl: imageUrl || null, eventId: eventId || null }));
 }
 
+/** Rows for these post ids (seeded or D1), the same shape the Ladder query returns. */
+async function resolveLineRows(env, ids, me) {
+  const seedIds = ids.filter((id) => isSeedId(id)), dbIds = ids.filter((id) => !isSeedId(id) && EVENT_ID.test(id)).slice(0, 20);
+  const hidden = seedIds.length ? await hiddenSeeds(env) : null;
+  const seeds = await seedEngagement(env, seedIds.map((id) => seedById(id, { hidden })).filter(Boolean), me);
+  let db = [];
+  if (dbIds.length) {
+    const ph = dbIds.map((_, i) => "?" + (i + 3)).join(",");
+    db = (await env.DB.prepare(LINE_SELECT + "AND p.parent_id IS NULL AND p.id IN (" + ph + ") AND (p.world != 'followers' OR p.user_id = ?1 OR EXISTS(SELECT 1 FROM user_follows vf WHERE vf.follower_id = ?1 AND vf.followee_id = p.user_id))").bind(me, nowIso(), ...dbIds).all()).results || [];
+  }
+  const by = new Map([...seeds, ...db].map((r) => [r.id, r]));
+  return ids.map((id) => by.get(id)).filter(Boolean);
+}
+/** Tap in the way POST /api/events/:id/rsvp does (used when a chain approval taps someone in). */
+async function tapIn(env, user, eventId) {
+  const r = await env.DB.prepare("INSERT OR IGNORE INTO rsvps (event_id, user_id, created_at) VALUES (?1, ?2, ?3)").bind(eventId, user.id, nowIso()).run();
+  if (r && r.meta && r.meta.changes) { await joinChain(env, user, eventId, true); await logActivity(env, "rsvp_on", user, eventId, { via: "event-chain" }); }
+}
+
 async function listLines(env, url, user, origin) {
   const me = user ? user.id : "";
   const view = url.searchParams.get("view") || "ladder";
@@ -356,6 +376,10 @@ async function listLines(env, url, user, origin) {
     const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : await seedEngagement(env, seedLines({ hidden: await hiddenSeeds(env) }), me);
     const ranked = curateLadder(rows.concat(mirrored, seeds), { viewer: user, rank: !url.searchParams.get("since") });
     rows = ranked.kept.slice(0, limit).map((item) => ({ ...item.line, curation: item.curation }));
+    // Event chains ride on their event post like a repost (public / followers only; invite only never shows). Not on "since" polls or Following.
+    if (!url.searchParams.get("since") && (url.searchParams.get("tip") || "") !== "following") {
+      rows = await attachEventChains(env, rows, user, { avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), resolve: (ids) => resolveLineRows(env, ids, me) });
+    }
     if (url.searchParams.get("debug") === "1") hidden = ranked.hidden.slice(0, 80);
     rows = await attachSourceAvatars(rows, env);
     rows = await attachEmbeds(rows, env);
@@ -1215,8 +1239,12 @@ async function handle(req, env, ctx) {
     if (!u) return fail(req, 401, "Sign in first");
     return json(req, { items: await pineRecent(env, u, origin) });
   }
+  if (p === "/api/event-chains" || p.startsWith("/api/event-chains/")) {
+    const r = await handleEventChains(req, env, p, url, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, limited, tapIn, isSeedId, seedById, hiddenSeeds });
+    if (r) return r;
+  }
   if (p === "/api/chains" || p.startsWith("/api/chains/")) {
-    const r = await handleChains(req, env, p, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso });
+    const r = await handleChains(req, env, p, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, tapIn });
     if (r) return r;
   }
   if (p === "/api/users" && req.method === "GET") {
@@ -1301,7 +1329,7 @@ async function handle(req, env, ctx) {
       const existing = await env.DB.prepare("SELECT 1 AS yes FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).first();
       const want = typeof b.going === "boolean" ? b.going : !existing;
       if (want && !existing) { await env.DB.prepare("INSERT OR IGNORE INTO rsvps (event_id, user_id, created_at) VALUES (?1, ?2, ?3)").bind(eventId, u.id, nowIso()).run(); await joinChain(env, u, eventId, true); await logActivity(env, "rsvp_on", u, eventId, typeof b.title === "string" ? { title: b.title.slice(0, 140) } : null); }
-      if (!want && existing) { await env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).run(); await joinChain(env, u, eventId, false); await logActivity(env, "rsvp_off", u, eventId, null); }
+      if (!want && existing) { await env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).run(); await joinChain(env, u, eventId, false); await onTapOut(env, u.id, eventId); await logActivity(env, "rsvp_off", u, eventId, null); }
       return json(req, await social(env, eventId, u, origin));
     }
     if (action === "messages" && req.method === "POST") {

@@ -1,10 +1,10 @@
 "use client";
 /**
- * Event chains, frontend mock. Everything here copies UI that already exists in five:
+ * Event chains. Everything here copies UI that already exists in five:
  *  - the create sheet is the Chains "New chain" composer (ii1-msgs__compose-modal, group name input, chips, rows, full-width create button)
  *  - the chain row on the Ladder is the Chains list row (faces, name, kind tag, one-line preview) with the Line sheet's accent pill (ii1-eng-people__send)
  *  - the chain page, requests screen and confirm are the same composer shell, with Pine's people-row anatomy
- * Every chain is approval based. Endpoints (see SPEC.md) do not exist yet. Hidden unless chainPreview().
+ * Every chain is approval based. Endpoints: worker/event-chains.mjs (see SPEC.md).
  */
 import { useEffect, useState } from "react";
 import { lineFallbackAv } from "./avatar";
@@ -210,6 +210,20 @@ export function ChainPage({ env, chain, title, busy, onRequest, onCancel, onRevi
 
 /** Shown when you tap out of an event whose chain you are in. */
 export function LeaveChainConfirm({ chain, onBoth, onTapOutOnly, onClose }: { chain: GroupChain; onBoth: () => void; onTapOutOnly: () => void; onClose: () => void }) {
+  // The creator can't stay in a chain they're not going to: tapping out closes it (confirm says so).
+  if (chain.isCreator) return (
+    <div className="ii1-msgs__compose-modal ii1-gchain-sheet ii1-gchain-confirm" role="alertdialog" aria-modal="true" aria-label="Close your chain?">
+      <button type="button" className="ii1-msgs__compose-backdrop" aria-label="Cancel" onClick={onClose} />
+      <div className="ii1-msgs__compose-panel">
+        <header className="ii1-msgs__compose-head"><h2>close your chain?</h2><button type="button" className="ii1-msgs__compose-close" onClick={onClose}>Cancel</button></header>
+        <p className="ii1-msgs__compose-hint">you're tapping out of this event. this closes your chain <b>{chain.name}</b> ({countLabel(chain)}).</p>
+        <div className="ii1-gchain-confirm__btns">
+          <button type="button" className="ii1-msgs__compose-create" onClick={onBoth}>Tap out and close the chain</button>
+          <button type="button" className="ii1-gchain-confirm__alt" onClick={onClose}>Stay tapped in</button>
+        </div>
+      </div>
+    </div>
+  );
   return (
     <div className="ii1-msgs__compose-modal ii1-gchain-sheet ii1-gchain-confirm" role="alertdialog" aria-modal="true" aria-label="Leave the chain too?">
       <button type="button" className="ii1-msgs__compose-backdrop" aria-label="Cancel" onClick={onClose} />

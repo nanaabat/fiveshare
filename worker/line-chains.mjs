@@ -3,6 +3,8 @@
 // Folders: Primary (people you talk with), General (Lines you started or sealed),
 // Hidden (chain requests you have not accepted yet).
 
+import { ecInbox, ecChatAccess, ecAnswerInvite } from "./event-chains.mjs";
+
 export const CHAIN_MSG_MAX = 1000;
 export const CHAINS_SCHEMA = [
   "CREATE TABLE IF NOT EXISTS line_chains (id TEXT PRIMARY KEY, a_id TEXT NOT NULL, b_id TEXT NOT NULL, created_by TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE (a_id, b_id))",
@@ -51,7 +53,10 @@ export async function handleChains(req, env, p, h) {
 
   if (p === "/api/chains" && req.method === "GET") {
     const r = await env.DB.prepare(SUMMARY + "AND c.status != 'blocked' ORDER BY COALESCE(lastAt, c.updated_at) DESC LIMIT 100").bind(me).all();
-    return json(req, { chains: r.results.map((x) => shapeChain(x, me, avatar)) });
+    // Event chains you joined (Primary) or were invited to (Hidden) sit in the same inbox.
+    const groups = await ecInbox(env, me, avatar);
+    const all = r.results.map((x) => shapeChain(x, me, avatar)).concat(groups).sort((a, b) => (a.lastAt < b.lastAt ? 1 : a.lastAt > b.lastAt ? -1 : 0));
+    return json(req, { chains: all });
   }
   if (p === "/api/chains" && req.method === "POST") {
     const b = (await body(req)) || {};
@@ -75,9 +80,14 @@ export async function handleChains(req, env, p, h) {
   }
   const m = /^\/api\/chains\/([A-Za-z0-9-]{8,64})(?:\/(messages|accept|hide))?$/.exec(p);
   if (!m) return fail(req, 404, "Not found");
-  const row = await one(m[1]);
-  if (!row) return fail(req, 404, "Chain not found");
   const action = m[2] || "";
+  const row = await one(m[1]);
+  if (!row) {
+    // Event chains: only joined members read and write; invitees can accept or hide; read-only after event end + 3h.
+    const ec = await ecChatAccess(env, m[1], me);
+    if (!ec || (!ec.canRead && !ec.invited)) return fail(req, 404, "Chain not found");
+    return eventChainRoute(req, env, ec, action, me, h);
+  }
   if (!action && req.method === "GET") {
     const msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(row.id).all();
     const peerRead = await env.DB.prepare("SELECT last_read_at AS at FROM line_chain_reads WHERE chain_id = ?1 AND user_id = ?2").bind(row.id, row.peerId).first();
@@ -112,4 +122,41 @@ async function sendMsg(env, chainId, me, text, t) {
     env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, chainId, t),
   ]);
   return message;
+}
+
+async function eventChainRoute(req, env, ec, action, me, h) {
+  const { json, fail, body, avatar, now } = h;
+  const x = ec.row;
+  const summary = () => ({ id: x.id, kind: "direct", group: true, folder: ec.canRead ? "primary" : "requests", memberStatus: ec.canRead ? "accepted" : "pending", isCreator: x.creator_id === me, peerUserId: x.creator_id, peerHandle: x.c_username || "", peerDisplayName: x.name, peerAvatarUrl: avatar(x.creator_id, x.c_avatar), updatedAt: x.updated_at, lastBody: "", lastAt: x.updated_at, lastSenderId: null, unread: false, readOnly: !ec.canWrite });
+  if (!action && req.method === "GET") {
+    if (!ec.canRead) return fail(req, 403, "Accept the invite to see the chain");
+    const msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(x.id).all();
+    await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, x.id, now()).run();
+    return json(req, { chain: summary(), messages: msgs.results, peerReadAt: null });
+  }
+  if (action === "messages" && req.method === "POST") {
+    if (!ec.canWrite) return fail(req, 403, ec.canRead ? "This chain is read-only now" : "Accept the invite first");
+    const b = (await body(req)) || {};
+    const text = cleanChainText(b.body);
+    if (!text) return fail(req, 400, "Say something first");
+    if (text.length > CHAIN_MSG_MAX) return fail(req, 400, "Keep it under " + CHAIN_MSG_MAX + " characters");
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_chain_msgs WHERE user_id = ?1 AND created_at > ?2").bind(me, new Date(Date.now() - 60000).toISOString()).first();
+    if ((recent && recent.n) >= 30) return fail(req, 429, "Slow down a little");
+    const message = { id: crypto.randomUUID(), userId: me, body: text, createdAt: now() };
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO line_chain_msgs (id, chain_id, user_id, body, created_at) VALUES (?1, ?2, ?3, ?4, ?5)").bind(message.id, x.id, me, text, message.createdAt),
+      env.DB.prepare("UPDATE event_chains SET updated_at = ?2 WHERE id = ?1").bind(x.id, message.createdAt),
+      env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, x.id, message.createdAt),
+    ]);
+    return json(req, { message }, 201);
+  }
+  if ((action === "accept" || action === "hide") && req.method === "POST") {
+    if (!ec.invited) return fail(req, 400, "There's no invite to answer");
+    const ok = await ecAnswerInvite(env, x.id, me, action === "accept");
+    if (!ok) return fail(req, 409, "This chain is full or closed");
+    if (action === "accept" && h.tapIn) { const u = await h.currentUser(req, env); if (u) await h.tapIn(env, u, x.event_id); }
+    ec.canRead = action === "accept"; ec.invited = false; ec.canWrite = action === "accept";
+    return json(req, { chain: summary() });
+  }
+  return fail(req, 405, "Method not allowed");
 }

@@ -1,10 +1,9 @@
 -- Event chains: a chain a person starts from an event post, with a privacy setting and a member limit.
 -- EVERY chain is approval based: people ask to join, only the creator approves. No auto join anywhere.
 -- Additive only: new tables. No change to line_chains, line_chain_msgs, line_chain_reads, line_posts or tapin_meta.
--- NOT APPLIED. Written for review only (Jesse approves first). Apply later with:
---   npx wrangler d1 execute fiveshare-db --remote --file=worker/migrations/0002_event_chains.sql
+-- Approved by Jesse (Dec 15, 2026: "Awesome live") and applied to fiveshare-db with the Cloudflare D1 query API. Idempotent (IF NOT EXISTS).
 -- Messages reuse line_chain_msgs / line_chain_reads (chain_id is just a uuid), but the Worker only serves them to status = 'joined' members.
--- The Ladder repost is a line_posts row with scope = 'chain-repost' (world = 'all' or 'followers'), no new columns. Invite only has no feed row.
+-- The Ladder repost is synthesized from event_chains in the Worker (no line_posts row, so post counts and profiles don't change). feed_post_id stays NULL. Invite only never shows.
 
 CREATE TABLE IF NOT EXISTS event_chains (
   id TEXT PRIMARY KEY,
