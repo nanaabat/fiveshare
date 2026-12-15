@@ -3,7 +3,7 @@
    Ii1LineSurface, Ii1ShipLineComposer, Ii1LineShareSheet, Ii1ProfileMessages "Chains", TimeMachineMark).
    Same markup and class names, wired to the Fiveshare API. Names render lowercase with no @handle. */
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { FiveBar } from "./five-bar";
@@ -366,23 +366,175 @@ const whenLabel = (iso: string | null) => {
 };
 const hostOf = (u: string | null | undefined) => { try { return u ? new URL(u).hostname.replace(/^www\./, "") : ""; } catch { return ""; } };
 
-/** Big, image-first media. A video shows its poster with a play mark; YouTube plays inline, anything else opens the official post. */
-function CardMedia({ line, card }: { line: NLine; card: LineCardData | null }) {
+/* ------------------------------------------------ autoplay stage: videos in the Line play like Instagram.
+   Every video tile registers here. One IntersectionObserver watches them; the most visible one that shows at least 60% plays,
+   every other one pauses. They start muted (iOS and Chrome block sound before a tap); after the first tap anywhere sound is on for
+   the rest of the session, and the small sound pill (same pill as the swipe tile's, ladder-multimedia) or a tap on the video toggles it.
+   There is no play glyph anywhere: a clip just plays in view. Reduced motion and data saver keep the poster and play on tap. */
+type VidPlayer = { el: HTMLElement; play: () => void; pause: () => void };
+const VID_VISIBLE = 0.6;
+const vidPlayers = new Map<HTMLElement, VidPlayer>();
+const vidRatio = new Map<HTMLElement, number>();
+const vidSubs = new Set<() => void>();
+let vidIO: IntersectionObserver | null = null;
+let vidActive: VidPlayer | null = null;
+let vidGestured = false;
+let vidRaf = 0;
+let vidWired = false;
+const vidStore = { get: (k: string) => { try { return window.sessionStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { window.sessionStorage.setItem(k, v); } catch { /* private mode */ } } };
+let vidMuted = typeof window !== "undefined" && vidStore.get("five.line.muted") === "1";
+const vidSilent = () => !vidGestured || vidMuted;
+const vidEmit = () => { vidSubs.forEach((f) => f()); };
+/** Reduced motion or data saver: no autoplay, the poster stays and a tap plays it. */
+const vidAutoOk = () => {
+  if (typeof window === "undefined") return false;
+  const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const saver = Boolean((navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData);
+  return !reduce && !saver;
+};
+/** The first tap on the video itself (or its sound pill) turns sound on; later taps flip it. */
+function vidToggle() {
+  if (!vidGestured) { vidGestured = true; vidMuted = false; } else vidMuted = !vidMuted;
+  vidStore.set("five.line.muted", vidMuted ? "1" : "0");
+  vidEmit();
+}
+function vidSelect() {
+  vidRaf = 0;
+  let best: VidPlayer | null = null; let bestScore = -Infinity;
+  const modal = document.querySelector(".ii1-line-detail");
+  if (!document.hidden && !document.querySelector(".ii1-watch")) {
+    const mid = window.innerHeight / 2;
+    for (const [el, p] of vidPlayers) {
+      const r = vidRatio.get(el) || 0;
+      if (r < VID_VISIBLE) continue;
+      if (modal && !modal.contains(el)) continue;
+      const b = el.getBoundingClientRect();
+      const score = Math.round(r * 10) * 100000 - Math.abs(b.top + b.height / 2 - mid);
+      if (score > bestScore) { bestScore = score; best = p; }
+    }
+  }
+  if (best === vidActive) return;
+  const prev = vidActive; vidActive = best;
+  prev?.pause(); best?.play();
+}
+const vidSched = () => { if (!vidRaf) vidRaf = window.requestAnimationFrame(vidSelect); };
+function vidWire() {
+  if (vidWired || typeof document === "undefined") return;
+  vidWired = true;
+  const unlock = (e: Event) => {
+    if (vidGestured) return;
+    const t = e.target as Element | null;
+    if (t && t.closest && t.closest("[data-line-vid]")) return; // a tap on the video itself is handled by the video (it toggles)
+    vidGestured = true; vidEmit();
+  };
+  for (const t of ["touchend", "pointerup", "click", "keydown"]) document.addEventListener(t, unlock, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", vidSched);
+  window.addEventListener("scroll", vidSched, { capture: true, passive: true });
+  new MutationObserver(vidSched).observe(document.body, { childList: true, subtree: true });
+}
+function vidRegister(p: VidPlayer) {
+  vidWire();
+  vidPlayers.set(p.el, p); vidRatio.set(p.el, 0);
+  if (!vidIO) vidIO = new IntersectionObserver((es) => { for (const e of es) vidRatio.set(e.target as HTMLElement, e.isIntersecting ? e.intersectionRatio : 0); vidSched(); }, { threshold: [0, 0.25, 0.5, 0.6, 0.75, 0.9, 1] });
+  vidIO.observe(p.el);
+  return () => { vidIO?.unobserve(p.el); vidPlayers.delete(p.el); vidRatio.delete(p.el); if (vidActive === p) { vidActive = null; p.pause(); } vidSched(); };
+}
+function useVidSilent() { return useSyncExternalStore((cb) => { vidSubs.add(cb); return () => { vidSubs.delete(cb); }; }, vidSilent, () => true); }
+const heroKey = (fn: () => void) => (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+const SoundPill = ({ silent }: { silent: boolean }) => <button type="button" className="ii1-line-vid__sound" aria-label={silent ? "Turn sound on" : "Turn sound off"} aria-pressed={!silent} onClick={(e) => { e.stopPropagation(); vidToggle(); }}>{silent ? "sound off" : "sound on"}</button>;
+/** A direct video file (our own /line/... .mp4 or an mp4/mov/webm link) can play right in the card. */
+const clipFile = (v: LineCardData["video"]) => (v && v.url && (v.provider === "file" || /\.(mp4|mov|m4v|webm)(\?|$)/i.test(v.url)) ? v.url : null);
+
+/** A hosted clip. The still (the card's own poster image) stays under it, so the card looks the same until it plays. */
+function FileClip({ src, still, onBroken }: { src: string; still: string | null; onBroken: () => void }) {
+  const hero = useRef<HTMLDivElement>(null);
+  const vid = useRef<HTMLVideoElement>(null);
+  const [auto] = useState(vidAutoOk);
   const [playing, setPlaying] = useState(false);
+  const [shown, setShown] = useState(false);
+  const silent = useVidSilent();
+  useEffect(() => {
+    const m = vid.current; if (m) m.muted = silent;
+    if (m && !silent && !m.paused) void m.play().catch(() => { vidGestured = false; m.muted = true; vidEmit(); void m.play().catch(() => {}); });
+  }, [silent]);
+  useEffect(() => {
+    if (!auto) return;
+    const el = hero.current, m = vid.current; if (!el || !m) return;
+    const play = () => {
+      m.muted = vidSilent();
+      const p = m.play();
+      if (p && p.catch) p.catch(() => { if (!m.muted) { vidGestured = false; m.muted = true; vidEmit(); void m.play().catch(() => {}); } });
+    };
+    return vidRegister({ el, play, pause: () => m.pause() });
+  }, [auto]);
+  const tap = (e: React.SyntheticEvent) => {
+    e.stopPropagation();
+    const m = vid.current; if (!m) return;
+    if (auto) { vidToggle(); return; }
+    if (m.paused) { m.muted = false; void m.play().catch(() => {}); } else m.pause();
+  };
+  return (
+    <div ref={hero} className="ii1-line-card__hero is-poster is-clip" data-line-vid data-vid-state={playing ? "playing" : "paused"} role="button" tabIndex={0} aria-label={auto ? "Video, tap to turn sound on or off" : "Video, tap to play or pause"} onClick={tap} onKeyDown={heroKey(() => tap({ stopPropagation() {} } as React.SyntheticEvent))}>
+      {still && <img src={still} alt="" loading="lazy" onError={onBroken} />}
+      <video ref={vid} className={"ii1-line-vid" + (shown ? " is-on" : "")} src={src} muted loop playsInline preload="metadata" disablePictureInPicture onPlaying={() => { setShown(true); setPlaying(true); }} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { if (!still) onBroken(); }} />
+      {auto && <SoundPill silent={silent} />}
+    </div>
+  );
+}
+
+/** A YouTube clip (trailers). The poster stays until the player is on screen; the player starts muted and loops, no controls, no play button. */
+/** YouTube draws its own pause mark and "More videos" for the first seconds of a player; the clip stays hidden under the still until that is gone, so no play or pause mark ever shows. */
+const YT_UI_MS = 3600;
+const ytClip = (id: string, auto: boolean) => "https://www.youtube-nocookie.com/embed/" + id + "?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&autoplay=1&enablejsapi=1&origin=" + encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "") + (auto ? "&mute=1&controls=0&disablekb=1&fs=0&cc_load_policy=0" : "");
+function YtClip({ id, title, channel, still, onBroken }: { id: string; title: string; channel: string | null | undefined; still: string | null; onBroken: () => void }) {
+  const hero = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [auto] = useState(vidAutoOk);
+  const [live, setLive] = useState(false);
+  const [shown, setShown] = useState(false);
+  const revealT = useRef(0);
+  const silent = useVidSilent();
+  const cmd = (func: string, args: unknown[] = []) => { frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"); };
+  useEffect(() => { if (!auto) return; const el = hero.current; if (!el) return; return vidRegister({ el, play: () => setLive(true), pause: () => { setLive(false); setShown(false); window.clearTimeout(revealT.current); revealT.current = 0; } }); }, [auto]);
+  useEffect(() => { if (live && shown) cmd(silent ? "mute" : "unMute"); }, [live, shown, silent]);
+  useEffect(() => {
+    if (!live) return;
+    const on = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow || typeof e.data !== "string") return;
+      try { const d = JSON.parse(e.data); const s = d?.info?.playerState ?? d?.info?.info?.playerState; if (s === 1) { if (!revealT.current) revealT.current = window.setTimeout(() => setShown(true), YT_UI_MS); } else if (s === 0 && auto) { cmd("seekTo", [0, true]); cmd("playVideo"); } } catch { /* not a player message */ }
+    };
+    window.addEventListener("message", on); return () => window.removeEventListener("message", on);
+  }, [live, auto]);
+  const tap = (e: React.SyntheticEvent) => { e.stopPropagation(); if (auto) vidToggle(); else { setLive((x) => !x); setShown(false); window.clearTimeout(revealT.current); revealT.current = 0; } };
+  return (
+    <div ref={hero} className="ii1-line-card__hero is-poster is-clip" data-line-vid data-vid-state={live ? "playing" : "paused"} data-vid-shown={shown ? "1" : "0"} role="button" tabIndex={0} aria-label={"Video " + title} onClick={tap} onKeyDown={heroKey(() => tap({ stopPropagation() {} } as React.SyntheticEvent))}>
+      {still && <img src={still} alt="" loading="lazy" onError={onBroken} />}
+      {live && <iframe ref={frame} className={"ii1-line-vid__yt" + (shown ? " is-on" : "")} src={ytClip(id, auto)} title={title} allow="autoplay; encrypted-media; picture-in-picture" onLoad={() => { frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); }} />}
+      {channel && <span className="ii1-line-card__hero-tag">{channel.toLowerCase()}</span>}
+      {auto && live && shown && <SoundPill silent={silent} />}
+    </div>
+  );
+}
+
+/** Big, image-first media. A hosted clip or a YouTube trailer plays in view (see the autoplay stage); any other video keeps its poster and
+ *  opens the official post. Nothing here draws a play button. */
+function CardMedia({ line, card }: { line: NLine; card: LineCardData | null }) {
   const [broken, setBroken] = useState(false);
   const v = card?.video || null;
-  if (playing && v?.provider === "youtube" && v.id) return <div className="ii1-line-card__hero is-video"><iframe src={ytEmbed(v.id, 0, true)} title={v.title || "Video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" /></div>;
+  const file = clipFile(v);
+  if (file && v) return <FileClip src={file} still={broken ? null : line.imageUrl || null} onBroken={() => setBroken(true)} />;
   if (!line.imageUrl || broken) {
     if (!v) return null;
     if (!v.url) return null;
-    return <a className="ii1-line-card__video-link" href={v.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>▶ {v.title || "watch the clip"}{v.channel ? " · " + v.channel : ""}</a>;
+    return <a className="ii1-line-card__video-link" href={v.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{v.title || "watch the clip"}{v.channel ? " · " + v.channel : ""}</a>;
   }
   const img = <img src={line.imageUrl} alt="" loading="lazy" onError={() => setBroken(true)} />;
   if (!v) return <div className="ii1-line-card__hero">{img}</div>;
-  const play = (e: React.MouseEvent) => { e.stopPropagation(); if (v.provider === "youtube" && v.id) setPlaying(true); else if (v.url) window.open(v.url, "_blank", "noopener,noreferrer"); };
+  if (v.provider === "youtube" && v.id) return <YtClip id={v.id} title={v.title || "video"} channel={v.channel} still={line.imageUrl} onBroken={() => setBroken(true)} />;
+  const open = (e: React.MouseEvent) => { e.stopPropagation(); if (v.url) window.open(v.url, "_blank", "noopener,noreferrer"); };
   return (
-    <button type="button" className="ii1-line-card__hero is-poster" onClick={play} aria-label={"Play " + (v.title || "video")}>
-      {img}<span className="ii1-line-card__play" aria-hidden>▶</span>
+    <button type="button" className="ii1-line-card__hero is-poster" onClick={open} aria-label={v.url ? "Open " + (v.title || "video") : (v.title || "Video")}>
+      {img}
       {v.channel && <span className="ii1-line-card__hero-tag">{v.channel.toLowerCase()}</span>}
     </button>
   );

@@ -5836,3 +5836,12 @@ body .ii1-line-feed--public .ii1-line-feed__item { border-bottom: none; }
 body .ii1-line-feed--public .ii1-line-card:not(.is-compact) { padding: 0.85rem 0.85rem calc(0.75rem + var(--ii1-rail-tail)); background: var(--esi-surface, var(--ii1-surface)); border: 1px solid var(--esi-border-subtle, var(--ii1-border)); border-radius: 0.85rem; box-shadow: 0 1px 0 color-mix(in srgb, var(--esi-text) 4%, transparent); }
 body .ii1-line-feed--public .ii1-line-card.is-seed:not(.is-compact) { padding: 0 0 calc(0.75rem + var(--ii1-rail-tail)); }
 body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }
+
+/* ===== Videos in the Line play in view like Instagram (autoplay stage in nana-line.tsx). No play button anywhere; the still stays under the clip until it plays.
+   The sound pill is the swipe tile's pill from ladder-multimedia, copied as is (.ii1-media-tile__sound). ===== */
+.ii1-line-card__hero.is-clip { cursor: pointer; }
+.ii1-line-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #000; opacity: 0; }
+.ii1-line-vid.is-on { opacity: 1; }
+.ii1-line-card__hero iframe.ii1-line-vid__yt { position: absolute; top: 0; left: 50%; width: 222.23%; height: 100%; transform: translateX(-50%); border: 0; pointer-events: none; opacity: 0; }
+.ii1-line-card__hero iframe.ii1-line-vid__yt.is-on { opacity: 1; }
+.ii1-line-vid__sound { position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 2; margin: 0; border: 0; border-radius: 999px; padding: 0.15rem 0.5rem; font: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; color: #fff; background: #1D1D1F; cursor: pointer; }
