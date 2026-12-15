@@ -5836,3 +5836,32 @@ body .ii1-line-feed--public .ii1-line-feed__item { border-bottom: none; }
 body .ii1-line-feed--public .ii1-line-card:not(.is-compact) { padding: 0.85rem 0.85rem calc(0.75rem + var(--ii1-rail-tail)); background: var(--esi-surface, var(--ii1-surface)); border: 1px solid var(--esi-border-subtle, var(--ii1-border)); border-radius: 0.85rem; box-shadow: 0 1px 0 color-mix(in srgb, var(--esi-text) 4%, transparent); }
 body .ii1-line-feed--public .ii1-line-card.is-seed:not(.is-compact) { padding: 0 0 calc(0.75rem + var(--ii1-rail-tail)); }
 body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }
+
+/* ===== Engagement rows per kind of post (event, recap, outing, video, photo, text). Same 44px boxes, 26px icons, 1.55 stroke and spacing as every other row;
+   only which actions show changes. Nothing here touches the card padding or the 46px tail under the row. ===== */
+.ii1-eng-wide { flex: 0 0 auto; }
+.ii1-line-card.is-text .ii1-line-rail__actions > .ii1-eng-wide { flex: 0 0 auto; max-width: none; }
+/* Videos carry no play mark; the poster is the video (autoplay replaces it). */
+.ii1-line-card__play { display: none !important; }
+/* Variant b: the first action leads as a labelled pill. Same face as the LIVE tag: ink pill, white type. */
+.ii1-eng-pill { display: inline-flex; align-items: center; height: 32px; margin: 0 0.4rem 0 0.15rem; padding: 0 0.85rem; border: 0; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 650; line-height: 1; white-space: nowrap; cursor: pointer; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); }
+.ii1-eng-pill.is-on { color: var(--esi-accent, var(--ii1-accent)); background: transparent; box-shadow: inset 0 0 0 1.5px var(--esi-accent, var(--ii1-accent)); }
+.ii1-eng-pill__n { font-variant-numeric: tabular-nums; opacity: 0.85; white-space: pre; }
+/* Who's going: three overlapped circles, the same circle avatars as the card head. */
+.ii1-eng-faces { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.3rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ii1-eng-faces__av { display: inline-flex; width: 22px; height: 22px; border-radius: 999px; overflow: hidden; border: 2px solid var(--esi-surface, #fff); box-sizing: content-box; background: #EAEAEC; }
+.ii1-eng-faces__av + .ii1-eng-faces__av { margin-left: -9px; }
+.ii1-eng-faces__av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ii1-eng-faces__more { margin-left: 0.3rem !important; }
+/* Bring a friend / who's going sheet */
+.ii1-eng-people { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; max-height: 17rem; overflow: auto; }
+.ii1-eng-people__row { display: flex; align-items: center; gap: 0.65rem; padding: 0.4rem 0; }
+.ii1-eng-people__row .ii1-msgs__avatar { width: 2.25rem; height: 2.25rem; }
+.ii1-eng-people__name { flex: 1 1 auto; min-width: 0; font-size: 0.9rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ii1-eng-people__empty { font-size: 0.82rem; color: var(--esi-text-muted, var(--ii1-muted)); padding: 0.4rem 0; }
+.ii1-eng-people__send, .ii1-eng-people__signin { border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; font: inherit; font-size: 0.8rem; font-weight: 650; cursor: pointer; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); }
+.ii1-eng-people__send.is-sent { background: transparent; color: var(--esi-text-muted, var(--ii1-muted)); box-shadow: inset 0 0 0 1px var(--esi-border-subtle, var(--ii1-border)); }
+.ii1-eng-people__signin { margin-bottom: 0.75rem; }
+/* Counts of three digits would touch the next icon; give a pair that carries a count a little air (rows without counts are unchanged). */
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail[data-eng-kind] .ii1-line-rail__pair:has(> .ii1-post__count) { margin-right: 0.3rem; }
+.ii1-eng-sheet.ii1-line-share { z-index: 130; }
