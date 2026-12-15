@@ -6,10 +6,10 @@
    loops made from it with ffmpeg in public/wine-example/video). Nothing is scraped, embedded or iframed from Instagram or Pinterest: the main card is five's own
    plain <video> (tap to play or pause, no link-out). Only the Instagram / Pinterest icon in the engagement row leaves five, to the creator's profile in a new tab.
    Real clips replace WINE_EXAMPLE_POSTS later, and only when rightsCleared is true. No blur anywhere. */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "../app/wine-feed.css";
 import { PlatformGlyph, type WinePlatform } from "./wine-brand-icons";
-import { Ico, FloatDock } from "./nana-ui";
+import { Ico } from "./nana-ui";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -157,8 +157,43 @@ function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan }: { p
   );
 }
 
-/* ---- Wine's own dock: the ORIGINAL FloatDock (nana-ui FloatDock, same markup, classes, slot and selection behaviour as Line's dock), Plans / Eat / [Cart] / Trips / Vibe. ----
-   Selection motion = exactly Line's: FloatDock swaps .is-on (dark icon disc, light glyph) with no transition or sliding indicator at 68d118f, and a pick does window.scrollTo(0, 0). */
+/* ---- Wine's own dock: same markup, classes, size and slot as the original FloatDock (nana-ui), Plans / Eat / [Cart] / Trips / Vibe, rebuilt here so one extra element can live inside the <nav>.
+   Selection motion (v5): Line's dock has none (instant .is-on swap; no sliding indicator exists anywhere in Jesse's repos), so this is new. A single absolutely positioned dark disc (.wf-dock__ind, same size and colour as the .is-on disc) translates to the selected tab's icon: transform 320ms cubic-bezier(0.32, 0.72, 0, 1); glyph and label colour change on the same curve; unselecting fades the disc out in place (180ms); reduced motion = no transitions. */
+function WineDock({ items, active, onSelect, pill, onPill }: { items: { id: string; label: string; icon: React.ReactNode }[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void }) {
+  const nav = useRef<HTMLElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null); // last selected tab's icon box, kept while unselected so the disc fades out in place
+  const [snap, setSnap] = useState(true); // true = place without sliding (first selection, or coming from no selection, or a resize)
+  const wasOn = useRef(false);
+  const measure = () => {
+    const ic = active ? nav.current?.querySelector<HTMLElement>('[data-tab="' + active + '"] .ii1-line-dock__icon') : null;
+    return ic ? { x: ic.offsetLeft, y: ic.offsetTop } : null;
+  };
+  useLayoutEffect(() => {
+    const m = measure();
+    if (m) { setSnap(!wasOn.current); setPos(m); }
+    wasOn.current = !!m;
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!active) return;
+    const onResize = () => { const m = measure(); if (m) { setSnap(true); setPos(m); } };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  const btn = (it: { id: string; label: string; icon: React.ReactNode }) => (
+    <button key={it.id} type="button" data-tab={it.id} className={"ii1-line-dock__icon-btn" + (active === it.id ? " is-on" : "")} aria-current={active === it.id ? "page" : undefined} aria-label={it.label} title={it.label} onClick={() => onSelect(it.id)}>
+      <span className="ii1-line-dock__icon" aria-hidden>{it.icon}</span>
+      <span className="ii1-line-dock__label">{it.label}</span>
+    </button>
+  );
+  return (
+    <nav ref={nav} className="ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked wf-dock" aria-label="Wine navigation">
+      <span className={"wf-dock__ind" + (active && pos ? " is-visible" : "") + (snap ? " is-snap" : "")} style={pos ? { transform: "translate3d(" + pos.x + "px," + pos.y + "px,0)" } : undefined} aria-hidden />
+      {items.slice(0, 2).map(btn)}
+      <button type="button" className="ii1-line-dock__drop" aria-label={pill} title={pill} onClick={onPill}>{pill}</button>
+      {items.slice(2, 4).map(btn)}
+    </nav>
+  );
+}
 const VibeIcon = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9.5 17.4V6.2l9-1.8v11.2" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /><circle cx="7.3" cy="17.6" r="2.2" stroke="currentColor" strokeWidth="1.55" /><circle cx="16.3" cy="15.8" r="2.2" stroke="currentColor" strokeWidth="1.55" /></svg>;
 const PinIcon = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" /><circle cx="12" cy="10" r="2.3" stroke="currentColor" strokeWidth="1.55" /></svg>;
 const SearchIcon = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.55" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" /></svg>;
@@ -185,7 +220,11 @@ export function WineFeed({ onMenu, onPlus, locationLabel, onLocation, posts = WI
     .filter((p) => terms.every((t) => haystack(p).includes(t)))
     .map((p) => ({ ...p, clips: p.clips.filter((c) => c.example || c.rightsCleared) })) // permission gate: a real (non-example) clip shows only once rightsCleared is true
     .filter((p) => p.clips.length > 0), [posts, tab, plans, query]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pickTab = (id: string) => { setTab(tab === id ? null : (id as WineTab)); window.scrollTo(0, 0); };
+  const pickTab = (id: string) => {
+    setTab(tab === id ? null : (id as WineTab));
+    // Smooth (not an instant jump) so it never hides the dock's slide; instant only for reduced motion.
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const close = () => setOpen(false);
   return (
     <section className="wf-feed" aria-label="Wine">
@@ -193,7 +232,7 @@ export function WineFeed({ onMenu, onPlus, locationLabel, onLocation, posts = WI
       {shown.length === 0 && (
         <p className="wf-empty">{terms.length ? "No posts match “" + query.trim() + "”." : tab === "plans" ? "No plans yet. Tap the RSVP, tickets, join, book or plan icon on a post to add it here." : "Nothing here yet."}</p>
       )}
-      <FloatDock items={DOCK_ITEMS} active={tab ?? ""} onSelect={pickTab} pill="Cart" onPill={() => setOpen(true)} ariaLabel="Wine navigation" />
+      <WineDock items={DOCK_ITEMS} active={tab ?? ""} onSelect={pickTab} pill="Cart" onPill={() => setOpen(true)} />
       {open && (
         <>
           <button type="button" className="wf-search-scrim" aria-label="Close search" onClick={close} />
