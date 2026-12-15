@@ -21,7 +21,6 @@
 .five-chain-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
 /* ---- Mine */
 .five-mine { padding-bottom: 1rem; background: var(--esi-bg); min-height: 100vh; }
-.five-mine-bar { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: 2.6rem 1fr 2.6rem; align-items: center; padding: calc(0.6rem + env(safe-area-inset-top, 0px)) 0.9rem 0.5rem; background: var(--esi-bg); }
 .five-handle { text-align: center; font-weight: 800; font-size: 1.02rem; letter-spacing: -0.02em; }
 .five-sq { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 0.7rem; border: 1.6px solid var(--esi-text); color: var(--esi-text); }
 .five-plus-wrap { position: relative; }
@@ -202,7 +201,6 @@ html { overflow-anchor: auto; }
 
 
 /* ===== Mine: nana layout (hairline grey, ring avatar, 3x2 stats) ===== */
-.five-mine-bar { background: color-mix(in srgb, var(--esi-text) 4%, var(--esi-bg)); padding-bottom: .5rem; }
 .five-handle { color: var(--esi-text-muted); font-weight: 600; font-size: 1rem; letter-spacing: -.01em; }
 .five-sq { width: 2.1rem; height: 2.1rem; border-radius: .6rem; border: 1.2px solid color-mix(in srgb, var(--esi-text) 55%, transparent); color: var(--esi-text); background: color-mix(in srgb, var(--esi-text) 4%, transparent); }
 .five-sq svg { width: 18px; height: 18px; }

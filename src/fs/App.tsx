@@ -1,8 +1,8 @@
 "use client";
 
 import { defAv } from "./avatar";
+import { FiveBar, Wordmark, BrandLink } from "./five-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
@@ -182,9 +182,6 @@ const venue = (e: Ev, s?: School) => {
 const GREYS = ["#8d8d8b", "#7b7b79", "#a09f9d", "#6c6c6a", "#94938f", "#85847f"];
 let colorMap: Record<string, string> = { other: "#6c6c6a" };
 const hue = (id: string) => colorMap[id] || GREYS[hashN(id || "x") % GREYS.length];
-function Wordmark({ className }: { className?: string }) {
-  return <svg className={"wordmark" + (className ? " " + className : "")} viewBox={"0 0 " + WORDMARK_W + " 100"} role="img" aria-label="five"><path fill="currentColor" d={WORDMARK_D} /></svg>;
-}
 /* silver ribbon bow, used on the festive section titles */
 const Bow = () => <svg className="bow" viewBox="0 0 28 18" aria-hidden="true"><path d="M14 9c-3-5-8-8-11-6-2.4 1.6-1.2 6.4 2 8 3 1.4 7-.2 9-2zm0 0c3-5 8-8 11-6 2.4 1.6 1.2 6.4-2 8-3 1.4-7-.2-9-2z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="14" cy="9" r="2.1" fill="currentColor" /><path d="M13 11l-3 6M15 11l3 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>;
 
@@ -638,7 +635,6 @@ export default function App() {
           : <Top10View ctx={ctx} onLocation={() => setOverlay("location")} />}
       </>)}
       {tab === "line" && <LineSurface env={lineEnv} room={lineRoom} setRoom={setLineRoom} peer={linePeer} setPeer={setLinePeer} focusId={lineFocus} refreshKey={lineTick} bump={() => setLineTick((t) => t + 1)} openChainId={chainOpen} />}
-      {(tab === "pine" || tab === "dine") && <BrandBar />}
       {tab === "pine" && <PineView ctx={ctx} env={lineEnv} user={user} token={token} mySchool={mySchool} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} />}
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
       {tab === "search" && <SearchView ctx={ctx} />}
@@ -689,19 +685,17 @@ function FollowBtn({ on, onClick, small }: { on: boolean; onClick: () => void; s
 }
 
 /* ---------------------------------------------------------------- top bar */
-function TopBar({ scrolled, overlay, user, theme, onTheme, onSearch, onAccount }: { scrolled: boolean; overlay?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
+function TopBar({ scrolled: _scrolled, overlay, user, theme, onTheme, onSearch, onAccount }: { scrolled: boolean; overlay?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
   return (
-    <header className={"top" + (scrolled ? " solid" : "") + (overlay ? " ov" : "")}>
-      <a href={BASE + "/"} className="brand five-logo" aria-label="five home"><Wordmark className="five-wm" /></a>
-      <div className="top-actions">
+    <FiveBar
+      left={<BrandLink />}
+      right={<>
         <button className="icon-btn" onClick={onTheme} aria-label={theme === "dark" ? "Switch to Light" : "Switch to Dark"} title={theme === "dark" ? "Light" : "Dark"}>{theme === "dark" ? I.sun : I.moon}</button>
         <button className="icon-btn" onClick={onSearch} aria-label="Search">{I.search}</button>
         {user ? <button className="avatar-pill" onClick={onAccount} aria-label="Account"><Avatar p={user} cls="av" /></button> : <button className="signin-pill" onClick={onAccount}>Sign in</button>}
-      </div>
-    </header>
+      </>} />
   );
 }
-function BrandBar() { return <header className="five-brandbar"><a href={BASE + "/"} aria-label="five home"><Wordmark className="five-wm" /></a></header>; }
 
 /* ------------------------------------------------------------------- home */
 function Home({ lead, ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, mySchool, openSchools, toggleGoing, onLocation }: {
@@ -3130,7 +3124,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
     ...evs.map((e) => ({ id: "e" + e.id, title: decode(e.title), img: evImg(e), ev: e, sub: badge(e) })),
   ], [lines, evs]);
   if (!user) return (
-    <main className="five-mine"><header className="five-mine-bar"><span /><b>Mine</b><span /></header>
+    <main className="five-mine"><FiveBar className="fs-bar--mine" center={<b className="five-handle">Mine</b>} />
       <div className="five-empty"><p>Sign in to see your profile, your events and your Lines.</p><button className="btn-primary big" onClick={onSignIn}>Sign in</button></div></main>
   );
   const shareProfile = async () => { const url = SITE + "/?u=" + user.username; try { if (navigator.share) await navigator.share({ title: user.name + " on five", url }); else { await navigator.clipboard.writeText(url); env.flash("Profile link copied"); } } catch {} };
@@ -3138,11 +3132,10 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
   const Thumb = ({ p, cls }: { p: PinItem; cls?: string }) => p.img ? <img className={cls} src={p.img} alt="" loading="lazy" /> : <span className={"five-ph " + (cls || "")}>{p.title}</span>;
   return (
     <main className="five-mine">
-      <header className="five-mine-bar">
-        <button className="five-top-btn" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="4" width="16" height="16" rx="0" stroke="currentColor" strokeWidth="2.15" /><path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg></button>
-        <button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span className="five-top-at">{user.username || user.name.split(" ")[0].toLowerCase()}</span>{(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" className="five-top-dial" />}<svg className="five-top-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
-        <button className="five-top-btn" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>
-      </header>
+      <FiveBar className="fs-bar--mine"
+        left={<button className="five-top-btn" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="4" width="16" height="16" rx="0" stroke="currentColor" strokeWidth="2.15" /><path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg></button>}
+        center={<button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span className="five-top-at">{user.username || user.name.split(" ")[0].toLowerCase()}</span>{(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" className="five-top-dial" />}<svg className="five-top-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+        right={<button className="five-top-btn" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>} />
       {/* Header ported from nanaabat/nana new/esi/components/feed/Ii1ProfileView.tsx (hero, identity, stat grid, icon actions) */}
       <section className="ii1-profile ii1-profile--stacked ii1-profile--tight five-mine-profile" aria-label="Profile">
         <div className="ii1-profile__hero">
@@ -3231,7 +3224,7 @@ function PineView({ ctx, env, user, token, mySchool, onSignIn, onLocation }: { c
   const items = [{ id: "groups", label: "Groups", icon: Ico.people }, { id: "friends", label: "Friends", icon: Ico.user }, { id: "followers", label: "Followers", icon: Ico.heart(false) }, { id: "find", label: "Find", icon: Ico.search }];
   return (
     <section className="five-pine ii1-line-surface">
-      <header className="ii1-line-surface__head"><h1 className="ii1-line-surface__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1></header>
+      <FiveBar left={<BrandLink />} center={<h1 className="fs-bar__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1>} />
       {room === "groups" && <RoomsView ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={onSignIn} onLocation={onLocation} />}
       {room !== "groups" && (
         <div className="five-people">
@@ -3605,8 +3598,7 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
   const anchorLabel = anchorEv ? "near " + decode(anchorEv.title).slice(0, 30) + (anchorLL?.approx ? " (campus area)" : "") : "near you";
   return (
     <section className="five-dine ii1-line-surface">
-      <header className="ii1-line-surface__head"><h1 className="ii1-line-surface__title">Wine</h1>
-        <button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button></header>
+      <FiveBar left={<BrandLink />} center={<h1 className="fs-bar__title">Wine</h1>} right={<button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button>} />
       <VerseWine ctx={ctx} cart={cart} eat={(eat.data?.items ?? [])} shop={(shop.data?.items ?? [])} trips={trips} sessions={sessions} plans={plans} loved={loved} userMetro={userMetro} onLocation={onLocation} flash={flash} openCart={openCart} />
       {(plans.length > 0 || !user) && <section id="dine-plans" className="five-sec">
         <h2 className="five-h">Your plans<small>Tickets and going</small></h2>

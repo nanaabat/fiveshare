@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
+import { FiveBar, BrandLink } from "./five-bar";
 import { lineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
 
@@ -630,10 +631,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
   return (
     <section className={"ii1-line-surface ii1-line-surface--lane" + (room === "inbox" ? " is-chains-room" : "")} aria-label="Line">
       {room !== "inbox" && (
-        <header className="ii1-line-surface__head">
-          {peer && room === "yours" && <button type="button" className="ii1-line-surface__back" onClick={() => { setPeer(null); setRoom("lines"); }} aria-label="Back">Back</button>}
-          <h1 className="ii1-line-surface__title">{title}</h1>
-        </header>
+        <FiveBar left={peer && room === "yours" ? <button type="button" className="ii1-line-surface__back" onClick={() => { setPeer(null); setRoom("lines"); }} aria-label="Back">Back</button> : <BrandLink />} center={<h1 className="fs-bar__title">{title}</h1>} />
       )}
       <div className={"ii1-line-surface__body" + (room === "inbox" ? " is-chains-room" : "")} role={room === "inbox" ? undefined : "region"} aria-label={room === "inbox" ? undefined : "Line feed"}>
         {room === "lines" && <div className="ii1-line-surface__panel"><LineFeed env={env} scope="feed" focusId={focusId} refreshKey={refreshKey} /></div>}

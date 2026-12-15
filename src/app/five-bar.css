@@ -1,0 +1,40 @@
+/* Shared top bar (FiveBar): pinned, transparent, progressive frosted blur behind floating controls. --fs-bar-row = the control row; the blur runs a little lower so it fades out with no edge. */
+:root { --fs-bar-row: 52px; --fs-bar-top: env(safe-area-inset-top, 0px); --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); --fs-bar-fade: 30px; }
+.fs-bar { position: sticky; top: 0; z-index: 40; height: var(--fs-bar-h); margin-bottom: 0; pointer-events: none; background: none; border: 0; box-shadow: none; padding: 0; }
+.fs-bar--ov { margin-bottom: calc(var(--fs-bar-h) * -1); }   /* a hero may sit under the bar */
+.fs-bar__blur { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--fs-bar-h) + var(--fs-bar-fade)); pointer-events: none; }
+.fs-bar__blur i, .fs-bar__blur b { position: absolute; inset: 0; display: block; }
+/* six blur layers, each masked to its own band: 20px under the status bar and across the control row, easing down to 0.6px at the bottom edge so there is no visible step */
+.fs-bar__blur i:nth-child(1) { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 64%); mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 64%); }
+.fs-bar__blur i:nth-child(2) { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 52%, transparent 76%); mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 52%, transparent 76%); }
+.fs-bar__blur i:nth-child(3) { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask-image: linear-gradient(to bottom, transparent 36%, #000 52%, #000 62%, transparent 86%); mask-image: linear-gradient(to bottom, transparent 36%, #000 52%, #000 62%, transparent 86%); }
+.fs-bar__blur i:nth-child(4) { -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 66%, #000 74%, transparent 94%); mask-image: linear-gradient(to bottom, transparent 50%, #000 66%, #000 74%, transparent 94%); }
+.fs-bar__blur i:nth-child(5) { -webkit-backdrop-filter: blur(1.2px); backdrop-filter: blur(1.2px); -webkit-mask-image: linear-gradient(to bottom, transparent 62%, #000 78%, #000 86%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 62%, #000 78%, #000 86%, transparent 100%); }
+.fs-bar__blur i:nth-child(6) { -webkit-backdrop-filter: blur(0.6px); backdrop-filter: blur(0.6px); -webkit-mask-image: linear-gradient(to bottom, transparent 74%, #000 90%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 74%, #000 90%, transparent 100%); }
+/* a whisper of page colour at the very top so white-on-white controls stay legible; fades to nothing */
+.fs-bar__blur b { background: linear-gradient(to bottom, color-mix(in srgb, var(--esi-bg) 62%, transparent) 0%, color-mix(in srgb, var(--esi-bg) 28%, transparent) 55%, transparent 100%); }
+.fs-bar__row { position: absolute; left: 0; right: 0; top: var(--fs-bar-top); height: var(--fs-bar-row); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .5rem; padding: 0 .85rem; }
+.fs-bar__l, .fs-bar__c, .fs-bar__r { display: flex; align-items: center; min-width: 0; pointer-events: none; }
+.fs-bar__l > *, .fs-bar__c > *, .fs-bar__r > * { pointer-events: auto; }
+.fs-bar__l { justify-content: flex-start; } .fs-bar__c { justify-content: center; } .fs-bar__r { justify-content: flex-end; gap: .3rem; }
+.fs-bar .five-wm { height: 28px; }
+.fs-bar .brand img { height: 38px; width: 38px; }
+/* sticky needs every ancestor to leave overflow alone */
+html:has(.fs-bar) body { overflow-x: clip; }
+/* Line feed sticky bits sit just under the bar */
+.ii1-line-feed__new-pill { top: calc(var(--fs-bar-h) + .35rem); }
+.ii1-line-feed__tip-bar { top: calc(var(--fs-bar-h) + .2rem); }
+.ii1-line-drop-flight--ladder { top: calc(var(--fs-bar-h) + .3rem); }
+/* Mine: tab row pins below the bar */
+.five-mine .ii1-profile__tabs-row { top: var(--fs-bar-h); }
+/* profile display names are shown lowercase (display only; stored names are unchanged) */
+.ii1-profile__name, .ig-id h2 { text-transform: lowercase; }
+/* Controls stay crisp: the blur lives only on .fs-bar__blur (a separate layer behind). Nothing in the control row gets a filter, backdrop-filter, mask or soft shadow. */
+.fs-bar__blur { z-index: 0; }
+.fs-bar__row { z-index: 1; isolation: isolate; }
+.fs-bar__row button, .fs-bar__row a { -webkit-backdrop-filter: none; backdrop-filter: none; filter: none; -webkit-mask: none; mask: none; text-shadow: none; }
+.fs-bar--mine .five-top-handle { box-shadow: none; }
+.fs-bar__title { margin: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -.02em; color: var(--esi-text); white-space: nowrap; }
+.fs-bar .ii1-line-surface__back { font: inherit; font-weight: 650; border: 0; background: none; color: var(--esi-text); padding: .35rem .5rem; }
+/* overflow:hidden would make the surface the sticky container; clip keeps the bar pinned to the page */
+.ii1-line-surface { overflow: clip; }

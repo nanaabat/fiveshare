@@ -428,7 +428,6 @@ html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__fill { fill: var(--
 html[data-esi-theme="dark"] .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: var(--esi-bg); }
 .ii1-profile__name-row .ii1-tm-mark--dial { width: 18px; height: 18px; }
 /* Top bar: nana .ii1-phone-top--profile (ii1-feed.css 3836-3930), on the rail grey */
-.five-mine-bar { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) 2.4rem; justify-content: stretch; align-items: center; gap: .35rem; padding: calc(.45rem + env(safe-area-inset-top, 0px)) .85rem .35rem; background: var(--esi-rail); position: sticky; top: 0; z-index: 30; }
 .five-top-btn { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: none; border-radius: var(--ii1-radius-sm, .5rem); background: transparent; color: var(--esi-text-muted); cursor: pointer; padding: 0; }
 .five-top-handle { justify-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: .98rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; color: var(--esi-text); background: none; border: 0; padding: .2rem .5rem; text-align: center; cursor: pointer; }
 /* Mine grid: three columns across the full width with 2px gutters (the base .ig3/.g-tile rules were missing, tiles collapsed to 2 columns) */
