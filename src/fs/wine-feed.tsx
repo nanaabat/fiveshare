@@ -125,7 +125,6 @@ function WinePostView({ post, first, onMenu, onPlus }: { post: WinePost; first: 
               <button type="button" className={"wf-side" + (c.id === active.id ? " is-on" : "")} aria-pressed={c.id === active.id} aria-label={(i === 0 ? post.title : c.label) + " (" + c.platform + ", example clip)"} onClick={() => pick(c.id)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className="wf-side-media" src={c.poster} alt="" draggable={false} />
-                <span className="wf-side-kind" aria-hidden><PlatformGlyph platform={c.platform} size={10} /></span>
               </button>
             </li>
           ))}
