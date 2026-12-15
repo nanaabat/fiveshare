@@ -1,0 +1,47 @@
+/* Launch intro (src/fs/Splash.tsx). Near-black + film grain, outlined 5 with a neon glow (stacked strokes, no blur), "five" wordmark across it. ~1.5s. */
+html.fs-splash-pending::before {
+  /* CSS-only cover from first paint until the intro mounts, so the app never flashes between the iOS startup image and the animation.
+     Fails safe: if JS never runs, it hides itself after 3s. Not in the static HTML, only added by splash-boot.ts. */
+  content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 2147483600; background: #141414 url(/splash/grain.png) 0 0 / 96px 96px;
+  animation: sp-failsafe 0s linear 3s forwards;
+}
+@keyframes sp-failsafe { to { opacity: 0; visibility: hidden; } }
+
+.fs-splash {
+  --sp-c: #E50914; --sp-core: #FFD3D5;
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 2147483600; overflow: hidden;
+  background: #141414 url(/splash/grain.png) 0 0 / 96px 96px; /* 192px tile at half size: grain cells of ~1px (about 0.3% of the width, like the reference) */
+  touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; cursor: pointer;
+  animation: sp-out .28s cubic-bezier(.4, 0, 1, 1) 1.22s forwards;
+}
+.fs-splash[data-color="orange"] { --sp-c: #FF5A00; --sp-core: #FFD9C2; }
+.fs-splash.is-leaving { animation: sp-out .18s ease-in forwards; }
+@keyframes sp-out { to { opacity: 0; } }
+
+/* the mark: height = 21.5% of the screen (22.6% in the reference), capped by width; centre at 50.7% of the height */
+.fs-splash__mark { position: absolute; left: 50%; top: 50.7%; transform: translate(-50%, -50%); overflow: visible; width: auto;
+  height: calc(min(21.5vh, 44.04vw) * 1.28); }
+.fs-splash .sp-main { stroke: var(--sp-c); }
+.fs-splash .sp-fill { fill: var(--sp-c); }
+.fs-splash .sp-core { stroke: var(--sp-core); }
+
+/* timeline (1.5s): outline draws 0.05-0.6s, fill + glow flicker on 0.4-1.25s, wordmark lands 0.8-1.05s, hold, fade 1.22-1.5s */
+.fs-splash .sp-core { stroke-dasharray: 1 2; stroke-dashoffset: 1; stroke-linecap: butt; animation: sp-draw .56s cubic-bezier(.3, .6, .3, 1) .05s forwards; }
+.fs-splash .sp-fill { opacity: 0; animation: sp-fill .5s ease-out .55s forwards; }
+.fs-splash .sp-glow { opacity: 0; animation: sp-flicker .85s linear .38s forwards; }
+.fs-splash .sp-wm { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: sp-land .26s cubic-bezier(.2, .9, .3, 1.2) .8s forwards; }
+@keyframes sp-draw { to { stroke-dashoffset: 0; } }
+@keyframes sp-fill { to { opacity: 1; } }
+@keyframes sp-flicker { 0% { opacity: 0; } 9% { opacity: .85; } 16% { opacity: .1; } 28% { opacity: .7; } 36% { opacity: .2; } 50% { opacity: .95; } 58% { opacity: .55; } 72% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes sp-land { 0% { opacity: 0; transform: scale(1.1); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+
+/* reduced motion: static logo, no animation (Splash.tsx holds it 300ms, then a quick fade) */
+.fs-splash.is-reduced { animation: none; }
+.fs-splash.is-reduced.is-leaving { animation: sp-out .16s ease-in forwards; }
+.fs-splash.is-reduced .sp-core { animation: none; stroke-dashoffset: 0; }
+.fs-splash.is-reduced .sp-fill, .fs-splash.is-reduced .sp-glow, .fs-splash.is-reduced .sp-wm { animation: none; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fs-splash { animation: none; }
+  .fs-splash .sp-core { animation: none; stroke-dashoffset: 0; }
+  .fs-splash .sp-fill, .fs-splash .sp-glow, .fs-splash .sp-wm { animation: none; opacity: 1; transform: none; }
+}

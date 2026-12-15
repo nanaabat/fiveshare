@@ -1,0 +1,10 @@
+# Launch screen
+
+Dark grainy near-black, an outlined neon "5" with the lowercase "five" wordmark across it (reference: the Netflix N splash). Red (#E50914) is the default; the brand-orange (#FF5A00) version is only a preview via `?splash=orange`.
+
+- **Art**: `src/fs/splash-art.ts` is the single source (5 outline = Inter at the wordmark's weight, wordmark path from `wordmark-path.ts`). The glow is stacked strokes of falling opacity, never a blur or filter.
+- **iOS startup images**: `npx tsx scripts/make-splash.ts` writes `public/splash/five-<w>x<h>[-l].png` (22 devices x 2 orientations, sizes in `src/fs/splash-devices.json`) and `grain.png`. Run by `npm run build` (prebuild), `npm run dev` and `scripts/export-static.mjs` (`SKIP_SPLASH=1` reuses existing files). Output is gitignored (about 52 MB), seeded so it is reproducible. `--orange` renders the orange preview set into `public/splash/orange/` (not shipped by default). `layout.tsx` emits the `apple-touch-startup-image` links.
+- **In-app intro**: `src/fs/Splash.tsx` + `src/app/splash.css`, ~1.4s: outline draws on, glow flickers on, wordmark lands, fade. Tap or Esc skips. Reduced motion: still logo for 300ms.
+- **When**: `src/fs/splash-boot.ts` runs inline in <head> before first paint. Standalone: every cold launch (not reload/back-forward). Browser: once per session (`sessionStorage.fs_splash`). Never for bots, deep links / share landings (any query param other than standalone, theme, splash, or a path other than /), or `?splash=off`. `?splash=force|red|orange` shows it regardless (force and red are red). The static HTML has no splash markup; the script only adds `html.fs-splash-pending` (a CSS cover that hides itself after 3s if JS never runs).
+- **Status bar**: `apple-mobile-web-app-status-bar-style` stays `default` (see layout.tsx for why `black-translucent` is avoided on iOS 26). While the intro is up the `theme-color` metas are set to #141414 and restored after.
+- **Manifest**: `background_color` and `theme_color` #141414, `display` standalone, 192/512 icons marked purpose `any` (plus the existing maskable one).
