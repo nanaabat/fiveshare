@@ -779,3 +779,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .t10-info .tc-tap { height: 2.2rem; font-size: 0.82rem;}
 .t10-info .tc-in { flex-direction: column; align-items: flex-start; gap: 0.35rem; min-height: 0; padding: 0;}
 .t10-info .tc-line { height: 2rem; padding: 0 0.8rem; font-size: 0.76rem;}
+
+/* Broken photos (src/fs/broken-media.ts): never the browser's "?" tile. */
+img.is-broken-img { opacity: 0 !important; }
+.has-broken-img { background: linear-gradient(150deg, color-mix(in srgb, var(--esi-text) 5%, var(--esi-bg)), color-mix(in srgb, var(--esi-text) 11%, var(--esi-bg))) !important; }
+.is-broken-media { display: none !important; }
+.ii1-line-card__media:not(:has(> li:not(.is-broken-media))) { display: none !important; }
