@@ -5828,3 +5828,10 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 
 /* Lines view sits above the live docks (Line dock z 85, tab dock z 80) so it covers the whole screen; Fork bubble scrolls inside it. */
 .ii1-line-detail { z-index: 120; }
+
+/* ===== Ladder cards = the approved ladder-lines-open look (white rounded card, v7 spacing, bottom space calc(.75rem + 46px)). Scoped to the Ladder feed only:
+   live5's flat Instagram treatment (ig-edge.css) stays on Worlds, Yours, Chains and every other tab. Delete this block to take the flat live5 look on the Ladder too. ===== */
+.ii1-line-feed--public .ii1-line-feed__list { gap: 0.65rem; padding: 0.65rem 0.75rem 1rem; }
+.ii1-line-feed--public .ii1-line-feed__item { border-bottom: none; }
+.ii1-line-feed--public .ii1-line-card:not(.is-compact) { padding: 0.85rem 0.85rem calc(0.75rem + var(--ii1-rail-tail)); background: var(--esi-surface, var(--ii1-surface)); border: 1px solid var(--esi-border-subtle, var(--ii1-border)); border-radius: 0.85rem; box-shadow: 0 1px 0 color-mix(in srgb, var(--esi-text) 4%, transparent); }
+.ii1-line-feed--public .ii1-line-card.is-seed:not(.is-compact) { padding: 0 0 calc(0.75rem + var(--ii1-rail-tail)); }
