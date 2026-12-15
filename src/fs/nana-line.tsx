@@ -2,6 +2,7 @@
 /* The Line, copied from nanaabat/nana new/esi (Ii1LineCard, Ii1LineEngagementRail, Ii1PublicLinesFeed, Ii1LineWorldsFeed,
    Ii1LineSurface, Ii1ShipLineComposer, Ii1LineShareSheet, Ii1ProfileMessages "Chains", TimeMachineMark).
    Same markup and class names, wired to the Fiveshare API. Names render lowercase with no @handle. */
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
@@ -134,7 +135,7 @@ function Body({ text, env }: { text: string; env: LineEnv }) {
 }
 
 /* ------------------------------------------------------------ rail */
-function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSave, onSeal, onSend, onFork, origin, extra }: { eng: Eng; sealCount: number; sealVerb: string; onLove: () => void; onOmg: () => void; onRepost: () => void; onQuote: () => void; onSave: () => void; onSeal: () => void; onSend: () => void; onFork?: () => void; origin?: Origin | null; extra?: React.ReactNode }) {
+function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSave, onSeal, onSend, onLines, lineCount, origin, extra }: { eng: Eng; sealCount: number; sealVerb: string; onLove: () => void; onOmg: () => void; onRepost: () => void; onQuote: () => void; onSave: () => void; onSeal: () => void; onSend: () => void; onLines?: () => void; lineCount?: number; origin?: Origin | null; extra?: React.ReactNode }) {
   const [menu, setMenu] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -161,7 +162,7 @@ function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSa
         {fmtCount(eng.views) && <span className="ii1-post__action-wrap ii1-line-rail__pair ii1-line-rail__views" aria-label={fmtCount(eng.views) + " views"}><span className="ii1-line-rail__stats-icon" aria-hidden>{Ico.stats}</span><span className="ii1-post__count">{fmtCount(eng.views)}</span></span>}
         <button type="button" className="ii1-post__action" aria-label="Send" title="Send" onClick={onSend}>{Ico.share}</button>
         {extra}
-        {onFork && <button type="button" className="ii1-post__action ii1-post__action--fork" aria-label="Fork" title="Fork" onClick={onFork}>{Ico.fork}</button>}
+        {onLines && (lineCount ? <span className="ii1-post__action-wrap ii1-line-rail__pair"><button type="button" className="ii1-post__action ii1-post__action--fork" aria-label={"Lines, " + lineCount} title="Lines" onClick={onLines}>{Ico.fork}</button>{c(lineCount)}</span> : <button type="button" className="ii1-post__action ii1-post__action--fork" aria-label="Lines" title="Lines" onClick={onLines}>{Ico.fork}</button>)}
         {origin && <OriginTag origin={origin} />}
       </div>
     </div>
@@ -370,8 +371,8 @@ export function OriginTag({ origin }: { origin: Origin }) {
 /** A Line's continuation: the author's next lines in the chain, shown under it with the connector X and Threads use
  *  (avatar column, a line running from one avatar to the next). The first lines show; the rest open on tap. */
 const CONT_SHOWN = 2;
-function ContLines({ lines, env }: { lines: NLine[]; env: LineEnv }) {
-  const [all, setAll] = useState(false);
+function ContLines({ lines, env, showAll = false }: { lines: NLine[]; env: LineEnv; showAll?: boolean }) {
+  const [all, setAll] = useState(showAll);
   if (lines.length === 0) return null;
   const shown = all ? lines : lines.slice(0, CONT_SHOWN);
   const hidden = lines.length - shown.length;
@@ -535,6 +536,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   const [watchOpen, setWatchOpen] = useState(false);
   const card = (line.card || null) as LineCardData | null;
   const hasThread = (line.addons || 0) > 0;
+  const lineCount = line.addons || 0;
   const [cont, setCont] = useState<NLine[]>([]);
   const art = useRef<HTMLElement>(null);
   const isOwn = Boolean(env.me && env.me.id === line.userId);
@@ -562,8 +564,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     } catch { setReplies([]); }
     setLoading(false);
   }, [env, line.id, isCont]);
-  // The author's continuation lines show under the Line in the feed, like an X thread.
-  useEffect(() => { if (!inChain && hasThread) void loadChain(); }, [inChain, hasThread, loadChain]);
+  // The author's next lines never show in the feed. They load when the lines icon opens the lines view.
   const toggle = async (kind: "like" | "omg" | "repost" | "save") => {
     if (line.external) return;
     if (!env.token) { env.signIn(); return; }
@@ -577,6 +578,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     catch (x) { setEng((e) => ({ ...e, [key]: !on, [cnt]: Math.max(0, (e[cnt] as number) + (on ? -1 : 1)) })); env.flash((x as Error).message); }
   };
   const openSeal = () => { if (!env.token) { env.signIn(); return; } setReplyOpen((v) => !v); setQuoteOpen(false); setForkOpen(false); setChainOpen(true); if (replies.length === 0 && (eng.seals > 0 || hasThread)) void loadChain(); };
+  const openLines = () => { if (detailOpen) { document.querySelector(".ii1-line-detail .ii1-line-cont")?.scrollIntoView({ block: "start", behavior: "smooth" }); return; } setDetailOpen(true); setChainOpen(true); sendView(); void loadChain(); };
   const del = async () => { if (!env.token || !confirm("Delete this Line?")) return; try { await env.api("/api/line/" + line.id + "/delete", { method: "POST", token: env.token }); setGone(true); onDeleted?.(line.id); onChanged?.(); } catch (x) { env.flash((x as Error).message); } };
   if (gone) return null;
   const ev = line.eventId ? env.event(line.eventId) : null;
@@ -610,14 +612,14 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add to line" : "Seal"}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
-          onSeal={openSeal} onSend={() => setShareOpen(true)} extra={card && !inChain ? <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} /> : null} origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onFork={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
+          onSeal={openSeal} onSend={() => setShareOpen(true)} extra={card && !inChain ? <CardActions line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} /> : null} origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onLines={openLines} lineCount={lineCount} />
       )}
       {isOwn && !inChain && !detailOpen && <footer className="ii1-line-card__archive"><button type="button" className="ii1-line-card__action ii1-line-card__action--muted" onClick={() => void del()}>Delete</button></footer>}
-      {!inChain && <ContLines lines={cont} env={env} />}
+      {!inChain && detailOpen && <ContLines lines={cont} env={env} showAll />}
       {quoteOpen && <div className="ii1-line-card__reply-compose"><Compose env={env} variant="inline" mode={{ quote: line }} onDone={() => { setQuoteOpen(false); onChanged?.(); env.flash("Quoted"); }} /></div>}
       {replyOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--seal"><Compose env={env} variant="inline" mode={{ reply: line, addon: addonMode || undefined }} onDone={() => { setReplyOpen(false); setChainOpen(true); setEng((e) => ({ ...e, seals: e.seals + 1 })); void loadChain(); onChanged?.(); }} /></div>}
       {forkOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--fork"><Compose env={env} variant="inline" mode={{ fork: line }} onDone={() => { setForkOpen(false); onChanged?.(); env.flash("Forked to your Ladder"); }} /></div>}
-      {!inChain && (chainOpen || eng.seals > 0 || detailOpen) && (
+      {!inChain && detailOpen && (
         <div className="ii1-line-card__chain ii1-line-seal-timeline" aria-label="Chain">
           {eng.seals > 0 && !detailOpen && <button type="button" className="ii1-line-card__chain-toggle" onClick={() => { const n = !chainOpen; setChainOpen(n); if (n && replies.length === 0) void loadChain(); }}>{chainOpen ? "Hide" : "Show"} {eng.seals === 1 ? "1 seal" : eng.seals + " seals"}</button>}
           {detailOpen && <p className="ii1-line-card__chain-title">Chain{eng.seals > 0 ? " · " + (eng.seals === 1 ? "1 seal" : eng.seals + " seals") : ""}</p>}
@@ -634,16 +636,16 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   );
   return (
     <>
-      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (!card && !line.imageUrl ? " is-text" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (cont.length > 0 && !inChain ? " has-lines" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined} style={line.tint ? ({ "--tint": line.tint, "--tone": line.tone || line.tint } as import("react").CSSProperties) : undefined}
-        onClick={(e) => { if (!detailEnabled || inChain || detailOpen) return; const t = e.target; if (!(t instanceof Element)) return; if (t.closest("button, a, input, textarea, select, label, .ii1-line-rail, .ii1-line-card__reply-compose, .ii1-line-card__chain, .ii1-line-card__archive")) return; setDetailOpen(true); setChainOpen(true); sendView(); if (replies.length === 0) void loadChain(); }}>
+      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (!card && !line.imageUrl ? " is-text" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined} style={line.tint ? ({ "--tint": line.tint, "--tone": line.tone || line.tint } as import("react").CSSProperties) : undefined}
+        >
         {detailOpen ? <p className="ii1-line-card__detail-placeholder" aria-hidden>Open in detail…</p> : inner}
       </article>
-      {detailOpen && (
-        <div className="ii1-line-detail" role="dialog" aria-modal="true" aria-label="Line detail"><div className="ii1-line-detail__panel">
-          <header className="ii1-line-detail__bar"><button type="button" className="ii1-line-detail__back" onClick={() => setDetailOpen(false)}>Back</button><span className="ii1-line-detail__title">Line</span></header>
+      {detailOpen && createPortal(
+        <div className="ii1-line-detail" role="dialog" aria-modal="true" aria-label="Lines"><div className="ii1-line-detail__panel">
+          <header className="ii1-line-detail__bar"><button type="button" className="ii1-line-detail__back" onClick={() => setDetailOpen(false)}>Back</button><span className="ii1-line-detail__title">Lines</span><button type="button" className="ii1-line-detail__fork" onClick={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }}>Fork</button></header>
           <div className="ii1-line-detail__scroll"><article className={"ii1-line-card is-detail" + (isActive(line) ? "" : " is-inactive")}>{inner}</article></div>
-        </div></div>
-      )}
+        </div></div>,
+        art.current?.closest(".ii1-line-surface") || document.body)}
     </>
   );
 }
