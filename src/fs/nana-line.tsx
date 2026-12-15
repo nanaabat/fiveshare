@@ -381,7 +381,7 @@ function ContLines({ lines, env }: { lines: NLine[]; env: LineEnv }) {
         <li key={c.id} className={"ii1-line-cont__item" + (i === shown.length - 1 && hidden === 0 ? " is-last" : "")}>
           <span className="ii1-line-cont__gutter"><Avatar src={c.avatarUrl} name={c.name} /></span>
           <div className="ii1-line-cont__main">
-            <span className="ii1-line-cont__head"><strong className="ii1-line-card__name">{cuteLineName(c)}</strong>{c.verified ? <TimeMachineMark title="Verified" /> : null}<time className="ii1-line-card__time" dateTime={c.createdAt}>{feedTime(c.createdAt)}</time></span>
+            <span className="ii1-line-cont__head"><strong className="ii1-line-card__name">{cuteLineName(c)}</strong>{c.verified ? <TimeMachineMark variant="dial" title="Verified" /> : null}<time className="ii1-line-card__time" dateTime={c.createdAt}>{feedTime(c.createdAt)}</time></span>
             {displayBody(c).trim() && <p className="ii1-line-cont__body"><Body text={displayBody(c)} env={env} /></p>}
             {c.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={c.imageUrl} alt="" loading="lazy" /></li></ul>}
           </div>
@@ -588,7 +588,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) env.onProfile?.(line.username); }} aria-label={line.name + ", view Line profile"}>
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
-            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark title="Verified" /> : null}</span>
+            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark variant="dial" title="Verified" /> : null}</span>
             <span className="ii1-line-card__meta-row"><time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
           </span>
         </button>
@@ -652,7 +652,6 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
 type Tip = "all" | "following";
 type PTab = "posts" | "replies" | "reposts";
 export function LineFeed({ env, scope, handle, active = true, focusId, refreshKey = 0 }: { env: LineEnv; scope: "feed" | "mine"; handle?: string | null; active?: boolean; focusId?: string | null; refreshKey?: number }) {
-  useEffect(() => { try { const k = new URLSearchParams(location.search).get("look"); if (k && /^([a-e]|c[23]|c4f?)$/i.test(k)) document.documentElement.setAttribute("data-look", k.toLowerCase()); else document.documentElement.removeAttribute("data-look"); } catch { /* ignore */ } }, []);
   const [lines, setLines] = useState<NLine[]>([]);
   const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null);
   const [tip, setTip] = useState<Tip>(() => { try { return localStorage.getItem("fs_ladder_tip") === "following" ? "following" : "all"; } catch { return "all"; } });

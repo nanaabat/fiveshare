@@ -33,6 +33,7 @@ export function normalizeSource(hit) {
     name: String(hit.name || hit.id).toLowerCase(),
     ig: safeIg(hit.ig),
     avatar: typeof hit.avatar === "string" && /^\/line\/avatars\/[a-z0-9._-]+\.jpg$/.test(hit.avatar) ? hit.avatar : null,
+    verified: hit.verified === true,
     x: safeX(hit.x),
     claimed: hit.claimed === false ? false : hit.claimed === true ? true : null,
     profile: Boolean(hit.profile),

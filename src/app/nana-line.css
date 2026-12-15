@@ -5564,172 +5564,45 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-card .ii1-line-rail__actions .ii1-post__count { font-size: 0.72rem; }
 
 
-/* ===== Ladder looks (explore): ?look=a|b|c|d|e on the feed URL. No look = v2. No blur anywhere. ===== */
-html[data-look] .ii1-line-card.is-seed { display: flex; flex-direction: column; }
-html[data-look] .ii1-line-card.is-seed > * { order: 5; }
-html[data-look] .ii1-line-card.is-seed > .ii1-line-card__head { order: 1; }
-html[data-look] .ii1-line-card.is-seed > .ii1-line-card__body { order: 3; }
-html[data-look] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 2; }
-html[data-look] .ii1-line-card.is-seed > .ii1-line-card__omg-pop,
-html[data-look] .ii1-line-card.is-seed > .ii1-line-card__love-pop { position: absolute; }
-
-/* A. Halo: pale tint from the image, media nearly fills the card, thin luminous rim */
-html[data-look="a"] .ii1-line-card.is-seed { background: var(--tint, #fff); border-color: color-mix(in srgb, var(--tone, #888) 14%, transparent); padding: 0.6rem 0.4rem 0.2rem; }
-html[data-look="a"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0 0.45rem; }
-html[data-look="a"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.45rem 0.45rem 0; font-size: 0.9rem; color: color-mix(in srgb, var(--esi-text, #1d1d1f) 72%, var(--tint, #fff)); }
-html[data-look="a"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 2; margin: 0.55rem 0 0.1rem; border: 0; border-radius: 0.95rem; box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--tone, #666) 55%, transparent); }
-html[data-look="a"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); pointer-events: none; }
-html[data-look="a"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { color: color-mix(in srgb, var(--esi-text, #1d1d1f) 78%, var(--tint, #fff)); }
-html[data-look="a"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { color: color-mix(in srgb, var(--tone, #888) 45%, #8e8e93); }
-html[data-look="a"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__live { background: color-mix(in srgb, var(--tone, #444) 72%, #1d1d1f); }
-html[data-look="a"] .ii1-line-card.is-seed .ii1-line-rail { margin-top: 0.05rem; }
-html[data-look="a"] .ii1-line-card.is-seed .ii1-line-rail .ii1-post__action,
-html[data-look="a"] .ii1-line-card.is-seed .ii1-line-rail .ii1-post__count,
-html[data-look="a"] .ii1-line-card.is-seed .ii1-line-rail__views { color: color-mix(in srgb, var(--tone, #777) 38%, #8a8a90); }
-html[data-look="a"] .ii1-line-card.is-seed .ii1-line-embed { margin-left: 0.45rem; margin-right: 0.45rem; background: rgba(255, 255, 255, 0.55); }
-html[data-look="a"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.45rem; margin-right: 0.45rem; }
-
-/* B. Full-bleed: slim header, media edge to edge (square, 4:5), small caption below */
-html[data-look="b"] .ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
-html[data-look="b"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0.6rem; }
-html[data-look="b"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.9rem; height: 1.9rem; }
-html[data-look="b"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
-html[data-look="b"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
-html[data-look="b"] .ii1-line-card.is-seed > .ii1-line-card__hero { margin: 0; width: 100%; border: 0; border-radius: 0; }
-html[data-look="b"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.55rem 0.85rem 0; font-size: 0.86rem; line-height: 1.35; }
-html[data-look="b"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
-html[data-look="b"] .ii1-line-card.is-seed .ii1-line-embed,
-html[data-look="b"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
-html[data-look="b"] .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
-
-/* C. Media-first: media on top (rounded top corners), compact header, caption, actions below */
-html[data-look="c"] .ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
-html[data-look="c"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
-html[data-look="c"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
-html[data-look="c"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
-html[data-look="c"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
-html[data-look="c"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
-html[data-look="c"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
-html[data-look="c"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
-html[data-look="c"] .ii1-line-card.is-seed .ii1-line-embed,
-html[data-look="c"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
-html[data-look="c"] .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
-
-/* D. Immersive: media is the card; name + caption + actions overlaid on a solid dark gradient (no blur) */
-html[data-look="d"] .ii1-line-card.is-seed { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto auto; padding: 0; overflow: hidden; background: #fff; }
-html[data-look="d"] .ii1-line-card.is-seed > * { order: 0; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-card__hero { grid-area: 1 / 1 / 5 / 2; margin: 0; width: 100%; border: 0; border-radius: 0; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.62) 38%, rgba(0, 0, 0, 0) 100%); pointer-events: none; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-card__head { grid-area: 2 / 1; position: relative; z-index: 2; padding: 0 0.85rem; color: #fff; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-card__body { grid-area: 3 / 1; position: relative; z-index: 2; margin: 0.35rem 0.85rem 0; font-size: 0.9rem; line-height: 1.3; color: #fff; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-rail { grid-area: 4 / 1; position: relative; z-index: 2; margin: 0 0.4rem 0.2rem; padding: 0; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.9rem; height: 1.9rem; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { color: #fff; font-size: 0.86rem; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { color: rgba(255, 255, 255, 0.78); font-size: 0.7rem; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__live { background: #fff; color: #1d1d1f; }
-html[data-look="d"] .ii1-line-card.is-seed .ii1-line-rail .ii1-post__action,
-html[data-look="d"] .ii1-line-card.is-seed .ii1-line-rail .ii1-post__count,
-html[data-look="d"] .ii1-line-card.is-seed .ii1-line-rail__views,
-html[data-look="d"] .ii1-line-card.is-seed .ii1-line-rail__omg { color: #fff; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-embed,
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-cont { grid-column: 1; margin-left: 0.85rem; margin-right: 0.85rem; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-embed { margin-top: 0.6rem; margin-bottom: 0.6rem; }
-html[data-look="d"] .ii1-line-card.is-seed > .ii1-line-cont { margin-bottom: 0.7rem; }
-
-/* E. Gallery mat: even white mat (1.35rem) around the media, tiny museum-label text underneath */
-html[data-look="e"] .ii1-line-card.is-seed { padding: 1.35rem 1.35rem 0.3rem; background: #fff; }
-html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0 0 0.8rem; width: 100%; border: 0; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1); }
-html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__head { order: 1; }
-html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.55rem; height: 1.55rem; }
-html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.75rem; }
-html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.64rem; }
-html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__live { font-size: 0.58rem; padding: 0.12rem 0.45rem; }
-html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.3rem 0 0; font-size: 0.8rem; line-height: 1.3; color: var(--esi-text-muted, #48484a); }
-html[data-look="e"] .ii1-line-card.is-seed .ii1-line-rail { margin-top: 0; margin-left: -0.5rem; margin-right: -0.5rem; }
-
-/* ===== C2 / C3: Jesse's media-first variant, media tail under the writing ===== */
-html[data-look="c2"] .ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
-html[data-look="c2"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
-html[data-look="c2"] .ii1-line-card.is-seed .ii1-line-embed,
-html[data-look="c2"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
-html[data-look="c2"] .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
-html[data-look="c3"] .ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
-html[data-look="c3"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
-html[data-look="c3"] .ii1-line-card.is-seed .ii1-line-embed,
-html[data-look="c3"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
-html[data-look="c3"] .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
-
-/* C2: media continues behind the writing and fades to white (no color, no blur) */
-html[data-look="c2"] .ii1-line-card.is-seed { background: #fff; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero { aspect-ratio: 4 / 5.3; margin-bottom: -4.6rem; z-index: 0; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero img { object-position: center top; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9.6rem; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.35) 22%, rgba(255,255,255,.78) 45%, rgba(255,255,255,.95) 60%, #fff 72%); pointer-events: none; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head { position: relative; z-index: 2; color: #1d1d1f; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__body { position: relative; z-index: 2; color: #1d1d1f; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { color: #1d1d1f; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { color: #6e6e73; }
-
-/* C3: media continues behind the writing and fades to white (no color, no blur) */
-html[data-look="c3"] .ii1-line-card.is-seed { background: #fff; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero { aspect-ratio: 4 / 5.1; margin-bottom: -2.75rem; z-index: 0; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero img { object-position: center top; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6.5rem; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.6) 30%, rgba(255,255,255,.88) 50%, #fff 72%); pointer-events: none; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head { position: relative; z-index: 2; color: #1d1d1f; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__body { position: relative; z-index: 2; color: #1d1d1f; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { color: #1d1d1f; }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { color: #6e6e73; }
+/* ===== Ladder card: media first, flush, media tile rounded on all four corners (Jesse picked C4 flush). No blur, no tints. ===== */
+.ii1-line-card.is-seed { display: flex; flex-direction: column; }
+.ii1-line-card.is-seed > * { order: 5; }
+.ii1-line-card.is-seed > .ii1-line-card__head { order: 1; }
+.ii1-line-card.is-seed > .ii1-line-card__body { order: 3; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { order: 2; }
+.ii1-line-card.is-seed > .ii1-line-card__omg-pop,
+.ii1-line-card.is-seed > .ii1-line-card__love-pop { position: absolute; }
+.ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
+.ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
+.ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
+.ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
+.ii1-line-card.is-seed .ii1-line-embed,
+.ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
+.ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { border-radius: 12.75px; margin-bottom: 0.1rem; }
 
 /* ===== Ladder avatars: filleted squares, not circles. 30% = --dock-squircle from the Mine/Pine dock avatars (five.css .ii1-phone-tabs, branch mine-profile-dock) ===== */
 .ii1-line-card .ii1-msgs__avatar, .ii1-line-cont .ii1-msgs__avatar { border-radius: 30%; }
 
+/* ===== Verified mark on the Ladder: nana's dial (ink disc, thin white gap, outer ring, 12 rays, white check). Ported from nanaabat/nana TimeMachineMark; first brought into five in 89d0712. ===== */
+.ii1-tm-mark--dial .ii1-tm-mark__fill { fill: #111111; }
+.ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: #111111; fill: none; }
+.ii1-tm-mark--dial .ii1-tm-mark__check { stroke: #ffffff; fill: none; stroke-width: 2.35; }
+/* dial extent = 2.07x the name x-height, measured on Jesse's reference (143px dial / 69px x-height) */
+.ii1-line-card__name-row svg.ii1-tm-mark--dial { width: 15px; height: 15px; }
+.ii1-line-cont__head svg.ii1-tm-mark--dial { width: 16px; height: 16px; }
 
-/* C2/C3 v2: fade reaches full white only at the bottom of the writing, so the media tail is visible under it */
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero { aspect-ratio: 4 / 5.5; }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { height: 12.5rem; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.22) 22%, rgba(255,255,255,.52) 45%, rgba(255,255,255,.78) 66%, rgba(255,255,255,.93) 84%, #fff 100%); }
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { height: 7rem; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.3) 25%, rgba(255,255,255,.6) 45%, rgba(255,255,255,.8) 65%, rgba(255,255,255,.95) 85%, #fff 100%); }
-html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time,
-html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { color: #48484a; }
 
-/* ===== C4: look C with a fully filleted media tile. c4 = INSET + concentric (image 12px, 1px border + 5px padding = 6px gap, card 18px); c4f = flush to the card, image 12.75px on all four corners ===== */
-html[data-look="c4f"] .ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
-html[data-look="c4f"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
-html[data-look="c4f"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
-html[data-look="c4f"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
-html[data-look="c4f"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
-html[data-look="c4f"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
-html[data-look="c4f"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
-html[data-look="c4f"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
-html[data-look="c4f"] .ii1-line-card.is-seed .ii1-line-embed,
-html[data-look="c4f"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
-html[data-look="c4f"] .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
-html[data-look="c4"] .ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
-html[data-look="c4"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
-html[data-look="c4"] .ii1-line-card.is-seed .ii1-line-embed,
-html[data-look="c4"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
-html[data-look="c4"] .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
-html[data-look="c4f"] .ii1-line-card.is-seed > .ii1-line-card__hero { border-radius: 12.75px; margin-bottom: 0.1rem; }
-html[data-look="c4"] .ii1-line-card.is-seed { padding: 5px 5px 0.2rem; border-radius: 18px; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__hero { border-radius: 12px; margin-bottom: 0.1rem; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.45rem 0; }
-html[data-look="c4"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.45rem 0; }
-html[data-look="c4"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0; }
-html[data-look="c4"] .ii1-line-card.is-seed .ii1-line-embed,
-html[data-look="c4"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.45rem; margin-right: 0.45rem; }
+/* ===== Ladder avatars, all of them: filleted squares at 30% (--dock-squircle), never circles ===== */
+html .ii1-msgs__avatar, html .ii1-line-yours__avatar, html .ii1-line-share__avatar, html .ii1-line-quote__avatar, html .ii1-line-quote__avatar-wrap,
+html .ii1-line-embed__fork-avatar, html .ii1-msgs__friend-chip-avatar, html .ii1-msgs__share-card-avatar, html .ii1-phone-tabs__avatar,
+html .ii1-line-dock__avatar, html .ii1-phone-tabs__ours-face { border-radius: 30%; }
+/* no-image placeholder = the filleted-square glyph tile from fs/avatar.ts; the tile fills the avatar box */
+html .ii1-msgs__avatar.is-fallback, html .ii1-line-yours__avatar.is-fallback, html .ii1-line-share__avatar.is-fallback { background: transparent; border: none; border-radius: 30%; overflow: hidden; box-shadow: none; }
+html .ii1-msgs__avatar.is-fallback img, html .ii1-line-yours__avatar.is-fallback img, html .ii1-line-share__avatar.is-fallback img,
+html .ii1-phone-tabs__avatar.is-fallback, html .ii1-line-dock__avatar.is-fallback, html .ii1-phone-tabs__ours-face.is-fallback,
+html .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar.is-fallback { border: none; border-radius: 30%; background: transparent; box-shadow: none; object-fit: cover; }

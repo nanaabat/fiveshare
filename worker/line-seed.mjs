@@ -45,7 +45,7 @@ function base(post, source) {
     likes: 0, omg: 0, reposts: 0, views: 0, seals: 0, addons: 0, forks: 0,
     liked: false, saved: false, omgByMe: false, repostedByMe: false,
     quoteOf: null, quoteBody: null, forkHandle: null, forkName: null,
-    verified: Boolean(source?.avatar), verifiedType: source?.avatar ? "official" : null,
+    verified: Boolean(source?.verified || source?.avatar), verifiedType: source?.verified || source?.avatar ? "official" : null,
     featured: post.featured || null,
     tint: (post.image && tintsFile[post.image.file]?.tint) || null,
     tone: (post.image && tintsFile[post.image.file]?.tone) || null,
