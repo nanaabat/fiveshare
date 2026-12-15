@@ -1,6 +1,6 @@
 /* Wine feed (draft). Values come from nana (new/esi) .esi-verse-post / .esi-vault-rail / .esi-vaults-dock--phone, root font-size 15px (five's html is 15px too),
    and were measured on the reference screenshot (1179x2556 = 393x852 @3x): page #F5F4F7, text/ring #1C1B1F, card 311.25 wide, 11.25 side inset, thumbs 53.25, gap 6.
-   No backdrop-filter and no blur filters anywhere in this file. */
+   No blur anywhere in this file EXCEPT the two glass surfaces added in v8 (.wf-glass: the Join sheet, and the player's Listen together card). */
 .wf-feed { --wf-bg: #f5f4f7; --wf-text: #1c1b1f; --wf-muted: #48484a; --wf-line: #d9d8db; --wf-tile: #ebeaed; --wf-avbg: #e3e3e5;
   display: flex; flex-direction: column; gap: 1.65rem; padding: calc(0.35rem + max(env(safe-area-inset-top, 0px), var(--fs-edge, 12px))) 0 1rem; background: var(--wf-bg); color: var(--wf-text); }
 html[data-esi-theme="dark"] .wf-feed { --wf-bg: #121212; --wf-text: #f5f5f7; --wf-muted: #b6b6bb; --wf-line: rgba(255,255,255,.14); --wf-tile: #262628; --wf-avbg: #2c2c2e; }
@@ -316,3 +316,205 @@ html[data-esi-theme="dark"] .wf-paste { background: #1c1c1e; }
 .wf-optc small { color: var(--wf-muted); font-size: 0.75rem; margin-bottom: 0.2rem; }
 .wf-optc .wf-conn__b { height: 2.5rem; font-size: 0.85rem; }
 
+
+
+/* =====================================================================================================================================
+   v8: dark theme for all of Wine (black / dark grey), real songs, music profile, glass sheet + panel, trailers.
+   NO blur anywhere EXCEPT the two glass surfaces (.wf-glass: the Join sheet and the player's Listen together panel), per Jesse.
+   ===================================================================================================================================== */
+.wf-feed { --wf-bg: #000; --wf-text: #f5f5f7; --wf-muted: #a1a1a6; --wf-line: rgba(255,255,255,.16); --wf-tile: #1c1c1e; --wf-avbg: #2c2c2e; }
+body:has(.wf-feed), html:has(.wf-feed) { background: #000; }
+.wf-search__loc, .wf-paste { background: #1c1c1e; }
+.wf-feed .wf-dock { --esi-surface: #1c1c1e; --esi-bg: #000; --esi-text: #f5f5f7; --esi-accent: #f5f5f7; --esi-border-subtle: rgba(255,255,255,.14); background: #1c1c1e; color: #f5f5f7; }
+.wf-feed .ii1-line-dock { background: #1c1c1e; }
+.wf-dock__ind { background: #f5f5f7; }
+.wf-dock .ii1-line-dock__icon-btn.is-on { color: #000; }
+.wf-dock .ii1-line-dock__icon-btn.is-covered { visibility: hidden; }
+.wf-author--btn { padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+.wf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wf-author--btn .wf-av { border-radius: 50%; }
+
+/* post action pills (Join playlist / Join Jam open the Join sheet; Watch on is a link-out that only exists with a verified URL) */
+.wf-join { border: 0; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.wf-join--pl svg path { fill: currentColor; stroke: none; }
+.wf-join--watch { background: transparent; color: var(--wf-text); box-shadow: inset 0 0 0 1px var(--wf-line); }
+
+/* trailers: the card keeps its width, the media height becomes 16:9 (no letterboxing); other posts stay 4:5 */
+.wf-face--wide { aspect-ratio: 16 / 9; cursor: default; background: #000; }
+.wyt { position: relative; width: 100%; height: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: inherit; }
+.wyt__poster { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: #000; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; }
+.wyt__poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wyt__play { position: absolute; left: 50%; top: 50%; width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; padding-left: 3px; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.wyt__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+/* ---- GLASS (Jesse's exact Spotify look; the only blur in Wine). Tint sampled from the reference sheet: inside = 0.62 x behind + 38.6 -> rgba(102,102,102,.38). Edge: 1px light line + soft inner glow on top. ---- */
+.wf-glass { background: rgba(102, 102, 102, 0.38); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1.5px 2px rgba(255,255,255,.2); }
+.wjs, .wjs * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif; }
+.wjs__dim { position: fixed; inset: 0; z-index: 83; border: 0; padding: 0; background: rgba(0,0,0,.7); animation: wf-fade 200ms ease both; }
+.wjs__sheet { position: fixed; left: 8px; right: 8px; z-index: 86; padding: 0; overflow: hidden; animation: wjs-up 260ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+.wjs__sheet ul { list-style: none; margin: 0; padding: 0; }
+.wjs__row { display: flex; align-items: center; gap: 12px; height: 69px; padding: 0 16px; width: 100%; border: 0; background: transparent; color: #fff; text-align: left; text-decoration: none; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.wjs__row:active { background: rgba(255,255,255,.07); }
+.wjs__row.is-off { opacity: .45; cursor: default; }
+.wjs__row.is-off:active { background: transparent; }
+.wjs__well { flex: none; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.122); display: grid; place-items: center; }
+.wjs__well svg { display: block; }
+.wjs__t { min-width: 0; display: grid; gap: 4px; }
+.wjs__t b { display: flex; align-items: center; font-size: 12.5px; line-height: 16px; font-weight: 700; color: #fff; letter-spacing: -.02em; }
+.wjs__t small { font-size: 10.5px; line-height: 14px; font-weight: 400; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wjs__pill { margin-left: 9px; padding: 0 6px; height: 17px; display: inline-flex; align-items: center; border-radius: 4px; background: #1ed760; color: #000; font-style: normal; font-size: 9.5px; font-weight: 700; }
+.wjs__x { position: fixed; z-index: 87; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: wf-fade 160ms ease both; }
+.wjs--top .wjs__dim { z-index: 123; } .wjs--top .wjs__sheet { z-index: 126; } .wjs--top .wjs__x { z-index: 127; }
+@keyframes wjs-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+/* ---- player: real previews, glass Listen together, pop-in listeners ---- */
+.wp, .wpf { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif; }
+.wp__credit { font-size: 10.5px; letter-spacing: .01em; color: rgba(255,255,255,.62); }
+.wp__c.is-on { color: #fff; }
+.wp__c.is-on::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; }
+.wp__ex { width: 13px; height: 13px; display: inline-grid; place-items: center; border-radius: 2px; background: #b3b3b3; color: #121212; font-size: 8.5px; font-weight: 800; flex: none; }
+.wp__card.wp-glass { background: rgba(102,102,102,.38); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1.5px 2px rgba(255,255,255,.2); padding: 6px 0 14px; gap: 0; overflow: hidden; }
+.wp__card.wp-glass .wp__card-h { padding: 12px 16px 2px; }
+.wp__card.wp-glass .wp__card-s { margin: 0; padding: 0 16px 8px; }
+.wp__lnk { padding: 0; border: 0; background: transparent; color: #fff; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); cursor: pointer; }
+.wp__who { gap: 0; }
+.wp__who-r, .wp__act { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 64px; border: 0; background: transparent; width: 100%; text-align: left; color: #fff; text-decoration: none; font: inherit; }
+.wp__who-r + .wp__who-r { border-top: 0; }
+.wp__who-b { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wp__av, .wp__well { flex: none; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; overflow: hidden; color: #fff; font-size: 17px; font-weight: 700; }
+.wp__av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wp__who-n, .wp__act-t { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.wp__who-n b, .wp__act-t b { font-size: 14px; line-height: 17px; font-weight: 700; color: #fff; }
+.wp__who-n small, .wp__act-t small { display: flex; align-items: center; gap: 5px; font-size: 11.5px; line-height: 15px; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
+.wp__who-n small svg { flex: none; }
+.wp__who-n small svg path { fill: currentColor; stroke: none; }
+.wp__live { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #1ed760; }
+.wp__eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.wp__eq i { width: 3px; height: 100%; border-radius: 1.5px; background: #1ed760; transform-origin: bottom; animation: wp-eq 900ms ease-in-out infinite; }
+.wp__eq i:nth-child(2) { animation-delay: -300ms; } .wp__eq i:nth-child(3) { animation-delay: -600ms; }
+@keyframes wp-eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.wp__who-r.is-pop { animation: wp-pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: 40px 50%; }
+.wp__who-r.is-pop .wp__av { animation: wp-ring 900ms ease-out both; }
+@keyframes wp-pop { 0% { opacity: 0; transform: scale(.55) translateY(10px); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes wp-ring { 0% { box-shadow: 0 0 0 0 rgba(30,215,96,.7); } 100% { box-shadow: 0 0 0 14px rgba(30,215,96,0); } }
+.wp__acts { display: grid; margin-top: 4px; }
+.wp__act { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wp__act:active { background: rgba(255,255,255,.07); }
+.wp__act--off { opacity: .55; cursor: default; }
+.wp__act--static { cursor: default; }
+.wp__act > i { font-style: normal; font-size: 22px; color: rgba(255,255,255,.55); }
+.wp__well svg { display: block; }
+.wp__well--pair { position: relative; overflow: visible; }
+.wp__pair-i { position: absolute; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: rgba(255,255,255,.22); color: #fff; left: 2px; top: 9px; }
+.wp__pair-i--b { left: 16px; top: 9px; background: #fff; color: #111; }
+.wp__act--static.is-on .wp__well { box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); }
+.wp__chip { flex: none; }
+.wp__how, .wp__card.wp-glass .wp__fine { padding: 0 16px; margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) { .wp__eq i, .wp__who-r.is-pop, .wp__who-r.is-pop .wp__av, .wjs__sheet, .wjs__dim, .wjs__x { animation: none; } }
+
+/* ---- queue / playlist page, Spotify-playlist style: big square cover, title, curator, shuffle + green play (green is for play only), track rows ---- */
+.wp.is-queue { background: linear-gradient(180deg, var(--wq-a) 0, #121212 340px) #121212; }
+.wp.is-queue .wp__bar { margin-top: max(env(safe-area-inset-top, 0px), 47px); }
+.wq { padding: 6px 0 0; display: block; }
+.wq__cover { display: block; width: 232px; height: 232px; margin: 4px auto 0; border-radius: 4px; object-fit: cover; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+.wq__title { margin: 18px 16px 0; font-size: 22px; line-height: 27px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+.wq__by { margin: 8px 16px 0; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 8px; color: #fff; cursor: pointer; font: inherit; }
+.wq__by-av { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; }
+.wq__by-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wq__by b { font-size: 13px; font-weight: 700; }
+.wq__meta { margin: 6px 16px 0; font-size: 13px; line-height: 16px; color: #b3b3b3; }
+.wq__ctl { display: flex; align-items: center; justify-content: space-between; margin: 12px 16px 6px; }
+.wq__ctl-l, .wq__ctl-r { display: flex; align-items: center; gap: 4px; }
+.wq__ib { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border: 0; padding: 0; background: transparent; color: #b3b3b3; cursor: pointer; text-decoration: none; }
+.wq__ib svg path, .wq__ib svg circle { stroke: #b3b3b3; }
+.wq__ib .wf-sp path { fill: #b3b3b3; stroke: none; }
+.wq__ib.is-on svg path { stroke: #fff; }
+.wq__play { width: 56px; height: 56px; border: 0; border-radius: 50%; background: #1ed760; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.wq__play:active { transform: scale(.95); }
+.wq__list { list-style: none; margin: 0; padding: 0; }
+.wq__item { display: flex; align-items: center; padding-right: 8px; }
+.wq__item.is-cur { background: rgba(255,255,255,.08); }
+.wq__row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border: 0; background: transparent; color: #fff; text-align: left; cursor: pointer; font: inherit; }
+.wq__th { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; flex: none; background: #282828; display: grid; place-items: center; }
+.wq__th--ph svg path, .wq__th--ph svg circle { stroke: #b3b3b3; }
+.wq__t { min-width: 0; display: grid; gap: 3px; }
+.wq__t b { font-size: 16px; line-height: 20px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wq__t small { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 16px; color: #b3b3b3; }
+.wq__t small span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wq__sp { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: #b3b3b3; text-decoration: none; }
+.wq__sp .wf-sp path { fill: #b3b3b3; }
+.wq__row--add .wq__th { background: #282828; }
+.wq__open { margin: 14px 16px 0; }
+.wq .wp__fine { margin: 10px 16px 0; }
+.wq__add { margin: 0 16px; }
+
+/* ---- music profile (Spotify-style header, Apple Music-style playlist grid) ---- */
+.wpf { position: fixed; inset: 0; z-index: 120; color: #fff; background: linear-gradient(180deg, var(--wpf-a) 0, #121212 380px) #121212; animation: wp-in 300ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+.wp .wpf { position: absolute; z-index: 20; }
+.wpf, .wpf * { box-sizing: border-box; }
+.wpf__scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 48px; }
+.wpf__top { position: sticky; top: 0; z-index: 3; height: 56px; padding: max(env(safe-area-inset-top, 0px), 10px) 12px 0; display: flex; align-items: center; }
+.wpf__back { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.wpf__hero { display: grid; justify-items: center; padding: 8px 16px 0; text-align: center; }
+.wpf__av { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+.wpf__name { margin: 16px 0 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.015em; }
+.wpf__sub { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: #b3b3b3; }
+.wpf__ex { font-size: 11px; font-weight: 600; margin-left: 4px; color: #8a8a8a; }
+.wpf__acts { align-self: stretch; display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.wpf__follow { height: 32px; padding: 0 16px; border: 1px solid #727272; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.wpf__follow.is-on { border-color: #fff; }
+.wpf__more { width: 36px; height: 36px; display: grid; place-items: center; color: #b3b3b3; text-decoration: none; }
+.wpf__more .wf-sp path { fill: #b3b3b3; }
+.wpf__play { margin-left: auto; width: 56px; height: 56px; border: 0; border-radius: 50%; background: #1ed760; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.wpf__sec { margin-top: 26px; }
+.wpf__sec h2 { margin: 0 16px; font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; }
+.wpf__note { margin: 2px 16px 0; font-size: 12px; color: #8a8a8a; }
+.wpf__artists { list-style: none; margin: 14px 0 0; padding: 0 16px; display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+.wpf__artists::-webkit-scrollbar { display: none; }
+.wpf__artists li { flex: none; width: 116px; }
+.wpf__artist { display: grid; gap: 2px; justify-items: center; text-align: center; }
+.wpf__artist-i { width: 116px; height: 116px; border-radius: 50%; overflow: hidden; background: #282828; display: grid; place-items: center; font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.wpf__artist-i img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wpf__artist b { font-size: 14px; line-height: 18px; font-weight: 700; }
+.wpf__artist small { font-size: 12px; color: #b3b3b3; }
+.wpf__tracks { list-style: none; margin: 8px 0 0; padding: 0; }
+.wpf__row { display: flex; align-items: center; padding-right: 8px; }
+.wpf__row-b { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 4px 8px 16px; border: 0; background: transparent; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.wpf__n { width: 16px; flex: none; text-align: center; font-size: 15px; color: #b3b3b3; font-variant-numeric: tabular-nums; }
+.wpf__th { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; flex: none; background: #282828; }
+.wpf__t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.wpf__t b { font-size: 16px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wpf__t small { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 16px; color: #b3b3b3; }
+.wpf__t small span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wpf__mv { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: 11px; line-height: 14px; font-weight: 600; color: #fff; opacity: .85; }
+.wpf__d { flex: none; font-size: 13px; color: #b3b3b3; font-variant-numeric: tabular-nums; }
+.wpf__sp { flex: none; width: 40px; height: 40px; display: grid; place-items: center; text-decoration: none; }
+.wpf__sp .wf-sp path { fill: #b3b3b3; }
+.wpf__tracks li.is-open { background: rgba(255,255,255,.06); }
+.wpf__stage { padding: 0 16px 14px; }
+.wpf__stage .wyt { border-radius: 8px; }
+.wpf__cap { margin: 8px 0 0; font-size: 12px; color: #b3b3b3; }
+.wpf__cap a { color: #fff; }
+.wpf__prev { border-radius: 8px; aspect-ratio: 16 / 9; position: relative; display: grid; place-items: center; overflow: hidden; }
+.wpf__prev-art { position: relative; height: 66%; margin-bottom: 30px; aspect-ratio: 1; }
+.wpf__prev-art img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 4px; }
+.wpf__prev-play { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.wpf__prev-play:disabled { opacity: .5; cursor: default; }
+.wpf__prev-bar { position: absolute; left: 12px; right: 12px; bottom: 26px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.25); }
+.wpf__prev-bar i { display: block; height: 100%; border-radius: 2px; background: #fff; }
+.wpf__prev-c { position: absolute; left: 12px; right: 12px; bottom: 7px; margin: 0; font-size: 10.5px; color: rgba(255,255,255,.75); }
+.wpf__pls { list-style: none; margin: 14px 0 0; padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+.wpf__pl { display: grid; gap: 2px; color: #fff; text-decoration: none; }
+.wpf__pl img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 6px; background: #282828; }
+.wpf__pl b { font-size: 14px; line-height: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wpf__pl small { font-size: 12.5px; line-height: 16px; color: #b3b3b3; }
+.wpf__fine { margin: 24px 16px 0; font-size: 11px; line-height: 1.4; color: #8a8a8a; }
+.wf-feed .wf-dock .ii1-line-dock__icon-btn { color: #a1a1a6; }
+.wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on { color: #000; }
+.wf-feed .wf-dock .ii1-line-dock__drop { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.1); }
+.wp__act--static .wp__act-t small { white-space: normal; }
+
+/* v8 dark Wine: the app header (lowercase "five" wordmark top-left) and the status-bar edge strip follow the black page while the Wine feed is on screen */
+body:has(.wf-feed) { --esi-bg: #000; }
+body:has(.wf-feed) .fs-bar--ig, body:has(.wf-feed) .fs-bar--ig .five-wm, body:has(.wf-feed) .fs-bar--ig .icon-btn { color: #fff; }

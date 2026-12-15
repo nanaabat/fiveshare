@@ -12,7 +12,10 @@ import { PlatformGlyph, type WinePlatform } from "./wine-brand-icons";
 import { Ico } from "./nana-ui";
 import { WINE_CREDITS, type WineCredit } from "./wine-credits";
 import { WinePlayer, WineShareSheet, MusicRowIcon, HeadphonesIcon, ServiceGlyph } from "./wine-music";
-import { EX_TRACKS, EX_FRIENDS, EX_JAM_URL, SERVICE_LABEL, sharedFrom, spotifyPlaylistUrl, track, type PlayerSource, type SharedPlaylist } from "./wine-music-services";
+import { WineProfile } from "./wine-profile";
+import { WineJoinSheet } from "./wine-join-sheet";
+import { YtPlayer, ytPoster } from "./wine-yt";
+import { EX_TRACKS, EX_FRIENDS, EX_JAM_URL, SERVICE_LABEL, sharedFrom, spotifyPlaylistUrl, track, type PlayerSource, type SharedPlaylist, type JoinCtx, profileFor } from "./wine-music-services";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -35,6 +38,8 @@ export type WineClip = {
       streamed straight from that API's media URL in the plain <video>: never downloaded, copied or re-hosted by five. Anything else is not shown. */
   source: WineClipSource;
   example: boolean; // true = fake sample content
+  /** An official YouTube upload (trailer), verified through youtube.com/oembed. Played inside the card in YouTube's own player after a tap on OUR play button; the media box is 16:9. */
+  yt?: { id: string; channel: string };
   credit?: WineCredit; // media-file credit for the EXAMPLE loops: where the actual file came from (v6: real Pexels stock footage, Pexels License; credits also in public/wine-example/CREDITS.md)
 };
 export type WinePost = {
@@ -44,6 +49,8 @@ export type WinePost = {
   cta: WineCta; // call to action, drawn as an outline icon that differs by type: RSVP / tickets / join / book a table / plan trip
   clips: WineClip[]; // clips[0] is the main video; the rest are side clips
   loves: number; sends: number;
+  /** Where to watch (Netflix, Prime Video...): a link-out pill, shown ONLY when the title-page URL has been verified. Empty = hidden (e.g. a film that is only in theatres). */
+  watchOn?: { label: string; url: string };
   playlist?: SharedPlaylist; // a playlist someone shared to Wine: cover art is the media, Tap in opens the full-screen player joined to their session (MOCKUP)
 };
 
@@ -57,13 +64,18 @@ const clips = (name: string, rows: [string, WinePlatform, string][]): WineClip[]
 }));
 
 const T = (...ids: string[]) => ids.map((i) => track(i));
+/** Official trailers: each id was checked with https://www.youtube.com/oembed (title + channel) when added. Poster = YouTube's own thumbnail. rows: [video id, label, channel]. */
+const trailers = (name: string, rows: [string, string, string][]): WineClip[] => rows.map(([id, label, channel], i) => ({
+  id: name + (i + 1), poster: ytPoster(id), video: "", label, platform: "instagram" as WinePlatform, creatorHandle: channel, profileUrl: "https://www.youtube.com/watch?v=" + id, postUrl: "https://www.youtube.com/watch?v=" + id,
+  source: "example" as WineClipSource, example: true, yt: { id, channel },
+}));
 /** A playlist someone shared to Wine (EXAMPLE). Same post card as the others: the cover art is the media. */
 export const playlistPost = (id: string, who: string, p: SharedPlaylist, loves: number, sends: number): WinePost => ({
   id, kind: "music", category: "vibe", who, title: p.pasted ? p.title : p.title + " · " + p.tracks.length + " songs", cta: "tapin", loves, sends, playlist: p,
   clips: [{ id: id + "-c", poster: p.cover, video: "", label: p.pasted ? "Shared on " + SERVICE_LABEL[p.service] : "3 listening now · " + SERVICE_LABEL[p.service], platform: "instagram", creatorHandle: p.host.handle, profileUrl: HOST.instagram.profile + p.host.handle + "/", postUrl: HOST.instagram.post + "example-" + id + "/", source: "example", example: true }],
 });
 const SEED_AMA = sharedFrom({ id: "countdown", service: "spotify", title: "Countdown Cuts", owner: "Ama", cover: art("party", 2), tracks: T("a1", "a3", "b1", "a4", "a5"), example: true }, EX_FRIENDS[0], EX_JAM_URL);
-const SEED_KOFI = sharedFrom({ id: "candle", service: "spotify", title: "Candlelight Course", owner: "Kofi", cover: art("dinner", 3), tracks: T("c3", "a2", "c2", "b3"), example: true }, EX_FRIENDS[2]);
+const SEED_KOFI = sharedFrom({ id: "candle", service: "spotify", title: "Candlelight Course", owner: "Kofi", cover: art("dinner", 3), tracks: T("c3", "a2", "c2", "b3"), example: true }, EX_FRIENDS[2], undefined, "collaborative");
 
 /** EXAMPLE DATA. Fake December experiences; the labels say "Example" on purpose. */
 export const WINE_EXAMPLE_POSTS: WinePost[] = [
@@ -72,8 +84,7 @@ export const WINE_EXAMPLE_POSTS: WinePost[] = [
   playlistPost("ex-pl-ama", "ama.plays", SEED_AMA, 4, 1),
   { id: "ex-trip", kind: "trip", category: "roam", who: "alpine.weekend", title: "Snow weekend in the mountains · Dec 19 to 21", cta: "trip", loves: 3, sends: 0,
     clips: clips("trip", [["", "pinterest", "example_host"], ["on the slopes", "instagram", "example_traveler_a"], ["the drive up", "pinterest", "example_traveler_b"]]) },
-  { id: "ex-film", kind: "film", category: "watch", who: "film.fest.example", verified: true, title: "Film festival midnight screening · Dec 12", cta: "tickets", loves: 12, sends: 2,
-    clips: clips("film", [["", "instagram", "example_festival"], ["the front row", "instagram", "example_attendee_a"], ["the glow", "instagram", "example_attendee_b"], ["popcorn and 3D", "instagram", "example_attendee_c"]]) },
+  { id: "ex-film", kind: "film", category: "watch", who: "film.fest.example", verified: true, title: "Dune: Part Three · official trailers", cta: "tickets", loves: 12, sends: 2, clips: trailers("dune", [["NdvqHc56lE0", "Official trailer", "Warner Bros."], ["uJqaGLmZpGo", "Final trailer", "Warner Bros."], ["_k6RThkfv_c", "Official trailer · UK & Ireland", "Warner Bros. UK & Ireland"]]) },
   { id: "ex-game", kind: "game", category: "roam", who: "game.night.club", title: "Board game night · Dec 17", cta: "join", loves: 0, sends: 0,
     clips: clips("game", [["", "pinterest", "example_host"], ["a round of cards", "pinterest", "example_player_a"], ["the finale", "pinterest", "example_player_b"]]) },
   { id: "ex-dinner", kind: "dinner", category: "savor", who: "candle.table", title: "Holiday tasting dinner · Dec 20", cta: "table", loves: 5, sends: 1,
@@ -117,12 +128,14 @@ export function WineSeal({ title = "Verified" }: { title?: string }) {
   );
 }
 
-function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan, onOpenPlayer }: { post: WinePost; first: boolean; onMenu: () => void; onPlus: () => void; inPlan: boolean; onTogglePlan: () => void; onOpenPlayer: (p: WinePost) => void }) {
+function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan, onOpenPlayer, onProfile, onJoin }: { post: WinePost; first: boolean; onMenu: () => void; onPlus: () => void; inPlan: boolean; onTogglePlan: () => void; onOpenPlayer: (p: WinePost) => void; onProfile: (handle: string) => void; onJoin: (c: JoinCtx) => void }) {
   const [activeId, setActiveId] = useState(post.clips[0].id);
   const [loved, setLoved] = useState(false);
   const [forked, setForked] = useState(false);
   const pl = post.playlist;
-  const platforms = pl ? [] : (["instagram", "pinterest"] as WinePlatform[]).filter((x) => post.clips.some((c) => c.platform === x));
+  const isYt = !!post.clips[0].yt;
+  const [autoYt, setAutoYt] = useState(false); // true once a side trailer was tapped: that trailer starts straight away (the tap was ours)
+  const platforms = pl || isYt ? [] : (["instagram", "pinterest"] as WinePlatform[]).filter((x) => post.clips.some((c) => c.platform === x));
   const active = post.clips.find((c) => c.id === activeId) || post.clips[0];
   const [playing, setPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -134,10 +147,17 @@ function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan, onOpe
   return (
     <article className={"wf-post wf-post--" + post.kind} data-example="true">
       <header className="wf-people">
-        <span className="wf-author">
-          <span className="wf-av" aria-hidden>{post.who[0].toUpperCase()}</span>
-          <span className="wf-name">{post.who}{post.verified && <WineSeal title="Verified" />}</span>
-        </span>
+        {pl ? (
+          <button type="button" className="wf-author wf-author--btn" onClick={() => onProfile(pl.host.handle)} aria-label={"Open " + pl.host.name + "'s music profile"}>
+            <span className="wf-av">{PROFILE_HANDLES.includes(pl.host.handle) ? <img src={profileFor(pl.host.handle).avatar} alt="" draggable={false} /> : post.who[0].toUpperCase()}</span>
+            <span className="wf-name">{post.who}{post.verified && <WineSeal title="Verified" />}</span>
+          </button>
+        ) : (
+          <span className="wf-author">
+            <span className="wf-av" aria-hidden>{post.who[0].toUpperCase()}</span>
+            <span className="wf-name">{post.who}{post.verified && <WineSeal title="Verified" />}</span>
+          </span>
+        )}
         <span className="wf-example">Example</span>
       </header>
       <div className="wf-stage">
@@ -150,6 +170,22 @@ function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan, onOpe
             </div>
             <ul className="wf-sides" aria-label="More from this playlist">
               {pl.thumbs.map((t) => <li key={t}><span className="wf-side">{/* eslint-disable-next-line @next/next/no-img-element */}<img className="wf-side-media" src={t} alt="" draggable={false} /></span></li>)}
+            </ul>
+          </>
+        ) : isYt && active.yt ? (
+          <>
+            <div className="wf-face wf-face--wide">
+              <YtPlayer key={active.id} id={active.yt.id} title={post.title.split(" · ")[0] + ", " + active.label} poster={active.poster} autoStart={autoYt} className="wf-yt" />
+            </div>
+            <ul className="wf-sides" aria-label="Trailers">
+              {post.clips.map((c) => (
+                <li key={c.id}>
+                  <button type="button" className={"wf-side" + (c.id === active.id ? " is-on" : "")} aria-pressed={c.id === active.id} aria-label={c.label + " (" + c.creatorHandle + ")"} onClick={() => { if (c.id !== active.id) { setAutoYt(true); setActiveId(c.id); } }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="wf-side-media" src={c.poster} alt="" draggable={false} />
+                  </button>
+                </li>
+              ))}
             </ul>
           </>
         ) : (
@@ -175,11 +211,12 @@ function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan, onOpe
         {first && <button type="button" className="wf-float wf-float--r" aria-label="Add" onClick={onPlus}><PlusIcon /></button>}
       </div>
       <p className="wf-caption"><span className="wf-title">{post.title}</span><span className="wf-label">{active.label}</span></p>
-      {pl && (
+      {(pl || post.watchOn) && (
         <div className="wf-joins">
-          {/* real link-outs: they open the poster's pasted links in the person's own Spotify (no API) */}
-          <a className="wf-join wf-join--pl" href={pl.playlistUrl} target="_blank" rel="noopener noreferrer" aria-label={"Join the playlist " + pl.title + " in Spotify"}><ServiceGlyph service="spotify" size={16} /> Join playlist</a>
-          {pl.jamUrl && <a className="wf-join wf-join--jam" href={pl.jamUrl} target="_blank" rel="noopener noreferrer" aria-label={"Join the Jam for " + pl.title + " in Spotify"}><HeadphonesIcon size={17} /> Join Jam</a>}
+          {pl && <button type="button" className="wf-join wf-join--pl" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the playlist " + pl.title + " in Spotify"}><ServiceGlyph service="spotify" size={16} /> Join playlist</button>}
+          {pl?.jamUrl && <button type="button" className="wf-join wf-join--jam" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the Jam for " + pl.title + " in Spotify"}><HeadphonesIcon size={17} /> Join Jam</button>}
+          {/* Watch on: only rendered when a verified title-page URL exists (post.watchOn); empty = hidden */}
+          {post.watchOn && <a className="wf-join wf-join--watch" href={post.watchOn.url} target="_blank" rel="noopener noreferrer">Watch on {post.watchOn.label}</a>}
         </div>
       )}
       <div className="wf-rail">
@@ -206,7 +243,7 @@ function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan, onOpe
 
 /* ---- Wine's own dock: same markup, classes, size and slot as the original FloatDock (nana-ui), Plans / Eat / [Cart] / Trips / Vibe, rebuilt here so one extra element can live inside the <nav>.
    Selection motion (v5): Line's dock has none (instant .is-on swap; no sliding indicator exists anywhere in Jesse's repos), so this is new. A single absolutely positioned dark disc (.wf-dock__ind, same size and colour as the .is-on disc) translates to the selected tab's icon: transform 320ms cubic-bezier(0.32, 0.72, 0, 1); glyph and label colour change on the same curve; unselecting fades the disc out in place (180ms); reduced motion = no transitions. */
-function WineDock({ items, active, onSelect, pill, onPill }: { items: { id: string; label: string; icon: React.ReactNode }[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void }) {
+function WineDock({ items, active, onSelect, pill, onPill, hideLast }: { items: { id: string; label: string; icon: React.ReactNode }[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; hideLast?: boolean }) {
   const nav = useRef<HTMLElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null); // last selected tab's icon box, kept while unselected so the disc fades out in place
   const [snap, setSnap] = useState(true); // true = place without sliding (first selection, or coming from no selection, or a resize)
@@ -227,7 +264,7 @@ function WineDock({ items, active, onSelect, pill, onPill }: { items: { id: stri
     return () => window.removeEventListener("resize", onResize);
   }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
   const btn = (it: { id: string; label: string; icon: React.ReactNode }) => (
-    <button key={it.id} type="button" data-tab={it.id} className={"ii1-line-dock__icon-btn" + (active === it.id ? " is-on" : "")} aria-current={active === it.id ? "page" : undefined} aria-label={it.label} title={it.label} onClick={() => onSelect(it.id)}>
+    <button key={it.id} type="button" data-tab={it.id} className={"ii1-line-dock__icon-btn" + (active === it.id ? " is-on" : "") + (hideLast && it.id === "vibe" ? " is-covered" : "")} aria-current={active === it.id ? "page" : undefined} aria-label={it.label} title={it.label} onClick={() => onSelect(it.id)}>
       <span className="ii1-line-dock__icon" aria-hidden>{it.icon}</span>
       <span className="ii1-line-dock__label">{it.label}</span>
     </button>
@@ -251,6 +288,7 @@ const SYNONYMS: Record<WineCategory, string> = { savor: "savor eat restaurant di
 const haystack = (p: WinePost) => [p.title, p.who, p.category, p.kind, SYNONYMS[p.category], ...p.clips.map((c) => c.creatorHandle), p.playlist ? "playlist music tap in " + p.playlist.title + " " + SERVICE_LABEL[p.playlist.service] : ""].join(" ").toLowerCase();
 const PLANS_KEY = "five.wine.plans";
 const SHARED_KEY = "five.wine.shared";
+const PROFILE_HANDLES = ["example_ama", "example_jo", "example_kofi", "example_zoe", "example_you"];
 
 /** Wine feed + its dock. No tab selected = every post (no "All" tab); tap a selected tab again to clear. Cart pill = search (and location). */
 export function WineFeed({ onMenu, onPlus, locationLabel, onLocation, posts = WINE_EXAMPLE_POSTS }: { onMenu: () => void; onPlus: () => void; locationLabel: string; onLocation: () => void; posts?: WinePost[] }) {
@@ -262,11 +300,13 @@ export function WineFeed({ onMenu, onPlus, locationLabel, onLocation, posts = WI
   const [share, setShare] = useState(false);
   const [shared, setShared] = useState<WinePost[]>([]);
   const [toast, setToast] = useState("");
+  const [join, setJoin] = useState<JoinCtx | null>(null);
+  const [profile, setProfile] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { try { setPlans(JSON.parse(localStorage.getItem(PLANS_KEY) || "[]")); } catch { /* none saved */ } }, []);
   useEffect(() => { try { setShared((JSON.parse(localStorage.getItem(SHARED_KEY) || "[]") as WinePost[]).filter((x) => x.playlist?.playlistUrl)); } catch { /* none saved */ } }, []);
   const openPlayer = (p: WinePost) => {
-    if (p.playlist) setPlayer({ id: p.id, title: p.playlist.title, cover: p.playlist.cover, tracks: p.playlist.tracks, host: p.playlist.host, shared: true, spotifyId: p.playlist.spotifyId, playlistUrl: p.playlist.playlistUrl, jamUrl: p.playlist.jamUrl });
+    if (p.playlist) setPlayer({ id: p.id, title: p.playlist.title, cover: p.playlist.cover, tracks: p.playlist.tracks, host: p.playlist.host, shared: true, spotifyId: p.playlist.spotifyId, playlistUrl: p.playlist.playlistUrl, jamUrl: p.playlist.jamUrl, kind: p.playlist.kind });
     else setPlayer({ id: p.id, title: p.title.split(" · ")[0].replace("New Year's Eve", "NYE") + " mix", cover: p.clips[0].poster, tracks: EX_TRACKS, host: { name: p.who, handle: p.who, service: "spotify" }, shared: false, playlistUrl: spotifyPlaylistUrl({ title: p.title.split(" · ")[0] + " mix" }), jamUrl: EX_JAM_URL });
   };
   const postShared = (pl: SharedPlaylist) => {
@@ -290,11 +330,11 @@ export function WineFeed({ onMenu, onPlus, locationLabel, onLocation, posts = WI
   const close = () => setOpen(false);
   return (
     <section className="wf-feed" aria-label="Wine">
-      {shown.map((p, i) => <WinePostView key={p.id} post={p} first={i === 0} onMenu={onMenu} onPlus={onPlus} inPlan={plans.includes(p.id)} onTogglePlan={() => togglePlan(p.id)} onOpenPlayer={openPlayer} />)}
+      {shown.map((p, i) => <WinePostView key={p.id} post={p} first={i === 0} onMenu={onMenu} onPlus={onPlus} inPlan={plans.includes(p.id)} onTogglePlan={() => togglePlan(p.id)} onOpenPlayer={openPlayer} onProfile={setProfile} onJoin={setJoin} />)}
       {shown.length === 0 && (
         <p className="wf-empty">{terms.length ? "No posts match “" + query.trim() + "”." : tab === "plans" ? "No plans yet. Tap the RSVP, tickets, join, book or plan icon on a post to add it here." : "Nothing here yet."}</p>
       )}
-      <WineDock items={DOCK_ITEMS} active={tab ?? ""} onSelect={pickTab} pill="Cart" onPill={() => setOpen(true)} />
+      <WineDock items={DOCK_ITEMS} active={tab ?? ""} onSelect={pickTab} pill="Cart" onPill={() => setOpen(true)} hideLast={!!join && !player} />
       {open && (
         <>
           <button type="button" className="wf-search-scrim" aria-label="Close search" onClick={close} />
@@ -321,7 +361,9 @@ export function WineFeed({ onMenu, onPlus, locationLabel, onLocation, posts = WI
           </div>
         </>
       )}
-      {player && <WinePlayer source={player} onClose={() => setPlayer(null)} onShare={() => setShare(true)} />}
+      {player && <WinePlayer source={player} onClose={() => setPlayer(null)} onShare={() => setShare(true)} onJoin={setJoin} />}
+      {profile && !player && <WineProfile handle={profile} onClose={() => setProfile(null)} />}
+      {join && <WineJoinSheet ctx={join} top={!!player} onClose={() => setJoin(null)} onShare={() => setShare(true)} />}
       {share && <WineShareSheet onClose={() => setShare(false)} onPost={postShared} />}
       {toast && <div className="wf-toast" role="status">{toast}</div>}
     </section>

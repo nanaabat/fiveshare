@@ -11,8 +11,10 @@
    optional and only flips a flag in localStorage here. Apple Music is not shown for now (Spotify only) but stays in the services interface.
    The progress bar is a silent one-second ticker. */
 import { useEffect, useRef, useState } from "react";
+import { lookupPreview, PREVIEW_CREDIT, type Preview } from "./wine-preview";
+import { WineProfile } from "./wine-profile";
 import {
-  SERVICE_LABEL, VISIBLE_SERVICES, EX_JAM_URL, LINK_KIND_LABEL, parseSpotifyLink, fetchSpotifyPreview, sharedFromLink, spotifyTrackUrl, spotifyPlaylistUrl, EX_FRIENDS, EX_TRACKS, BLEND_HANDLES, blendTracks, tasteMatch, handleName, getMusicService, connectedServiceIds,
+  SERVICE_LABEL, VISIBLE_SERVICES, PROFILES, profileFor, type JoinCtx, EX_JAM_URL, LINK_KIND_LABEL, parseSpotifyLink, fetchSpotifyPreview, sharedFromLink, spotifyTrackUrl, spotifyPlaylistUrl, EX_FRIENDS, EX_TRACKS, BLEND_HANDLES, blendTracks, tasteMatch, handleName, getMusicService, connectedServiceIds,
   type MusicHost, type MusicServiceId, type MusicTrack, type PlayerSource, type SharedPlaylist,
 } from "./wine-music-services";
 
@@ -48,6 +50,14 @@ const CloseI = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
 const PlusI = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
 const LinkI = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
+export const NoteI = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9 17.5V6.3l9.5-2v11" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /><circle cx="6.8" cy="17.7" r="2.3" stroke="#fff" strokeWidth="1.7" /><circle cx="16.3" cy="15.8" r="2.3" stroke="#fff" strokeWidth="1.7" /></svg>;
+export const PeopleI = () => <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><g fill="#fff"><circle cx="12" cy="7.6" r="2.7" /><circle cx="5.6" cy="9.4" r="2.2" /><circle cx="18.4" cy="9.4" r="2.2" /><path d="M7.6 17.8c0-2.5 1.9-4.2 4.4-4.2s4.4 1.7 4.4 4.2v1H7.6v-1Z" /><path d="M1.8 17.4c0-1.8 1.3-3.2 3.1-3.2.9 0 1.6.2 2.2.7-.9.9-1.4 2-1.4 3.3v.6H1.8v-1.4ZM22.2 17.4c0-1.8-1.3-3.2-3.1-3.2-.9 0-1.6.2-2.2.7.9.9 1.4 2 1.4 3.3v.6h3.9v-1.4Z" /></g></svg>;
+export const BlendI = () => <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><circle cx="9.4" cy="13.4" r="6.2" fill="#fff" fillOpacity=".92" /><circle cx="15.2" cy="10.4" r="6.2" fill="#fff" fillOpacity=".8" /></svg>;
+export const JamI = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="10.2" cy="9.4" r="1.9" stroke="#fff" strokeWidth="1.5" /><circle cx="14.8" cy="10.6" r="1.7" stroke="#fff" strokeWidth="1.5" /><path d="M7.4 15.4c.3-1.6 1.5-2.5 2.9-2.5s2.6.9 2.9 2.5M12.8 15.2c.2-1.2 1-2 2.1-2s1.9.8 2.1 2" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" /><path d="M20.2 12.8a8.2 8.2 0 0 1-12.5 5.6M3.8 11.2A8.2 8.2 0 0 1 16.3 5.6" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" /><path d="M16.8 3.4l-.4 2.6-2.6-.5M7.2 20.6l.4-2.6 2.6.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+export const UploadI = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M7.5 9.5H6.4A1.9 1.9 0 0 0 4.5 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h11.2a1.9 1.9 0 0 0 1.9-1.9v-7.2a1.9 1.9 0 0 0-1.9-1.9h-1.1M12 14.5V3.5M8.4 6.8 12 3.2l3.6 3.6" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+export const PlayBlack = () => <svg width="24" height="26" viewBox="0 0 24 26" aria-hidden><path d="M5 3.6v18.8c0 1 1.1 1.6 2 1.1l15-9.4c.8-.5.8-1.7 0-2.2L7 2.5c-.9-.5-2 .1-2 1.1Z" fill="#000" /></svg>;
+export const PauseBlack = () => <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden><rect x="3" y="2" width="5.6" height="20" rx="1.3" fill="#000" /><rect x="13.4" y="2" width="5.6" height="20" rx="1.3" fill="#000" /></svg>;
+
 /* ---- background colour sampled from the cover art: average colour, then the same hue pulled to a mid tone (like the olive in the reference). Bottom = 0.44 x top. ---- */
 type RGB = [number, number, number];
 const FALLBACK: RGB = [148, 129, 82];
@@ -56,14 +66,15 @@ function toMidTone(r: number, g: number, b: number): RGB {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0; const d = mx - mn;
   if (d) h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   h /= 6;
-  const s = Math.min(0.5, Math.max(0.24, d ? d / (1 - Math.abs(mx + mn - 1)) : 0)), l = 0.45;
+  const s = Math.min(0.5, d ? d / (1 - Math.abs(mx + mn - 1)) : 0), l = 0.45; // grey art stays grey (no invented hue)
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
   const f = (t: number) => { t = (t + 1) % 1; return Math.round(255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p)); };
   return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
 }
-function useCoverColor(src: string): RGB {
+export function useCoverColor(src: string, known?: RGB): RGB {
   const [c, setC] = useState<RGB>(FALLBACK);
   useEffect(() => {
+    if (known || !src) return;
     let live = true; const img = new Image(); img.crossOrigin = "anonymous";
     img.onload = () => {
       try {
@@ -74,8 +85,8 @@ function useCoverColor(src: string): RGB {
       } catch { /* tainted canvas: keep the fallback */ }
     };
     img.src = src; return () => { live = false; };
-  }, [src]);
-  return c;
+  }, [src, known]);
+  return known ? toMidTone(known[0], known[1], known[2]) : c;
 }
 
 /* ---- connection state (reads the mock services; real: tokens held by the worker) ---- */
@@ -103,59 +114,91 @@ function ConnectButtons({ dark, busy, connected, onConnect }: { dark?: boolean; 
   );
 }
 
-type Listener = { name: string; service: MusicServiceId | null; you?: boolean };
+type Listener = { name: string; handle: string; you?: boolean; img?: string };
+const KNOWN = ["example_ama", "example_jo", "example_kofi", "example_zoe", "example_you"];
 
 /* =====================================================================================================================================
-   Full-screen player
+   Full-screen player. Real songs: each has a verified Spotify link, album art, and (when one exists) a real 30s preview looked up with the iTunes
+   Search API and played in an <audio> element. Nothing plays until the person taps play. The Listen together panel is glass (the one other
+   place besides the Join sheet that may blur): translucent grey + backdrop blur, listeners pop in one by one.
    ===================================================================================================================================== */
-export function WinePlayer({ source, onClose, onShare }: { source: PlayerSource; onClose: () => void; onShare: () => void }) {
+export function WinePlayer({ source, onClose, onShare, onJoin }: { source: PlayerSource; onClose: () => void; onShare: () => void; onJoin: (c: JoinCtx) => void }) {
   const [view, setView] = useState<"player" | "queue">("player");
   const [blended, setBlended] = useState(false);
   const [added, setAdded] = useState<MusicTrack[]>([]);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const [idx, setIdx] = useState(0);
-  const [elapsed, setElapsed] = useState(124); // starts mid-song so the bar reads like a real session
-  const [playing, setPlaying] = useState(true);
+  const [elapsed, setElapsed] = useState(0); // only used when a song has no preview (demo progress)
+  const [playing, setPlaying] = useState(false); // silent until the person taps play
+  const [pv, setPv] = useState<Preview | null | undefined>(undefined); // undefined = looking it up, null = none found
+  const [pt, setPt] = useState(0); // preview position in seconds (real, from the <audio> element)
+  const [pdur, setPdur] = useState(30);
+  const [shuffle, setShuffle] = useState(false);
   const [liked, setLiked] = useState(false);
-  const jam = source.jamUrl;
   const [connectOpen, setConnectOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [invited, setInvited] = useState(false);
+  const [profile, setProfile] = useState<string | null>(null);
+  const [nJoined, setNJoined] = useState(1);
   const conn = useMusicConnections();
   const mine = conn.connected[0] ?? null;
-  const [r, g, b] = useCoverColor(source.cover);
-  const plUrl = source.playlistUrl;
+  const audio = useRef<HTMLAudioElement>(null);
   const tracks = [...(blended ? blendTracks() : source.tracks.length ? source.tracks : EX_TRACKS), ...added];
   const cur = tracks[idx] ?? tracks[0];
-  const pos = Math.min(elapsed, cur.secs);
+  const [r, g, b] = useCoverColor(cur.art ? "" : source.cover, cur.rgb);
+  const [qr, qg, qb] = useCoverColor(source.cover);
   const match = tasteMatch();
   const draftRef = useRef<HTMLInputElement>(null);
+  const jam = source.jamUrl;
+  const plUrl = source.playlistUrl;
+  const ctx: JoinCtx = { title: source.title, playlistUrl: plUrl, kind: source.kind ?? "playlist", jamUrl: jam };
 
   const listeners: Listener[] = [
-    { name: "You", service: mine, you: true },
-    ...(source.shared ? [{ name: source.host.name, service: source.host.service }] : []),
-    ...EX_FRIENDS.filter((f) => !source.shared || f.handle !== source.host.handle).map((f) => ({ name: f.name, service: f.service })),
+    { name: "You", handle: "example_you", you: true, img: PROFILES.example_you.avatar },
+    ...(source.shared ? [{ name: source.host.name, handle: source.host.handle, img: KNOWN.includes(source.host.handle) ? profileFor(source.host.handle).avatar : undefined }] : []),
+    ...EX_FRIENDS.filter((f) => !source.shared || f.handle !== source.host.handle).map((f) => ({ name: f.name, handle: f.handle, img: profileFor(f.handle).avatar })),
   ].slice(0, 4);
   const others = listeners.filter((l) => !l.you).map((l) => l.name);
+  const statusLine = nJoined > 1 ? "With " + others.slice(0, nJoined - 1).slice(0, 3).join(", ") + " · on Spotify" : "Listening on Spotify";
 
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") { if (connectOpen) setConnectOpen(false); else onClose(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose, connectOpen]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") { if (connectOpen) setConnectOpen(false); else if (!profile) onClose(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose, connectOpen, profile]);
   useEffect(() => { const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, []);
-  // Silent fake progress: one tick a second while playing; at the end it moves to the next track. No audio element exists.
-  useEffect(() => { if (!playing) return; const t = window.setInterval(() => setElapsed((e) => e + 1), 1000); return () => window.clearInterval(t); }, [playing]);
-  useEffect(() => { if (cur && elapsed >= cur.secs) { setIdx((i) => (i + 1) % tracks.length); setElapsed(0); } }, [elapsed]); // eslint-disable-line react-hooks/exhaustive-deps
+  // listeners "join" one by one (example); each new row pops in
+  useEffect(() => { if (nJoined >= listeners.length) return; const t = window.setTimeout(() => setNJoined((n) => n + 1), nJoined === 1 ? 900 : 1100); return () => window.clearTimeout(t); }, [nJoined, listeners.length]);
+  // find the real 30s preview for this song (silent: this only gets the URL)
+  useEffect(() => {
+    let live = true; setPv(undefined); setPt(0); setElapsed(0);
+    const a = audio.current; if (a) { a.pause(); a.removeAttribute("src"); a.load(); }
+    void lookupPreview(cur).then((p) => { if (live) setPv(p); });
+    return () => { live = false; };
+  }, [cur.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const startPreview = (p: Preview) => { const a = audio.current; if (!a) return; if (a.getAttribute("src") !== p.url) a.src = p.url; void a.play().catch(() => setPlaying(false)); };
+  useEffect(() => { const a = audio.current; if (!a) return; if (!playing) { a.pause(); return; } if (pv) startPreview(pv); }, [playing, pv]); // eslint-disable-line react-hooks/exhaustive-deps
+  // songs with no preview: a silent one-second ticker keeps the bar moving (demo progress)
+  useEffect(() => { if (!playing || pv !== null) return; const t = window.setInterval(() => setElapsed((e) => e + 1), 1000); return () => window.clearInterval(t); }, [playing, pv]);
+  useEffect(() => { if (pv === null && elapsed >= cur.secs) go(1); }, [elapsed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (adding) draftRef.current?.focus({ preventScroll: true }); }, [adding]);
 
-  const go = (d: number) => { setIdx((i) => (i + d + tracks.length) % tracks.length); setElapsed(0); setLiked(false); };
-  const play = () => setPlaying(!playing);
-  const seek = (e: React.MouseEvent<HTMLDivElement>) => { const rc = e.currentTarget.getBoundingClientRect(); setElapsed(Math.round(((e.clientX - rc.left) / rc.width) * cur.secs)); };
+  const go = (d: number) => { setIdx((i) => shuffle && d > 0 ? Math.floor(Math.random() * tracks.length) : (i + d + tracks.length) % tracks.length); setLiked(false); };
+  const toggle = () => { const next = !playing; setPlaying(next); if (next && pv) startPreview(pv); else if (!next) audio.current?.pause(); }; // play() runs inside the tap
+  const playIdx = (i: number) => { setIdx(i); setPlaying(true); setView("player"); };
+  const hasPv = !!pv;
+  const dur = hasPv ? (pdur || 30) : cur.secs;
+  const pos = hasPv ? Math.min(pt, dur) : Math.min(elapsed, cur.secs);
+  const seek = (e: React.MouseEvent<HTMLDivElement>) => { const rc = e.currentTarget.getBoundingClientRect(); const f = Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)); if (hasPv && audio.current) { audio.current.currentTime = f * dur; setPt(f * dur); } else setElapsed(Math.round(f * cur.secs)); };
   const invite = () => { setInvited(true); window.setTimeout(() => setInvited(false), 2200); };
   const addSong = () => { const name = draft.trim(); if (!name) return; setAdded((t) => [...t, { id: "u" + t.length + name, title: name, artist: "You", secs: 180, example: true }]); setDraft(""); setAdding(false); };
-  const style = { "--wp-a": "rgb(" + r + "," + g + "," + b + ")", "--wp-b": "rgb(" + Math.round(r * 0.44) + "," + Math.round(g * 0.44) + "," + Math.round(b * 0.44) + ")" } as React.CSSProperties;
-  const statusLine = "With " + others.slice(0, 3).join(", ") + " · on Spotify";
+  const style = { "--wp-a": "rgb(" + r + "," + g + "," + b + ")", "--wp-b": "rgb(" + Math.round(r * 0.44) + "," + Math.round(g * 0.44) + "," + Math.round(b * 0.44) + ")", "--wq-a": "rgb(" + qr + "," + qg + "," + qb + ")" } as React.CSSProperties;
+  const creditLine = pv ? PREVIEW_CREDIT + " · 30s" : pv === undefined ? "Finding a preview…" : "No preview found · demo progress";
+  const totalSecs = tracks.reduce((a, t) => a + t.secs, 0);
+  const coverSrc = cur.art ?? source.cover;
+  const hostProfile = source.shared ? source.host.handle : null;
 
   return (
-    <div className="wp" style={style} role="dialog" aria-label={"Now playing: " + cur.title}>
+    <div className={"wp" + (view === "queue" ? " is-queue" : "")} style={style} role="dialog" aria-label={"Now playing: " + cur.title}>
+      {/* the preview player: a plain <audio>, no autoplay, started only by the play button */}
+      <audio ref={audio} preload="none" onTimeUpdate={(e) => setPt(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setPdur(e.currentTarget.duration || 30)} onEnded={() => go(1)} onError={() => setPv(null)} />
       <div className="wp__scroll">
         {view === "player" ? (
           <>
@@ -173,27 +216,27 @@ export function WinePlayer({ source, onClose, onShare }: { source: PlayerSource;
               )}
             </header>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="wp__cover" src={source.cover} alt="" draggable={false} />
+            <img className="wp__cover" src={coverSrc} alt="" draggable={false} />
             <div className="wp__meta">
               <div className="wp__titles">
                 <h2 className="wp__title">{cur.title}</h2>
-                <p className="wp__artist"><span className="wp__ex" aria-label="Example" title="Example">E</span><span>{cur.artist}</span></p>
+                <p className="wp__artist">{cur.explicit && <span className="wp__ex" aria-label="Explicit" title="Explicit">E</span>}<span>{cur.artist}</span></p>
               </div>
               <a className="wp__sp" href={spotifyTrackUrl(cur)} target="_blank" rel="noopener noreferrer" aria-label={"Open " + cur.title + " in Spotify"} title="Open in Spotify"><SpotifyGlyph size={26} /></a>
               <button type="button" className="wp__plus" aria-label={liked ? "Added to the group playlist" : "Add to the group playlist"} aria-pressed={liked} onClick={() => setLiked(!liked)}>{liked ? <CheckCircle /> : <PlusCircle />}</button>
             </div>
             <div className="wp__prog">
-              <div className="wp__bar-track" role="slider" aria-label="Progress" aria-valuemin={0} aria-valuemax={cur.secs} aria-valuenow={pos} onClick={seek}>
-                <div className="wp__bar-fill" style={{ width: (pos / cur.secs) * 100 + "%" }} /><i className="wp__knob" style={{ left: (pos / cur.secs) * 100 + "%" }} />
+              <div className="wp__bar-track" role="slider" aria-label="Progress" aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(pos)} onClick={seek}>
+                <div className="wp__bar-fill" style={{ width: (pos / dur) * 100 + "%" }} /><i className="wp__knob" style={{ left: (pos / dur) * 100 + "%" }} />
               </div>
-              <div className="wp__times"><span>{mmss(pos)}</span><span>-{mmss(Math.max(0, cur.secs - pos))}</span></div>
+              <div className="wp__times"><span>{mmss(pos)}</span><span className="wp__credit">{creditLine}</span><span>-{mmss(Math.max(0, dur - pos))}</span></div>
             </div>
             <div className="wp__ctl">
-              <button type="button" className="wp__c wp__c--shuffle" aria-label="Shuffle" onClick={() => setIdx(Math.floor(Math.random() * tracks.length))}><ShuffleI /></button>
+              <button type="button" className={"wp__c wp__c--shuffle" + (shuffle ? " is-on" : "")} aria-label="Shuffle" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)}><ShuffleI /></button>
               <button type="button" className="wp__c wp__c--prev" aria-label="Previous" onClick={() => go(-1)}><PrevI /></button>
-              <button type="button" className="wp__c wp__c--play" aria-label={playing ? "Pause" : "Play"} onClick={play}>{playing ? <PauseI /> : <PlayBigI />}</button>
+              <button type="button" className="wp__c wp__c--play" aria-label={playing ? "Pause" : "Play"} onClick={toggle}>{playing ? <PauseI /> : <PlayBigI />}</button>
               <button type="button" className="wp__c wp__c--next" aria-label="Next" onClick={() => go(1)}><NextI /></button>
-              <button type="button" className="wp__c wp__c--repeat" aria-label="Repeat" onClick={() => setElapsed(0)}><RepeatI /></button>
+              <button type="button" className="wp__c wp__c--repeat" aria-label="Repeat" onClick={() => { if (audio.current) audio.current.currentTime = 0; setPt(0); setElapsed(0); }}><RepeatI /></button>
             </div>
             <div className="wp__dev">
               {jam
@@ -206,56 +249,73 @@ export function WinePlayer({ source, onClose, onShare }: { source: PlayerSource;
               </span>
             </div>
 
-            <section className="wp__card" aria-label="Listen together">
+            <section className="wp__card wp-glass" aria-label="Listen together">
               <div className="wp__card-h"><h3>Listen together</h3><span className="wp__pill"><i aria-hidden /> Spotify Jam</span></div>
-              <p className="wp__card-s">{source.shared ? source.host.name + "'s playlist on Spotify" : "Party playlist"} · <span className="wp__exl">Example</span></p>
-              {jam ? (
-                <a className="wp__jam" href={jam} target="_blank" rel="noopener noreferrer"><SpotifyGlyph size={22} /><span className="wp__jam-t"><b>Join Jam in Spotify</b><small>Opens the host's Jam in your Spotify</small></span><i aria-hidden>›</i></a>
-              ) : (
-                <div className="wp__nojam"><b>No Jam on this post yet</b><small>The host can start a Jam in Spotify and add its link. <a href={EX_JAM_URL} target="_blank" rel="noopener noreferrer">How Jam works</a></small></div>
-              )}
-              <a className="wp__btn" href={plUrl} target="_blank" rel="noopener noreferrer"><PlusI /> Join playlist in Spotify</a>
-              <p className="wp__how">Jam is Spotify's own live listen-together. Everyone plays from their own Spotify and hears the same thing at the same time. The host needs Premium.</p>
-              <ul className="wp__who">
-                {listeners.map((l) => (
-                  <li key={l.name} className="wp__who-r">
-                    <span className="wp__av" aria-hidden>{l.name[0]}</span>
-                    <span className="wp__who-n"><b>{l.name}{l.you ? "" : " (example)"}</b><small>{l.service ? <><ServiceGlyph service={l.service} size={12} /> {SERVICE_LABEL[l.service]}</> : "Spotify, not connected"}</small></span>
-                    <span className="wp__ok"><CheckI /> listening</span>
+              <p className="wp__card-s">{hostProfile ? <><button type="button" className="wp__lnk" onClick={() => setProfile(hostProfile)}>{source.host.name}</button>'s playlist on Spotify</> : "Party playlist"} · <span className="wp__exl">Example friends</span></p>
+              <ul className="wp__who" aria-live="polite">
+                {listeners.slice(0, nJoined).map((l) => (
+                  <li key={l.handle} className="wp__who-r is-pop">
+                    <button type="button" className="wp__who-b" onClick={() => setProfile(l.handle)} aria-label={"Open " + l.name + "'s music profile"}>
+                      <span className="wp__av">{l.img ? <img src={l.img} alt="" draggable={false} /> : l.name[0]}</span>
+                      <span className="wp__who-n"><b>{l.name}</b><small>{l.you ? "Listening on Spotify" : <><SpotifyGlyph size={12} /> Spotify</>}</small></span>
+                    </button>
+                    <span className="wp__live"><span className="wp__eq" aria-hidden><i /><i /><i /></span> listening</span>
                   </li>
                 ))}
               </ul>
-              <button type="button" className="wp__btn" onClick={invite}><LinkI /> {invited ? "Invite sent (example)" : "Invite friends to Wine"}</button>
-              <p className="wp__match"><span className="wp__stack" aria-hidden><i>Y</i><i>{match.name[0]}</i></span><span>You and <b>@{match.handle}</b> both have <b>{match.artist}</b> in your top 5 <span className="wp__exl">Example</span><small>{match.count} top artists in common · from Spotify top items</small></span></p>
-              <div className={"wp__blend" + (blended ? " is-on" : "")}>
-                <span className="wp__stack wp__stack--4" aria-hidden>{BLEND_HANDLES.map((h) => <i key={h}>{handleName(h)[0]}</i>)}</span>
-                <span className="wp__blend-t"><b>Blend from Wrapped</b><small>Blended from {BLEND_HANDLES.length} friends' top songs · <span className="wp__exl">Example</span></small></span>
-                <button type="button" className="wp__chip" aria-pressed={blended} onClick={() => { setBlended(!blended); setIdx(0); setElapsed(0); }}>{blended ? <><CheckI /> Blended</> : "Blend"}</button>
+              <div className="wp__acts">
+                {jam ? (
+                  <a className="wp__act" href={jam} target="_blank" rel="noopener noreferrer"><span className="wp__well"><JamI /></span><span className="wp__act-t"><b>Join Jam in Spotify</b><small>Opens the host's Jam in your Spotify</small></span><i aria-hidden>›</i></a>
+                ) : (
+                  <div className="wp__act wp__act--off"><span className="wp__well"><JamI /></span><span className="wp__act-t"><b>No Jam on this post yet</b><small>The host can start one in Spotify (Premium)</small></span></div>
+                )}
+                <a className="wp__act" href={plUrl} target="_blank" rel="noopener noreferrer"><span className="wp__well"><NoteI /></span><span className="wp__act-t"><b>Join playlist in Spotify</b><small>Add it to your library</small></span><i aria-hidden>›</i></a>
+                <button type="button" className="wp__act" onClick={() => onJoin(ctx)}><span className="wp__well"><PeopleI /></span><span className="wp__act-t"><b>More ways to join</b><small>Collaborative playlist, Blend and Jam</small></span><i aria-hidden>›</i></button>
+                <button type="button" className="wp__act" onClick={invite}><span className="wp__well"><LinkI /></span><span className="wp__act-t"><b>{invited ? "Invite sent (example)" : "Invite friends to Wine"}</b><small>Send them this session</small></span><i aria-hidden>›</i></button>
+                <div className="wp__act wp__act--static"><span className="wp__well wp__well--pair" aria-hidden><span className="wp__pair-i">Y</span><span className="wp__pair-i wp__pair-i--b">{match.name[0]}</span></span><span className="wp__act-t"><b>@{match.handle}</b><small>You both have {match.artist} in your top 5 · {match.count} artists in common</small></span></div>
+                <div className={"wp__act wp__act--static" + (blended ? " is-on" : "")}><span className="wp__well"><BlendI /></span><span className="wp__act-t"><b>Blend from Wrapped</b><small>Friends' top songs, mixed · example</small></span><button type="button" className="wp__chip" aria-pressed={blended} onClick={() => { setBlended(!blended); setIdx(0); setElapsed(0); }}>{blended ? <><CheckI /> Blended</> : "Blend"}</button></div>
+                <button type="button" className="wp__act" onClick={onShare}><span className="wp__well"><SpotifyGlyph size={20} /></span><span className="wp__act-t"><b>Share a playlist to Wine</b><small>Paste a Spotify playlist, Blend or Jam link</small></span><i aria-hidden>›</i></button>
+                <button type="button" className="wp__act" onClick={() => setConnectOpen(true)}><span className="wp__well"><ConnectI /></span><span className="wp__act-t"><b>{mine ? "Spotify connected (example)" : "Connect Spotify (optional)"}</b><small>Only to import your playlists and top songs later</small></span><i aria-hidden>›</i></button>
               </div>
-              <button type="button" className="wp__row" onClick={onShare}><span className="wp__row-ic"><ServiceGlyph service="spotify" size={18} /></span><span className="wp__row-t"><b>Share a playlist to Wine</b><small>Paste a Spotify playlist, Blend or Jam link</small></span><i aria-hidden>›</i></button>
-              <button type="button" className="wp__row" onClick={() => setConnectOpen(true)}><span className="wp__row-ic"><ConnectI /></span><span className="wp__row-t"><b>{mine ? "Spotify connected (example)" : "Connect Spotify (optional)"}</b><small>Only to import your own playlists and top songs later</small></span><i aria-hidden>›</i></button>
-              <p className="wp__fine">Mockup player: nothing plays here and the songs and friends are examples. The links are real: they open Spotify.</p>
+              <p className="wp__how">Jam is Spotify's own live listen-together: everyone plays from their own Spotify at the same moment. The host needs Premium.</p>
+              <p className="wp__fine">Mockup player: the 30s preview plays here, friends are examples. The links are real: they open Spotify.</p>
             </section>
           </>
         ) : (
           <>
             <header className="wp__bar">
               <button type="button" className="wp__bar-b" aria-label="Back to the player" onClick={() => setView("player")}><ChevronDown /></button>
-              <span className="wp__cap">Queue</span>
-              <span className="wp__bar-b" aria-hidden />
+              <span className="wp__cap" />
+              <a className="wp__bar-b" href={plUrl} target="_blank" rel="noopener noreferrer" aria-label="Open playlist in Spotify" title="Open in Spotify"><Dots3 /></a>
             </header>
             <div className="wq">
-              <div className="wq__head">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="wq__cover" src={source.cover} alt="" />
-                <div><h2>{source.title}</h2><p>{source.shared ? "Shared by " + source.host.name : "Curated by " + source.host.name} · <span className="wp__exl">Example</span></p><p>{tracks.length} songs · {mmss(tracks.reduce((a, t) => a + t.secs, 0))}</p></div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="wq__cover" src={source.cover} alt="" draggable={false} />
+              <h2 className="wq__title">{source.title}</h2>
+              <button type="button" className="wq__by" onClick={() => setProfile(source.host.handle)} aria-label={"Open " + source.host.name + "'s music profile"}>
+                <span className="wq__by-av">{KNOWN.includes(source.host.handle) ? <img src={profileFor(source.host.handle).avatar} alt="" /> : source.host.name[0]}</span><b>{source.host.name}</b>
+              </button>
+              <p className="wq__meta">Playlist · {tracks.length} songs, {Math.floor(totalSecs / 60)} min</p>
+              <div className="wq__ctl">
+                <span className="wq__ctl-l">
+                  <button type="button" className="wq__ib" aria-label={liked ? "Added to your library" : "Add to your library"} aria-pressed={liked} onClick={() => setLiked(!liked)}>{liked ? <CheckCircle /> : <PlusCircle />}</button>
+                  <button type="button" className="wq__ib" aria-label="Invite friends" onClick={invite}><ShareI /></button>
+                  <a className="wq__ib" href={plUrl} target="_blank" rel="noopener noreferrer" aria-label="Open playlist in Spotify" title="Open in Spotify"><SpotifyGlyph size={24} /></a>
+                </span>
+                <span className="wq__ctl-r">
+                  <button type="button" className={"wq__ib" + (shuffle ? " is-on" : "")} aria-label="Shuffle" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)}><ShuffleI /></button>
+                  <button type="button" className="wq__play" aria-label={playing ? "Pause" : "Play"} onClick={() => { if (!playing) { setPlaying(true); if (pv) startPreview(pv); } else toggle(); }}>{playing ? <PauseBlack /> : <PlayBlack />}</button>
+                </span>
               </div>
-              <h3 className="wq__h">Now playing</h3>
-              <div className="wq__item"><button type="button" className="wq__row is-on" onClick={() => setView("player")}><span className="wq__n"><HeadphonesIcon size={18} /></span><span className="wq__t"><b>{cur.title}</b><small>{cur.artist} · <span className="wp__exl">Example</span></small></span><span className="wq__d">{mmss(cur.secs)}</span></button><a className="wq__sp" href={spotifyTrackUrl(cur)} target="_blank" rel="noopener noreferrer" aria-label={"Open " + cur.title + " in Spotify"} title="Open in Spotify"><SpotifyGlyph size={20} /></a></div>
-              <h3 className="wq__h">Next in the queue</h3>
               <ol className="wq__list">
-                {tracks.map((t, i) => i === idx ? null : (
-                  <li key={t.id + i} className="wq__item"><button type="button" className="wq__row" onClick={() => { setIdx(i); setElapsed(0); setView("player"); }}><span className="wq__n">{i + 1}</span><span className="wq__t"><b>{t.title}</b><small>{t.artist} · {t.note ? t.note + " · " : ""}<span className="wp__exl">Example</span></small></span><span className="wq__d">{mmss(t.secs)}</span></button><a className="wq__sp" href={spotifyTrackUrl(t)} target="_blank" rel="noopener noreferrer" aria-label={"Open " + t.title + " in Spotify"} title="Open in Spotify"><SpotifyGlyph size={20} /></a></li>
+                {tracks.map((t, i) => (
+                  <li key={t.id + i} className={"wq__item" + (i === idx ? " is-cur" : "")}>
+                    <button type="button" className="wq__row" onClick={() => playIdx(i)}>
+                      {t.art ? <img className="wq__th" src={t.art} alt="" loading="lazy" draggable={false} /> : <span className="wq__th wq__th--ph"><NoteI /></span>}
+                      <span className="wq__t"><b>{t.title}</b><small>{t.explicit && <span className="wp__ex">E</span>}<span>{t.artist}{t.note ? " · " + t.note : ""}</span></small></span>
+                    </button>
+                    <a className="wq__sp" href={spotifyTrackUrl(t)} target="_blank" rel="noopener noreferrer" aria-label={"Open " + t.title + " in Spotify"} title="Open in Spotify"><SpotifyGlyph size={22} /></a>
+                  </li>
                 ))}
                 <li>
                   {adding ? (
@@ -265,17 +325,18 @@ export function WinePlayer({ source, onClose, onShare }: { source: PlayerSource;
                       <button type="button" className="wq__x" aria-label="Cancel" onClick={() => { setAdding(false); setDraft(""); }}><CloseI /></button>
                     </form>
                   ) : (
-                    <button type="button" className="wq__row" onClick={() => setAdding(true)}><span className="wq__plus"><PlusI /></span><span className="wq__t"><b>Add a song</b><small>Anyone in the session can add</small></span></button>
+                    <button type="button" className="wq__row wq__row--add" onClick={() => setAdding(true)}><span className="wq__th wq__th--ph"><PlusI /></span><span className="wq__t"><b>Add a song</b><small><span>Anyone in the session can add</span></small></span></button>
                   )}
                 </li>
               </ol>
               <a className="wq__open" href={plUrl} target="_blank" rel="noopener noreferrer"><SpotifyGlyph size={18} /> Open playlist in Spotify</a>
-              <p className="wp__fine">Mockup. Songs are examples and nothing plays here. Open in Spotify links to a Spotify search (the songs are invented); the playlist link is the real one.</p>
+              <p className="wp__fine">Songs are real; each Spotify icon opens the full song in your own Spotify. Previews are 30 seconds. Friends are examples.</p>
             </div>
           </>
         )}
       </div>
 
+      {profile && <WineProfile handle={profile} onClose={() => setProfile(null)} />}
       {connectOpen && (
         <>
           <button type="button" className="wp-scrim" aria-label="Close" onClick={() => setConnectOpen(false)} />
