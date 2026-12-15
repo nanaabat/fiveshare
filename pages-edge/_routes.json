@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "Only share links run the Pages worker (link previews). Everything else is plain static.",
+  "include": [
+    "/",
+    "/l/*",
+    "/@*",
+    "/u/*",
+    "/tap/*",
+    "/og/*"
+  ],
+  "exclude": []
+}

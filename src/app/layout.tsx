@@ -6,20 +6,31 @@ import "./five.css";
 import "./nana-profile.css";
 import "./mine-topbar.css";
 import "./five-bar.css";
+import "./ig-edge.css";
+import { TopEdgeFade } from "../fs/top-edge-fade";
 
 // Same font load as nanaabat/nana (new/esi/app/layout.tsx): Inter via next/font, exposed as --esi-font-inter.
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--esi-font-inter" });
 
+// Link previews (iMessage, X, Slack, WhatsApp) need absolute URLs: metadataBase turns /og.png into https://fiveshare.pages.dev/og.png.
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://fiveshare.pages.dev").replace(/\/$/, "") + (process.env.NEXT_PUBLIC_BASE_PATH || "");
+const SHARE_TITLE = "five · what’s happening, near you";
+const SHARE_DESC = "Campus events, the Line and Rooms across 33 East Coast campuses, New York and Boston. Tap in.";
+const SHARE_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "five, what’s happening, near you", type: "image/png" };
+
 export const metadata: Metadata = {
-  title: "five · what’s happening, near you",
+  metadataBase: new URL(SITE + "/"),
+  title: SHARE_TITLE,
+  applicationName: "five",
+  alternates: { canonical: "/" },
   description: "Verified events from 33 East Coast campuses, New York and Boston, curated to where you are, with RSVPs, the Line and live Rooms.",
   icons: {
     icon: [{ url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/icon.svg", type: "image/svg+xml" }, { url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/favicon-48.png", sizes: "48x48", type: "image/png" }],
     apple: [{ url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/manifest.webmanifest",
-  openGraph: { title: "five", description: "What’s happening, near you. Tap in.", siteName: "five", images: [{ url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/og.png", width: 1200, height: 630 }] },
-  twitter: { card: "summary_large_image", title: "five", images: [(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/og.png"] },
+  openGraph: { type: "website", url: "/", siteName: "five", locale: "en_US", title: SHARE_TITLE, description: SHARE_DESC, images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SHARE_DESC, images: [{ url: SHARE_IMAGE.url, alt: SHARE_IMAGE.alt }] },
   robots: { index: false, follow: false },
   // Add to Home Screen: standalone. Status bar style "default" (not black-translucent): iOS 26.1+ draws its own scrim/blur over a black-translucent status bar and smears the top controls. With default, the page starts below the status bar and iOS colours the bar from the invisible top-edge strip below.
   other: { "apple-mobile-web-app-capable": "yes", "mobile-web-app-capable": "yes", "apple-mobile-web-app-status-bar-style": "default", "apple-mobile-web-app-title": "five", "format-detection": "telephone=no" },
@@ -37,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={inter.variable} data-esi-theme="dark" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
-      <body><div className="fs-top-edge" aria-hidden="true" />{children}</body>
+      <body><div className="fs-top-edge" aria-hidden="true" /><TopEdgeFade />{children}</body>
     </html>
   );
 }

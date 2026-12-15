@@ -7,6 +7,8 @@ import { handleChains } from "./line-chains.mjs";
 import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-seed.mjs";
 import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
+import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
+import { renderCard, avatarData } from "./og-render.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
 // activity recording and an admin dashboard for https://fiveshare.pages.dev
@@ -530,16 +532,87 @@ const venueText = (e, school) => {
   return [first, school ? (school.city ? school.town : school.short) : ""].filter(Boolean).join(", ");
 };
 // Link-preview crawlers get the tags and no redirect. Real in-app browsers (Instagram, X, LinkedInApp, FBAN...) are NOT matched here, so they redirect.
-const BOT_UA = /twitterbot|linkedinbot|facebookexternalhit|facebot|meta-external(agent|fetcher)|^whatsapp\/|slackbot|slack-imgproxy|discordbot|telegrambot|skypeuripreview|applebot|pinterestbot|embedly|iframely|redditbot|googlebot|bingbot|vkshare|\bbot\b|crawler|spider/i;
+// BOT_UA (link-preview crawlers) lives in share-meta.mjs.
+/* ---------------------------------------------------------------- link previews: /l/<id>, /@<handle>, /og/... */
+// Crawlers get per-item tags (share-meta.mjs); people are sent straight into the app. Served on fiveshare.pages.dev
+// through pages-edge/_worker.js, and directly on this Worker's host.
+const SHARE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=120", "Vary": "User-Agent", "X-Content-Type-Options": "nosniff" };
+const shareDay = (iso) => { try { return new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric" }).format(new Date(iso)); } catch { return ""; } };
+const absUrl = (app, u) => (!u ? null : u.startsWith("/") ? app + u : u);
+async function shareLine(env, id, url) {
+  const app = appOrigin(url, env), api = url.origin;
+  if (!EVENT_ID.test(id)) return { vis: "missing", app, api };
+  const row = await env.DB.prepare("SELECT p.id, p.user_id, p.body, p.image_url, p.world, p.expires_at, p.root_id, p.created_at, u.name, u.username, u.avatar_url, u.school, (u.verified = 1 OR lower(u.email) IN ('turkson.nanaabaa@gmail.com','nanaabaaturkson@gmail.com')) AS verified FROM line_posts p LEFT JOIN users u ON u.id = p.user_id WHERE p.id = ?1").bind(id).first();
+  const root = row && row.root_id ? await env.DB.prepare("SELECT world, expires_at FROM line_posts WHERE id = ?1").bind(row.root_id).first() : null;
+  const vis = lineVisibility(row, root, new Date());
+  if (vis !== "ok") return { vis, app, api };
+  let avatar = row.avatar_url || null;
+  if (!avatar) { try { const [a] = await attachSourceAvatars([{ userId: row.user_id, school: row.school, world: row.world, username: row.username, avatarUrl: null }], env); avatar = a.avatarUrl || null; } catch {} }
+  const image = absUrl(app, imgUrl(api, "line-image", row.id, row.image_url));
+  // Baked feed photos (/media/fs/h/<key>.jpg) are always 1080x1440 JPEGs; saying so lets iMessage lay the card out before it loads.
+  const baked = image && /\/media\/fs\/h\/[A-Za-z0-9_-]+\.jpg$/.test(image);
+  const line = { id: row.id, body: row.body, image, imageW: baked ? 1080 : null, imageH: baked ? 1440 : null, imageType: baked ? "image/jpeg" : null, name: row.name || (row.username ? "@" + row.username : "Someone"), username: row.username || null, createdAt: row.created_at, verified: Boolean(row.verified), avatar };
+  return { vis, app, api, line };
+}
+async function shareProfile(env, handle, url) {
+  const app = appOrigin(url, env), api = url.origin;
+  const u = USERNAME.test(handle) ? await env.DB.prepare("SELECT id, name, username, bio, avatar_url, (verified = 1 OR lower(email) IN ('turkson.nanaabaa@gmail.com','nanaabaaturkson@gmail.com')) AS verified FROM users WHERE lower(username) = ?1").bind(handle).first() : null;
+  if (!u) return { app, api, user: null };
+  const [a, b, c] = await env.DB.batch([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM user_follows WHERE followee_id = ?1").bind(u.id),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM user_follows WHERE follower_id = ?1").bind(u.id),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE user_id = ?1 AND world IS NOT 'followers' AND (expires_at IS NULL OR expires_at > ?2)").bind(u.id, nowIso()),
+  ]);
+  return { app, api, user: { id: u.id, name: u.name, username: u.username, bio: u.bio, avatar: u.avatar_url || null, verified: Boolean(u.verified), followers: a.results[0]?.n ?? 0, following: b.results[0]?.n ?? 0, lines: c.results[0]?.n ?? 0 } };
+}
+async function linePage(req, env, id, url) {
+  const app = appOrigin(url, env);
+  const fromRaw = (url.searchParams.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
+  const target = app + "/?line=" + encodeURIComponent(id) + (from ? "&from=" + encodeURIComponent(from) : "");
+  if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
+  const d = await shareLine(env, id, url);
+  const m = d.vis === "ok" ? lineMeta(d.line, { app: d.app, api: d.api, from }) : genericMeta(d.app, "line");
+  return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: 200, headers: SHARE_HEADERS });
+}
 async function profilePage(req, env, handle, url) {
-  const APP_ORIGIN = appOrigin(url, env);
-  const u = await env.DB.prepare("SELECT id, name, username, bio, avatar_url, school, verified FROM users WHERE lower(username) = ?1").bind(handle).first();
-  const to = APP_ORIGIN + "/?u=" + encodeURIComponent(handle);
-  const title = u ? u.name + " (@" + u.username + ") on five" : "five";
-  const desc = u ? (u.bio || "Lines, events and plans on five.") : "What's happening, near you";
-  const img = u && u.avatar_url ? imgUrl(url.origin, "avatar", u.id, u.avatar_url) : APP_ORIGIN + "/og.png";
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '"><meta property="og:type" content="profile"><meta property="og:site_name" content="five"><meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(img) + '"><meta property="og:url" content="' + esc(to) + '"><meta name="twitter:card" content="summary"><link rel="canonical" href="' + esc(to) + '"><meta http-equiv="refresh" content="0;url=' + esc(to) + '"></head><body style="margin:0;background:#f4f4f2;font:16px system-ui;display:grid;place-items:center;height:100vh"><a href="' + esc(to) + '" style="color:#111">Open ' + esc(title) + '</a><script>location.replace(' + JSON.stringify(to) + ')<\/script></body></html>';
-  return new Response(req.method === "HEAD" ? null : html, { status: u ? 200 : 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  const app = appOrigin(url, env);
+  const target = app + "/?u=" + encodeURIComponent(handle);
+  if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
+  const d = await shareProfile(env, handle, url);
+  const m = d.user ? profileMeta(d.user, { app: d.app, api: d.api }) : genericMeta(d.app, "profile");
+  return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: m.status, headers: SHARE_HEADERS });
+}
+// /og/l/<id>.png and /og/u/<handle>.png: generated 1200x630 cards. Privacy is checked on every request (before the
+// cache), so a Line that turns private, expires or is deleted stops drawing at once; it falls back to the site card.
+async function ogImage(req, env, ctx, kind, key, url) {
+  let d, m, el, ttl;
+  if (kind === "l") {
+    d = await shareLine(env, key, url);
+    if (d.vis !== "ok") return Response.redirect(d.app + "/og.png", 302);
+    m = lineMeta({ ...d.line, image: null }, { app: d.app, api: d.api });
+    ttl = 86400;
+  } else {
+    d = await shareProfile(env, key.toLowerCase(), url);
+    if (!d.user) return Response.redirect(d.app + "/og.png", 302);
+    m = profileMeta(d.user, { app: d.app, api: d.api });
+    ttl = 3600;
+  }
+  const cacheKey = new Request(m.image);
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) return req.method === "HEAD" ? new Response(null, { headers: hit.headers }) : hit;
+  try {
+    if (kind === "l") { const L = d.line; el = lineCard({ name: L.name, username: L.username, text: L.body, avatarSrc: await avatarData(L.avatar), verified: L.verified, sub: shareDay(L.createdAt) }); }
+    else { const U = d.user; el = profileCard({ ...U, avatarSrc: await avatarData(U.avatar) }); }
+    const png = await renderCard(el);
+    const res = new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=" + ttl, "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
+    ctx.waitUntil(cache.put(cacheKey, res.clone()));
+    return req.method === "HEAD" ? new Response(null, { headers: res.headers }) : res;
+  } catch (e) {
+    console.log("og render failed", kind, key, String(e && e.message || e));
+    return Response.redirect(d.app + "/og.png", 302);
+  }
 }
 async function tapPage(req, env, ctx, eventId, url) {
   const APP_ORIGIN = appOrigin(url, env);
@@ -563,7 +636,7 @@ async function tapPage(req, env, ctx, eventId, url) {
   const tapped = n === 0 ? "Be the first to tap in" : n === 1 ? "1 tapped in" : n + " tapped in";
   const desc = [lead, tapped, ev ? whenText(ev) : "", venue].filter(Boolean).join(" · ") + ". Tap in to see who’s going.";
   const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : APP_ORIGIN + "/og.png";
-  const canonical = url.origin + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
+  const canonical = APP_ORIGIN + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
   const bot = BOT_UA.test(req.headers.get("User-Agent") || "");
   const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
     "<title>" + esc(title) + "</title>" +
@@ -793,6 +866,10 @@ async function handle(req, env, ctx) {
     const sugg = st.available ? [] : await usernameSuggestions(env, url.searchParams.get("u") || url.searchParams.get("base"));
     return json(req, { ...st, suggestions: sugg });
   }
+  const lnm = /^\/l\/([A-Za-z0-9_-]{1,64})$/.exec(p);
+  if (lnm && (req.method === "GET" || req.method === "HEAD")) return linePage(req, env, lnm[1], url);
+  const ogm = /^\/og\/(l|u)\/([A-Za-z0-9_.-]{1,64})\.png$/.exec(p);
+  if (ogm && (req.method === "GET" || req.method === "HEAD")) return ogImage(req, env, ctx, ogm[1], ogm[2], url);
   const tm = /^\/tap\/([A-Za-z0-9_:-]{1,64})$/.exec(p);
   if (tm && (req.method === "GET" || req.method === "HEAD")) return tapPage(req, env, ctx, tm[1], url);
   // Approximate location from Cloudflare's edge (request.cf). Nothing is logged or stored: no IP, no coordinates.
