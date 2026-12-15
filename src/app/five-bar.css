@@ -1,18 +1,7 @@
-/* Shared top bar (FiveBar): pinned, transparent, progressive frosted blur behind floating controls. --fs-bar-row = the control row; the blur runs a little lower so it fades out with no edge. */
+/* Shared top bar (FiveBar): pinned and fully transparent; the controls float crisp over the content, which scrolls underneath (no blur, no tint). */
 :root { --fs-bar-row: 52px; --fs-bar-top: env(safe-area-inset-top, 0px); --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); --fs-bar-fade: 30px; }
 .fs-bar { position: sticky; top: 0; z-index: 40; height: var(--fs-bar-h); margin-bottom: 0; pointer-events: none; background: none; border: 0; box-shadow: none; padding: 0; }
 .fs-bar--ov { margin-bottom: calc(var(--fs-bar-h) * -1); }   /* a hero may sit under the bar */
-.fs-bar__blur { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--fs-bar-h) + var(--fs-bar-fade)); pointer-events: none; }
-.fs-bar__blur i, .fs-bar__blur b { position: absolute; inset: 0; display: block; }
-/* six blur layers, each masked to its own band: 20px under the status bar and across the control row, easing down to 0.6px at the bottom edge so there is no visible step */
-.fs-bar__blur i:nth-child(1) { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 64%); mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 64%); }
-.fs-bar__blur i:nth-child(2) { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 52%, transparent 76%); mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 52%, transparent 76%); }
-.fs-bar__blur i:nth-child(3) { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask-image: linear-gradient(to bottom, transparent 36%, #000 52%, #000 62%, transparent 86%); mask-image: linear-gradient(to bottom, transparent 36%, #000 52%, #000 62%, transparent 86%); }
-.fs-bar__blur i:nth-child(4) { -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 66%, #000 74%, transparent 94%); mask-image: linear-gradient(to bottom, transparent 50%, #000 66%, #000 74%, transparent 94%); }
-.fs-bar__blur i:nth-child(5) { -webkit-backdrop-filter: blur(1.2px); backdrop-filter: blur(1.2px); -webkit-mask-image: linear-gradient(to bottom, transparent 62%, #000 78%, #000 86%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 62%, #000 78%, #000 86%, transparent 100%); }
-.fs-bar__blur i:nth-child(6) { -webkit-backdrop-filter: blur(0.6px); backdrop-filter: blur(0.6px); -webkit-mask-image: linear-gradient(to bottom, transparent 74%, #000 90%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 74%, #000 90%, transparent 100%); }
-/* a whisper of page colour at the very top so white-on-white controls stay legible; fades to nothing */
-.fs-bar__blur b { background: linear-gradient(to bottom, color-mix(in srgb, var(--esi-bg) 62%, transparent) 0%, color-mix(in srgb, var(--esi-bg) 28%, transparent) 55%, transparent 100%); }
 .fs-bar__row { position: absolute; left: 0; right: 0; top: var(--fs-bar-top); height: var(--fs-bar-row); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .5rem; padding: 0 .85rem; }
 .fs-bar__l, .fs-bar__c, .fs-bar__r { display: flex; align-items: center; min-width: 0; pointer-events: none; }
 .fs-bar__l > *, .fs-bar__c > *, .fs-bar__r > * { pointer-events: auto; }
@@ -29,12 +18,55 @@ html:has(.fs-bar) body { overflow-x: clip; }
 .five-mine .ii1-profile__tabs-row { top: var(--fs-bar-h); }
 /* profile display names are shown lowercase (display only; stored names are unchanged) */
 .ii1-profile__name, .ig-id h2 { text-transform: lowercase; }
-/* Controls stay crisp: the blur lives only on .fs-bar__blur (a separate layer behind). Nothing in the control row gets a filter, backdrop-filter, mask or soft shadow. */
-.fs-bar__blur { z-index: 0; }
+/* Controls float crisp over the content: no blur, no backdrop-filter, no tint, no solid strip. The bar only pins. */
 .fs-bar__row { z-index: 1; isolation: isolate; }
-.fs-bar__row button, .fs-bar__row a { -webkit-backdrop-filter: none; backdrop-filter: none; filter: none; -webkit-mask: none; mask: none; text-shadow: none; }
 .fs-bar--mine .five-top-handle { box-shadow: none; }
 .fs-bar__title { margin: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -.02em; color: var(--esi-text); white-space: nowrap; }
 .fs-bar .ii1-line-surface__back { font: inherit; font-weight: 650; border: 0; background: none; color: var(--esi-text); padding: .35rem .5rem; }
 /* overflow:hidden would make the surface the sticky container; clip keeps the bar pinned to the page */
 .ii1-line-surface { overflow: clip; }
+
+/* ===== iOS Safari + home-screen (standalone) hardening, sheets, chains ===== */
+/* Document pages: the bar is a spacer in flow; its control row is position:fixed so they stay pinned through iOS rubber-band overscroll. The fixed layers sit under no transform/filter/overflow ancestor. */
+.fs-bar { position: relative; top: auto; height: var(--fs-bar-h); --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); }
+.fs-bar__row { position: fixed; left: 0; right: 0; margin-left: auto; margin-right: auto; max-width: 760px; }
+.fs-bar__row { top: var(--fs-bar-top); }
+/* Sheets, the Chains inbox and the Chains thread scroll inside their own container, so the bar pins there (sticky / absolute) instead. */
+.fs-bar--sheet, .fs-bar--chains { position: sticky; top: 0; }
+.fs-bar--sheet .fs-bar__row, .fs-bar--chains .fs-bar__row, .fs-bar--chat .fs-bar__row { position: absolute; max-width: none; margin: 0; }
+.fs-bar--chat { position: absolute; top: 0; left: 0; right: 0; }
+.fs-bar--sheet { --fs-bar-top: 0px; margin-bottom: .4rem; }
+.sheet.dropsheet .fs-bar--sheet, .sheet.photosheet .fs-bar--sheet, .sheet.editsheet .fs-bar--sheet, .sheet.createsheet .fs-bar--sheet { --fs-bar-top: env(safe-area-inset-top, 0px); }
+.sheet:has(> .fs-bar--sheet) { padding-top: 0 !important; }
+.sheet.dropsheet .fs-bar--sheet, .sheet.chainsheet .fs-bar--sheet, .sheet.admin .fs-bar--sheet { margin-left: -1.1rem; margin-right: -1.1rem; }
+.fs-bar--sheet .drop-title { max-width: 62vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-bar--sheet .fs-bar__r { gap: .4rem; }
+.fs-bar--sheet .live-dot { font-size: .62rem; }
+.sheet:has(> .fs-bar--sheet) .sheet-x { top: calc(var(--fs-bar-row) + .3rem); }
+/* Chains inbox: the whole column scrolls under the bar */
+.ii1-line-surface__panel--inbox .ii1-msgs__inbox { position: relative; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.ii1-line-surface__panel--inbox .ii1-msgs__inbox .ii1-msgs__thread-list { flex: none; overflow: visible; }
+.ii1-msgs__sub-hint { margin: 0 .95rem .4rem; }
+.ii1-msgs__inbox .fs-bar--chains { flex: none; }
+/* Chains thread: bubbles scroll under the bar */
+.ii1-msgs__pane { position: relative; }
+.ii1-msgs__pane > .fs-bar--chat ~ .ii1-msgs__log-wrap .ii1-msgs__log { padding-top: calc(var(--fs-bar-h) + .6rem); }
+.fs-bar--chat .ii1-msgs__chat-peer-btn { display: flex; align-items: center; gap: .5rem; border: 0; background: none; padding: 0; }
+.fs-bar--chat .ii1-msgs__chat-close, .fs-bar--chat .ii1-msgs__back { width: 2.1rem; height: 2.1rem; border-radius: 999px; border: 0; background: var(--esi-surface, var(--pill)); color: var(--esi-text); font-size: 1.15rem; display: grid; place-items: center; }
+/* dynamic viewport units: no jump when Safari's toolbar collapses, and standalone mode fills the screen */
+.app, .five-mine { min-height: 100vh; min-height: 100dvh; }
+.sheet { max-height: 94vh; max-height: 94dvh; }
+html { -webkit-text-size-adjust: 100%; }
+
+/* sheet bars sit above any sticky .top rows inside forms (the old global .top class is z-index 40) */
+.fs-bar--sheet { z-index: 60; }
+.ii1-msgs__sub-hint { margin-top: .5rem; }
+/* visually hidden labels (the class was used but never defined, so labels like "Search chains" and "Line text" showed up as stray text) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+/* Search / Explore grid: the base .ig3 + .g-tile rules never existed on master, so event tiles collapsed into stacked text. Same 3-up grid Mine uses, scoped to page views. */
+main.page .ig3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; width: 100%; }
+main.page .ig3 .g-tile { position: relative; display: block; aspect-ratio: 1 / 1; width: 100%; padding: 0; border: 0; overflow: hidden; background: var(--pill); text-align: left; }
+main.page .ig3 .g-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+main.page .ig3 .g-tile .g-type { display: grid; place-items: center; height: 100%; padding: .5rem; font-size: .72rem; font-weight: 700; text-align: center; }
+main.page .ig3 .g-tile .g-when { position: absolute; left: .3rem; bottom: .3rem; font-size: .6rem; font-weight: 700; padding: .1rem .35rem; border-radius: 999px; }
+main.page .ig3 .g-tile .five-seal-tag { position: absolute; right: .3rem; top: .3rem; }

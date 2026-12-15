@@ -564,12 +564,12 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
     try { const r = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({ body: draft, parentId: active.id }) }); setMsgs((m) => [...m, r.line]); setDraft(""); void load(); } catch (x) { env.flash((x as Error).message); }
     setBusy(false);
   };
-  if (!env.token) return <section className="ii1-msgs ii1-msgs--sheet is-embedded"><div className="ii1-msgs__layout"><aside className="ii1-msgs__inbox"><header className="ii1-msgs__topbar"><div className="ii1-msgs__topbar-main"><h1 className="ii1-msgs__topbar-title">Chains</h1></div></header><div className="ii1-msgs__empty"><p className="ii1-msgs__hint">Sign in to see the chains you started or sealed.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div></aside></div></section>;
+  if (!env.token) return <section className="ii1-msgs ii1-msgs--sheet is-embedded"><div className="ii1-msgs__layout"><aside className="ii1-msgs__inbox"><FiveBar className="fs-bar--chains" left={<BrandLink />} center={<h1 className="fs-bar__title">Chains</h1>} /><div className="ii1-msgs__empty"><p className="ii1-msgs__hint">Sign in to see the chains you started or sealed.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div></aside></div></section>;
   return (
     <section className="ii1-msgs ii1-msgs--sheet is-embedded" aria-label="Chains">
       <div className={"ii1-msgs__layout" + (active ? " is-chat-open" : "")}>
         <aside className="ii1-msgs__inbox" aria-label="Chains">
-          <header className="ii1-msgs__topbar"><div className="ii1-msgs__topbar-main"><h1 className="ii1-msgs__topbar-title">Chains</h1><p className="ii1-msgs__topbar-sub">Threads you started or sealed</p></div><div className="ii1-msgs__topbar-actions"><button type="button" className="ii1-msgs__refresh" onClick={() => void load()}>Refresh</button></div></header>
+          <FiveBar className="fs-bar--chains" left={<BrandLink />} center={<h1 className="fs-bar__title">Chains</h1>} right={<button type="button" className="ii1-msgs__refresh" onClick={() => void load()}>Refresh</button>} /><p className="ii1-msgs__topbar-sub ii1-msgs__sub-hint">Threads you started or sealed</p>
           <label className="ii1-msgs__search"><span className="sr-only">Search chains</span><span className="ii1-msgs__search-icon" aria-hidden>{Ico.search}</span><input type="search" className="ii1-msgs__search-input" placeholder="Search chains" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search chains" /></label>
           <div className="ii1-msgs__folders" role="tablist" aria-label="Chain folders">{([["all", "All"], ["mine", "Started"], ["joined", "Sealed"]] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={folder === id} className={"ii1-msgs__folder" + (folder === id ? " is-active" : "")} onClick={() => setFolder(id)}>{l}</button>)}</div>
           {loading && threads.length === 0 && <p className="ii1-msgs__hint">Loading…</p>}
@@ -591,11 +591,7 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
         <section className="ii1-msgs__pane" aria-label="Chain thread">
           {!active ? <div className="ii1-msgs__pane-empty" role="status"><p className="ii1-msgs__hint ii1-msgs__hint--pane">Open a chain to read it and seal it.</p></div> : (
             <>
-              <header className="ii1-msgs__chat-head">
-                <button type="button" className="ii1-msgs__back" aria-label="Back to Chains" onClick={() => setActive(null)}>{Ico.back}</button>
-                <div className="ii1-msgs__chat-peer-btn"><Avatar src={active.avatarUrl} name={active.name} /><div className="ii1-msgs__chat-peer"><strong>{cuteLineName(active)}</strong><span>{msgs.length - 1} seals</span></div></div>
-                <button type="button" className="ii1-msgs__chat-close" aria-label="Close chain" onClick={() => setActive(null)}>×</button>
-              </header>
+              <FiveBar className="fs-bar--chat" left={<button type="button" className="ii1-msgs__back" aria-label="Back to Chains" onClick={() => setActive(null)}>{Ico.back}</button>} center={<div className="ii1-msgs__chat-peer-btn"><Avatar src={active.avatarUrl} name={active.name} /><div className="ii1-msgs__chat-peer"><strong>{cuteLineName(active)}</strong><span>{msgs.length - 1} seals</span></div></div>} right={<button type="button" className="ii1-msgs__chat-close" aria-label="Close chain" onClick={() => setActive(null)}>×</button>} />
               <div className="ii1-msgs__log-wrap"><div className="ii1-msgs__log" role="log" ref={logRef}>
                 {msgs.map((m, i) => { const me = m.userId === env.me?.id; return (
                   <div key={m.id} className={"ii1-msgs__bubble-wrap ii1-msgs__bubble-wrap--chain-" + (msgs.length === 1 ? "solo" : i === 0 ? "root" : i === msgs.length - 1 ? "tip" : "mid") + (me ? " is-mine" : "")}>

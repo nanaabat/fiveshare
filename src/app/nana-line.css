@@ -2864,7 +2864,7 @@ a.ii1-profile__btn--square.ii1-profile__btn--primary[aria-label="New post"] {
   border-radius: 999px;
   border: 1px solid var(--esi-border-subtle, var(--ii1-border));
   background: color-mix(in srgb, var(--esi-surface) 92%, transparent);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   box-shadow: 0 8px 28px color-mix(in srgb, var(--esi-text) 18%, transparent);
   touch-action: none;
   color: var(--esi-text, var(--ii1-text));}

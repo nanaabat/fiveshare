@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   openGraph: { title: "five", description: "What’s happening, near you. Tap in.", siteName: "five", images: [{ url: (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/og.png", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image", title: "five", images: [(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/og.png"] },
   robots: { index: false, follow: false },
+  // Add to Home Screen: full-screen standalone, status bar translucent so content (and the blur) runs under it
+  other: { "apple-mobile-web-app-capable": "yes", "mobile-web-app-capable": "yes", "apple-mobile-web-app-status-bar-style": "black-translucent", "apple-mobile-web-app-title": "five", "format-detection": "telephone=no" },
 };
 
 export const viewport: Viewport = {

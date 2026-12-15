@@ -3,9 +3,10 @@
  "short_name": "five",
  "description": "What’s happening, near you",
  "start_url": "/",
+ "scope": "/",
  "display": "standalone",
  "background_color": "#f7f7f5",
- "theme_color": "#a9a9a9",
+ "theme_color": "#f7f7f5",
  "icons": [
   {
    "src": "/icon-192.png",

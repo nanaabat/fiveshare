@@ -659,7 +659,7 @@ export default function App() {
       {creating && token && user && <CreateEventSheet schools={feed.schools} user={user} token={token} onClose={() => setCreating(false)} onCreated={(e) => { setCreating(false); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("Event created · share your Tap In link"); openEvent(e); }} />}
       {sessionKind && token && user && <SessionSheet user={user} token={token} initial={sessionKind} onClose={() => setSessionKind(null)} onCreated={(e) => { setSessionKind(null); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("You're in · your Chain is ready"); setTab("wine"); setWineView("for"); openEvent(e); }} />}
       {cartScope !== undefined && <CartSheet cart={cart} ctx={ctx} scope={cartScope} userLL={centerOf(loc)} address={cartScope ? venue(cartScope, schoolMap.get(cartScope.school)) : locName} token={token} flash={flash} onClose={() => setCartScope(undefined)} />}
-      {settings && <div className="sheet-back" onClick={() => setSettings(false)}><div className="sheet" role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.stopPropagation()}><div className="drop-top"><button className="link" onClick={() => setSettings(false)}>Done</button><b className="drop-title">Settings and activity</b><span /></div>
+      {settings && <div className="sheet-back" onClick={() => setSettings(false)}><div className="sheet" role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.stopPropagation()}><FiveBar className="fs-bar--sheet" left={<button className="link" onClick={() => setSettings(false)}>Done</button>} center={<b className="drop-title">Settings and activity</b>} />
         {user && <><h2 className="page-h five-act-h">Your activity</h2><ul className="five-opts five-act">
           <li><button onClick={() => { setSettings(false); setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }}><span className="five-opt-ic">{I.line}</span><span className="five-opt-tx"><b>Your Lines</b><small>Everything you dropped, plus your Saved tab</small></span><i>›</i></button></li>
           <li><button onClick={() => { setSettings(false); setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }}><span className="five-opt-ic">{I.bookmark}</span><span className="five-opt-tx"><b>Saved</b><small>{saved.size} saved event{saved.size === 1 ? "" : "s"} · bookmarked Lines</small></span><i>›</i></button></li>
@@ -1434,7 +1434,7 @@ function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; t
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet editsheet" role="dialog" aria-modal="true" aria-label="Edit profile" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">Edit profile</b><button className="ig-save" disabled={busy || !name.trim() || !dirty} onClick={() => save()}>{busy ? "Saving…" : "Save"}</button></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">Edit profile</b>} right={<button className="ig-save" disabled={busy || !name.trim() || !dirty} onClick={() => save()}>{busy ? "Saving…" : "Save"}</button>} />
         <form onSubmit={save} className="edit-form form">
           <div className="edit-av">
             <button type="button" className="edit-av-btn" onClick={() => fileRef.current?.click()} aria-label="Change profile picture">
@@ -1805,7 +1805,7 @@ function DropSheet({ ctx, token, user, feed, schoolMap, onClose, onDone }: { ctx
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet dropsheet" role="dialog" aria-modal="true" aria-label={mode + " a Line"} onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">{I.drop} {mode === "Drop" ? "Drop a Line" : mode}</b><button className="btn-primary sm" disabled={busy || !body.trim() || body.length > 280} onClick={submit}>{busy ? "Dropping…" : mode}</button></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">{I.drop} {mode === "Drop" ? "Drop a Line" : mode}</b>} right={<button className="btn-primary sm" disabled={busy || !body.trim() || body.length > 280} onClick={submit}>{busy ? "Dropping…" : mode}</button>} />
         {(ctx.parent || ctx.fork) && <div className="drop-ctx">{mode === "Fork" ? "Forking to your Ladder from" : mode === "Add on" ? "Adding on to your Line" : "Sealing a chain by"} <b>@{(ctx.fork || ctx.parent)!.username || (ctx.fork || ctx.parent)!.name}</b>: “{(ctx.fork || ctx.parent)!.body.slice(0, 90)}”</div>}
         <div className="drop-compose">
           <Avatar p={user} cls="face lav" />
@@ -1858,7 +1858,7 @@ function ChainView({ root, token, user, feed, schoolMap, onClose, onDrop, onOpen
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet chainsheet" role="dialog" aria-modal="true" aria-label="Chain" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>‹ Back</button><b className="drop-title">Chain</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">Chain</b>} />
         <div className="chain">
           {(lines ?? [root]).map((l) => <div key={l.id} className={"chain-node" + (l.id === rootId ? " root" : "")}><LineCard line={l} ctx={ctx} user={user} compact={l.id !== rootId} onLike={() => {}} onSave={() => {}} onChain={() => {}} onAddon={() => onDrop({ parent: head, addon: true })} onSeal={() => {}} onFork={() => onDrop({ fork: l })} /></div>)}
         </div>
@@ -2565,7 +2565,7 @@ function AdminDash({ token, schools, events, onClose }: { token: string; schools
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet admin" role="dialog" aria-modal="true" aria-label="Admin dashboard" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>‹ Close</button><b className="drop-title">{I.shield} Admin Dashboard</b><span className="live-dot">LIVE</span></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Close</button>} center={<b className="drop-title">{I.shield} Admin Dashboard</b>} right={<span className="live-dot">LIVE</span>} />
         {error && <p className="form-err">{error}</p>}
         {!d && !error && <div className="boot sm"><div className="spinner" /></div>}
         {d && (
@@ -2702,7 +2702,7 @@ function ProfileSheet({ handle, ctx, token, user, onClose, onEdit, onCreate }: {
   return (
     <div className="sheet-back prof-back" onClick={onClose}>
       <div className="sheet profsheet" role="dialog" aria-modal="true" aria-label={"@" + handle} onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>‹ Back</button><b className="drop-title">@{handle}</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">@{handle}</b>} />
         <ProfileView handle={handle} ctx={ctx} token={token} user={user} onEdit={onEdit} onCreate={onCreate} />
       </div>
     </div>
@@ -2886,7 +2886,7 @@ function CreateEventSheet({ schools, user, token, onClose, onCreated }: { school
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet createsheet" role="dialog" aria-modal="true" aria-label="Create an event" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">{I.cal} Create Event</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">{I.cal} Create Event</b>} />
         <form className="form ce-form" onSubmit={submit}>
           <button type="button" className={"ce-poster" + (poster ? " has" : "")} onClick={() => fileRef.current?.click()}>
             {poster ? <img src={poster} alt="" /> : <span>{I.photo}<b>Add a poster</b><small>We shrink it for you</small></span>}
@@ -2971,7 +2971,7 @@ function NewPhotoSheet({ ctx, user, token, onClose, onPosted }: { ctx: Ctx; user
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet photosheet" role="dialog" aria-modal="true" aria-label="New photo post" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">New photo post</b><button className="ig-save" disabled={!photo || busy} onClick={share}>{busy ? "Sharing…" : "Share"}</button></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">New photo post</b>} right={<button className="ig-save" disabled={!photo || busy} onClick={share}>{busy ? "Sharing…" : "Share"}</button>} />
         <div className="photo-body">
           <button type="button" className={"photo-pick" + (photo ? " has" : "")} onClick={() => fileRef.current?.click()} aria-label="Choose a photo">
             {photo ? <img src={photo} alt="Preview" /> : <span>{I.photo}<b>{resizing ? "Resizing…" : "Choose a photo"}</b><small>From your camera roll. We shrink it so it’s fast.</small></span>}
@@ -3027,7 +3027,7 @@ function SessionSheet({ user, token, initial, onClose, onCreated }: { user: User
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet createsheet" role="dialog" aria-modal="true" aria-label="Start a Tap In" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">{kind === "music" ? "Listening Tap In" : "Game session"}</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">{kind === "music" ? "Listening Tap In" : "Game session"}</b>} />
         <form className="form ce-form" onSubmit={submit}>
           <div className="seg mini"><button type="button" className={kind === "music" ? "on" : ""} onClick={() => setKind("music")}>Listening</button><button type="button" className={kind === "game" ? "on" : ""} onClick={() => setKind("game")}>Game</button></div>
           {kind === "music" ? (
@@ -3325,7 +3325,7 @@ function CartSheet({ cart, ctx, scope, userLL, address, onClose, flash, token }:
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet five-cart" role="dialog" aria-modal="true" aria-label="Cart" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Done</button><b className="drop-title">{scope ? "Order for " + decode(scope.title).slice(0, 28) : "Your cart"}</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Done</button>} center={<b className="drop-title">{scope ? "Order for " + decode(scope.title).slice(0, 28) : "Your cart"}</b>} />
         <div className="five-cart-body">
           {!token && <div className="five-empty"><p>Sign in to keep a cart.</p></div>}
           {token && <>

@@ -1,4 +1,4 @@
-/* Mine top bar controls (Option B buttons + black ink pill). The bar itself is the shared FiveBar (pinned, progressive blur); see five-bar.css. */
+/* Mine top bar controls (Option B buttons + black ink pill). The bar itself is the shared FiveBar (pinned, no blur); see five-bar.css. */
 .fs-bar--mine .five-top-btn { width: 36px; height: 36px; border-radius: 12px; border: 1px solid #e1e1e3; background: #fff; color: var(--esi-text); }
 .fs-bar--mine .five-top-btn svg { width: 18px; height: 18px; }
 .fs-bar--mine .five-top-btn[aria-label="Create"] svg { width: 24px; height: 24px; }
