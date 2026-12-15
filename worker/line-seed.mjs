@@ -27,10 +27,27 @@ function listed(config) {
  */
 function posts(config = file) {
   if (config !== file) return listed(config);
+  return [...curatedPosts(), ...extraPosts];
+}
+
+function curatedPosts() {
   const all = [...listed(file), ...listed(featuredFile), ...allEventPosts()];
   const order = ladderFile && ladderFile.enabled !== false && Array.isArray(ladderFile.order) ? ladderFile.order : [];
   if (!order.length) return all;
   return order.map((id, i) => { const p = all.find((x) => x.id === id); return p ? { ...p, featured: i + 1 } : null; }).filter(Boolean);
+}
+
+/**
+ * Posts built at request time from Dine's data (worker/line-dine.mjs), set by the Worker after it reads Dine's feed.
+ * They are ranked with the rest of the Ladder (never pinned) and served exactly like seeds.
+ */
+let extraPosts = [];
+export function setExtraSeeds(list) { extraPosts = Array.isArray(list) ? list.filter((p) => p && isSeedId(p.id)) : []; }
+export function extraSeedCount() { return extraPosts.length; }
+
+/** Titles and links of the hand-made seeds, so Dine posts never repeat one. */
+export function seedIndex() {
+  return curatedPosts().map((p) => ({ id: p.id, title: (p.cardExtra && p.cardExtra.title) || p.caption || "", url: p.sourceUrl || null }));
 }
 
 function base(post, source) {
@@ -42,7 +59,7 @@ function base(post, source) {
     handle: source?.ig || null,
     name: source?.name || post.source,
     avatar_url: source?.avatar || null,
-    eventId: null, event_id: null, forkFromId: null, isAddon: false, expiresAt: post.expiresAt || null,
+    eventId: post.eventId || null, event_id: post.eventId || null, forkFromId: null, isAddon: false, expiresAt: post.expiresAt || null,
     likes: 0, omg: 0, reposts: 0, views: 0, seals: 0, addons: 0, forks: 0,
     liked: false, saved: false, omgByMe: false, repostedByMe: false,
     quoteOf: null, quoteBody: null, forkHandle: null, forkName: null,
@@ -101,6 +118,33 @@ export function seedCard(post, source) {
   };
 }
 
+/** The configured source, filled in by a Dine post's own author (its saved school avatar, its venue handle) where the config has nothing. */
+function sourceOf(post) {
+  const cfg = sourceById(post.source);
+  if (!post.author) return cfg;
+  if (!cfg) return post.author;
+  return { ...post.author, ...cfg, avatar: cfg.avatar || post.author.avatar || null, ig: cfg.ig || post.author.ig || null, verified: cfg.verified || post.author.verified };
+}
+
+/** A seed post as a Line row (the shape the Ladder query returns). Dine posts bring their own author when the source has no config entry. */
+export function seedRow(post, now = Date.now()) {
+  const source = sourceOf(post);
+  const at = post.postedAt || new Date(now).toISOString();
+  return {
+    ...base(post, source),
+    id: post.id,
+    body: post.caption,
+    image_url: post.imageUrl || (post.image && post.image.file ? "/line/seed/" + post.image.file : null),
+    createdAt: at, created_at: at,
+    parentId: null, parent_id: null, rootId: null,
+    addons: (post.thread || []).length,
+    permalink: post.sourceUrl || null,
+    feed: post.category,
+    seedKind: post.seedKind || post.kind,
+    card: post.textOnly ? null : seedCard(post, source),
+  };
+}
+
 /** Root seed Lines that are live now, minus anything taken down or claimed. */
 export function seedLines(opts = {}) {
   const now = opts.now ?? Date.now();
@@ -111,21 +155,7 @@ export function seedLines(opts = {}) {
     if (post.expiresAt && Date.parse(post.expiresAt) <= now) continue;
     if (post.hold) continue; // parked until it has an image good enough to run
     if (hidden.has(post.id) || hidden.has("src:" + post.source)) continue;
-    const source = sourceById(post.source);
-    const at = post.postedAt || new Date(now).toISOString();
-    out.push({
-      ...base(post, source),
-      id: post.id,
-      body: post.caption,
-      image_url: post.image ? "/line/seed/" + post.image.file : null,
-      createdAt: at, created_at: at,
-      parentId: null, parent_id: null, rootId: null,
-      addons: (post.thread || []).length,
-      permalink: post.sourceUrl || null,
-      feed: post.category,
-      seedKind: post.kind,
-      card: seedCard(post, source),
-    });
+    out.push(seedRow(post, now));
   }
   return out;
 }
@@ -143,7 +173,7 @@ export function seedThread(rootId, opts = {}) {
   const t0 = Date.parse(root.createdAt);
   return (post.thread || []).map((text, i) => {
     const at = new Date(t0 + (i + 1) * 60000).toISOString();
-    return { ...base(post, sourceById(post.source)), id: threadId(rootId, i), body: text, image_url: null, createdAt: at, created_at: at, parentId: i === 0 ? rootId : threadId(rootId, i - 1), parent_id: null, rootId, isAddon: true, card: null };
+    return { ...base(post, sourceOf(post)), id: threadId(rootId, i), body: text, image_url: null, createdAt: at, created_at: at, parentId: i === 0 ? rootId : threadId(rootId, i - 1), parent_id: null, rootId, isAddon: true, card: null };
   });
 }
 

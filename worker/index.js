@@ -3,7 +3,8 @@ import { attachSourceAvatars } from "./line-avatars.mjs";
 import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
-import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-seed.mjs";
+import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId, setExtraSeeds, seedIndex } from "./line-seed.mjs";
+import { dinePostsFrom, coveredSourceRowIds, DINE_MAP_VERSION } from "./line-dine.mjs";
 import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 import { handleChains } from "./line-chains.mjs";
@@ -378,6 +379,8 @@ async function listLines(env, url, user, origin) {
     const mirrored = await mirrorPosts(env).catch(() => []);
     // Seeded posts (config/line-seed.json): only on the full ladder, not "since" polls or Following.
     const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : await seedEngagement(env, seedLines({ hidden: await hiddenSeeds(env) }), me);
+    // Old one-off school/news rows (src-<id>) that a Dine post now covers give way to the Dine post (same event, Line-sized copy). Nothing is deleted.
+    if (dineMem && dineMem.covered.size) rows = rows.filter((r) => !dineMem.covered.has(r.id));
     const ranked = curateLadder(rows.concat(mirrored, seeds), { viewer: user, rank: !url.searchParams.get("since") });
     rows = ranked.kept.slice(0, limit).map((item) => ({ ...item.line, curation: item.curation }));
     // Event chains ride on their event post like a repost (public / followers only; invite only never shows). Not on "since" polls or Following.
@@ -559,6 +562,42 @@ const TZ = "America/New_York";
 let feedMem = null; // { at, origin, events: Map, schools: Map }
 // Feed reads are server-to-server, so they go to the Pages hostname (the pages.dev host never redirects /data/*), not the public domain.
 const dataOrigin = (origin) => (origin === PROD_APP ? "https://fiveshare.pages.dev" : origin);
+/* Dine -> Line: the Ladder also runs on what Dine pulls (worker/line-dine.mjs). Reads Dine's own published feed.json and
+   campus-news.json from Pages, maps them once per 10 minutes (the mapped list is kept in the edge cache, so most isolates never parse the
+   1.9 MB feed), and hands the posts to line-seed.mjs. When Dine publishes a new feed, Line follows within 10 minutes. Nothing goes to D1. */
+let dineMem = null; // { at, origin, covered: Set<src row id>, count }
+async function fetchJsonCached(url) {
+  const res = await fetch(url, { cf: { cacheTtl: 600, cacheEverything: true } });
+  if (!res.ok) throw new Error(url + " " + res.status);
+  return res.json();
+}
+async function ensureDine(env, ctx, url) {
+  if (env && env.LINE_DINE === "off") return;
+  const origin = env && typeof env.DINE_DATA_ORIGIN === "string" && /^https?:\/\//.test(env.DINE_DATA_ORIGIN) ? env.DINE_DATA_ORIGIN.replace(/\/+$/, "") : dataOrigin(appOrigin(url, env));
+  if (dineMem && dineMem.origin === origin && Date.now() - dineMem.at < 10 * 60000) return;
+  const prev = dineMem && dineMem.origin === origin ? dineMem : { covered: new Set(), count: 0 };
+  dineMem = { ...prev, at: Date.now(), origin };
+  try {
+    const key = origin + "/data/v1/line-dine.v" + DINE_MAP_VERSION + ".json";
+    let posts = null;
+    const cache = typeof caches !== "undefined" ? caches.default : null;
+    const hit = cache ? await cache.match(key) : null;
+    if (hit) posts = await hit.json();
+    else {
+      const [feed, news] = await Promise.all([fetchJsonCached(origin + "/data/v1/feed.json"), fetchJsonCached(origin + "/data/v1/campus-news.json").catch(() => null)]);
+      posts = dinePostsFrom(feed, news, { now: Date.now(), existing: seedIndex() }).posts;
+      if (cache) {
+        const put = cache.put(key, new Response(JSON.stringify(posts), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
+        if (ctx) ctx.waitUntil(put); else await put;
+      }
+    }
+    setExtraSeeds(posts);
+    dineMem = { at: Date.now(), origin, covered: coveredSourceRowIds(posts), count: posts.length };
+  } catch {
+    dineMem = { ...prev, at: Date.now() - 8 * 60000, origin }; // keep the last good posts, try again in about 2 minutes
+  }
+}
+
 async function loadFeed(ctx, origin) {
   origin = dataOrigin(origin);
   if (feedMem && feedMem.origin === origin && Date.now() - feedMem.at < 10 * 60000) return feedMem;
@@ -935,6 +974,7 @@ async function handle(req, env, ctx) {
   const origin = url.origin;
   const p = url.pathname.replace(/\/+$/, "") || "/";
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(req) });
+  if (/^\/(?:api\/line|api\/event-chains|api\/chains|l\/|og\/l\/)/.test(p)) await ensureDine(env, ctx, url);
   const pm = /^\/(?:u\/|@)([A-Za-z0-9_.]{1,30})$/.exec(p);
   if (pm && (req.method === "GET" || req.method === "HEAD")) return profilePage(req, env, pm[1].toLowerCase(), url);
   if (p === "/place" && (req.method === "GET" || req.method === "HEAD")) return placePage(req, env, url);
