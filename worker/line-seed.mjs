@@ -7,6 +7,7 @@
 import file from "../config/line-seed.json" with { type: "json" };
 import featuredFile from "../config/line-featured.json" with { type: "json" };
 import ladderFile from "../config/line-ladder.json" with { type: "json" };
+import tintsFile from "../config/line-tints.json" with { type: "json" };
 import { allEventPosts } from "./line-events.mjs";
 import { sourceById } from "./line-sources.mjs";
 
@@ -46,6 +47,8 @@ function base(post, source) {
     quoteOf: null, quoteBody: null, forkHandle: null, forkName: null,
     verified: Boolean(source?.avatar), verifiedType: source?.avatar ? "official" : null,
     featured: post.featured || null,
+    tint: (post.image && tintsFile[post.image.file]?.tint) || null,
+    tone: (post.image && tintsFile[post.image.file]?.tone) || null,
     seeded: true, unclaimed: source ? source.claimed === false : true,
     adult: Boolean(source?.adult),
   };

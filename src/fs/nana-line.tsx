@@ -21,7 +21,7 @@ export type NLine = {
   embedHtml?: string | null;
   quote: { id: string; body: string; name: string; username: string | null; createdAt: string } | null; forkHandle: string | null; forkName: string | null;
   lastAt?: string; lastBody?: string; lastHandle?: string;
-  seeded?: boolean; featured?: number | null; card?: LineCardData | null; handle?: string | null;
+  seeded?: boolean; featured?: number | null; tint?: string | null; tone?: string | null; card?: LineCardData | null; handle?: string | null;
 };
 type Eng = { loves: number; omg: number; reposts: number; views: number; saves: number; seals: number; lovedByMe: boolean; omgByMe: boolean; repostedByMe: boolean; savedByMe: boolean };
 type EvLite = { id: string; title: string; when: string; img: string | null };
@@ -584,7 +584,6 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     <>
       {omgPop && <span className="ii1-line-card__omg-pop" aria-hidden>OMG</span>}
       {lovePop && <span className="ii1-line-card__love-pop" aria-hidden>{Ico.heart(true)}</span>}
-      <div className="ii1-line-card__brand" aria-hidden>Line</div>
       <header className="ii1-line-card__head">
         <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) env.onProfile?.(line.username); }} aria-label={line.name + ", view Line profile"}>
           <Avatar src={line.avatarUrl} name={line.name} />
@@ -635,7 +634,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   );
   return (
     <>
-      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (cont.length > 0 && !inChain ? " has-lines" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined}
+      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (cont.length > 0 && !inChain ? " has-lines" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined} style={line.tint ? ({ "--tint": line.tint, "--tone": line.tone || line.tint } as import("react").CSSProperties) : undefined}
         onClick={(e) => { if (!detailEnabled || inChain || detailOpen) return; const t = e.target; if (!(t instanceof Element)) return; if (t.closest("button, a, input, textarea, select, label, .ii1-line-rail, .ii1-line-card__reply-compose, .ii1-line-card__chain, .ii1-line-card__archive")) return; setDetailOpen(true); setChainOpen(true); sendView(); if (replies.length === 0) void loadChain(); }}>
         {detailOpen ? <p className="ii1-line-card__detail-placeholder" aria-hidden>Open in detail…</p> : inner}
       </article>
@@ -653,6 +652,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
 type Tip = "all" | "following";
 type PTab = "posts" | "replies" | "reposts";
 export function LineFeed({ env, scope, handle, active = true, focusId, refreshKey = 0 }: { env: LineEnv; scope: "feed" | "mine"; handle?: string | null; active?: boolean; focusId?: string | null; refreshKey?: number }) {
+  useEffect(() => { try { const k = new URLSearchParams(location.search).get("look"); if (k && /^[a-e]$/i.test(k)) document.documentElement.setAttribute("data-look", k.toLowerCase()); else document.documentElement.removeAttribute("data-look"); } catch { /* ignore */ } }, []);
   const [lines, setLines] = useState<NLine[]>([]);
   const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null);
   const [tip, setTip] = useState<Tip>(() => { try { return localStorage.getItem("fs_ladder_tip") === "following" ? "following" : "all"; } catch { return "all"; } });
