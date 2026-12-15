@@ -2,7 +2,7 @@
    and were measured on the reference screenshot (1179x2556 = 393x852 @3x): page #F5F4F7, text/ring #1C1B1F, card 311.25 wide, 11.25 side inset, thumbs 53.25, gap 6.
    No backdrop-filter and no blur filters anywhere in this file. */
 .wf-feed { --wf-bg: #f5f4f7; --wf-text: #1c1b1f; --wf-muted: #48484a; --wf-line: #d9d8db; --wf-tile: #ebeaed; --wf-avbg: #e3e3e5;
-  display: flex; flex-direction: column; gap: 1.65rem; padding: 0.35rem 0 1rem; background: var(--wf-bg); color: var(--wf-text); }
+  display: flex; flex-direction: column; gap: 1.65rem; padding: calc(0.35rem + max(env(safe-area-inset-top, 0px), var(--fs-edge, 12px))) 0 1rem; background: var(--wf-bg); color: var(--wf-text); }
 html[data-esi-theme="dark"] .wf-feed { --wf-bg: #121212; --wf-text: #f5f5f7; --wf-muted: #b6b6bb; --wf-line: rgba(255,255,255,.14); --wf-tile: #262628; --wf-avbg: #2c2c2e; }
 
 .wf-post { position: relative; display: flex; flex-direction: column; gap: 0.4rem; padding-bottom: 0; }
@@ -56,7 +56,27 @@ html[data-esi-theme="dark"] .wf-feed { --wf-bg: #121212; --wf-text: #f5f5f7; --w
 /* Wine page only: the shared bottom tab bar blurs what is behind it; Jesse wants no blur anywhere, so it stays a plain translucent pill here. */
 body:has(.wf-feed) .ii1-phone-tabs { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
-/* Wine's category dock: the original FloatDock (.ii1-line-dock) look, position and slot (five.css puts it 5.2rem above the bottom, clear of five's tab bar). Five equal tabs instead of 4 + a Cart pill.
-   The original blurred what was behind it; here it is an opaque fill (surface 92% over the page colour) with no backdrop-filter. */
-.wf-cats.ii1-line-dock { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--esi-surface, #fff) 92%, var(--esi-bg, #f5f5f7)); align-items: center; }
-.wf-cats .ii1-line-dock__icon-btn { flex: 1 1 0; min-width: 0; }
+/* Wine's dock is the ORIGINAL FloatDock (.ii1-line-dock, five.css puts it 5.2rem above the bottom, clear of five's tab bar). The original blurred what was behind it; here: opaque fill (surface 92% over the page colour), no backdrop-filter. Selected tab = Line's .is-on (dark disc), no extra motion. */
+.wf-feed .ii1-line-dock { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--esi-surface, #fff) 92%, var(--esi-bg, #f5f5f7)); }
+.wf-btn--cta.is-on { background: var(--wf-text); color: var(--wf-bg); }
+.wf-empty { margin: 2.5rem 1.5rem; text-align: center; color: var(--wf-muted); font-size: 0.9rem; line-height: 1.45; }
+
+/* Cart search: a solid sheet pinned to the top (no blur), live-filters the feed below it; scrim is a flat tint. */
+.wf-search-scrim { position: fixed; inset: 0; z-index: 88; border: 0; padding: 0; background: rgba(28,27,31,.18); }
+.wf-search { position: fixed; left: 0; right: 0; top: 0; z-index: 90; box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: max(env(safe-area-inset-top, 0px), 0.75rem) 0.75rem 0.7rem; background: var(--wf-bg); border-radius: 0 0 1.25rem 1.25rem; box-shadow: 0 0 0 1px rgba(28,27,31,.08), 0 10px 28px rgba(28,27,31,.16); display: grid; gap: 0.5rem; color: var(--wf-text); }
+.wf-search__row { display: flex; align-items: center; gap: 0.6rem; }
+.wf-search__field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.5rem; height: 2.65rem; padding: 0 0.85rem; border-radius: 0.95rem; background: #fff; border: 1px solid var(--wf-line); }
+html[data-esi-theme="dark"] .wf-search__field { background: #1c1c1e; }
+.wf-search__ic { display: inline-flex; color: var(--wf-muted); }
+.wf-search__field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--wf-text); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.wf-search__field input::placeholder { color: var(--wf-muted); opacity: .75; }
+.wf-search__field input::-webkit-search-cancel-button { display: none; }
+.wf-search__clear { border: 0; background: var(--wf-avbg); color: var(--wf-text); width: 1.35rem; height: 1.35rem; border-radius: 50%; font-size: 1rem; line-height: 1; padding: 0; cursor: pointer; }
+.wf-search__done { border: 0; background: transparent; color: var(--wf-text); font: inherit; font-weight: 650; font-size: 0.92rem; padding: 0.5rem 0.2rem; cursor: pointer; }
+.wf-search__loc { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.55rem 0.85rem; border-radius: 0.95rem; background: #fff; border: 1px solid var(--wf-line); color: var(--wf-text); font: inherit; text-align: left; cursor: pointer; }
+html[data-esi-theme="dark"] .wf-search__loc { background: #1c1c1e; }
+.wf-search__loc-t { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.wf-search__loc-t b { font-weight: 650; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-search__loc-t small { color: var(--wf-muted); font-size: 0.75rem; }
+.wf-search__loc i { font-style: normal; color: var(--wf-muted); font-size: 1.3rem; }
+.wf-search__count { margin: 0; padding: 0 0.25rem; color: var(--wf-muted); font-size: 0.75rem; }

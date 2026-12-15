@@ -3599,8 +3599,7 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
   const anchorLabel = anchorEv ? "near " + decode(anchorEv.title).slice(0, 30) + (anchorLL?.approx ? " (campus area)" : "") : "near you";
   return (
     <section className="five-dine ii1-line-surface">
-      <FiveBar className="fs-bar--ig" left={<BrandLink />} right={<button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button>} />
-      <WineFeed onMenu={onLocation} onPlus={() => openCart(null)} />
+      <WineFeed onMenu={onLocation} onPlus={() => openCart(null)} locationLabel={myLL ? "Using GPS" : ctx.locShort || "Set location"} onLocation={() => (baseLL ? locate() : onLocation())} />
       {(plans.length > 0 || !user) && <section id="dine-plans" className="five-sec">
         <h2 className="five-h">Your plans<small>Tickets and going</small></h2>
         {!user && <div className="five-empty slim"><p>Sign in to keep plans, a cart and Tap Ins.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div>}

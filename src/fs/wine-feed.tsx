@@ -6,15 +6,16 @@
    loops made from it with ffmpeg in public/wine-example/video). Nothing is scraped, embedded or iframed from Instagram or Pinterest: the main card is five's own
    plain <video> (tap to play or pause, no link-out). Only the Instagram / Pinterest icon in the engagement row leaves five, to the creator's profile in a new tab.
    Real clips replace WINE_EXAMPLE_POSTS later, and only when rightsCleared is true. No blur anywhere. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "../app/wine-feed.css";
 import { PlatformGlyph, type WinePlatform } from "./wine-brand-icons";
+import { Ico, FloatDock } from "./nana-ui";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export type WineCta = "rsvp" | "tickets" | "join" | "table" | "trip";
 export type WineKind = "party" | "trip" | "film" | "game" | "dinner" | "books";
-/** Wine's dock categories, in dock order. Savor: restaurants and drinks. Watch: films, shows, screenings. Vibe: parties, music, DJ sets. Roam: trips, festivals, games. Unwind: stays, slow days, books to read, book clubs, reading spots. */
+/** Post categories (data + search). Savor: restaurants and drinks. Watch: films, shows, screenings. Vibe: parties, music, DJ sets. Roam: trips, festivals, games. Unwind: stays, slow days, books to read, book clubs, reading spots. The dock filters on Savor (Eat), Roam (Trips) and Vibe; Watch and Unwind posts show only with no filter. */
 export type WineCategory = "savor" | "watch" | "vibe" | "roam" | "unwind";
 export const WINE_CATEGORIES: { id: WineCategory; label: string }[] = [{ id: "savor", label: "Savor" }, { id: "watch", label: "Watch" }, { id: "vibe", label: "Vibe" }, { id: "roam", label: "Roam" }, { id: "unwind", label: "Unwind" }];
 export type WineClip = {
@@ -96,7 +97,7 @@ export function WineSeal({ title = "Verified" }: { title?: string }) {
   );
 }
 
-function WinePostView({ post, first, onMenu, onPlus }: { post: WinePost; first: boolean; onMenu: () => void; onPlus: () => void }) {
+function WinePostView({ post, first, onMenu, onPlus, inPlan, onTogglePlan }: { post: WinePost; first: boolean; onMenu: () => void; onPlus: () => void; inPlan: boolean; onTogglePlan: () => void }) {
   const [activeId, setActiveId] = useState(post.clips[0].id);
   const [loved, setLoved] = useState(false);
   const [forked, setForked] = useState(false);
@@ -149,44 +150,71 @@ function WinePostView({ post, first, onMenu, onPlus }: { post: WinePost; first: 
             const name = pl === "instagram" ? "Instagram" : "Pinterest";
             return <span className="wf-pair" key={pl}><a className="wf-btn wf-btn--brand" href={src.profileUrl} target="_blank" rel="noopener noreferrer" aria-label={name + " profile of @" + src.creatorHandle + " (example data)"} title={name + " profile (example)"}><PlatformGlyph platform={pl} size={20} /></a></span>;
           })}
-          <span className="wf-pair"><button type="button" className="wf-btn" aria-label={CTA_LABEL[post.cta]} title={CTA_LABEL[post.cta]}><CtaIcon cta={post.cta} /></button></span>
+          <span className="wf-pair"><button type="button" className={"wf-btn wf-btn--cta" + (inPlan ? " is-on" : "")} aria-pressed={inPlan} aria-label={CTA_LABEL[post.cta] + (inPlan ? " (in your plans)" : "")} title={CTA_LABEL[post.cta]} onClick={onTogglePlan}><CtaIcon cta={post.cta} /></button></span>
         </div>
       </div>
     </article>
   );
 }
 
-/* ---- Wine's own dock (the original FloatDock look and slot: .ii1-line-dock, 5.2rem above the bottom, above five's tab bar), now five category tabs. Outline icons, 24 grid, stroke 1.55. ---- */
-const CatIcon = ({ id }: { id: WineCategory }) => {
-  const p = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true } as const;
-  const st = { stroke: "currentColor", strokeWidth: 1.55, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-  if (id === "savor") return <svg {...p}><path d="M8 3.5h8l-.4 5a3.6 3.6 0 0 1-7.2 0L8 3.5ZM12 12.2V20M8.5 20h7" {...st} /></svg>;
-  if (id === "watch") return <svg {...p}><rect x="3.5" y="5" width="17" height="12" rx="2.5" {...st} /><path d="M10.2 8.6v4.8l4-2.4-4-2.4ZM9 20.2h6" {...st} /></svg>;
-  if (id === "vibe") return <svg {...p}><path d="M9.5 17.4V6.2l9-1.8v11.2" {...st} /><circle cx="7.3" cy="17.6" r="2.2" {...st} /><circle cx="16.3" cy="15.8" r="2.2" {...st} /></svg>;
-  if (id === "roam") return <svg {...p}><circle cx="12" cy="12" r="8.2" {...st} /><path d="m15.6 8.4-1.9 5.3-5.3 1.9 1.9-5.3 5.3-1.9Z" {...st} /></svg>;
-  return <svg {...p}><path d="M12 7.2C10.4 5.8 8.2 5 5.5 5v12c2.7 0 4.9.8 6.5 2.2 1.6-1.4 3.8-2.2 6.5-2.2V5c-2.7 0-4.9.8-6.5 2.2ZM12 7.2v12" {...st} /></svg>;
-};
-function WineDock({ active, onPick }: { active: WineCategory | null; onPick: (id: WineCategory) => void }) {
-  return (
-    <nav className="ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked wf-cats" aria-label="Wine categories">
-      {WINE_CATEGORIES.map((c) => (
-        <button key={c.id} type="button" className={"ii1-line-dock__icon-btn" + (active === c.id ? " is-on" : "")} aria-pressed={active === c.id} aria-label={c.label} title={c.label} onClick={() => onPick(c.id)}>
-          <span className="ii1-line-dock__icon" aria-hidden><CatIcon id={c.id} /></span>
-          <span className="ii1-line-dock__label">{c.label}</span>
-        </button>
-      ))}
-    </nav>
-  );
-}
+/* ---- Wine's own dock: the ORIGINAL FloatDock (nana-ui FloatDock, same markup, classes, slot and selection behaviour as Line's dock), Plans / Eat / [Cart] / Trips / Vibe. ----
+   Selection motion = exactly Line's: FloatDock swaps .is-on (dark icon disc, light glyph) with no transition or sliding indicator at 68d118f, and a pick does window.scrollTo(0, 0). */
+const VibeIcon = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9.5 17.4V6.2l9-1.8v11.2" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /><circle cx="7.3" cy="17.6" r="2.2" stroke="currentColor" strokeWidth="1.55" /><circle cx="16.3" cy="15.8" r="2.2" stroke="currentColor" strokeWidth="1.55" /></svg>;
+const PinIcon = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" /><circle cx="12" cy="10" r="2.3" stroke="currentColor" strokeWidth="1.55" /></svg>;
+const SearchIcon = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.55" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" /></svg>;
+type WineTab = "plans" | "eat" | "trips" | "vibe";
+const TAB_CATEGORY: Record<Exclude<WineTab, "plans">, WineCategory> = { eat: "savor", trips: "roam", vibe: "vibe" };
+const DOCK_ITEMS = [{ id: "plans", label: "Plans", icon: Ico.ticket }, { id: "eat", label: "Eat", icon: Ico.fork2 }, { id: "trips", label: "Trips", icon: Ico.plane }, { id: "vibe", label: "Vibe", icon: VibeIcon }];
+const SYNONYMS: Record<WineCategory, string> = { savor: "savor eat restaurant dinner food drinks", watch: "watch film movie show screening festival cinema", vibe: "vibe party music dj set dance", roam: "roam trips trip travel festival game games night", unwind: "unwind book books reading read club stay slow" };
+const haystack = (p: WinePost) => [p.title, p.who, p.category, p.kind, SYNONYMS[p.category], ...p.clips.map((c) => c.creatorHandle)].join(" ").toLowerCase();
+const PLANS_KEY = "five.wine.plans";
 
-/** No category selected = every post (no separate "All" tab). Tap a category to filter, tap it again to clear. */
-export function WineFeed({ onMenu, onPlus, posts = WINE_EXAMPLE_POSTS }: { onMenu: () => void; onPlus: () => void; posts?: WinePost[] }) {
-  const [cat, setCat] = useState<WineCategory | null>(null);
-  const shown = posts.filter((p) => !cat || p.category === cat).map((p) => ({ ...p, clips: p.clips.filter((c) => c.example || c.rightsCleared) })).filter((p) => p.clips.length > 0); // permission gate: a real (non-example) clip shows only once rightsCleared is true
+/** Wine feed + its dock. No tab selected = every post (no "All" tab); tap a selected tab again to clear. Cart pill = search (and location). */
+export function WineFeed({ onMenu, onPlus, locationLabel, onLocation, posts = WINE_EXAMPLE_POSTS }: { onMenu: () => void; onPlus: () => void; locationLabel: string; onLocation: () => void; posts?: WinePost[] }) {
+  const [tab, setTab] = useState<WineTab | null>(null);
+  const [plans, setPlans] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { try { setPlans(JSON.parse(localStorage.getItem(PLANS_KEY) || "[]")); } catch { /* none saved */ } }, []);
+  useEffect(() => { if (open) inputRef.current?.focus({ preventScroll: true }); }, [open]);
+  const togglePlan = (id: string) => setPlans((cur) => { const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]; try { localStorage.setItem(PLANS_KEY, JSON.stringify(next)); } catch { /* private mode */ } return next; });
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = useMemo(() => posts
+    .filter((p) => !tab || (tab === "plans" ? plans.includes(p.id) : p.category === TAB_CATEGORY[tab]))
+    .filter((p) => terms.every((t) => haystack(p).includes(t)))
+    .map((p) => ({ ...p, clips: p.clips.filter((c) => c.example || c.rightsCleared) })) // permission gate: a real (non-example) clip shows only once rightsCleared is true
+    .filter((p) => p.clips.length > 0), [posts, tab, plans, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pickTab = (id: string) => { setTab(tab === id ? null : (id as WineTab)); window.scrollTo(0, 0); };
+  const close = () => setOpen(false);
   return (
     <section className="wf-feed" aria-label="Wine">
-      {shown.map((p, i) => <WinePostView key={p.id} post={p} first={i === 0} onMenu={onMenu} onPlus={onPlus} />)}
-      <WineDock active={cat} onPick={(id) => setCat(cat === id ? null : id)} />
+      {shown.map((p, i) => <WinePostView key={p.id} post={p} first={i === 0} onMenu={onMenu} onPlus={onPlus} inPlan={plans.includes(p.id)} onTogglePlan={() => togglePlan(p.id)} />)}
+      {shown.length === 0 && (
+        <p className="wf-empty">{terms.length ? "No posts match “" + query.trim() + "”." : tab === "plans" ? "No plans yet. Tap the RSVP, tickets, join, book or plan icon on a post to add it here." : "Nothing here yet."}</p>
+      )}
+      <FloatDock items={DOCK_ITEMS} active={tab ?? ""} onSelect={pickTab} pill="Cart" onPill={() => setOpen(true)} ariaLabel="Wine navigation" />
+      {open && (
+        <>
+          <button type="button" className="wf-search-scrim" aria-label="Close search" onClick={close} />
+          <div className="wf-search" role="dialog" aria-label="Search Wine">
+            <div className="wf-search__row">
+              <label className="wf-search__field">
+                <span className="wf-search__ic">{SearchIcon}</span>
+                <input ref={inputRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" || e.key === "Enter") close(); }} placeholder="Search title, category or creator" aria-label="Search Wine" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} />
+                {query && <button type="button" className="wf-search__clear" aria-label="Clear" onClick={() => { setQuery(""); inputRef.current?.focus(); }}>×</button>}
+              </label>
+              <button type="button" className="wf-search__done" onClick={close}>Done</button>
+            </div>
+            <button type="button" className="wf-search__loc" onClick={() => { close(); onLocation(); }}>
+              <span className="wf-search__ic">{PinIcon}</span>
+              <span className="wf-search__loc-t"><b>{locationLabel}</b><small>Change location</small></span>
+              <i aria-hidden>›</i>
+            </button>
+            <p className="wf-search__count" aria-live="polite">{terms.length ? shown.length + (shown.length === 1 ? " post" : " posts") : "Try dinner, film, party, trip, book or a creator name"}</p>
+          </div>
+        </>
+      )}
     </section>
   );
 }
