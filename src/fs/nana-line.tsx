@@ -3,6 +3,7 @@
    Ii1LineSurface, Ii1ShipLineComposer, Ii1LineShareSheet, Ii1ProfileMessages "Chains", TimeMachineMark).
    Same markup and class names, wired to the Fiveshare API. Names render lowercase with no @handle. */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { FiveBar } from "./five-bar";
@@ -365,6 +366,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     try { const r = await env.api<{ engagement: Eng }>("/api/line/" + line.id + "/" + kind, { method: "POST", token: env.token }); setEng(r.engagement); }
     catch (x) { setEng((e) => ({ ...e, [key]: !on, [cnt]: Math.max(0, (e[cnt] as number) + (on ? -1 : 1)) })); env.flash((x as Error).message); }
   };
+  const railAnchor = useCallback((sel: string) => (b: HTMLElement) => { const btn = b.closest("article")?.querySelector<HTMLElement>(".ii1-line-rail " + sel.split(", ").join(", .ii1-line-rail ")); return (btn?.querySelector<HTMLElement>("svg") as HTMLElement | null) ?? btn ?? null; }, []);
   const openSeal = () => { if (!env.token) { env.signIn(); return; } setReplyOpen((v) => !v); setQuoteOpen(false); setForkOpen(false); setChainOpen(true); if (replies.length === 0 && eng.seals > 0) void loadChain(); };
   const del = async () => { if (!env.token || !confirm("Delete this Line?")) return; try { await env.api("/api/line/" + line.id + "/delete", { method: "POST", token: env.token }); setGone(true); onDeleted?.(line.id); onChanged?.(); } catch (x) { env.flash((x as Error).message); } };
   if (gone) return null;
@@ -402,9 +404,9 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           onSeal={openSeal} onSend={() => setShareOpen(true)} onFork={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
       )}
       {isOwn && !inChain && !detailOpen && <footer className="ii1-line-card__archive"><button type="button" className="ii1-line-card__action ii1-line-card__action--muted" onClick={() => void del()}>Delete</button></footer>}
-      {quoteOpen && <div className="ii1-line-card__reply-compose"><Compose env={env} variant="inline" mode={{ quote: line }} onDone={() => { setQuoteOpen(false); onChanged?.(); env.flash("Quoted"); }} /></div>}
-      {replyOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--seal"><Compose env={env} variant="inline" mode={{ reply: line, addon: addonMode || undefined }} onDone={() => { setReplyOpen(false); setChainOpen(true); setEng((e) => ({ ...e, seals: e.seals + 1 })); void loadChain(); onChanged?.(); }} /></div>}
-      {forkOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--fork"><Compose env={env} variant="inline" mode={{ fork: line }} onDone={() => { setForkOpen(false); onChanged?.(); env.flash("Forked to your Ladder"); }} /></div>}
+      {quoteOpen && <div className="ii1-line-card__reply-compose"><DropBubble env={env} mode={{ quote: line }} anchor={railAnchor('[aria-label="Repost options"]')} onInsert={() => { onChanged?.(); env.flash("Quoted"); }} onClose={() => setQuoteOpen(false)} /></div>}
+      {replyOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--seal"><DropBubble env={env} mode={{ reply: line, addon: addonMode || undefined }} anchor={railAnchor('[aria-label="Seal"], [aria-label="Add to line"]')} onInsert={() => { setChainOpen(true); setEng((e) => ({ ...e, seals: e.seals + 1 })); void loadChain(); onChanged?.(); }} onClose={() => setReplyOpen(false)} /></div>}
+      {forkOpen && <div className="ii1-line-card__reply-compose ii1-line-card__reply-compose--fork"><DropBubble env={env} mode={{ fork: line }} anchor={railAnchor('[aria-label="Fork"]')} onInsert={() => { onChanged?.(); env.flash("Forked to your Ladder"); }} onClose={() => setForkOpen(false)} /></div>}
       {!inChain && (chainOpen || sealN > 0 || detailOpen) && (
         <div className="ii1-line-card__chain ii1-line-seal-timeline" aria-label="Chain">
           {sealN > 0 && !detailOpen && <button type="button" className="ii1-line-card__chain-toggle" onClick={() => { const n = !chainOpen; setChainOpen(n); if (n && replies.length === 0) void loadChain(); }}>{chainOpen ? "Hide" : "Show"} {sealN === 1 ? "1 seal" : sealN + " seals"}</button>}
@@ -456,9 +458,49 @@ function withFresh(lines: NLine[], who: string | null): NLine[] {
   const ids = new Set(mine.map((l) => l.id));
   return [...mine, ...lines.filter((l) => !ids.has(l.id))];
 }
+/* One "drop" composer for the whole Line: a soft grey speech bubble whose tail points at what opened it (the pen on Yours,
+   your avatar on the Ladder, the Seal / Fork / Repost button on a card). On drop the bubble shrinks into a water drop at its
+   tail, the drop falls (ease-in, slight stretch) and splashes where landY says, then onInsert gets the new line while the
+   bubble's space closes up. Timing ~1.2s: 0-0.3s shrink, 0.16-0.68s fall, ~0.66s splash, 0.9s insert, 1.24s closed.
+   prefers-reduced-motion skips the fall and just fades. */
+export function DropBubble({ env, anchor, landY, onInsert, onClose, onDismiss, mode, placeholder, className = "" }: {
+  env: LineEnv; anchor: (bubble: HTMLElement) => HTMLElement | null; landY?: (bubble: HTMLElement) => number | null;
+  onInsert: (l: NLine) => void; onClose: () => void; onDismiss?: () => void; mode?: CompMode; placeholder?: string; className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tailX, setTailX] = useState<number | null>(null);
+  const [morph, setMorph] = useState<number | null>(null); const [collapsing, setCollapsing] = useState(false);
+  const [fall, setFall] = useState<{ x: number; y0: number; dy: number } | null>(null);
+  useLayoutEffect(() => {
+    const place = () => { const b = ref.current; if (!b) return; const a = anchor(b); const br = b.getBoundingClientRect(); if (!a) { setTailX(null); return; } const ar = a.getBoundingClientRect(); setTailX(Math.max(22, Math.min(br.width - 22, ar.left + ar.width / 2 - br.left))); };
+    place(); const t = window.setTimeout(place, 250); window.addEventListener("resize", place); return () => { window.clearTimeout(t); window.removeEventListener("resize", place); };
+  }, [anchor]);
+  const dropped = (line: NLine) => {
+    rememberDrop(line);
+    const b = ref.current;
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!b) { onClose(); onInsert(line); return; }
+    const br = b.getBoundingClientRect();
+    if (reduce) { setMorph(br.height); window.setTimeout(() => { onInsert(line); onClose(); }, 200); return; }
+    const x = br.left + (tailX ?? br.width / 2), y0 = br.top + br.height / 2;
+    const y1 = (landY ? landY(b) : null) ?? br.bottom + 26;
+    setMorph(br.height); setFall({ x, y0, dy: Math.max(60, y1 - y0) });
+    window.setTimeout(() => { setCollapsing(true); onInsert(line); }, 900);
+    window.setTimeout(() => setFall(null), 1000);
+    window.setTimeout(onClose, 1240);
+  };
+  return (
+    <div ref={ref} className={"ii1-drop-bubble" + (className ? " " + className : "") + (morph != null ? " is-morphing" : "") + (collapsing ? " is-collapsing" : "")}
+      style={{ ...(tailX != null ? { "--tail-x": tailX + "px" } : {}), ...(morph != null ? { "--bh": morph + "px" } : {}) } as React.CSSProperties}>
+      {onDismiss && morph == null && <button type="button" className="ii1-drop-bubble__close" aria-label="Close" onClick={onDismiss}>×</button>}
+      <Compose env={env} variant="inline" keepOnDone mode={mode} placeholder={placeholder} onDone={dropped} />
+      {fall && typeof document !== "undefined" && createPortal(<div className="ii1-drop-fall" aria-hidden style={{ "--x": fall.x + "px", "--y0": fall.y0 + "px", "--dy": fall.dy + "px" } as React.CSSProperties}><span className="ii1-drop-fall__drop">{Ico.drop}</span><span className="ii1-drop-fall__ripple" /><span className="ii1-drop-fall__ripple is-2" /></div>, document.body)}
+    </div>
+  );
+}
 const isFreshDrop = (id: string) => Boolean(lastDrop && lastDrop.id === id && Date.now() - lastDrop.at < 4000);
 
-export function LineFeed({ env, scope, handle, active = true, focusId, refreshKey = 0 }: { env: LineEnv; scope: "feed" | "mine"; handle?: string | null; active?: boolean; focusId?: string | null; refreshKey?: number }) {
+export function LineFeed({ env, scope, handle, active = true, focusId, refreshKey = 0, composeOpen = false, onComposeClose }: { env: LineEnv; scope: "feed" | "mine"; handle?: string | null; active?: boolean; focusId?: string | null; refreshKey?: number; composeOpen?: boolean; onComposeClose?: () => void }) {
   const [lines, setLines] = useState<NLine[]>([]);
   const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null);
   const [tip, setTip] = useState<Tip>(() => { try { return localStorage.getItem("fs_ladder_tip") === "following" ? "following" : "all"; } catch { return "all"; } });
@@ -469,33 +511,15 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const [penOpen, setPenOpen] = useState(false);
   const [share, setShare] = useState("");
   const [tick, setTick] = useState(0);
-  const feedRef = useRef<HTMLDivElement>(null); const bubbleRef = useRef<HTMLDivElement>(null); const penRef = useRef<HTMLButtonElement>(null);
-  const [tailX, setTailX] = useState<number | null>(null);
-  const [morph, setMorph] = useState<number | null>(null); const [collapsing, setCollapsing] = useState(false);
-  const [fall, setFall] = useState<{ x: number; y0: number; dy: number } | null>(null);
+  const feedRef = useRef<HTMLDivElement>(null); const penRef = useRef<HTMLButtonElement>(null); const avRef = useRef<HTMLSpanElement>(null);
   const [freshId, setFreshId] = useState<string | null>(null);
-  useLayoutEffect(() => {
-    if (!penOpen) return;
-    const place = () => { const b = bubbleRef.current, pen = penRef.current; if (!b || !pen) return; const br = b.getBoundingClientRect(), pr = pen.getBoundingClientRect(); setTailX(pr.left + pr.width / 2 - br.left); };
-    place(); window.addEventListener("resize", place); return () => window.removeEventListener("resize", place);
-  }, [penOpen, prof]);
-  /* Drop: the bubble shrinks into a water drop, the drop falls into the Posts list, splashes, and the new post expands in at the top. */
-  const dropped = (line: NLine) => {
-    rememberDrop(line);
-    const insert = () => { setTab("posts"); setLines((ls) => [line, ...ls.filter((x) => x.id !== line.id)]); setFreshId(line.id); window.setTimeout(() => setFreshId(null), 1300); window.setTimeout(() => setTick((t) => t + 1), 1600); };
-    const close = () => { setPenOpen(false); setMorph(null); setCollapsing(false); };
-    const root = feedRef.current, b = bubbleRef.current, tabs = root?.querySelector<HTMLElement>(".ii1-line-yours__tabs");
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !root || !b || !tabs) { close(); insert(); return; }
-    const rr = root.getBoundingClientRect(), br = b.getBoundingClientRect(), tr = tabs.getBoundingClientRect();
-    const x = br.left - rr.left + (tailX ?? br.width / 2), y0 = br.top - rr.top + br.height / 2;
-    setMorph(br.height); setFall({ x, y0, dy: Math.max(60, tr.bottom - rr.top - 14 - y0) });
-    // 0-300ms bubble shrinks into a drop; 160-680ms the drop falls into the Posts list; ~660ms splash;
-    // 900ms the bubble's space closes up while the new post expands in at the top of the list.
-    window.setTimeout(() => { setCollapsing(true); insert(); }, 900);
-    window.setTimeout(() => setFall(null), 1000);
-    window.setTimeout(close, 1240);
-  };
+  /* Instagram-style: your new line shows at the top straight away (optimistic), then the server copy replaces it. */
+  const insertFresh = (line: NLine) => { if (profileModeRef.current) setTab("posts"); setLines((ls) => [line, ...ls.filter((x) => x.id !== line.id)]); setFreshId(line.id); window.setTimeout(() => setFreshId(null), 1300); window.setTimeout(() => setTick((t) => t + 1), 1600); };
+  const profileModeRef = useRef(scope === "mine"); profileModeRef.current = scope === "mine";
+  const penAnchor = useCallback(() => penRef.current, []);
+  const avAnchor = useCallback(() => avRef.current, []);
+  const tabsLand = useCallback(() => { const t = feedRef.current?.querySelector<HTMLElement>(".ii1-line-yours__tabs"); return t ? t.getBoundingClientRect().bottom - 14 : null; }, []);
+  const listLand = useCallback(() => { const u = feedRef.current?.querySelector<HTMLElement>(".ii1-line-feed__list"); return u ? u.getBoundingClientRect().top + 4 : null; }, []);
   const newest = useRef<string>("");
   const anchorRef = useRef<{ id: string; top: number } | null>(null);
   useLayoutEffect(() => { const a = anchorRef.current; if (!a) return; anchorRef.current = null; if (window.scrollY < 40) return; const el = document.getElementById(a.id); if (!el) return; const d = el.getBoundingClientRect().top - a.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }, [lines]);
@@ -562,7 +586,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
                 {prof && <ProfileMenu username={prof.username} api={env.api} flash={env.flash} />}
               </div>
               {share && <p className="ii1-line-yours__share-msg" role="status">{share}</p>}
-              {isYou && penOpen && <div ref={bubbleRef} className={"ii1-line-yours__compose ii1-line-yours__bubble" + (morph != null ? " is-morphing" : "") + (collapsing ? " is-collapsing" : "")} style={{ ...(tailX != null ? { "--tail-x": tailX + "px" } : {}), ...(morph != null ? { "--bh": morph + "px" } : {}) } as React.CSSProperties}><Compose env={env} variant="inline" keepOnDone onDone={dropped} /></div>}
+              {isYou && penOpen && <DropBubble env={env} className="ii1-line-yours__compose" anchor={penAnchor} landY={tabsLand} onInsert={insertFresh} onClose={() => setPenOpen(false)} />}
             </div>
           )}
           <nav className="ii1-line-yours__tabs" aria-label="Line profile tabs">
@@ -570,12 +594,17 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           </nav>
         </header>
       )}
-      {fall && <div className="ii1-line-yours-drop" aria-hidden style={{ "--x": fall.x + "px", "--y0": fall.y0 + "px", "--dy": fall.dy + "px" } as React.CSSProperties}><span className="ii1-line-yours-drop__drop">{Ico.drop}</span><span className="ii1-line-yours-drop__ripple" /><span className="ii1-line-yours-drop__ripple is-2" /></div>}
       {scope === "feed" && (
         <div className="ii1-line-feed__tip-bar" role="group" aria-label="New Lines tip">
           <button type="button" className={"ii1-line-feed__tip-scope" + (tip === "all" ? " is-on" : "")} aria-pressed={tip === "all"} onClick={() => setTipP("all")}>All</button>
           <button type="button" className={"ii1-line-feed__tip-scope" + (tip === "following" ? " is-on" : "")} aria-pressed={tip === "following"} onClick={() => setTipP("following")}>Following</button>
           {pending.length > 0 && <button type="button" className="ii1-line-feed__new-pill" onClick={() => { setLines((l) => [...pending, ...l]); newest.current = pending[0].createdAt; setPending([]); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{pending.length <= 1 ? "New Lines" : pending.length + " new Lines"}{tip === "following" ? " · Following" : ""}</button>}
+        </div>
+      )}
+      {scope === "feed" && composeOpen && env.token && (
+        <div className="ii1-line-feed__drop">
+          <span ref={avRef} className="ii1-line-feed__drop-av" aria-hidden><img src={env.me?.avatarUrl || lineFallbackAv()} alt="" /></span>
+          <DropBubble env={env} anchor={avAnchor} landY={listLand} onInsert={insertFresh} onClose={() => onComposeClose?.()} onDismiss={() => onComposeClose?.()} />
         </div>
       )}
       {loading && lines.length === 0 && <p className="ii1-line-feed__hint">Loading…</p>}
@@ -811,13 +840,12 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
         <FiveBar className={"fs-bar--line" + (peer && room === "yours" ? "" : " fs-bar--bare")} left={peer && room === "yours" ? <button type="button" className="ii1-line-surface__back" onClick={() => { setPeer(null); setRoom("lines"); }} aria-label="Back">Back</button> : null} />
       )}
       <div className={"ii1-line-surface__body" + (room === "inbox" ? " is-chains-room" : "")} role={room === "inbox" ? undefined : "region"} aria-label={room === "inbox" ? undefined : "Line feed"}>
-        {room === "lines" && <div className="ii1-line-surface__panel"><LineFeed env={env} scope="feed" focusId={focusId} refreshKey={refreshKey} /></div>}
+        {room === "lines" && <div className="ii1-line-surface__panel"><LineFeed env={env} scope="feed" focusId={focusId} refreshKey={refreshKey} composeOpen={drop} onComposeClose={() => setDrop(false)} /></div>}
         {room === "yours" && <div className="ii1-line-surface__panel ii1-line-surface__panel--yours"><LineFeed env={env} scope="mine" handle={peer} refreshKey={refreshKey} /></div>}
         {room === "worlds" && <div className="ii1-line-surface__panel ii1-line-surface__panel--worlds"><WorldsFeed env={env} refreshKey={refreshKey} /></div>}
         {room === "inbox" && <div className="ii1-line-surface__panel ii1-line-surface__panel--inbox"><ChainsRoom env={env} refreshKey={refreshKey} openId={openChainId} /></div>}
       </div>
-      <FloatDock items={items} active={room} onSelect={pick} pill="Drop a Line" onPill={() => { if (!env.token) env.signIn(); else setDrop(true); }} ariaLabel="Line navigation" />
-      {drop && <Compose env={env} variant="sheet" onClose={() => setDrop(false)} onDone={(l) => { rememberDrop(l); setDrop(false); setPeer(null); if (room !== "lines") setRoom("lines"); bump(); env.flash("Dropped on the Line"); }} />}
+      <FloatDock items={items} active={room} onSelect={pick} pill="Drop a Line" onPill={() => { if (!env.token) { env.signIn(); return; } setPeer(null); if (room !== "lines") { setRoom("lines"); setDrop(true); } else setDrop((d) => !d); window.scrollTo({ top: 0 }); }} ariaLabel="Line navigation" />
     </section>
   );
 }
