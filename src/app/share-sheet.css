@@ -1,0 +1,80 @@
+/* five share sheet: Spotify-style switch + background circles + round targets, Pinterest-style soft grey panel with the card on it. No blur anywhere. */
+html.shs-lock { overflow: hidden; }
+.shs-back { position: fixed; inset: 0; z-index: 2147483200; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; justify-content: center; }
+.shs { width: min(100%, 520px); max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--esi-surface, #fff); color: var(--esi-text, #161616); border-radius: 28px 28px 0 0; padding: 8px 0 calc(14px + env(safe-area-inset-bottom, 0px)); animation: shs-up 0.22s ease-out; }
+@keyframes shs-up { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+.shs-grab { width: 40px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--esi-text, #161616) 22%, transparent); margin: 2px auto 6px; }
+.shs-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 10px; }
+.shs-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.shs-x { font-size: 15px; font-weight: 700; padding: 6px 2px; }
+.shs-seg { display: flex; width: max-content; max-width: calc(100% - 36px); margin: 0 auto 12px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--esi-text, #161616) 9%, var(--esi-surface, #fff)); }
+.shs-seg button { padding: 7px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--esi-text, #161616); }
+.shs-seg button.on { background: var(--esi-text, #161616); color: var(--esi-surface, #fff); }
+.shs-panel { margin: 0 18px; border-radius: 28px; padding: 18px 0; background: color-mix(in srgb, var(--esi-text, #161616) 9%, var(--esi-surface, #fff)); overflow: hidden; }
+.shs-scroll { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.shs-scroll::-webkit-scrollbar { display: none; }
+.shs-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; height: min(46dvh, 420px); display: flex; align-items: center; justify-content: center; padding: 0 22px; }
+.shs-slide img { max-width: 100%; max-height: 100%; border-radius: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); user-select: none; -webkit-user-drag: none; }
+.shs-ph { height: 100%; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 16px; background: color-mix(in srgb, var(--esi-text, #161616) 7%, var(--esi-surface, #fff)); }
+.shs-ph.is-story { aspect-ratio: 9 / 16; }
+.shs-dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 2px; }
+.shs-dots i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--esi-text, #161616) 24%, transparent); }
+.shs-dots i.on { background: var(--esi-text, #161616); }
+.shs-bgs { display: flex; justify-content: center; gap: 16px; margin: 14px 0 6px; }
+.shs-bg { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--esi-text, #161616) 18%, transparent); background-size: cover; background-position: center; }
+.shs-bg--white { background-color: #fff; }
+.shs-bg--black { background-color: #0e0e0e; }
+.shs-bg.on { outline: 2px solid var(--esi-text, #161616); outline-offset: 3px; }
+.shs-targets { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 14px 18px 4px; margin-top: 10px; border-top: 1px solid var(--esi-border, rgba(0, 0, 0, 0.08)); }
+.shs-targets::-webkit-scrollbar { display: none; }
+.shs-more { margin-top: 0; border-top: 0; padding-top: 6px; }
+.shs-t { flex: none; width: 68px; display: grid; justify-items: center; gap: 7px; color: inherit; text-decoration: none; }
+.shs-ic { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--esi-text, #161616) 9%, var(--esi-surface, #fff)); }
+.shs-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.shs-ic svg circle[r="1.3"] { fill: currentColor; stroke: none; }
+.shs-lb { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.shs-status { min-height: 20px; margin: 8px 18px 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--esi-text-muted, #48484a); }
+
+/* ---- invite landing: what a shared link opens (invite-landing.tsx) ---- */
+body:has(.inv) .ii1-phone-tabs, body:has(.inv) .ii1-line-dock { display: none !important; }
+.inv { position: fixed; inset: 0; z-index: 99; background: var(--esi-bg, #f5f5f7); color: var(--esi-text, #161616); overflow-y: auto; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top, 0px)) 20px calc(22px + env(safe-area-inset-bottom, 0px)); }
+.inv-top { display: flex; align-items: center; justify-content: space-between; height: 44px; flex: none; }
+.inv-wm { height: 26px; width: auto; }
+.inv-x { font-size: 15px; font-weight: 700; padding: 8px 2px; color: var(--esi-text-muted, #48484a); }
+.inv-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; max-width: 460px; width: 100%; margin: 0 auto; padding: 8px 0 12px; }
+.inv-h { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; }
+.inv-from { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.025em; }
+.inv-sub { margin: 0; font-size: 15px; font-weight: 600; color: var(--esi-text-muted, #48484a); }
+.inv-fine { margin: 0; text-align: center; font-size: 13px; color: var(--esi-text-muted, #48484a); }
+.inv-err { margin: 0; color: #c62828; font-size: 14px; font-weight: 600; }
+.inv-card { background: var(--esi-surface, #fff); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--soft-shadow-sm); }
+.inv-card.inv-center { align-items: center; text-align: center; gap: 6px; }
+.inv-card small { color: var(--esi-text-muted, #48484a); font-size: 14px; font-weight: 600; }
+.inv-author { display: flex; align-items: center; gap: 12px; }
+.inv-author b { display: block; font-size: 17px; font-weight: 800; }
+.inv-name { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
+.inv-text { margin: 0; font-size: 22px; line-height: 1.28; font-weight: 700; letter-spacing: -0.02em; white-space: pre-wrap; word-break: break-word; }
+.inv-text.sm { font-size: 16px; font-weight: 500; margin-top: 6px; }
+.inv-photo { width: 100%; border-radius: 16px; max-height: 340px; object-fit: cover; }
+.inv-av { width: 34px; height: 34px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center; font-size: 15px; font-weight: 800; background: #e4e4e1; color: #161616; }
+.inv-av.lg { width: 48px; height: 48px; font-size: 20px; }
+.inv-av.xl { width: 112px; height: 112px; font-size: 44px; margin-bottom: 8px; }
+.inv-av img { width: 100%; height: 100%; object-fit: cover; }
+.inv-compose { display: grid; gap: 6px; }
+.inv-compose textarea { width: 100%; min-height: 110px; border-radius: 18px; border: 1px solid var(--esi-border-subtle, rgba(0,0,0,.1)); background: var(--esi-surface, #fff); padding: 14px 16px; font-size: 17px; resize: none; }
+.inv-compose small { text-align: right; color: var(--esi-text-muted, #48484a); font-size: 12px; }
+.inv-cta { height: 54px; border-radius: 999px; background: #FF5A00; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.inv-cta.is-done { background: var(--esi-text, #161616); color: var(--esi-surface, #fff); }
+.inv-cta:disabled { opacity: 0.6; }
+.inv-2nd { height: 44px; font-size: 16px; font-weight: 700; color: var(--esi-text-muted, #48484a); }
+
+/* ---- share icon in page headers (share-sheet.tsx ShareIconButton) ---- */
+.pg-share { color: var(--esi-text, #161616); }
+.pg-share svg { width: 22px; height: 22px; }
+.fs-bar--ig .pg-share svg { width: 22px; height: 22px; }
+.sheet-x.pg-share--ov { right: 3.2rem; color: #121212; }
+.sheet-x.pg-share--ov svg { width: 18px; height: 18px; }
+.ii1-line-detail__bar .pg-share { margin-left: auto; }
+.inv-r { display: inline-flex; align-items: center; gap: 4px; }
+.five-quick button[aria-label="Share spot"] svg { width: 16px; height: 16px; vertical-align: -3px; }
+.ii1-line-feed__tip-bar .pg-share { margin-left: auto; flex: none; width: 40px; height: 40px; }

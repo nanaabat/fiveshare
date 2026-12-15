@@ -1,13 +1,12 @@
 {
   "version": 1,
-  "description": "Only share links run the Pages worker (link previews). Everything else is plain static.",
+  "description": "The worker runs on every path so fiveshare.pages.dev can 301 to five.omanano.com; static assets that never need it (and the server-read /data and /media) skip the worker.",
   "include": [
-    "/",
-    "/l/*",
-    "/@*",
-    "/u/*",
-    "/tap/*",
-    "/og/*"
+    "/*"
   ],
-  "exclude": []
+  "exclude": [
+    "/_next/*",
+    "/data/*",
+    "/media/*"
+  ]
 }

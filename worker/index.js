@@ -8,11 +8,13 @@ import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 import { handleChains } from "./line-chains.mjs";
 import { handleEventChains, attachEventChains, onTapOut } from "./event-chains.mjs";
-import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
+import { ensureMembers, inviteGate, chainRootOf, UNAVAILABLE } from "./line-invite.mjs";
+import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, placeMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
 import { renderCard, avatarData } from "./og-render.mjs";
+import { buildWrapped, parseWrappedQuery, wrappedOpen } from "./wrapped.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
-// activity recording and an admin dashboard for https://fiveshare.pages.dev
+// activity recording and an admin dashboard for https://five.omanano.com
 // Cloudflare Worker bound to D1 database "fiveshare-db" as env.DB.
 const SCHOOL_RE = /^[a-z0-9-]{2,32}$/;
 const LOC_RE = /^[a-z0-9:-]{2,48}$/; // "mit" (campus) or "metro:boston" (city / area)
@@ -27,7 +29,7 @@ function corsOrigin(origin) {
   if (!origin) return null;
   try {
     const u = new URL(origin);
-    if (u.protocol === "https:" && (u.hostname === "fiveshare.pages.dev" || u.hostname.endsWith(".fiveshare.pages.dev"))) return origin;
+    if (u.protocol === "https:" && (u.hostname === "five.omanano.com" || u.hostname === "fiveshare.pages.dev" || u.hostname.endsWith(".fiveshare.pages.dev"))) return origin; // five.omanano.com is the canonical site; fiveshare.pages.dev (and its previews) stay allowed so the old host and rollbacks keep working
     if ((u.protocol === "http:" || u.protocol === "https:") && (u.hostname === "localhost" || u.hostname === "127.0.0.1")) return origin;
   } catch {}
   return null;
@@ -349,7 +351,9 @@ async function listLines(env, url, user, origin) {
     binds.push(who.id);
   } else if (view === "chains") {
     if (!user) return { error: "Sign in to see your Chains", status: 401 };
-    where = "AND p.parent_id IS NULL AND EXISTS(SELECT 1 FROM line_posts c2 WHERE c2.root_id = p.id) AND (p.user_id = ?3 OR EXISTS(SELECT 1 FROM line_posts c WHERE c.root_id = p.id AND c.user_id = ?3)) ";
+    await ensureMembers(env);
+    // In a chain = wrote the root, posted under it, or joined it from a share link (line_chain_members).
+    where = "AND p.parent_id IS NULL AND (EXISTS(SELECT 1 FROM line_posts c2 WHERE c2.root_id = p.id) OR EXISTS(SELECT 1 FROM line_chain_members m0 WHERE m0.root_id = p.id)) AND (p.user_id = ?3 OR EXISTS(SELECT 1 FROM line_posts c WHERE c.root_id = p.id AND c.user_id = ?3) OR EXISTS(SELECT 1 FROM line_chain_members m WHERE m.root_id = p.id AND m.user_id = ?3)) ";
     binds.push(me);
     const rr = await env.DB.prepare(LINE_SELECT.replace("p.expires_at AS expiresAt,", "p.expires_at AS expiresAt, (SELECT MAX(c3.created_at) FROM line_posts c3 WHERE c3.root_id = p.id) AS lastAt, (SELECT c4.body FROM line_posts c4 WHERE c4.root_id = p.id ORDER BY c4.created_at DESC LIMIT 1) AS lastBody, (SELECT u4.username FROM line_posts c5 JOIN users u4 ON u4.id = c5.user_id WHERE c5.root_id = p.id ORDER BY c5.created_at DESC LIMIT 1) AS lastHandle,") + where + "ORDER BY lastAt DESC LIMIT " + limit).bind(...binds).all();
     return { view, lines: rr.results.map(shapeLine(origin)) };
@@ -394,6 +398,35 @@ async function listLines(env, url, user, origin) {
     return curation ? { ...shaped, curation } : shaped;
   });
   return hidden ? { view, scope, lines, hidden } : { view, scope, lines };
+}
+
+/* ------------------------------------------------ join the chain: the invite behind a shared Line link */
+async function chainInviteState(env, row, root, viewerId, origin, fromRaw) {
+  const rootId = chainRootOf(row);
+  await ensureMembers(env);
+  const people = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT user_id FROM line_chain_members WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE id = ?1)").bind(rootId).first();
+  const under = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE root_id = ?1").bind(rootId).first();
+  const rootAuthor = root ? root.user_id : row.user_id;
+  const mine = viewerId ? await env.DB.prepare("SELECT 1 AS y FROM (SELECT user_id FROM line_chain_members WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE root_id = ?1) WHERE user_id = ?2").bind(rootId, viewerId).first() : null;
+  const fromH = String(fromRaw || "").replace(/^@+/, "").toLowerCase();
+  const inv = USERNAME.test(fromH) ? await env.DB.prepare("SELECT id, name, username, avatar_url FROM users WHERE username = ?1").bind(fromH).first() : null;
+  return {
+    chain: { rootId, exists: (under?.n ?? 0) > 0, seals: under?.n ?? 0, people: people?.n ?? 1, isAuthor: Boolean(viewerId && viewerId === rootAuthor), joined: Boolean(viewerId && (viewerId === rootAuthor || mine)) },
+    invitedBy: inv && inv.id !== viewerId ? { username: inv.username, name: inv.name, avatarUrl: imgUrl(origin, "avatar", inv.id, inv.avatar_url) } : null,
+  };
+}
+async function loadInvite(env, id, viewerId) {
+  if (!EVENT_ID.test(id)) return null;
+  const row = await env.DB.prepare("SELECT id, user_id, world, body, image_url, expires_at, root_id FROM line_posts WHERE id = ?1").bind(id).first();
+  const root = row && row.root_id ? await env.DB.prepare("SELECT id, user_id, world, expires_at FROM line_posts WHERE id = ?1").bind(row.root_id).first() : null;
+  let followed = new Set();
+  if (viewerId && row) {
+    const ids = [row.user_id, root ? root.user_id : row.user_id];
+    const f = await env.DB.prepare("SELECT followee_id FROM user_follows WHERE follower_id = ?1 AND followee_id IN (?2, ?3)").bind(viewerId, ids[0], ids[1]).all();
+    followed = new Set(f.results.map((x) => x.followee_id));
+  }
+  const vis = inviteGate(row, root, viewerId, (a) => followed.has(a), new Date());
+  return vis === "ok" ? { row, root } : null;
 }
 
 async function virtualSourceProfile(env, source, viewer, origin) {
@@ -519,12 +552,15 @@ async function adminExport(env) {
 /* ------------------------------------------------------------ Tap In share pages */
 // /tap/<eventId>?from=<handle>: real OG / Twitter card tags for social crawlers (live RSVP count from D1),
 // then an instant redirect for people into the app's Tap In view.
-// Production API (fiveshare-api.*) -> https://fiveshare.pages.dev. Only a "-preview" Worker host points at the preview app.
-const PROD_APP = "https://fiveshare.pages.dev", PREVIEW_APP = "https://nana-preview.fiveshare.pages.dev";
+// Production API (fiveshare-api.*) -> https://five.omanano.com (the old fiveshare.pages.dev 301s there). Only a "-preview" Worker host points at the preview app.
+const PROD_APP = "https://five.omanano.com", PREVIEW_APP = "https://nana-preview.fiveshare.pages.dev";
 const appOrigin = (url, env) => (env && typeof env.APP_ORIGIN === "string" && /^https:\/\//.test(env.APP_ORIGIN) ? env.APP_ORIGIN.replace(/\/+$/, "") : /-preview\./.test(url.hostname) ? PREVIEW_APP : PROD_APP);
 const TZ = "America/New_York";
 let feedMem = null; // { at, origin, events: Map, schools: Map }
+// Feed reads are server-to-server, so they go to the Pages hostname (the pages.dev host never redirects /data/*), not the public domain.
+const dataOrigin = (origin) => (origin === PROD_APP ? "https://fiveshare.pages.dev" : origin);
 async function loadFeed(ctx, origin) {
+  origin = dataOrigin(origin);
   if (feedMem && feedMem.origin === origin && Date.now() - feedMem.at < 10 * 60000) return feedMem;
   const url = origin + "/data/v1/feed.json";
   const cache = caches.default;
@@ -560,7 +596,7 @@ const venueText = (e, school) => {
 // Link-preview crawlers get the tags and no redirect. Real in-app browsers (Instagram, X, LinkedInApp, FBAN...) are NOT matched here, so they redirect.
 // BOT_UA (link-preview crawlers) lives in share-meta.mjs.
 /* ---------------------------------------------------------------- link previews: /l/<id>, /@<handle>, /og/... */
-// Crawlers get per-item tags (share-meta.mjs); people are sent straight into the app. Served on fiveshare.pages.dev
+// Crawlers get per-item tags (share-meta.mjs); people are sent straight into the app. Served on five.omanano.com
 // through pages-edge/_worker.js, and directly on this Worker's host.
 const SHARE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=120", "Vary": "User-Agent", "X-Content-Type-Options": "nosniff" };
 const shareDay = (iso) => { try { return new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric" }).format(new Date(iso)); } catch { return ""; } };
@@ -577,7 +613,8 @@ async function shareLine(env, id, url) {
   const image = absUrl(app, imgUrl(api, "line-image", row.id, row.image_url));
   // Baked feed photos (/media/fs/h/<key>.jpg) are always 1080x1440 JPEGs; saying so lets iMessage lay the card out before it loads.
   const baked = image && /\/media\/fs\/h\/[A-Za-z0-9_-]+\.jpg$/.test(image);
-  const line = { id: row.id, body: row.body, image, imageW: baked ? 1080 : null, imageH: baked ? 1440 : null, imageType: baked ? "image/jpeg" : null, name: row.name || (row.username ? "@" + row.username : "Someone"), username: row.username || null, createdAt: row.created_at, verified: Boolean(row.verified), avatar };
+  const chainN = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE root_id = ?1").bind(row.root_id || row.id).first();
+  const line = { chain: (chainN?.n ?? 0) > 0, id: row.id, body: row.body, image, imageW: baked ? 1080 : null, imageH: baked ? 1440 : null, imageType: baked ? "image/jpeg" : null, name: row.name || (row.username ? "@" + row.username : "Someone"), username: row.username || null, createdAt: row.created_at, verified: Boolean(row.verified), avatar };
   return { vis, app, api, line };
 }
 async function shareProfile(env, handle, url) {
@@ -601,12 +638,25 @@ async function linePage(req, env, id, url) {
   const m = d.vis === "ok" ? lineMeta(d.line, { app: d.app, api: d.api, from }) : genericMeta(d.app, "line");
   return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: 200, headers: SHARE_HEADERS });
 }
+// A shared spot (Wine tab): /?place=<name>&ll=<lat,lon>&t=<type>&a=<address>&from=<handle>. Crawlers get a card; people land in the app on the same query.
+async function placePage(req, env, url) {
+  const app = appOrigin(url, env), q = url.searchParams;
+  const fromRaw = (q.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
+  const keep = new URLSearchParams(); for (const k of ["place", "ll", "t", "k", "a", "from"]) if (q.get(k)) keep.set(k, q.get(k).slice(0, 160));
+  const target = app + "/?" + keep.toString();
+  if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
+  const m = placeMeta({ name: q.get("place") || "", type: q.get("t") || "", address: q.get("a") || "", from }, { app });
+  return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: 200, headers: SHARE_HEADERS });
+}
 async function profilePage(req, env, handle, url) {
   const app = appOrigin(url, env);
-  const target = app + "/?u=" + encodeURIComponent(handle);
+  const fromRaw = (url.searchParams.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
+  const target = app + "/?u=" + encodeURIComponent(handle) + (from ? "&from=" + encodeURIComponent(from) : "");
   if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
   const d = await shareProfile(env, handle, url);
-  const m = d.user ? profileMeta(d.user, { app: d.app, api: d.api }) : genericMeta(d.app, "profile");
+  const m = d.user ? profileMeta(d.user, { app: d.app, api: d.api, from }) : genericMeta(d.app, "profile");
   return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: m.status, headers: SHARE_HEADERS });
 }
 // /og/l/<id>.png and /og/u/<handle>.png: generated 1200x630 cards. Privacy is checked on every request (before the
@@ -661,7 +711,8 @@ async function tapPage(req, env, ctx, eventId, url) {
   const lead = handle ? handle + (inv && inv.going ? " is going" : " invited you") : "";
   const tapped = n === 0 ? "Be the first to tap in" : n === 1 ? "1 tapped in" : n + " tapped in";
   const desc = [lead, tapped, ev ? whenText(ev) : "", venue].filter(Boolean).join(" · ") + ". Tap in to see who’s going.";
-  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : APP_ORIGIN + "/og.png";
+  // image-led preview: the event's own poster/photo whenever it has one (user events, feed events, or an image URL on the event)
+  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : ev && /^https:\/\//.test(ev.imageUrl || "") ? ev.imageUrl : APP_ORIGIN + "/og.png";
   const canonical = APP_ORIGIN + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
   const bot = BOT_UA.test(req.headers.get("User-Agent") || "");
   const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
@@ -698,7 +749,7 @@ async function overpass(query) {
   for (const ep of OVERPASS) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
-      const res = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "fiveshare-preview/1.0 (https://fiveshare.pages.dev)" }, body: "data=" + encodeURIComponent(query), signal: ctl.signal });
+      const res = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "fiveshare-preview/1.0 (https://five.omanano.com)" }, body: "data=" + encodeURIComponent(query), signal: ctl.signal });
       clearTimeout(t);
       if (!res.ok) { last = ep + " " + res.status; continue; }
       const j = await res.json();
@@ -751,7 +802,7 @@ async function placeImage(req, ctx, url) {
   let image = null;
   try {
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 6000);
-    const res = await fetch(t.href, { headers: { "User-Agent": "Mozilla/5.0 (compatible; five/1.0; +https://fiveshare.pages.dev)", Accept: "text/html" }, redirect: "follow", signal: ctl.signal });
+    const res = await fetch(t.href, { headers: { "User-Agent": "Mozilla/5.0 (compatible; five/1.0; +https://five.omanano.com)", Accept: "text/html" }, redirect: "follow", signal: ctl.signal });
     clearTimeout(timer);
     if (res.ok && /html/.test(res.headers.get("content-type") || "")) {
       const html = (await res.text()).slice(0, 400000);
@@ -772,7 +823,7 @@ async function geocode(req, ctx, url) {
   if (hit) return json(req, { ...(await hit.json()), cached: true });
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
-    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q), { headers: { "User-Agent": "fiveshare-preview/1.0 (https://fiveshare.pages.dev)" }, signal: ctl.signal });
+    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q), { headers: { "User-Agent": "fiveshare-preview/1.0 (https://five.omanano.com)" }, signal: ctl.signal });
     clearTimeout(t);
     if (!res.ok) return fail(req, 502, "OpenStreetMap geocoder answered " + res.status);
     const j = await res.json();
@@ -811,7 +862,7 @@ async function resolveMusic(link) {
     const clean = "https://music.apple.com" + path + (q ? "?i=" + q[1] : "");
     let title = null, art = null, src = "url-slug";
     try {
-      const res = await timedFetch(clean, { headers: { "User-Agent": "Mozilla/5.0 (compatible; fiveshare-preview/1.0; +https://fiveshare.pages.dev)", "Accept-Language": "en-US,en;q=0.9" } }, 6000);
+      const res = await timedFetch(clean, { headers: { "User-Agent": "Mozilla/5.0 (compatible; fiveshare-preview/1.0; +https://five.omanano.com)", "Accept-Language": "en-US,en;q=0.9" } }, 6000);
       if (res.ok) { const html = (await res.text()).slice(0, 200000); const t = metaTag(html, "og:title"), im = metaTag(html, "og:image"); if (t) { title = t.replace(/\s+on Apple Music$/i, "").slice(0, 120); src = "apple-og"; } if (im && /^https:\/\//.test(im)) art = im.replace(/\{w\}x\{h\}[a-z]*\.\{f\}/, "600x600bb.jpg"); }
     } catch { /* fall back to the slug */ }
     if (!title) title = slugTitle(m[3]).slice(0, 120);
@@ -886,6 +937,7 @@ async function handle(req, env, ctx) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(req) });
   const pm = /^\/(?:u\/|@)([A-Za-z0-9_.]{1,30})$/.exec(p);
   if (pm && (req.method === "GET" || req.method === "HEAD")) return profilePage(req, env, pm[1].toLowerCase(), url);
+  if (p === "/place" && (req.method === "GET" || req.method === "HEAD")) return placePage(req, env, url);
   if (p === "/api/username/check" && req.method === "GET") {
     const me = await currentUser(req, env);
     const st = await usernameState(env, url.searchParams.get("u"), me ? me.id : null);
@@ -1090,7 +1142,7 @@ async function handle(req, env, ctx) {
     if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
     if (p === "/api/admin/overview") return json(req, await adminOverview(env, origin));
     const text = await adminExport(env);
-    const h = headers(req, { "Content-Type": "application/x-ndjson; charset=utf-8", "Content-Disposition": 'attachment; filename="fiveshare-training-data.jsonl"' });
+    const h = headers(req, { "Content-Type": "application/x-ndjson; charset=utf-8", "Content-Disposition": 'attachment; filename="five-training-data.jsonl"' });
     return new Response(text, { status: 200, headers: h });
   }
 
@@ -1174,6 +1226,34 @@ async function handle(req, env, ctx) {
     const r = await env.DB.prepare("SELECT world, COUNT(*) AS lines, MAX(created_at) AS latest FROM line_posts WHERE (expires_at IS NULL OR expires_at > ?1) GROUP BY world ORDER BY lines DESC LIMIT 80").bind(nowIso()).all();
     return json(req, { worlds: r.results });
   }
+  const jm = /^\/api\/line\/([A-Za-z0-9_-]{1,64})\/(invite|join-chain)$/.exec(p);
+  if (jm) {
+    const u = await currentUser(req, env);
+    if (jm[2] === "invite" && req.method === "GET") {
+      const ok = await loadInvite(env, jm[1], u ? u.id : null);
+      if (!ok) return fail(req, 404, UNAVAILABLE);
+      let line = await env.DB.prepare(LINE_SELECT + "AND p.id = ?3").bind(u ? u.id : "", nowIso(), jm[1]).first();
+      if (!line) return fail(req, 404, UNAVAILABLE);
+      try { [line] = await attachSourceAvatars([line], env); } catch {}
+      const st = await chainInviteState(env, ok.row, ok.root, u ? u.id : null, origin, url.searchParams.get("from"));
+      return json(req, { line: shapeLine(origin)(line), signedIn: Boolean(u), ...st });
+    }
+    if (jm[2] === "join-chain" && req.method === "POST") {
+      if (!u) return fail(req, 401, "Sign in to join the chain");
+      if (limited("jc:" + u.id, 30)) return fail(req, 429, "Slow down a little");
+      const ok = await loadInvite(env, jm[1], u.id);
+      if (!ok) return fail(req, 404, UNAVAILABLE);
+      const b = (await body(req, 2000)) || {};
+      const fromH = String(b.from || "").replace(/^@+/, "").toLowerCase();
+      const inv = USERNAME.test(fromH) ? await env.DB.prepare("SELECT id FROM users WHERE username = ?1").bind(fromH).first() : null;
+      const rootId = chainRootOf(ok.row);
+      await ensureMembers(env);
+      await env.DB.prepare("INSERT OR IGNORE INTO line_chain_members (root_id, user_id, invited_by, joined_at) VALUES (?1, ?2, ?3, ?4)").bind(rootId, u.id, inv && inv.id !== u.id ? inv.id : null, nowIso()).run();
+      await logActivity(env, "chain_join", u, rootId, { via: "invite", from: inv ? fromH : null });
+      const st = await chainInviteState(env, ok.row, ok.root, u.id, origin, fromH);
+      return json(req, { joined: true, ...st });
+    }
+  }
   // Anyone shown or credited in a seeded post (a brand, a venue, or a person whose public post is featured) can ask for it to come down.
   const tdm = /^\/api\/line\/(seed-[a-z0-9-]{1,59})\/takedown$/.exec(p);
   if (tdm && req.method === "POST") {
@@ -1233,6 +1313,16 @@ async function handle(req, env, ctx) {
     const out = p.endsWith("following");
     const r = await env.DB.prepare("SELECT x.id, x.name, x.username, x.school, x.avatar_url, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = ?1 AND b.followee_id = x.id) AS iFollow, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = x.id AND b.followee_id = ?1) AS followsMe FROM user_follows f JOIN users x ON x.id = " + (out ? "f.followee_id" : "f.follower_id") + " WHERE " + (out ? "f.follower_id" : "f.followee_id") + " = ?1 AND x.username IS NOT NULL ORDER BY f.created_at DESC LIMIT 200").bind(u.id).all();
     return json(req, { people: r.results.map((x) => ({ id: x.id, name: x.name, username: x.username, school: x.school, avatarUrl: imgUrl(origin, "avatar", x.id, x.avatar_url), iFollow: Boolean(x.iFollow), followsMe: Boolean(x.followsMe) })) });
+  }
+  // five Wrapped: your year on five. Only the signed-in user's own aggregates (worker/wrapped.mjs has the privacy rules).
+  if (p === "/api/wrapped" && req.method === "GET") {
+    if (!wrappedOpen(env)) return fail(req, 404, "Not found"); // release gate: nothing before 30 Dec 2026
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in to see your Wrapped");
+    const q = parseWrappedQuery(url.searchParams);
+    if (q.error) return fail(req, 400, q.error);
+    if (limited("wrapped:" + u.id, 20)) return fail(req, 429, "Slow down a little");
+    return json(req, await buildWrapped(env, u, { year: q.year, tz: q.tz, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw) }));
   }
   if (p === "/api/me/pine-recent" && req.method === "GET") {
     const u = await currentUser(req, env);

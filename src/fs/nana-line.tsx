@@ -10,6 +10,8 @@ import { FiveBar } from "./five-bar";
 import { lineFallbackAv, liveLineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
 import { shareLineUrl, shareProfileUrl } from "./share-urls";
+import { openShare, ShareIconButton, type ShareTarget } from "./share-sheet";
+import { sharePage, setPageItems } from "./page-share";
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
 import { ChainByline, ChainPage, ChainStrip, LeaveChainConfirm, RequestsSheet, StartChainSheet } from "./line-groupchain-ui";
 import { type GroupChain } from "./line-groupchain";
@@ -336,35 +338,11 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   );
 }
 
-/* ------------------------------------------------------ share sheet */
-function ShareSheet({ line, env, onClose }: { line: NLine; env: LineEnv; onClose: () => void }) {
-  const [status, setStatus] = useState("");
-  const link = shareLineUrl(env.site, line.id, line.username);
-  const text = (line.body.length > 200 ? line.body.slice(0, 197) + "…" : line.body) + " · " + link;
-  const copy = async () => { try { await navigator.clipboard.writeText(link); setStatus("Line link copied."); } catch { setStatus(link); } };
-  const native = async () => { try { if (navigator.share) { await navigator.share({ title: "Line on five", text: line.body.slice(0, 120), url: link }); setStatus("Share opened."); } else await copy(); } catch { /* cancelled */ } };
-  return (
-    <div className="ii1-line-share" role="dialog" aria-modal="true" aria-label="Share Line">
-      <button type="button" className="ii1-line-share__backdrop" aria-label="Close" onClick={onClose} />
-      <div className="ii1-line-share__panel">
-        <header className="ii1-line-share__head"><h2>Share Line</h2><button type="button" onClick={onClose}>Close</button></header>
-        <p className="ii1-line-share__hint">Permalink opens on Fiveshare.</p>
-        <div className="ii1-line-share__preview" aria-hidden>
-          <span className="ii1-line-share__brand">LINE · FIVESHARE</span>
-          <div className="ii1-line-share__author"><span className={"ii1-line-share__avatar" + (line.avatarUrl ? "" : " is-fallback")}>{line.avatarUrl ? <img src={line.avatarUrl} alt="" /> : <img src={lineFallbackAv()} alt="" />}</span><span className="ii1-line-share__identity"><strong>{cuteLineName(line)}</strong></span></div>
-          <p>{line.body.slice(0, 160)}</p>
-        </div>
-        <ul className="ii1-line-share__actions">
-          <li><a href={"https://twitter.com/intent/tweet?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Post on X</a></li>
-          <li><a href={"https://www.threads.net/intent/post?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Post on Threads</a></li>
-          <li><button type="button" onClick={() => void native()}>Share…</button></li>
-          <li><button type="button" onClick={() => void copy()}>Copy Line link</button></li>
-        </ul>
-        {status && <p className="ii1-line-share__status" role="status">{status}</p>}
-      </div>
-    </div>
-  );
-}
+/* ------------------------------------------------------ share sheet (the shared one lives in share-sheet.tsx) */
+export const lineShareTarget = (line: NLine, env: LineEnv): ShareTarget => ({
+  kind: "line", url: shareLineUrl(env.site, line.id, env.me?.username || line.username), body: displayBody(line) || line.body, name: cuteLineName(line), handle: line.username,
+  avatarUrl: line.avatarUrl, imageUrl: line.imageUrl, chain: (line.seals || 0) > 0 || Boolean(line.rootId),
+});
 
 /* ------------------------------------------------------------ card */
 
@@ -945,7 +923,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add to line" : "Seal"} kind={kind}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
-          onSeal={openSeal} onSend={() => setShareOpen(true)} slots={engSlots} invite={INVITE_LABEL[kind]} igLikes={engSlots.includes("love") ? ig?.postLikes ?? 0 : 0} igComments={engSlots.includes("reply") ? ig?.postComments ?? 0 : 0} originCount={engSlots.includes("love") ? null : ig?.postLikes ?? null}
+          onSeal={openSeal} onSend={() => openShare(lineShareTarget(line, env))} slots={engSlots} invite={INVITE_LABEL[kind]} igLikes={engSlots.includes("love") ? ig?.postLikes ?? 0 : 0} igComments={engSlots.includes("reply") ? ig?.postComments ?? 0 : 0} originCount={engSlots.includes("love") ? null : ig?.postLikes ?? null}
           hint={hintOn ? <button type="button" className="ii1-eng-hint" aria-live="polite" onClick={(e) => { e.stopPropagation(); dismissHint(); }}>{hintLabels(kind, card, engOn.preview, facesN > 0).join(" · ")}</button> : null} onInvite={() => setPeople({ mode: "invite", going: null })}
           extra={planIds.length && tapId && !inChain ? <CardActions key={tapKey} chainMember={gc && gc.isMember && gc.status === "open" ? gc : null} onLeaveChain={leaveChain} line={line} card={card} env={env} onWatch={() => setWatchOpen(true)} plan={planIds} tapId={tapId} kind={kind} onFaces={setFacesN} onGoing={(g) => setPeople({ mode: "going", going: g })} /> : null}
           origin={line.seeded || line.external || line.permalink ? originOf(line) : null} onLines={openLines} lineCount={lineCount} />
@@ -966,7 +944,6 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           </>}
         </div>
       )}
-      {shareOpen && <ShareSheet line={line} env={env} onClose={() => setShareOpen(false)} />}
       {people && createPortal(<PeopleSheet mode={people.mode} kind={kind} line={line} link={inviteLink} tapId={tapId} going={people.going} env={env} onClose={() => setPeople(null)} onInvite={() => setPeople({ mode: "invite", going: null })} onStartChain={(kind === "event" || kind === "outing") && tapId && !line.chain?.isCreator ? () => { setPeople(null); setStartOpen(true); } : undefined} />, document.body)}
       {startOpen && tapId && createPortal(<StartChainSheet env={env} eventId={tapId} postId={line.id} title={(card?.title || line.body).slice(0, 80)} when={[whenLabel(card?.startsAt ?? null), card?.place].filter(Boolean).join(" · ")} image={line.imageUrl} onClose={() => setStartOpen(false)} onStarted={(c) => { setGc(c); onChanged?.(); }} />, document.body)}
       {gc && gcPage && createPortal(<ChainPage env={env} chain={gc} title={(card?.title || line.body).slice(0, 80)} busy={gcBusy} onRequest={() => void requestJoin()} onCancel={() => void cancelRequest()} onReview={() => { setGcPage(false); setReqOpen(true); }} onChanged={setGc} onClose={() => setGcPage(false)} />, document.body)}
@@ -982,7 +959,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       </article>
       {detailOpen && createPortal(
         <div className="ii1-line-detail" role="dialog" aria-modal="true" aria-label="Lines"><div className="ii1-line-detail__panel">
-          <header className="ii1-line-detail__bar"><button type="button" className="ii1-line-detail__back" onClick={() => setDetailOpen(false)}>Back</button><span className="ii1-line-detail__title">Lines</span><button type="button" className="ii1-line-detail__fork" onClick={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }}>Fork</button></header>
+          <header className="ii1-line-detail__bar"><button type="button" className="ii1-line-detail__back" onClick={() => setDetailOpen(false)}>Back</button><span className="ii1-line-detail__title">Lines</span><ShareIconButton label="Share this Line" onClick={() => openShare(lineShareTarget(line, env))} /><button type="button" className="ii1-line-detail__fork" onClick={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }}>Fork</button></header>
           <div className="ii1-line-detail__scroll"><article className={"ii1-line-card is-detail" + (isActive(line) ? "" : " is-inactive")}>{inner}</article></div>
         </div></div>,
         art.current?.closest(".ii1-line-surface") || document.body)}
@@ -1130,8 +1107,12 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
     if (tab === "reposts") return reposts;
     return lines.filter((l) => !l.parentId).sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
   }, [lines, reposts, tab, profileMode]);
+  useEffect(() => {
+    if (profileMode || scope !== "feed") return;
+    setPageItems("line", shown.filter((l) => l.world === "all" && !l.parentId && !(l.expiresAt && Date.parse(l.expiresAt) < Date.now())).slice(0, 12).map((l) => ({ imageUrl: l.imageUrl || null, label: (displayBody(l) || l.body).slice(0, 140), sub: l.username ? "@" + l.username : l.name })));
+  }, [shown, profileMode, scope]);
   const follow = async () => { if (!env.token) { env.signIn(); return; } if (!prof) return; try { const r = await env.api<{ following: boolean; followers: number }>("/api/users/" + prof.username + "/follow", { method: "POST", token: env.token }); setProf({ ...prof, iFollow: r.following, followers: r.followers }); env.flash(r.following ? "Following " + (lineName(prof.name) || "them") : "Unfollowed"); } catch (x) { env.flash((x as Error).message); } };
-  const shareProfile = async () => { if (!prof) return; const url = shareProfileUrl(env.site, prof.username); try { if (navigator.share) await navigator.share({ title: prof.name + " on Fiveshare", url }); else { await navigator.clipboard.writeText(url); setShare("Profile link copied"); window.setTimeout(() => setShare(""), 2200); } } catch {} };
+  const shareProfile = () => { if (!prof) return; openShare({ kind: "profile", url: shareProfileUrl(env.site, prof.username, env.me?.username), name: prof.name, handle: prof.username, bio: null, avatarUrl: prof.avatarUrl }); };
   const emptyHint = profileMode ? (tab === "replies" ? "No replies yet." : tab === "reposts" ? "No reposts yet." : "No posts yet. Drop a Line.") : tip === "following" ? "Nothing from people you follow yet. Follow people in Pine to fill this." : "No Lines yet. Drop the first one.";
   const isYou = Boolean(prof?.isYou);
   return (
@@ -1167,6 +1148,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
         <div className="ii1-line-feed__tip-bar" role="group" aria-label="New Lines tip">
           <button type="button" className={"ii1-line-feed__tip-scope" + (tip === "all" ? " is-on" : "")} aria-pressed={tip === "all"} onClick={() => setTipP("all")}>All</button>
           <button type="button" className={"ii1-line-feed__tip-scope" + (tip === "following" ? " is-on" : "")} aria-pressed={tip === "following"} onClick={() => setTipP("following")}>Following</button>
+          <ShareIconButton label="Share the Line" onClick={() => sharePage("line", env.site, env.me?.username)} />
           {pending.length > 0 && <button type="button" className="ii1-line-feed__new-pill" onClick={() => { setLines((l) => [...pending, ...l]); newest.current = pending[0].createdAt; setPending([]); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{pending.length <= 1 ? "New Lines" : pending.length + " new Lines"}{tip === "following" ? " · Following" : ""}</button>}
         </div>
       )}

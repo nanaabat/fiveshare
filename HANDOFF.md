@@ -1,6 +1,6 @@
 # five — handoff (2026-12-13, 7:15 PM ET)
 
-Live: https://fiveshare.pages.dev (Pages `fiveshare`). Production deploy **c40e2dc9** (earlier: 3b7858f8; first five deploy rollback: ebf34b5a). Do not use 8eccb51c (truncated manifest, superseded).
+Live: https://five.omanano.com (canonical; fiveshare.pages.dev 301s to it once shipped; Pages `fiveshare`). Production deploy **c40e2dc9** (earlier: 3b7858f8; first five deploy rollback: ebf34b5a). Do not use 8eccb51c (truncated manifest, superseded).
 API: https://fiveshare-api.aprewaturkson.workers.dev. Worker **v11 c665a81f** (v10 92ddc4a2, v9 5811a39e, v8 9c8516bc = rollback).
 D1: fiveshare-db (0dcc8f77-8390-4f2d-bb66-aacd3c3d7363). Pre-promotion backup is on the box: /workspace/five-backups/fiveshare-db-before-five-promote.sql.
 Build: Next.js static export (Node 22), `bash /workspace/five-build.sh prod` (prod guard blocks preview URLs; Top 10 on). Worker = /worker/index.js. Never fabricate data; delete test rows.
@@ -56,3 +56,5 @@ Real counts as displayed on public instagram.com og:description, fetched 2026-12
 Refresh: sanctioned route is Graph API Business Discovery (IG_ACCESS_TOKEN, IG_BUSINESS_ACCOUNT_ID; followers_count, like_count, comments_count) on a Worker cron, rewriting this data. Add IG permalinks to featured posts and IG handles to line-sources.json so more rows resolve.
 ## Row hint
 One-time label pill per row kind; localStorage fs_eng_hint_<kind>; dismiss on tap or scroll.
+## five Wrapped (branch wrapped, not deployed)
+- 'Your 2026 on five' story slides + share. Endpoint GET /api/wrapped (auth), card on Mine, banner on Line in Dec/Jan. See docs/wrapped.md.

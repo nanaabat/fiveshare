@@ -7,7 +7,12 @@ import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroBy
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { watchBrokenImages } from "./broken-media";
-import { shareLineUrl, shareProfileUrl } from "./share-urls";
+import { shareLineUrl, shareProfileUrl, sharePlaceUrl } from "./share-urls";
+import { openShare, ShareHost, ShareIconButton } from "./share-sheet";
+import { sharePage, setPageItems } from "./page-share";
+import { WrappedBanner, WrappedEntry, WrappedHost, openWrapped } from "./wrapped";
+import { wrappedSeason, wrappedAvailable, type EventInfo, type WrappedApi } from "./wrapped-model";
+import { InviteLanding, type InviteSpec } from "./invite-landing";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
 /* ------------------------------------------------------------------ types */
@@ -36,7 +41,7 @@ type DropCtx = { news?: News | null; event?: Ev | null; parent?: Line | null; ad
 
 const API = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-const SITE = "https://fiveshare.pages.dev";
+const SITE = "https://five.omanano.com";
 const TZ = "America/New_York";
 const TOKEN_KEY = "fs_token", SAVED_KEY = "fs_saved", PENDING_TAP_KEY = "fs_pending_tap", FOLLOW_KEY = "fs_follows", MYSCHOOL_KEY = "fs_myschool", LOC_KEY = "fs_location", THEME_KEY = "fs_theme";
 /** Schools that count as local for the current location (set by App, read by matches("near")). */
@@ -45,8 +50,12 @@ const CAMPUS_NAMES: Record<string, string> = {};
 /** Opens a public @username profile (set by App). Any @handle in the app can call it. */
 let PROFILE: (handle: string) => void = () => {};
 let OPEN_CHAIN: (rootId: string) => void = () => {};
+/** The signed-in handle, kept current by App so share links can say who invited you. */
+let ME: string | null = null;
+/** The profile view on screen registers its share action here so the sheet header can offer it. */
+let PROFILE_SHARE: (() => void) | null = null;
 let START_SESSION: (k: "music" | "game") => void = () => {};
-/** Tap-In share links live on the site (fiveshare.pages.dev/tap/<id>); pages-edge/_worker.js hands crawlers the API Worker's OG card and people the app. */
+/** Tap-In share links live on the site (five.omanano.com/tap/<id>); pages-edge/_worker.js hands crawlers the API Worker's OG card and people the app. */
 const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || SITE).replace(/\/+$/, "");
 const tapUrl = (e: Ev, from?: string | null) => TAP_BASE + "/tap/" + encodeURIComponent(e.id) + (from ? "?from=" + encodeURIComponent(from) : "");
 /** First dollar amount in a string: "$15 general" -> "15". Free / no price -> "". */
@@ -370,6 +379,7 @@ export default function App() {
   const [lineRoom, setLineRoom] = useState<LineRoom>("lines");
   const [linePeer, setLinePeer] = useState<string | null>(null);
   const [lineFocus, setLineFocus] = useState<string | null>(null);
+  const [invite, setInvite] = useState<InviteSpec | null>(null);
   const [chainOpen, setChainOpen] = useState<string | null>(null);
   const [sessionKind, setSessionKind] = useState<null | "music" | "game">(null);
   const [cartScope, setCartScope] = useState<Ev | null | undefined>(undefined);
@@ -381,6 +391,15 @@ export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const cart = useCart(token);
   const [user, setUser] = useState<User | null>(null);
+  // five Wrapped (December/January): the Line banner and the loader every entry point shares
+  const [wrSeason, setWrSeason] = useState<number | null>(null), [wrHide, setWrHide] = useState(false);
+  useEffect(() => { setWrSeason(wrappedSeason()); try { setWrHide(sessionStorage.getItem("fs_wr_hide") === "1"); } catch {} }, []);
+  const wrLoad = useCallback((year: number) => api<WrappedApi>("/api/wrapped?year=" + year + "&tz=" + new Date().getTimezoneOffset(), { token }), [token]);
+  const wrResolve = useCallback((id: string): EventInfo | null => {
+    const e = rawFeed?.events.find((x) => x.id === id) ?? userEvents.find((x) => x.id === id); // the full feed, not the upcoming-only one: tap ins are mostly past events
+    if (!e) return null;
+    return { title: decode(e.title), imageUrl: evImg(e) || null, venue: decode(e.location).split(" · ")[0].trim() || null, startMs: Date.parse(e.start) || null };
+  }, [rawFeed, userEvents]);
   const [going, setGoing] = useState<Set<string>>(new Set());
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [follows, setFollows] = useState<Follows>(new Set());
@@ -443,6 +462,7 @@ export default function App() {
   const [signinNote, setSigninNote] = useState("");
   const [creating, setCreating] = useState(false);
   PROFILE = (h: string) => { const v = h.replace(/^@/, "").toLowerCase(); if (v) { setProfile(v); tel("profile_view", { value: v }); } };
+  ME = user?.username || null;
   useEffect(() => {
     const t = document.documentElement.getAttribute("data-esi-theme");
     setThemeRaw(t === "light" ? "light" : "dark");
@@ -481,10 +501,12 @@ export default function App() {
     const f = q.get("filter"); if (f && FILTER_NAMES[f]) setFilterRaw(f);
     const e = q.get("event") || q.get("e"); if (e) { const hit = feed.events.find((x) => x.id === e); if (hit) setOpen(hit); }
     const tq = q.get("tap"); if (tq) { const hit = feed.events.find((x) => x.id === tq); const fr = (q.get("from") || "").replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20); if (hit) { setTap({ ev: hit, from: fr || null }); tel("tap_open", { targetId: hit.id, value: fr }); } }
-    const pq = q.get("u"); if (pq) PROFILE(pq);
+    const fromQ = (q.get("from") || "").replace(/^@+/, "").toLowerCase() || null;
+    const pq = q.get("u"); if (pq) setInvite({ kind: "profile", id: pq.replace(/^@/, "").toLowerCase(), from: fromQ });
+    const plq = q.get("place"); if (plq) { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.get("ll") || ""); setInvite({ kind: "place", from: fromQ, place: { name: plq.slice(0, 80), ll: m ? [Number(m[1]), Number(m[2])] : null, type: (q.get("t") || "").slice(0, 40), address: (q.get("a") || "").slice(0, 120) } }); setTab("dine"); }
     if (q.get("signin")) setOverlay("signin");
     const t = q.get("tab"); const tm: Record<string, Tab> = { line: "line", search: "search", my: "mine", account: "mine", mine: "mine", trending: "wine", rooms: "pine", pine: "pine", dine: "dine", wine: "wine", home: "wine" }; if (t && tm[t]) setTab(tm[t]);
-    const lq2 = q.get("line"); if (lq2 && /^[A-Za-z0-9_-]{1,64}$/.test(lq2)) { setTab("line"); setLineFocus(lq2); }
+    const lq2 = q.get("line"); if (lq2 && /^[A-Za-z0-9_-]{1,64}$/.test(lq2)) { setTab("line"); setLineFocus(lq2); setInvite({ kind: "line", id: lq2, from: fromQ }); }
     const th = q.get("theme"); if (th === "light" || th === "dark") setTheme(th);
     const lq = q.get("loc"); if (lq && (CAMPUS[lq] || metroById(lq))) { setGuestLoc(lq); localStorage.setItem(LOC_KEY, lq); }
     if (q.get("board")) setBoard(true);
@@ -630,13 +652,14 @@ export default function App() {
   const segEl = (<div className="five-wine-seg" role="tablist" aria-label="Dine views"><button role="tab" aria-selected={wineView === "for"} className={wineView === "for" ? "on" : ""} onClick={() => setWineView("for")}>For you</button><button role="tab" aria-selected={wineView === "top10"} className={wineView === "top10" ? "on" : ""} onClick={() => setWineView("top10")}>Top 10</button></div>);
   return (
     <div className="app">
-      {(tab === "wine" || tab === "search") && <TopBar brand={tab === "wine"} overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
+      {(tab === "wine" || tab === "search") && <TopBar brand={tab === "wine"} onShare={tab === "wine" ? () => sharePage("wine", SITE, user?.username) : undefined} overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
         onSearch={() => { setTab("search"); window.scrollTo(0, 0); }} onAccount={() => { setTab("mine"); window.scrollTo(0, 0); }} />}
       {tab === "wine" && (<>
         {wineView !== "for" && segEl}
         {wineView === "for" ? <Home lead={segEl} ctx={ctx} filter={filter} setFilter={setFilter} board={board} setBoard={setBoard} hsub={hsub} setHsub={setHsub} user={user} mySchool={mySchool} openSchools={() => setOverlay("schools")} toggleGoing={toggleGoing} onLocation={() => setOverlay("location")} />
           : <Top10View ctx={ctx} onLocation={() => setOverlay("location")} />}
       </>)}
+      {tab === "line" && wrSeason != null && user && token && !wrHide && <WrappedBanner year={wrSeason} onOpen={() => openWrapped(wrSeason)} onDismiss={() => { try { sessionStorage.setItem("fs_wr_hide", "1"); } catch {} setWrHide(true); }} />}
       {tab === "line" && <LineSurface env={lineEnv} room={lineRoom} setRoom={setLineRoom} peer={linePeer} setPeer={setLinePeer} focusId={lineFocus} refreshKey={lineTick} bump={() => setLineTick((t) => t + 1)} openChainId={chainOpen} />}
       {tab === "pine" && <PineView ctx={ctx} env={lineEnv} user={user} token={token} mySchool={mySchool} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} />}
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
@@ -657,7 +680,10 @@ export default function App() {
       {overlay === "admin" && user?.isAdmin && token && <AdminDash token={token} schools={schoolMap} events={feed.events} onClose={() => setOverlay(null)} />}
       {drop && token && user && <DropSheet ctx={drop} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setDrop(null)} onDone={() => { setDrop(null); setLineTick((t) => t + 1); setTab("line"); setLineRoom("lines"); flash("Dropped on the Line"); }} />}
       {chainRoot && <ChainView root={chainRoot} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setChainRoot(null)} onDrop={startDrop} onOpenEvent={openEvent} tick={lineTick} />}
-      {shareEv && <ShareSheet ev={shareEv} isGoing={going.has(shareEv.id)} user={user} school={schoolMap.get(shareEv.school)} onClose={() => setShareEv(null)} flash={flash} />}
+      {shareEv && <TapShareOpen key={shareEv.id + ":" + Date.now()} ev={shareEv} user={user} school={schoolMap.get(shareEv.school)} onDone={() => setShareEv(null)} />}
+      <WrappedHost enabled={Boolean(user && token)} load={wrLoad} resolve={wrResolve} shareUrl={user?.username ? shareProfileUrl(SITE, user.username) : null} />
+      <ShareHost flash={flash} onChannel={(k, c) => tel("share", { value: k + ":" + c })} />
+      {invite && <InviteLanding spec={invite} env={lineEnv} requireSignIn={requireSignIn} onClose={() => { setInvite(null); try { window.history.replaceState(null, "", window.location.pathname); } catch {} }} onOpenChain={(id) => OPEN_CHAIN(id)} onOpenProfile={(h) => PROFILE(h)} onOpenWine={() => { setTab("dine"); window.scrollTo(0, 0); }} />}
       {profile && <ProfileSheet key={profile} handle={profile} ctx={{ ...ctx, open: (e: Ev) => { setProfile(null); setTap(null); openEvent(e); } }} token={token} user={user} onClose={() => setProfile(null)} onEdit={() => { setProfile(null); setOverlay("profile"); }} onCreate={() => { setProfile(null); startCreate(); }} />}
       {creating && token && user && <CreateEventSheet schools={feed.schools} user={user} token={token} onClose={() => setCreating(false)} onCreated={(e) => { setCreating(false); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("Event created · share your Tap In link"); openEvent(e); }} />}
       {sessionKind && token && user && <SessionSheet user={user} token={token} initial={sessionKind} onClose={() => setSessionKind(null)} onCreated={(e) => { setSessionKind(null); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("You're in · your Chain is ready"); setTab("wine"); setWineView("for"); openEvent(e); }} />}
@@ -688,11 +714,12 @@ function FollowBtn({ on, onClick, small }: { on: boolean; onClick: () => void; s
 }
 
 /* ---------------------------------------------------------------- top bar */
-function TopBar({ scrolled: _scrolled, overlay, brand = false, user, theme, onTheme, onSearch, onAccount }: { scrolled: boolean; overlay?: boolean; brand?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
+function TopBar({ scrolled: _scrolled, overlay, brand = false, user, theme, onTheme, onSearch, onAccount, onShare }: { onShare?: () => void; scrolled: boolean; overlay?: boolean; brand?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
   return (
     <FiveBar className="fs-bar--ig"
       center={brand ? <BrandLink /> : null}
       right={<>
+        {onShare && <ShareIconButton label="Share Dine" onClick={onShare} />}
         <button className="icon-btn" onClick={onTheme} aria-label={theme === "dark" ? "Switch to Light" : "Switch to Dark"} title={theme === "dark" ? "Light" : "Dark"}>{theme === "dark" ? I.sun : I.moon}</button>
         <button className="icon-btn" onClick={onSearch} aria-label="Search">{I.search}</button>
         {user ? <button className="avatar-pill" onClick={onAccount} aria-label="Account"><Avatar p={user} cls="av" /></button> : <button className="signin-pill" onClick={onAccount}>Sign in</button>}
@@ -714,6 +741,7 @@ function Home({ lead, ctx, filter, setFilter, board, setBoard, hsub, setHsub, us
   const fresh = (e: Ev) => Date.parse(e.start) > now && endMs(e) > now;
   const pool = useMemo(() => (filter === "all" ? feed.events : feed.events.filter((e) => matches(filter, e, schoolMap, follows))), [feed, filter, schoolMap, follows]);
   const ranked = useMemo(() => byScore(pool), [pool]);
+  useEffect(() => { setPageItems("wine", ranked.slice(0, 12).map((e) => ({ imageUrl: evImg(e, "h") || null, label: decode(e.title), sub: badge(e) }))); }, [ranked]);
   const netflix = filter === "all" && !board;
   const [heroChip, setHeroChip] = useState("all");
   const showHarvardBar = filter === "harvard" || (filter === "all" && mySchool === "harvard");
@@ -1077,6 +1105,7 @@ function Detail({ ctx, ev, school, schools, token, user, isGoing, isSaved, onClo
           {hero ? <img src={hero} alt="" /> : <div className="ph" style={{ background: hue(ev.school) }} />}
           <div className="sheet-hero-scrim" />
           <button className="sheet-x" onClick={onClose} aria-label="Close">{I.close}</button>
+          <ShareIconButton overlay label="Share this event" onClick={() => onShare(ev)} />
           <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name ?? "Campus"}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
         </div>
         <div className="sheet-body">
@@ -1861,7 +1890,7 @@ function ChainView({ root, token, user, feed, schoolMap, onClose, onDrop, onOpen
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet chainsheet" role="dialog" aria-modal="true" aria-label="Chain" onClick={(e) => e.stopPropagation()}>
-        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">Chain</b>} />
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">Chain</b>} right={<ShareIconButton label="Share this chain" onClick={() => openShare({ kind: "line", url: shareLineUrl(SITE, head.id, user?.username || head.username), body: head.body, name: head.name, handle: head.username, avatarUrl: head.avatarUrl ?? null, imageUrl: head.imageUrl ?? null, chain: true })} />} />
         <div className="chain">
           {(lines ?? [root]).map((l) => <div key={l.id} className={"chain-node" + (l.id === rootId ? " root" : "")}><LineCard line={l} ctx={ctx} user={user} compact={l.id !== rootId} onLike={() => {}} onSave={() => {}} onChain={() => {}} onAddon={() => onDrop({ parent: head, addon: true })} onSeal={() => {}} onFork={() => onDrop({ fork: l })} /></div>)}
         </div>
@@ -2554,7 +2583,7 @@ function AdminDash({ token, schools, events, onClose }: { token: string; schools
       const r = await fetch(API + "/api/admin/export?format=jsonl", { headers: { Authorization: "Bearer " + token } });
       if (!r.ok) throw new Error("Export failed (" + r.status + ")");
       const blob = await r.blob();
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "fiveshare-training-data.jsonl"; a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "five-training-data.jsonl"; a.click();
       window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } catch (x) { alert((x as Error).message); }
     setBusy(false);
@@ -2613,6 +2642,11 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
   const saved = useLines(withSaved && self ? "/api/line?view=saved" : null, token, tick + t);
   const setLines: LineSetter = (f) => setData((d) => (d ? { ...d, lines: f(d.lines) ?? [] } : d));
   const act = lineActs(token, () => {}, [setLines, saved.setLines]);
+  useEffect(() => {
+    const u = data?.user;
+    PROFILE_SHARE = u && u.username ? () => { tel("profile_share", { value: u.username }); openShare({ kind: "profile", url: shareProfileUrl(SITE + BASE, u.username, user?.username), name: u.name, handle: u.username, bio: u.bio ?? null, avatarUrl: u.avatarUrl }); } : null;
+    return () => { PROFILE_SHARE = null; };
+  }, [data, user]);
   if (err) return <div className="cta"><p>{err}</p></div>;
   if (!data) return <div className="boot sm"><div className="spinner" /></div>;
   const p = data.user;
@@ -2625,10 +2659,9 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
   const schoolName = ctx.schoolMap.get(p.school)?.name ?? (p.school === "local" ? (p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name, true) + " local" : "East Coast local") : p.school && p.school !== "other" ? CAMPUS_NAMES[p.school] ?? "" : "");
   const where = p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name ?? CAMPUS_NAMES[id]) : "";
   const joined = p.createdAt ? new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(p.createdAt)) : "";
-  const shareProfile = async () => {
-    const url = shareProfileUrl(SITE + BASE, p.username);
+  const shareProfile = () => {
     tel("profile_share", { value: p.username });
-    try { if (navigator.share) await navigator.share({ title: p.name + " on five", url }); else { await navigator.clipboard.writeText(url); alert("Profile link copied"); } } catch {}
+    openShare({ kind: "profile", url: shareProfileUrl(SITE + BASE, p.username, user?.username), name: p.name, handle: p.username, bio: p.bio ?? null, avatarUrl: p.avatarUrl });
   };
   const del = async (e: Ev) => {
     if (!token || !confirm("Delete “" + e.title + "”? Tap-In links stop working.")) return;
@@ -2705,7 +2738,7 @@ function ProfileSheet({ handle, ctx, token, user, onClose, onEdit, onCreate }: {
   return (
     <div className="sheet-back prof-back" onClick={onClose}>
       <div className="sheet profsheet" role="dialog" aria-modal="true" aria-label={"@" + handle} onClick={(e) => e.stopPropagation()}>
-        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">@{handle}</b>} />
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">@{handle}</b>} right={<ShareIconButton label="Share profile" onClick={() => PROFILE_SHARE?.()} />} />
         <ProfileView handle={handle} ctx={ctx} token={token} user={user} onEdit={onEdit} onCreate={onCreate} />
       </div>
     </div>
@@ -2729,6 +2762,7 @@ function TapInSheet({ ev, from, ctx, token, user, isGoing, onTapIn, onClose, onS
           {src ? <img src={src} alt="" /> : <div className="ph" style={{ background: hue(ev.school) }} />}
           <div className="sheet-hero-scrim" />
           <button className="sheet-x" onClick={onClose} aria-label="Close">{I.close}</button>
+          <ShareIconButton overlay label="Share Tap In" onClick={() => onShare(ev)} />
           {from && <button className="tap-invite" onClick={() => PROFILE(from)}><span className="tap-dot" />@{from} invited you to tap in</button>}
           <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name ?? "Campus"}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
         </div>
@@ -2810,57 +2844,20 @@ async function storyCard(ev: Ev, school: School | undefined, count: number, tagl
   g.font = "800 42px " + font; const pwid = g.measureText(pill).width + 80;
   g.fillStyle = "#161616"; rr(px, H - 252, pwid, 92, 46); g.fill(); g.fillStyle = "#fff"; g.fillText(pill, px + 40, H - 191);
   if (tagline) { g.font = "600 34px " + font; g.fillStyle = "#161616"; g.fillText(tagline, px + pwid + 28, H - 193, W - px * 2 - pwid - 28); }
-  g.font = "600 32px " + font; g.fillStyle = "rgba(22,22,22,0.5)"; g.fillText("fiveshare.pages.dev", px, H - 82);
+  g.font = "600 32px " + font; g.fillStyle = "rgba(22,22,22,0.5)"; g.fillText("five.omanano.com", px, H - 82);
   const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/png"));
   if (!blob) throw new Error("Couldn’t render the story card");
   (window as unknown as { __fsStory?: unknown }).__fsStory = { w: W, h: H, bytes: blob.size };
   return blob;
 }
 
-function ShareSheet({ ev, user, school, isGoing, onClose, flash }: { ev: Ev; user: User | null; school?: School; isGoing: boolean; onClose: () => void; flash: (m: string) => void }) {
-  const me = user?.username || null;
-  const url = tapUrl(ev, me);
-  const text = (isGoing ? "Going to " : "Check out ") + decode(ev.title) + " — tap in to see who’s going:";
-  const [count, setCount] = useState(0); const [copied, setCopied] = useState(false); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (API) api<Social>("/api/events/" + encodeURIComponent(ev.id) + "/social").then((x) => setCount(x.goingCount)).catch(() => {}); }, [ev.id]);
-  const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); flash("Tap-In link copied"); window.setTimeout(() => setCopied(false), 1800); } catch { flash(url); } tel("share", { targetId: ev.id, value: "copy" }); };
-  const shareLink = async () => {
-    tel("share", { targetId: ev.id, value: "tap_link" });
-    if (navigator.share) { try { await navigator.share({ title: decode(ev.title), text, url }); return; } catch (x) { if ((x as Error).name === "AbortError") return; } }
-    copy();
-  };
-  const story = async () => {
-    setBusy(true); tel("share", { targetId: ev.id, value: "story_card" });
-    try {
-      const blob = await storyCard(ev, school, count, me ? "@" + me + (isGoing ? " is going" : " invited you") : "");
-      const file = new File([blob], "fiveshare-tap-in.png", { type: "image/png" });
-      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-      if (nav.canShare && nav.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file], title: decode(ev.title), text: url }); } catch {} }
-      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "fiveshare-tap-in.png"; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash("Story card saved"); }
-    } catch (x) { flash((x as Error).message); }
-    setBusy(false);
-  };
-  const xUrl = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
-  const thumb = evImg(ev);
-  return (
-    <div className="sheet-back share-back" onClick={onClose}>
-      <div className="sheet sharesheet" role="dialog" aria-modal="true" aria-label="Tap In Share" onClick={(e) => e.stopPropagation()}>
-        <div className="share-hd">
-          {thumb ? <img src={thumb} alt="" /> : <span className="ev-ph" style={{ background: hue(ev.school) }}>{I.cal}</span>}
-          <div><p className="tap-kicker">Tap In Share</p><b>{decode(ev.title)}</b><small>{badge(ev)} · {count} tapped in</small></div>
-          <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
-        </div>
-        <div className="share-grid">
-          <button onClick={shareLink}><i>{I.share}</i><span>Share Tap-In Link</span></button>
-          <button onClick={copy}><i>{copied ? I.check : I.link}</i><span>{copied ? "Copied" : "Copy Link"}</span></button>
-          <button onClick={story} disabled={busy}><i>{I.download}</i><span>{busy ? "Rendering…" : "Save Story Card"}</span></button>
-          <a href={xUrl} target="_blank" rel="noopener noreferrer" onClick={() => tel("share", { targetId: ev.id, value: "x" })}><i className="x-ic">𝕏</i><span>Share to X</span></a>
-        </div>
-        <p className="share-url">{url.replace(/^https:\/\//, "")}</p>
-        {user && !me && <p className="fine">Add a @username in your profile so your links say who invited them.</p>}
-      </div>
-    </div>
-  );
+/** The Tap In share now opens the shared five share sheet (share-sheet.tsx): event card, Story card, background styles and the round targets. */
+function TapShareOpen({ ev, user, school, onDone }: { ev: Ev; user: User | null; school?: School; onDone: () => void }) {
+  useEffect(() => {
+    openShare({ kind: "event", url: tapUrl(ev, user?.username || null), title: decode(ev.title), when: badge(ev), where: venue(ev, school), imageUrl: evImg(ev) || null });
+    onDone();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }
 
 /* --------------------------------------------------------- Create Event station */
@@ -3126,11 +3123,18 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
     ...lines.filter((l) => l.imageUrl && !l.parentId).map((l) => ({ id: "l" + l.id, title: l.body || "Photo", img: l.imageUrl!, line: l, sub: "Photo" })),
     ...evs.map((e) => ({ id: "e" + e.id, title: decode(e.title), img: evImg(e), ev: e, sub: badge(e) })),
   ], [lines, evs]);
+  // five Wrapped: "Your 2026 Wrapped" shows on Mine in December and January; ?wrapped=1 (or =2026) opens it any time
+  const [wrYear, setWrYear] = useState<number | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("wrapped");
+    const y = !wrappedAvailable() ? null : q && /^\d{4}$/.test(q) ? Number(q) : q ? new Date().getFullYear() : wrappedSeason();
+    setWrYear(y); if (q && user && y != null) { openWrapped(y); try { const u = new URL(window.location.href); u.searchParams.delete("wrapped"); window.history.replaceState(null, "", u.pathname + u.search); } catch {} }
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!user) return (
     <main className="five-mine"><FiveBar className="fs-bar--mine" center={<b className="five-handle">Mine</b>} />
       <div className="five-empty"><p>Sign in to see your profile, your events and your Lines.</p><button className="btn-primary big" onClick={onSignIn}>Sign in</button></div></main>
   );
-  const shareProfile = async () => { const url = shareProfileUrl(SITE, user.username); try { if (navigator.share) await navigator.share({ title: user.name + " on five", url }); else { await navigator.clipboard.writeText(url); env.flash("Profile link copied"); } } catch {} };
+  const shareProfile = () => { openShare({ kind: "profile", url: shareProfileUrl(SITE, user.username), name: user.name, handle: user.username || "", bio: user.bio ?? null, avatarUrl: user.avatarUrl }); };
   const open = (p: PinItem) => { if (p.ev) ctx.open(p.ev); else if (p.line?.eventId) { const e = ctx.feed.events.find((x) => x.id === p.line!.eventId); if (e) ctx.open(e); else onLine(); } else onLine(); };
   const Thumb = ({ p, cls }: { p: PinItem; cls?: string }) => p.img ? <img className={cls} src={p.img} alt="" loading="lazy" /> : <span className={"five-ph " + (cls || "")}>{p.title}</span>;
   return (
@@ -3163,6 +3167,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
         </div>
       </section>
       {(user.bio || (user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school))) && <div className="five-about">{user.bio && <p>{user.bio}</p>}{user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school) && <p className="mute">{ctx.schoolMap.get(user.school)!.name}</p>}</div>}
+      {wrYear != null && token && <WrappedEntry year={wrYear} onOpen={() => openWrapped(wrYear)} />}
       {statsOpen && <div className="five-statbox"><p><b>{lines.length}</b> Lines</p><p><b>{lines.reduce((n, l) => n + l.seals, 0)}</b> seals on your Lines</p><p><b>{ctx.going.size}</b> going</p><p><b>{ctx.saved.size}</b> saved</p><p><b>{data?.hostedEvents?.length ?? 0}</b> events hosted</p></div>}
       <div className="ii1-profile ii1-profile--tight five-mine-tabs"><div className="ii1-profile__tabs-row"><nav className="ii1-profile__tabs ii1-profile__tabs--phone" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).map((t) => <button key={t} type="button" className={"ii1-profile__tab" + (tab === t ? " is-active" : "")} aria-label={t} aria-pressed={tab === t} onClick={() => setTab(t)}><span className="ii1-profile__tab--icon">{MINE_ICONS[t]}</span></button>)}</nav></div></div>
       {tab === "grid" && (pins.length ? <div className="ig3">{pins.map((p) => <button key={p.id} className={"g-tile" + (p.img ? "" : " noimg")} onClick={() => open(p)} aria-label={p.title}>{p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="g-type">{p.title}</span>}{p.ev && <span className="g-when">{badge(p.ev)}</span>}</button>)}</div> : <div className="ig3 five-skel" aria-label="Nothing here yet">{[0,1,2,3,4,5,6,7,8].map((i) => <span key={i} className="g-tile sk" />)}</div>)}
@@ -3227,7 +3232,7 @@ function PineView({ ctx, env, user, token, mySchool, onSignIn, onLocation }: { c
   const items = [{ id: "groups", label: "Groups", icon: Ico.people }, { id: "friends", label: "Friends", icon: Ico.user }, { id: "followers", label: "Followers", icon: Ico.heart(false) }, { id: "find", label: "Find", icon: Ico.search }];
   return (
     <section className="five-pine ii1-line-surface">
-      <FiveBar center={<h1 className="fs-bar__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1>} />
+      <FiveBar center={<h1 className="fs-bar__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1>} right={<ShareIconButton label="Share Pine" onClick={() => sharePage("pine", SITE, user?.username)} />} />
       {room === "groups" && <RoomsView ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={onSignIn} onLocation={onLocation} />}
       {room !== "groups" && (
         <div className="five-people">
@@ -3401,6 +3406,7 @@ function PlaceTile({ p, cart, flash, onCart }: { p: Place; cart: CartApi; flash:
         {p.kind === "eat" && <a href={reserveUrl(p.name)} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_reserve", { value: p.name.slice(0, 60) })}>Reserve</a>}
         {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer">Site</a>}
         <button onClick={() => setGo(!go)} aria-expanded={go}>Go</button>
+        <button aria-label="Share spot" onClick={() => openShare({ kind: "place", url: sharePlaceUrl(SITE, { name: p.name, lat: p.lat, lon: p.lon, type: p.cuisine || p.type, address: p.address }, ME), title: p.name, when: [p.cuisine || p.type.replace(/_/g, " "), mi(p.distanceM)].filter(Boolean).join(" · "), where: p.address || "", imageUrl: null })}>{I.share}</button>
         <button onClick={() => void add()}>+ Cart</button>
       </div>
       {go && <div className="five-quick sub"><a href={u.google} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_directions", { value: "google" })}>Google Maps</a><a href={u.apple} target="_blank" rel="noopener noreferrer">Apple Maps</a><a href={u.uber} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_ride", { value: "uber" })}>Uber</a><a href={u.lyft} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_ride", { value: "lyft" })}>Lyft</a></div>}
@@ -3438,7 +3444,11 @@ function VersePost({ it, first, ctx, cartOpen, flash, onOpenPlace, onSettings }:
   const title = cur ? cur.label : it.title;
   const openMain = () => { if (cur) { cur.open(); return; } if (it.place) onOpenPlace(it.place); else if (it.ev) ctx.open(it.ev); };
   const like = () => { const n = !liked; setLiked(n); try { localStorage.setItem("five_v_like_" + it.key, n ? "1" : "0"); } catch {} };
-  const share = async () => { const url = it.ev ? tapUrl(it.ev) : it.place ? goUrl([it.place.lat, it.place.lon], it.place.name).google : SITE; try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); flash("Link copied"); } setSent((s) => s + 1); } catch {} };
+  const share = () => {
+    if (it.ev) { ctx.share?.(it.ev); setSent((n) => n + 1); return; }
+    if (it.place) { const pl = it.place; openShare({ kind: "place", url: sharePlaceUrl(SITE, { name: pl.name, lat: pl.lat, lon: pl.lon, type: pl.cuisine || pl.type, address: pl.address }, ME), title: pl.name, when: [pl.cuisine || pl.type, pl.distanceM ? (pl.distanceM / 1609.34).toFixed(1) + " mi away" : ""].filter(Boolean).join(" · "), where: pl.address || "", imageUrl: it.img || null }); setSent((n) => n + 1); return; }
+    openShare({ kind: "place", url: SITE, title, when: "", where: "", imageUrl: null });
+  };
   const saved = it.ev ? ctx.saved.has(it.ev.id) : false;
   return (
     <article className="verse-post">
@@ -3597,11 +3607,12 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
       </div>
     );
   };
+  useEffect(() => { setPageItems("dine", [...sessions.slice(0, 4).map((e) => ({ imageUrl: evImg(e, "h") || null, label: decode(e.title), sub: badge(e) })), ...(eat.data?.items ?? []).slice(0, 4).map((p) => ({ imageUrl: null, label: p.name, sub: [p.cuisine || p.type.replace(/_/g, " "), mi(p.distanceM)].filter(Boolean).join(" · ") }))]); }, [sessions, eat.data]);
   const items = [{ id: "plans", label: "Plans", icon: Ico.ticket }, { id: "eat", label: "Eat", icon: Ico.fork2 }, { id: "trips", label: "Trips", icon: Ico.plane }, { id: "pay", label: "Pay", icon: Ico.split }];
   const anchorLabel = anchorEv ? "near " + decode(anchorEv.title).slice(0, 30) + (anchorLL?.approx ? " (campus area)" : "") : "near you";
   return (
     <section className="five-dine ii1-line-surface">
-      <FiveBar className="fs-bar--ig" center={<BrandLink />} right={<button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button>} />
+      <FiveBar className="fs-bar--ig" center={<BrandLink />} right={<><ShareIconButton label="Share Wine" onClick={() => sharePage("dine", SITE, user?.username)} /><button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button></>} />
       <VerseWine ctx={ctx} cart={cart} eat={(eat.data?.items ?? [])} shop={(shop.data?.items ?? [])} trips={trips} sessions={sessions} plans={plans} loved={loved} userMetro={userMetro} onLocation={onLocation} flash={flash} openCart={openCart} />
       {(plans.length > 0 || !user) && <section id="dine-plans" className="five-sec">
         <h2 className="five-h">Your plans<small>Tickets and going</small></h2>

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 const OUT = path.join(process.cwd(), "public/data/v1/campus-news.json");
-const UA = "Mozilla/5.0 (compatible; FiveshareBot/1.0; +https://fiveshare.pages.dev)";
+const UA = "Mozilla/5.0 (compatible; FiveshareBot/1.0; +https://five.omanano.com)";
 const PER_FEED = 8, MAX_AGE_DAYS = 30;
 // [schoolId, source name, feed url] — first working feeds per school are used (several per school allowed).
 const FEEDS = [

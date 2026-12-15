@@ -8,13 +8,15 @@ import "./mine-topbar.css";
 import "./five-bar.css";
 import "./ig-edge.css";
 import "./line-groupchain.css";
+import "./share-sheet.css";
+import "./wrapped.css";
 import { TopEdgeFade } from "../fs/top-edge-fade";
 
 // Same font load as nanaabat/nana (new/esi/app/layout.tsx): Inter via next/font, exposed as --esi-font-inter.
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--esi-font-inter" });
 
-// Link previews (iMessage, X, Slack, WhatsApp) need absolute URLs: metadataBase turns /og.png into https://fiveshare.pages.dev/og.png.
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://fiveshare.pages.dev").replace(/\/$/, "") + (process.env.NEXT_PUBLIC_BASE_PATH || "");
+// Link previews (iMessage, X, Slack, WhatsApp) need absolute URLs: metadataBase turns /og.png into https://five.omanano.com/og.png.
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://five.omanano.com").replace(/\/$/, "") + (process.env.NEXT_PUBLIC_BASE_PATH || "");
 const SHARE_TITLE = "five · what’s happening, near you";
 const SHARE_DESC = "Campus events, the Line and Rooms across 33 East Coast campuses, New York and Boston. Tap in.";
 const SHARE_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "five, what’s happening, near you", type: "image/png" };

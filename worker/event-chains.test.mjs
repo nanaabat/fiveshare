@@ -63,7 +63,7 @@ function d1() {
     "CREATE TABLE line_chains (id TEXT PRIMARY KEY, a_id TEXT NOT NULL, b_id TEXT NOT NULL, created_by TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE (a_id, b_id));" +
     "CREATE TABLE line_chain_msgs (id TEXT PRIMARY KEY, chain_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL);" +
     "CREATE TABLE line_chain_reads (user_id TEXT NOT NULL, chain_id TEXT NOT NULL, last_read_at TEXT NOT NULL, PRIMARY KEY (user_id, chain_id));");
-  db.exec(readFileSync(new URL("./migrations/0002_event_chains.sql", import.meta.url), "utf8"));
+  db.exec(readFileSync(new URL("./migrations/0004_event_chains.sql", import.meta.url), "utf8"));
   const stmt = (sql, args = []) => ({
     sql, args,
     bind: (...a) => stmt(sql, a),

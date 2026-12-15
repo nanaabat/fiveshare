@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, genericMeta, shareHtml, lineCard, profileCard, clip, lineTextFit } from "./share-meta.mjs";
 
-const app = "https://fiveshare.pages.dev", api = "https://fiveshare-api.aprewaturkson.workers.dev";
+const app = "https://five.omanano.com", api = "https://fiveshare-api.aprewaturkson.workers.dev";
 const now = new Date("2026-12-14T12:00:00Z");
 
 test("crawlers are recognised, people are not", () => {
@@ -30,15 +30,17 @@ test("privacy: only public, live Lines get a preview", () => {
 
 test("a Line with a photo: poster as title, text as description, photo as image", () => {
   const m = lineMeta({ id: "src-duke-1", body: "Duke vs. Campbell (Men's Basketball)\nMen&#39;s Basketball: Campbell at Duke.", image: app + "/media/fs/h/b2.jpg", name: "Duke University", username: null }, { app, api, from: "ama" });
-  assert.equal(m.title, "Duke University on five");
-  assert.equal(m.desc, "Duke vs. Campbell (Men's Basketball). Men’s Basketball: Campbell at Duke.");
+  assert.equal(m.title, "@ama invited you to join the chain on five");
+  assert.equal(m.desc, "Duke vs. Campbell (Men's Basketball). Men’s Basketball: Campbell at Duke. — Duke University");
   assert.equal(m.image, app + "/media/fs/h/b2.jpg");
   assert.equal(m.url, app + "/l/src-duke-1?from=ama");
   assert.equal(m.card, "summary_large_image");
 });
 test("a text-only Line gets the generated card", () => {
   const m = lineMeta({ id: "L1", body: "finals week but make it cozy", image: null, name: "Jesse", username: "jesse" }, { app, api });
-  assert.equal(m.title, "Jesse (@jesse) on five");
+  assert.equal(m.title, "Join @jesse’s chain on five", "no ?from=: names the author");
+  assert.equal(m.desc, "finals week but make it cozy");
+  assert.equal(lineMeta({ id: "L1", body: "x", image: null, name: "Jesse", username: "jesse" }, { app, api, from: "ama" }).title, "@ama invited you to join the chain on five");
   assert.equal(m.image, api + "/og/l/L1.png?v=1");
   assert.deepEqual([m.imageW, m.imageH, m.imageType], [1200, 630, "image/png"]);
 });
@@ -61,7 +63,8 @@ test("HTML has every tag, escaped", () => {
   const m = lineMeta({ id: "L2", body: 'a "quote" <b>& more</b>', image: null, name: "A<B", username: "ab" }, { app, api });
   const html = shareHtml(m, { redirect: app + "/?line=L2" });
   for (const t of ['property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:image:width" content="1200"', 'property="og:url"', 'name="twitter:card" content="summary_large_image"', 'name="twitter:image"', 'rel="canonical"']) assert.ok(html.includes(t), t);
-  assert.ok(html.includes("A&lt;B (@ab) on five"));
+  assert.ok(html.includes("Join @ab’s chain on five"));
+  assert.ok(shareHtml(lineMeta({ id: "L2", body: "hi", image: null, name: "A<B", username: "ab" }, { app, api, from: "x" })).includes("A&lt;B (@ab)"));
   assert.ok(!html.includes("<b>&"));
 });
 test("text helpers", () => {

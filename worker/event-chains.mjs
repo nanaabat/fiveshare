@@ -2,7 +2,7 @@
 // Rules (Jesse): EVERY chain is ask to join and only the creator approves. Invite only chains never show on the Ladder.
 // Only the creator approves and invites; members can suggest (that makes a request the creator decides). The creator can remove or block;
 // anyone can report. Approving taps the person in. Chat and plans are served to joined members only, and go read-only at event end + 3h.
-// Tables: worker/migrations/0002_event_chains.sql (event_chains, event_chain_members, event_chain_blocks, event_chain_reports).
+// Tables: worker/migrations/0004_event_chains.sql (event_chains, event_chain_members, event_chain_blocks, event_chain_reports).
 // Messages reuse line_chain_msgs / line_chain_reads (chain_id = the event chain id), served by line-chains.mjs after ecChatAccess().
 // The Ladder repost is synthesized from event_chains (no line_posts row), so no post counts, profiles or threads change.
 

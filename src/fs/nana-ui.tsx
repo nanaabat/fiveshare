@@ -55,7 +55,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTil
   /* Pine: up to three equal tiles of what you engaged with most recently (people, event posts). App passes real, deduped images only; with none it falls back to the drawn glyph. */
   const pineShown = pineTiles.filter(Boolean).slice(0, 3);
   return (
-    <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
+    <nav className="ii1-phone-tabs" aria-label="five tabs">
       {PHONE_TABS.map((tab) => {
         const on = active === tab.id;
         return (

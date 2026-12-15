@@ -77,8 +77,15 @@ export const lineText = (body) => deEnt(body).split(/\n+/).map((x) => x.replace(
 export function lineMeta(line, { app, api, from }) {
   const text = lineText(line.body);
   const url = app + "/l/" + encodeURIComponent(line.id) + (from ? "?from=" + encodeURIComponent(from) : "");
-  const title = titleFor(line.name, line.username);
-  const desc = text ? clip(text, 280) : "A photo on the Line";
+  // A shared Line is an invite to its chain: "<from> invited you to join the chain". Without ?from= it names the author instead.
+  const who = line.name || (line.username ? "@" + line.username : "Someone");
+  // The action depends on what the Line is: one with a chain (seals under it) invites you to join the chain; a fresh one invites you to seal it.
+  const handle = line.username ? "@" + line.username : who;
+  const title = line.chain === false
+    ? (from ? "@" + from + " invited you to seal this line on five" : "Seal " + handle + "’s line on five")
+    : (from ? "@" + from + " invited you to join the chain on five" : "Join " + handle + "’s chain on five");
+  const body = text ? clip(text, 280) : "A photo on the Line";
+  const desc = from ? clip(body, 240) + " — " + who + (line.username ? " (@" + line.username + ")" : "") : body;
   const m = { title, desc, url, type: "article", card: "summary_large_image", status: 200, published: line.createdAt || null, author: line.username || null };
   if (line.image) return { ...m, image: line.image, imageW: line.imageW || null, imageH: line.imageH || null, imageType: line.imageType || null, imageAlt: text ? clip(text, 120) : "Photo by " + (line.name || "someone") + " on five" };
   return { ...m, image: api + "/og/l/" + encodeURIComponent(line.id) + ".png?v=" + CARD_VERSION, imageW: CARD_W, imageH: CARD_H, imageType: "image/png", imageAlt: clip(text, 120) || title };
@@ -91,12 +98,12 @@ export function shortHash(s) { let h = 2166136261; for (const c of String(s)) { 
  * A public profile, Instagram style: "12 Followers · 3 Following · 8 Lines – bio".
  * u: { name, username, bio, avatar, followers, following, lines, verified }
  */
-export function profileMeta(u, { app, api }) {
+export function profileMeta(u, { app, api, from = "" }) {
   const counts = [plural(u.followers, "Follower", "Followers"), plural(u.following, "Following", "Following"), plural(u.lines, "Line", "Lines")].join(" · ");
   const bio = oneLine(u.bio);
   const desc = counts + " – " + (bio ? clip(bio, 200) : "See Lines and plans from " + (u.name || "@" + u.username) + " (@" + u.username + ") on five.");
   const v = CARD_VERSION + "." + shortHash([u.name, u.bio, u.avatar ? String(u.avatar).length + String(u.avatar).slice(-24) : "", u.followers, u.following, u.lines, u.verified ? 1 : 0].join("|"));
-  return { title: titleFor(u.name, u.username), desc, url: app + "/@" + u.username, type: "profile", card: "summary_large_image", status: 200, username: u.username,
+  return { title: from ? "@" + from + " invited you to follow @" + u.username + " on five" : titleFor(u.name, u.username), desc, url: app + "/@" + u.username + (from ? "?from=" + encodeURIComponent(from) : ""), type: "profile", card: "summary_large_image", status: 200, username: u.username,
     image: api + "/og/u/" + encodeURIComponent(u.username) + ".png?v=" + v, imageW: CARD_W, imageH: CARD_H, imageType: "image/png", imageAlt: (u.name || "@" + u.username) + " on five" };
 }
 
@@ -183,4 +190,13 @@ export function profileCard({ name, username, bio, avatarSrc, followers, followi
         b ? h("div", { display: "flex", fontSize: 30, lineHeight: 1.3, marginTop: 20, lineClamp: 2, overflow: "hidden", maxHeight: 78 }, clip(b, 96)) : null,
         h("div", { display: "flex", marginTop: b ? 22 : 30 }, stat(followers, Number(followers) === 1 ? "follower" : "followers"), stat(following, "following"), stat(lines, Number(lines) === 1 ? "line" : "lines")))),
     footer("Lines on five"));
+}
+
+/** A shared spot from the Wine tab (restaurant or shop). The link carries what it needs (name, place, coordinates); nothing is looked up. */
+export function placeMeta(q, { app }) {
+  const name = oneLine(q.name).slice(0, 80) || "A spot";
+  const what = oneLine(q.type).slice(0, 40);
+  const desc = [what, oneLine(q.address).slice(0, 120)].filter(Boolean).join(" · ") || "Directions, hours and more on five.";
+  return { title: q.from ? "@" + q.from + " invited you to check out " + name + " on five" : name + " on five", desc, url: app + "/", type: "website", card: "summary_large_image", status: 200,
+    image: app + "/og.png", imageW: 1200, imageH: 630, imageType: "image/png", imageAlt: name + " on five" };
 }
