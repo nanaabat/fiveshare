@@ -5611,9 +5611,13 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
    .ii1-line-card { padding: 0.85rem 0.85rem 0.75rem }            (action row to card bottom = 0.75rem)
    action boxes 44px tall (2.75rem, .ii1-post__action min-height); list gap 0.65rem between cards (.ii1-line-feed--public .ii1-line-feed__list)
    -1px rail bottom margin is the measured delta on text-card-ref.jpg. ===== */
-.ii1-line-card.ii1-line-card:where(:not(.is-text)) { padding-bottom: 0.75rem; }
+/* Space under the engagement row = the live card's, where the lines icon wraps to a second row: measured on text-card-ref.jpg (2.306 px/pt) the heart icon sits 163px = 70.7pt above the card edge
+   and the wrapped row is one 46pt pitch lower, so every card keeps one 46pt row of empty space under its row. */
+.ii1-line-card { --ii1-rail-tail: 46px; }
+.ii1-line-card.is-text { padding-bottom: calc(0.75rem + var(--ii1-rail-tail)); }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) { padding-bottom: calc(0.75rem + var(--ii1-rail-tail)); }
 .ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-rail { margin-top: 0.45rem; padding-top: 0.15rem; margin-bottom: -1px; }
-.ii1-line-card.is-seed { padding: 0 0 0.75rem; }
+.ii1-line-card.is-seed { padding: 0 0 calc(0.75rem + var(--ii1-rail-tail)); }
 .ii1-line-card.is-seed .ii1-line-rail { margin: 0.45rem 0.4rem -1px; padding-top: 0.15rem; }
 .ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__action { min-height: 44px; }
 .ii1-line-detail__fork { margin-left: auto; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: transparent; color: var(--esi-text, var(--ii1-text)); font: inherit; font-size: 0.82rem; font-weight: 650; border-radius: 999px; padding: 0.25rem 0.75rem; cursor: pointer; }
