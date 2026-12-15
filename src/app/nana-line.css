@@ -5527,3 +5527,70 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 [data-esi-theme="dark"] .ii1-ship-line--five .ii1-ship-line__head h2, [data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose__field textarea { color: #f2f2f7; }
 [data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose__chip { background: transparent; border-color: #48484a; color: #e5e5ea; }
 [data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose__chip.is-on, [data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose__submit { background: #f2f2f7; border-color: #f2f2f7; color: #1c1c1e; }
+
+/* Drop bar (Ladder, double tap Drop a Line): a slim white pill just above the Line dock, a row of small option pills over it,
+   the field grows upward (capped), photos as small thumbs inside, counter only near the limit. Tap outside or swipe down
+   closes. Rides on the iPhone keyboard. No blur. */
+.ii1-drop-bar-layer { position: fixed; inset: 0; z-index: 95; pointer-events: none; }
+.ii1-drop-bar-layer__away { position: absolute; inset: 0; border: 0; padding: 0; background: transparent; pointer-events: auto; cursor: default; }
+.ii1-drop-bar {
+  position: absolute; left: 12px; right: 12px; bottom: var(--dock-gap, 150px); pointer-events: auto;
+  display: flex; flex-direction: column; gap: 8px; transition: transform .18s ease;
+  animation: ii1-bar-in .24s cubic-bezier(.2, .8, .2, 1) both;
+}
+.ii1-drop-bar-layer.has-kb .ii1-drop-bar { bottom: calc(var(--kb, 0px) + 8px); }
+.ii1-drop-bar__opts { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: -2px -2px -4px; }
+.ii1-drop-bar__opts::-webkit-scrollbar { display: none; }
+.ii1-drop-bar__pair { display: inline-flex; gap: 0; padding: 2px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 4px 14px rgba(0, 0, 0, .08); flex: none; }
+.ii1-drop-bar__chip {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border: 0; border-radius: 999px;
+  background: transparent; color: #3a3a3c; font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: -.005em; line-height: 26px; cursor: pointer;
+}
+.ii1-drop-bar__chip.is-on { background: #1d1d1f; color: #fff; }
+.ii1-drop-bar__chip--attach { height: 30px; padding: 0 12px 0 10px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 4px 14px rgba(0, 0, 0, .08); }
+.ii1-drop-bar__chip:disabled { opacity: .45; }
+.ii1-drop-bar__note { align-self: flex-start; margin: 0 2px; padding: 3px 10px; border-radius: 999px; background: #fff; color: #6e6e73; font-size: 12px; line-height: 18px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .06); }
+.ii1-drop-bar__note.is-over { color: #d70015; }
+.ii1-drop-bar__pill {
+  background: #fff; border-radius: 23px; padding: 4px 4px 4px 16px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 2px 6px rgba(0, 0, 0, .06), 0 12px 30px rgba(0, 0, 0, .12);
+}
+.ii1-drop-bar__media { display: flex; gap: 8px; margin: 8px 0 4px; padding: 0; list-style: none; }
+.ii1-drop-bar__thumb { position: relative; width: 48px; height: 48px; flex: none; }
+.ii1-drop-bar__thumb img { width: 48px; height: 48px; border-radius: 11px; object-fit: cover; display: block; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); }
+.ii1-drop-bar__thumb-x { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.ii1-drop-bar__row { display: flex; align-items: flex-end; gap: 8px; }
+.ii1-drop-bar__field { flex: 1; min-width: 0; display: block; }
+.ii1-drop-bar__input {
+  display: block; width: 100%; box-sizing: border-box; margin: 0; border: 0; outline: 0; resize: none; background: transparent;
+  border-radius: 0; box-shadow: none; -webkit-appearance: none; appearance: none; font: inherit; font-size: 16px; line-height: 22px; padding: 7px 0; min-height: 36px; max-height: min(154px, 26dvh); overflow-y: auto; color: #1d1d1f;
+}
+.ii1-drop-bar__input::placeholder { color: #a1a1a6; }
+.ii1-drop-bar__count { flex: none; padding-bottom: 10px; font-size: 12px; color: #8a8a8e; font-variant-numeric: tabular-nums; }
+.ii1-drop-bar__count.is-over { color: #d70015; }
+.ii1-drop-bar__send {
+  flex: none; width: 36px; height: 36px; min-width: 36px; padding: 0; border: 0; border-radius: 50%; background: #1d1d1f; color: #fff;
+  display: grid; place-items: center; cursor: pointer; transition: transform .12s ease, opacity .15s ease;
+}
+.ii1-drop-bar__send svg { width: 18px; height: 18px; }
+.ii1-drop-bar__send:active:not(:disabled) { transform: scale(.9); }
+.ii1-drop-bar__send:disabled { opacity: .22; }
+@keyframes ii1-bar-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+/* send: the text condenses into the drop button, the button lets go of the drop, then everything clears */
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar { animation: none; }
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar__opts, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__note { animation: ii1-bar-fade .14s ease-in both; }
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar__pill { animation: ii1-bar-condense .26s cubic-bezier(.55, 0, .85, .4) both; }
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar__field, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__media, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__count { transform-origin: 100% 100%; animation: ii1-bar-squeeze .2s ease-in both; }
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar__send { animation: ii1-bar-release .2s ease-in .22s both; }
+@keyframes ii1-bar-fade { to { opacity: 0; transform: translateY(6px); } }
+@keyframes ii1-bar-condense { from { clip-path: inset(0 0 0 0 round 23px); } to { clip-path: inset(calc(100% - 44px) 0 0 calc(100% - 44px) round 22px); } }
+@keyframes ii1-bar-squeeze { to { opacity: 0; transform: scale(.2, .5); } }
+@keyframes ii1-bar-release { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.12, .9); } 100% { transform: scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ii1-drop-bar { animation: ii1-yd-fade-in .18s ease-out both; transition: none; }
+  .ii1-drop-bar-layer.is-leaving .ii1-drop-bar { animation: ii1-sheet-undim .18s ease-in both; }
+  .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__pill, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__field, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__media, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__send, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__count, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__opts { animation: none; }
+}
+[data-esi-theme="dark"] .ii1-drop-bar__pill, [data-esi-theme="dark"] .ii1-drop-bar__pair, [data-esi-theme="dark"] .ii1-drop-bar__chip--attach, [data-esi-theme="dark"] .ii1-drop-bar__note { background: #1c1c1e; box-shadow: 0 0 0 1px #3a3a3c, 0 10px 28px rgba(0, 0, 0, .5); }
+[data-esi-theme="dark"] .ii1-drop-bar__input, [data-esi-theme="dark"] .ii1-drop-bar__chip { color: #f2f2f7; }
+[data-esi-theme="dark"] .ii1-drop-bar__chip.is-on, [data-esi-theme="dark"] .ii1-drop-bar__send { background: #f2f2f7; color: #1c1c1e; }

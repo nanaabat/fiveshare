@@ -169,7 +169,7 @@ function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSa
 
 /* -------------------------------------------------------- composer */
 type CompMode = { reply?: NLine; addon?: boolean; quote?: NLine; fork?: NLine };
-function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onClose, open = true, keepOnDone = false, leaving = false }: { keepOnDone?: boolean; leaving?: boolean; env: LineEnv; mode?: CompMode; variant: "inline" | "sheet"; placeholder?: string; seedEvent?: EvLite | null; onDone: (l: NLine) => void; onClose?: () => void; open?: boolean }) {
+function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onClose, open = true, keepOnDone = false, leaving = false }: { keepOnDone?: boolean; leaving?: boolean; env: LineEnv; mode?: CompMode; variant: "inline" | "sheet" | "bar"; placeholder?: string; seedEvent?: EvLite | null; onDone: (l: NLine) => void; onClose?: () => void; open?: boolean }) {
   const [body, setBody] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const photo = photos[0] ?? null;
@@ -183,7 +183,7 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   const sheetRef = useRef<HTMLDivElement>(null);
   // iPhone keyboard: keep the sheet sitting right on top of it (visualViewport shrinks, the layout viewport does not).
   useEffect(() => {
-    if (variant !== "sheet" || typeof window === "undefined" || !window.visualViewport) return;
+    if (variant === "inline" || typeof window === "undefined" || !window.visualViewport) return;
     const vv = window.visualViewport;
     const fit = () => { const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); sheetRef.current?.style.setProperty("--kb", kb + "px"); sheetRef.current?.classList.toggle("has-kb", kb > 60); };
     fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
@@ -191,13 +191,25 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   }, [variant]);
   // Sheet open: freeze the page where it is (no scroll jump, no layout shift), restore on close.
   useEffect(() => {
-    if (variant !== "sheet") return;
+    if (variant === "inline") return;
     const y = window.scrollY, b = document.body, h = document.documentElement;
     const prev = { pos: b.style.position, top: b.style.top, w: b.style.width, ov: b.style.overflow, hov: h.style.overflow, sb: h.style.scrollBehavior };
     h.style.scrollBehavior = "auto"; b.style.position = "fixed"; b.style.top = -y + "px"; b.style.width = "100%"; b.style.overflow = "hidden"; h.style.overflow = "hidden";
     return () => { b.style.position = prev.pos; b.style.top = prev.top; b.style.width = prev.w; b.style.overflow = prev.ov; h.style.overflow = prev.hov; window.scrollTo(0, y); h.style.scrollBehavior = prev.sb; };
   }, [variant]);
-  useEffect(() => { if (variant === "sheet" || mode.reply || mode.fork || mode.quote) taRef.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (variant !== "inline" || mode.reply || mode.fork || mode.quote) taRef.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Drop bar: sit just above the Line dock; the field grows upward with what she types (capped in CSS).
+  useLayoutEffect(() => {
+    if (variant !== "bar") return;
+    const m = () => { const d = document.querySelector<HTMLElement>("[aria-label='Line navigation']"); const top = d ? d.getBoundingClientRect().top : window.innerHeight - 96; sheetRef.current?.style.setProperty("--dock-gap", Math.round(window.innerHeight - top + 10) + "px"); };
+    m(); window.addEventListener("resize", m); return () => window.removeEventListener("resize", m);
+  }, [variant]);
+  useLayoutEffect(() => { const t = taRef.current; if (variant !== "bar" || !t) return; t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }, [variant, body, photos.length]);
+  const swipe = useRef<{ y: number; dy: number } | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const swStart = (e: React.TouchEvent) => { if ((e.target as HTMLElement).closest("textarea")) return; swipe.current = { y: e.touches[0].clientY, dy: 0 }; };
+  const swMove = (e: React.TouchEvent) => { const w = swipe.current; if (!w || !barRef.current) return; w.dy = Math.max(0, e.touches[0].clientY - w.y); barRef.current.style.transform = w.dy ? "translateY(" + w.dy + "px)" : ""; };
+  const swEnd = () => { const w = swipe.current; swipe.current = null; if (!w || !barRef.current) return; if (w.dy > 56) { onClose?.(); return; } barRef.current.style.transform = ""; };
   const isReply = Boolean(mode.reply), isFork = Boolean(mode.fork), isQuote = Boolean(mode.quote);
   const verb = mode.addon ? "Add to line" : isReply ? "Seal" : isFork ? "Fork" : isQuote ? "Quote" : "Drop a Line";
   const hasMedia = photos.length > 0;
@@ -244,8 +256,8 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
       <div className="ii1-line-compose__bar">
         {!isReply && !isQuote && (
           <div className="ii1-line-compose__chips" role="group" aria-label="Line options">
-            <button type="button" className="ii1-line-compose__chip" onClick={() => fileRef.current?.click()} disabled={photos.length >= PHOTOS_MAX}>Attach{photos.length && variant !== "sheet" ? " (" + photos.length + ")" : ""}</button>
-            {variant !== "sheet" && <button type="button" className={"ii1-line-compose__chip" + (event ? " is-on" : "")} onClick={() => setEvOpen((v) => !v)}>Event</button>}
+            <button type="button" className="ii1-line-compose__chip" onClick={() => fileRef.current?.click()} disabled={photos.length >= PHOTOS_MAX}>Attach{photos.length && variant === "inline" ? " (" + photos.length + ")" : ""}</button>
+            {variant === "inline" && <button type="button" className={"ii1-line-compose__chip" + (event ? " is-on" : "")} onClick={() => setEvOpen((v) => !v)}>Event</button>}
             <button type="button" className={"ii1-line-compose__chip" + (expiry === "24h" ? " is-on" : "")} aria-pressed={expiry === "24h"} onClick={() => setExpiry("24h")}>24h</button>
             <button type="button" className={"ii1-line-compose__chip" + (expiry === "keep" ? " is-on" : "")} aria-pressed={expiry === "keep"} onClick={() => setExpiry("keep")}>Keep</button>
             <button type="button" className={"ii1-line-compose__chip" + (everyone ? " is-on" : "")} aria-pressed={everyone} onClick={() => setEveryone(true)}>Everyone</button>
@@ -265,6 +277,34 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
     </div>
   );
   if (variant === "inline") return form;
+  if (variant === "bar") {
+    const near = firstLen >= limit - (hasMedia ? 10 : 30);
+    const chip = (on: boolean) => "ii1-drop-bar__chip" + (on ? " is-on" : "");
+    return (
+      <div ref={sheetRef} className={"ii1-drop-bar-layer" + (leaving ? " is-leaving" : "")} role="dialog" aria-modal="true" aria-label={verb}>
+        <button type="button" className="ii1-drop-bar-layer__away" aria-label="Close" onClick={onClose} />
+        <div ref={barRef} className="ii1-drop-bar" onTouchStart={swStart} onTouchMove={swMove} onTouchEnd={swEnd} onTouchCancel={swEnd}>
+          <div className="ii1-drop-bar__opts" role="group" aria-label="Line options">
+            <button type="button" className={chip(false) + " ii1-drop-bar__chip--attach"} onClick={() => fileRef.current?.click()} disabled={photos.length >= PHOTOS_MAX}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>Attach</button>
+            <span className="ii1-drop-bar__pair"><button type="button" className={chip(expiry === "24h")} aria-pressed={expiry === "24h"} onClick={() => setExpiry("24h")}>24h</button><button type="button" className={chip(expiry === "keep")} aria-pressed={expiry === "keep"} onClick={() => setExpiry("keep")}>Keep</button></span>
+            <span className="ii1-drop-bar__pair"><button type="button" className={chip(everyone)} aria-pressed={everyone} onClick={() => setEveryone(true)}>Everyone</button><button type="button" className={chip(!everyone)} aria-pressed={!everyone} onClick={() => setEveryone(false)}>Followers</button></span>
+          </div>
+          {(total > 1 || over || error) && <p className={"ii1-drop-bar__note" + (over || error ? " is-over" : "")} role={error ? "alert" : "status"}>{error || (total > 1 ? "The rest continues as " + (total - 1 === 1 ? "1 more line" : total - 1 + " more lines") : hasMedia ? "With a photo, keep it to one sentence" : "Keep it to " + LINE_LIMITS.text)}</p>}
+          <div className="ii1-drop-bar__pill">
+            {hasMedia && <ul className="ii1-drop-bar__media" aria-label="Attached media">{photos.map((src, i) => <li key={i} className="ii1-drop-bar__thumb"><img src={src} alt="" /><button type="button" className="ii1-drop-bar__thumb-x" aria-label="Remove attachment" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))}>×</button></li>)}</ul>}
+            <div className="ii1-drop-bar__row">
+              <label className="ii1-drop-bar__field"><span className="sr-only">Line text</span>
+                <textarea ref={taRef} className="ii1-drop-bar__input" rows={1} value={body} onChange={(e) => setBody(e.target.value.slice(0, chainable ? DRAFT_MAX : MAX))} maxLength={chainable ? DRAFT_MAX : MAX} placeholder={ph} aria-label="Line text" enterKeyHint="enter" />
+              </label>
+              {(near || total > 1) && <span className={"ii1-drop-bar__count" + (over ? " is-over" : "")}>{total > 1 ? total + " lines" : firstLen + "/" + limit}</span>}
+              <button type="button" className="ii1-line-compose__submit ii1-drop-bar__send" disabled={!canDrop} aria-label={busy ? "Dropping" : verb} title={verb} onClick={() => void submit()}>{Ico.drop}</button>
+            </div>
+          </div>
+          <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={async (e) => { const fs = [...(e.target.files || [])].slice(0, PHOTOS_MAX - photos.length); e.target.value = ""; for (const f of fs) { try { const src = await env.shrink(f); setPhotos((x) => (x.length < PHOTOS_MAX ? [...x, src] : x)); } catch (x) { setError((x as Error).message); } } }} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div ref={sheetRef} className={"ii1-ship-line ii1-ship-line--teardrop ii1-ship-line--five" + (leaving ? " is-leaving" : "")} role="dialog" aria-modal="true" aria-label={verb}>
       <button type="button" className="ii1-ship-line__backdrop" aria-label="Close" onClick={onClose} />
@@ -533,7 +573,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const sheetDone = (l: NLine) => {
     rememberDrop(l);
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const btn = document.querySelector<HTMLElement>(".ii1-ship-line .ii1-line-compose__submit");
+    const btn = document.querySelector<HTMLElement>(".ii1-drop-bar__send");
     const list = feedRef.current?.querySelector<HTMLElement>(".ii1-line-feed__list");
     setLeaving(true);
     if (reduce || !btn) { window.setTimeout(() => { onComposeClose?.(); setLeaving(false); insertFresh(l); }, 200); return; }
@@ -626,7 +666,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           {pending.length > 0 && <button type="button" className="ii1-line-feed__new-pill" onClick={() => { setLines((l) => [...pending, ...l]); newest.current = pending[0].createdAt; setPending([]); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{pending.length <= 1 ? "New Lines" : pending.length + " new Lines"}{tip === "following" ? " · Following" : ""}</button>}
         </div>
       )}
-      {scope === "feed" && composeOpen && env.token && <Compose env={env} variant="sheet" keepOnDone leaving={leaving} onClose={() => onComposeClose?.()} onDone={sheetDone} />}
+      {scope === "feed" && composeOpen && env.token && <Compose env={env} variant="bar" keepOnDone leaving={leaving} onClose={() => onComposeClose?.()} onDone={sheetDone} />}
       {rise && typeof document !== "undefined" && createPortal(<div className="ii1-drop-fall is-rise" aria-hidden style={{ "--x": rise.x + "px", "--y0": rise.y0 + "px", "--dy": rise.dy + "px" } as React.CSSProperties}><span className="ii1-drop-fall__drop">{Ico.drop}</span><span className="ii1-drop-fall__ripple" /><span className="ii1-drop-fall__ripple is-2" /></div>, document.body)}
       {loading && lines.length === 0 && <p className="ii1-line-feed__hint">Loading…</p>}
       {error && <p className="ii1-line-feed__error" role="alert">{error}</p>}
