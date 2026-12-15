@@ -588,7 +588,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <button type="button" className="ii1-line-card__profile" disabled={!line.username} onClick={(e) => { e.stopPropagation(); if (line.username) env.onProfile?.(line.username); }} aria-label={line.name + ", view Line profile"}>
           <Avatar src={line.avatarUrl} name={line.name} />
           <span className="ii1-line-card__identity">
-            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark variant="dial" title="Verified" /> : null}</span>
+            <span className="ii1-line-card__name-row"><strong className="ii1-line-card__name">{!card && !line.imageUrl ? line.name : cuteLineName(line)}</strong>{line.verified ? <TimeMachineMark variant="dial" title="Verified" /> : null}</span>
             <span className="ii1-line-card__meta-row">{line.username && !line.seeded ? <span className="ii1-line-card__handle">@{line.username}</span> : null}<time className="ii1-line-card__time" dateTime={line.createdAt}>{feedTime(line.createdAt, now)}</time></span>
           </span>
         </button>
@@ -634,7 +634,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   );
   return (
     <>
-      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (cont.length > 0 && !inChain ? " has-lines" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined} style={line.tint ? ({ "--tint": line.tint, "--tone": line.tone || line.tint } as import("react").CSSProperties) : undefined}
+      <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (!card && !line.imageUrl ? " is-text" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (cont.length > 0 && !inChain ? " has-lines" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailEnabled && !inChain ? " is-tappable" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain ? "ii1-line-" + line.id : undefined} style={line.tint ? ({ "--tint": line.tint, "--tone": line.tone || line.tint } as import("react").CSSProperties) : undefined}
         onClick={(e) => { if (!detailEnabled || inChain || detailOpen) return; const t = e.target; if (!(t instanceof Element)) return; if (t.closest("button, a, input, textarea, select, label, .ii1-line-rail, .ii1-line-card__reply-compose, .ii1-line-card__chain, .ii1-line-card__archive")) return; setDetailOpen(true); setChainOpen(true); sendView(); if (replies.length === 0) void loadChain(); }}>
         {detailOpen ? <p className="ii1-line-card__detail-placeholder" aria-hidden>Open in detail…</p> : inner}
       </article>

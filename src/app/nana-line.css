@@ -5552,16 +5552,16 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-line-card__hero-tag { background: rgba(17, 17, 17, 0.72); }
 .ii1-line-surface .ii1-msgs__compose { background: var(--esi-bg, #f5f5f7) !important; }
 
-.ii1-line-card.ii1-line-card { padding: 0.9rem 0.85rem 0.3rem; }
-.ii1-line-card.ii1-line-card .ii1-line-card__body { margin-top: 0.5rem; }
-.ii1-line-card.ii1-line-card .ii1-line-card__hero { margin: 0.6rem 0 0.1rem; }
-.ii1-line-card.ii1-line-card .ii1-line-embed { margin-top: 0.6rem; }
-.ii1-line-card.ii1-line-card .ii1-line-cont { margin-top: 0.4rem; }
-.ii1-line-card.ii1-line-card .ii1-line-rail { margin-top: 0.1rem; padding-top: 0; }
-.ii1-line-card .ii1-line-rail__actions { flex-wrap: nowrap; gap: 0; justify-content: flex-start; }
-.ii1-line-card .ii1-line-rail__actions .ii1-post__action { min-width: 1.9rem; min-height: 2.5rem; flex: 0 1 2.4rem; }
-.ii1-line-card .ii1-line-rail__actions .ii1-line-rail__pair { flex: 0 1 auto; min-width: 0; gap: 0 !important; }
-.ii1-line-card .ii1-line-rail__actions .ii1-post__count { font-size: 0.72rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) { padding: 0.9rem 0.85rem 0.3rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-card__body { margin-top: 0.5rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-card__hero { margin: 0.6rem 0 0.1rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-embed { margin-top: 0.6rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-cont { margin-top: 0.4rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-rail { margin-top: 0.1rem; padding-top: 0; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions { flex-wrap: nowrap; gap: 0; justify-content: flex-start; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__action { min-width: 1.9rem; min-height: 2.5rem; flex: 0 1 2.4rem; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-line-rail__pair { flex: 0 1 auto; min-width: 0; gap: 0 !important; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__count { font-size: 0.72rem; }
 
 
 /* ===== Ladder card: media first, flush, media tile rounded on all four corners (Jesse picked C4 flush). No blur, no tints. ===== */
@@ -5596,9 +5596,11 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 
 
 
-/* ===== Text-only Ladder cards: the live/v7 text card (Jesse's text-card-ref.jpg), minus the LINE kicker. Media cards (.is-seed) keep the flush layout above. ===== */
-.ii1-line-card:not(.is-seed) { padding: 0.9rem 0.85rem 0.75rem; }
-.ii1-line-card:not(.is-seed) .ii1-line-rail { margin-top: 0.45rem; padding-top: 0.15rem; }
-.ii1-line-card:not(.is-seed) .ii1-line-rail__actions { flex-wrap: wrap; gap: 0.25rem 0.42rem; justify-content: flex-start; }
-.ii1-line-card:not(.is-seed) .ii1-line-rail__actions .ii1-post__action { flex: 0 0 auto; min-width: 2.75rem; min-height: 2.75rem; }
-.ii1-line-card:not(.is-seed) .ii1-line-rail__actions .ii1-line-rail__pair { flex: 0 0 auto; gap: 0.05rem !important; }
+/* ===== Text-only Ladder card = Jesse's text-card-ref.jpg (measured at 2.306 px/pt on a 402pt viewport). Same markup/CSS as the live text card minus the LINE kicker;
+   these are the only sizes where the ref differs from the base rules: avatar 40, LIVE pill 11px type, 44pt action boxes on a 49pt pitch. ===== */
+.ii1-line-card.is-text .ii1-line-card__head .ii1-msgs__avatar { width: 40px; height: 40px; }
+.ii1-line-card.is-text .ii1-line-card__live { font-size: 0.7rem; letter-spacing: 0.05em; }
+.ii1-line-card.is-text .ii1-line-rail__views { margin-right: 2px; }
+.ii1-line-card.is-text .ii1-line-rail__actions { gap: 3px 5px; }
+.ii1-line-card.is-text .ii1-line-rail { margin-bottom: -1px; }
+.ii1-line-card.is-text .ii1-line-rail__actions .ii1-post__action { min-width: 44px; min-height: 44px; }
