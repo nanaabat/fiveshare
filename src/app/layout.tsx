@@ -7,6 +7,7 @@ import "./nana-profile.css";
 import "./mine-topbar.css";
 import "./five-bar.css";
 import "./ig-edge.css";
+import "./share-sheet.css";
 import { TopEdgeFade } from "../fs/top-edge-fade";
 
 // Same font load as nanaabat/nana (new/esi/app/layout.tsx): Inter via next/font, exposed as --esi-font-inter.

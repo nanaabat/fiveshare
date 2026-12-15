@@ -42,3 +42,16 @@ test("kill switch: OLD_HOST_REDIRECT=off stops the redirect with no deploy", asy
   const l = await call("https://fiveshare.pages.dev/l/abc?from=jesse", {}, { ...env, OLD_HOST_REDIRECT: "off" });
   assert.equal(l.headers.get("Location"), "https://fiveshare.pages.dev/?line=abc&from=jesse");
 });
+
+test("share links keep who invited you: profiles get ?from=, spots go to the API for crawlers", async () => {
+  const seen = []; const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => { seen.push(String(u)); return new Response("<html></html>", { status: 200 }); };
+  try {
+    const p = await call("https://five.omanano.com/@umass?from=jesse", {}, env);
+    assert.equal(p.headers.get("Location"), "https://five.omanano.com/?u=umass&from=jesse");
+    await call("https://five.omanano.com/@umass?from=jesse", { headers: { "User-Agent": "Twitterbot/1.0" } }, env);
+    await call("https://five.omanano.com/?place=Clover&ll=42.1,-71.1&from=ama", { headers: { "User-Agent": "Twitterbot/1.0" } }, env);
+    assert.ok(seen.some((u) => u.endsWith("/u/umass?from=jesse")), seen.join(" "));
+    assert.ok(seen.some((u) => u.includes("/place?place=Clover")), seen.join(" "));
+  } finally { globalThis.fetch = realFetch; }
+});

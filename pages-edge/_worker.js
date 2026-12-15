@@ -48,14 +48,15 @@ export default {
       const f = from(url);
       return bot ? proxy(req, env, "/l/" + m[1] + (f ? "?from=" + encodeURIComponent(f) : "")) : go(url, "/?line=" + encodeURIComponent(m[1]) + (f ? "&from=" + encodeURIComponent(f) : ""));
     }
-    if ((m = /^\/(?:@|u\/)([A-Za-z0-9_.]{1,30})$/.exec(p))) return bot ? proxy(req, env, "/u/" + m[1].toLowerCase()) : go(url, "/?u=" + encodeURIComponent(m[1].toLowerCase()));
+    if ((m = /^\/(?:@|u\/)([A-Za-z0-9_.]{1,30})$/.exec(p))) { const f = from(url), fq = f ? "?from=" + encodeURIComponent(f) : ""; return bot ? proxy(req, env, "/u/" + m[1].toLowerCase() + fq) : go(url, "/?u=" + encodeURIComponent(m[1].toLowerCase()) + (f ? "&from=" + encodeURIComponent(f) : "")); }
     if ((m = /^\/tap\/([A-Za-z0-9_:-]{1,64})$/.exec(p))) return proxy(req, env, "/tap/" + m[1] + url.search);
     if ((m = /^\/og\/(l|u)\/([A-Za-z0-9_.-]{1,64})\.png$/.exec(p))) return proxy(req, env, "/og/" + m[1] + "/" + m[2] + ".png" + url.search);
     if (p === "/" && bot) {
       const q = url.searchParams, f = from(url), fq = f ? "?from=" + encodeURIComponent(f) : "";
       const line = q.get("line"), u = (q.get("u") || "").replace(/^@+/, ""), tap = q.get("tap") || q.get("event");
       if (line && /^[A-Za-z0-9_-]{1,64}$/.test(line)) return proxy(req, env, "/l/" + line + fq);
-      if (u && HANDLE.test(u)) return proxy(req, env, "/u/" + u.toLowerCase());
+      if (u && HANDLE.test(u)) return proxy(req, env, "/u/" + u.toLowerCase() + fq);
+      if (q.get("place")) return proxy(req, env, "/place" + url.search);
       if (tap && ID.test(tap)) return proxy(req, env, "/tap/" + tap + fq);
       // ?chain= and anything else: the static page and its site card. Chains are private, so nothing about one is shown.
     }

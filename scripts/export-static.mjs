@@ -14,7 +14,7 @@ child.on("exit", (code) => {
     if (!fs.existsSync(path.join(out, "404.html")) && fs.existsSync(nested)) fs.copyFileSync(nested, path.join(out, "404.html"));
     fs.writeFileSync(path.join(out, "_headers"), [
       "/data/*", "  Cache-Control: public, max-age=300", "  Access-Control-Allow-Origin: *",
-      "/media/*", "  Cache-Control: public, max-age=604800",
+      "/media/*", "  Cache-Control: public, max-age=604800", "  Access-Control-Allow-Origin: *", // the share sheet draws photos onto a canvas, which needs CORS
       "/_next/static/*", "  Cache-Control: public, max-age=31536000, immutable",
       "/*", "  X-Content-Type-Options: nosniff", "  Referrer-Policy: strict-origin-when-cross-origin",
       "",

@@ -63,3 +63,7 @@ CREATE INDEX IF NOT EXISTS idx_line_chains_b ON line_chains (b_id, updated_at);
 CREATE TABLE IF NOT EXISTS line_chain_msgs (id TEXT PRIMARY KEY, chain_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_line_chain_msgs ON line_chain_msgs (chain_id, created_at);
 CREATE TABLE IF NOT EXISTS line_chain_reads (user_id TEXT NOT NULL, chain_id TEXT NOT NULL, last_read_at TEXT NOT NULL, PRIMARY KEY (user_id, chain_id));
+
+-- five: join the chain from a share link (same as worker/migrations/0002_line_chain_members.sql)
+CREATE TABLE IF NOT EXISTS line_chain_members (root_id TEXT NOT NULL, user_id TEXT NOT NULL, invited_by TEXT, joined_at TEXT NOT NULL, PRIMARY KEY (root_id, user_id));
+CREATE INDEX IF NOT EXISTS idx_line_chain_members_user ON line_chain_members (user_id, joined_at);

@@ -10,6 +10,7 @@ import { FiveBar } from "./five-bar";
 import { lineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
 import { shareLineUrl, shareProfileUrl } from "./share-urls";
+import { openShare, type ShareTarget } from "./share-sheet";
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
 
 export type NLine = {
@@ -317,35 +318,11 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
   );
 }
 
-/* ------------------------------------------------------ share sheet */
-function ShareSheet({ line, env, onClose }: { line: NLine; env: LineEnv; onClose: () => void }) {
-  const [status, setStatus] = useState("");
-  const link = shareLineUrl(env.site, line.id, line.username);
-  const text = (line.body.length > 200 ? line.body.slice(0, 197) + "…" : line.body) + " · " + link;
-  const copy = async () => { try { await navigator.clipboard.writeText(link); setStatus("Line link copied."); } catch { setStatus(link); } };
-  const native = async () => { try { if (navigator.share) { await navigator.share({ title: "Line on five", text: line.body.slice(0, 120), url: link }); setStatus("Share opened."); } else await copy(); } catch { /* cancelled */ } };
-  return (
-    <div className="ii1-line-share" role="dialog" aria-modal="true" aria-label="Share Line">
-      <button type="button" className="ii1-line-share__backdrop" aria-label="Close" onClick={onClose} />
-      <div className="ii1-line-share__panel">
-        <header className="ii1-line-share__head"><h2>Share Line</h2><button type="button" onClick={onClose}>Close</button></header>
-        <p className="ii1-line-share__hint">Permalink opens on five.</p>
-        <div className="ii1-line-share__preview" aria-hidden>
-          <span className="ii1-line-share__brand">LINE · FIVE</span>
-          <div className="ii1-line-share__author"><span className={"ii1-line-share__avatar" + (line.avatarUrl ? "" : " is-fallback")}>{line.avatarUrl ? <img src={line.avatarUrl} alt="" /> : <img src={lineFallbackAv()} alt="" />}</span><span className="ii1-line-share__identity"><strong>{cuteLineName(line)}</strong></span></div>
-          <p>{line.body.slice(0, 160)}</p>
-        </div>
-        <ul className="ii1-line-share__actions">
-          <li><a href={"https://twitter.com/intent/tweet?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Post on X</a></li>
-          <li><a href={"https://www.threads.net/intent/post?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Post on Threads</a></li>
-          <li><button type="button" onClick={() => void native()}>Share…</button></li>
-          <li><button type="button" onClick={() => void copy()}>Copy Line link</button></li>
-        </ul>
-        {status && <p className="ii1-line-share__status" role="status">{status}</p>}
-      </div>
-    </div>
-  );
-}
+/* ------------------------------------------------------ share sheet (the shared one lives in share-sheet.tsx) */
+const lineShareTarget = (line: NLine, env: LineEnv): ShareTarget => ({
+  kind: "line", url: shareLineUrl(env.site, line.id, env.me?.username || line.username), body: displayBody(line) || line.body, name: cuteLineName(line), handle: line.username,
+  avatarUrl: line.avatarUrl, imageUrl: line.imageUrl, chain: (line.seals || 0) > 0 || Boolean(line.rootId),
+});
 
 /** A Line's continuation: the author's next lines, shown under it with the connector X and Threads use. */
 function ContLines({ lines, env }: { lines: NLine[]; env: LineEnv }) {
@@ -451,7 +428,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
         <Rail eng={eng} sealCount={sealN} sealVerb={addonMode ? "Add to line" : "Seal"}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
           onQuote={() => { if (!env.token) { env.signIn(); return; } setQuoteOpen((v) => !v); setReplyOpen(false); setForkOpen(false); }}
-          onSeal={openSeal} onSend={() => setShareOpen(true)} onFork={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
+          onSeal={openSeal} onSend={() => openShare(lineShareTarget(line, env))} onFork={() => { if (!env.token) { env.signIn(); return; } setForkOpen((v) => !v); setReplyOpen(false); setQuoteOpen(false); }} />
       )}
       {isOwn && !inChain && !detailOpen && <footer className="ii1-line-card__archive"><button type="button" className="ii1-line-card__action ii1-line-card__action--muted" onClick={() => void del()}>Delete</button></footer>}
       {quoteOpen && <div className="ii1-line-card__reply-compose"><DropBubble env={env} mode={{ quote: line }} anchor={railAnchor('[aria-label="Repost options"]')} onInsert={() => { onChanged?.(); env.flash("Quoted"); }} onClose={() => setQuoteOpen(false)} /></div>}
@@ -468,7 +445,6 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
           </>}
         </div>
       )}
-      {shareOpen && <ShareSheet line={line} env={env} onClose={() => setShareOpen(false)} />}
     </>
   );
   return (
@@ -628,7 +604,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
     return lines.filter((l) => !l.parentId).sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
   }, [lines, reposts, tab, profileMode]);
   const follow = async () => { if (!env.token) { env.signIn(); return; } if (!prof) return; try { const r = await env.api<{ following: boolean; followers: number }>("/api/users/" + prof.username + "/follow", { method: "POST", token: env.token }); setProf({ ...prof, iFollow: r.following, followers: r.followers }); env.flash(r.following ? "Following " + (lineName(prof.name) || "them") : "Unfollowed"); } catch (x) { env.flash((x as Error).message); } };
-  const shareProfile = async () => { if (!prof) return; const url = shareProfileUrl(env.site, prof.username); try { if (navigator.share) await navigator.share({ title: prof.name + " on five", url }); else { await navigator.clipboard.writeText(url); setShare("Profile link copied"); window.setTimeout(() => setShare(""), 2200); } } catch {} };
+  const shareProfile = () => { if (!prof) return; openShare({ kind: "profile", url: shareProfileUrl(env.site, prof.username, env.me?.username), name: prof.name, handle: prof.username, bio: null, avatarUrl: prof.avatarUrl }); };
   const emptyHint = profileMode ? (tab === "replies" ? "No replies yet." : tab === "reposts" ? "No reposts yet." : "No posts yet. Drop a Line.") : tip === "following" ? "Nothing from people you follow yet. Follow people in Pine to fill this." : "No Lines yet. Drop the first one.";
   const isYou = Boolean(prof?.isYou);
   return (

@@ -4,8 +4,9 @@ import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
 import { handleChains } from "./line-chains.mjs";
+import { ensureMembers, inviteGate, chainRootOf, UNAVAILABLE } from "./line-invite.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
-import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
+import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, placeMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
 import { renderCard, avatarData } from "./og-render.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
@@ -294,7 +295,9 @@ async function listLines(env, url, user, origin) {
     binds.push(who.id);
   } else if (view === "chains") {
     if (!user) return { error: "Sign in to see your Chains", status: 401 };
-    where = "AND p.parent_id IS NULL AND EXISTS(SELECT 1 FROM line_posts c2 WHERE c2.root_id = p.id) AND (p.user_id = ?3 OR EXISTS(SELECT 1 FROM line_posts c WHERE c.root_id = p.id AND c.user_id = ?3)) ";
+    await ensureMembers(env);
+    // In a chain = wrote the root, posted under it, or joined it from a share link (line_chain_members).
+    where = "AND p.parent_id IS NULL AND (EXISTS(SELECT 1 FROM line_posts c2 WHERE c2.root_id = p.id) OR EXISTS(SELECT 1 FROM line_chain_members m0 WHERE m0.root_id = p.id)) AND (p.user_id = ?3 OR EXISTS(SELECT 1 FROM line_posts c WHERE c.root_id = p.id AND c.user_id = ?3) OR EXISTS(SELECT 1 FROM line_chain_members m WHERE m.root_id = p.id AND m.user_id = ?3)) ";
     binds.push(me);
     const rr = await env.DB.prepare(LINE_SELECT.replace("p.expires_at AS expiresAt,", "p.expires_at AS expiresAt, (SELECT MAX(c3.created_at) FROM line_posts c3 WHERE c3.root_id = p.id) AS lastAt, (SELECT c4.body FROM line_posts c4 WHERE c4.root_id = p.id ORDER BY c4.created_at DESC LIMIT 1) AS lastBody, (SELECT u4.username FROM line_posts c5 JOIN users u4 ON u4.id = c5.user_id WHERE c5.root_id = p.id ORDER BY c5.created_at DESC LIMIT 1) AS lastHandle,") + where + "ORDER BY lastAt DESC LIMIT " + limit).bind(...binds).all();
     return { view, lines: rr.results.map(shapeLine(origin)) };
@@ -332,6 +335,35 @@ async function listLines(env, url, user, origin) {
     return curation ? { ...shaped, curation } : shaped;
   });
   return hidden ? { view, scope, lines, hidden } : { view, scope, lines };
+}
+
+/* ------------------------------------------------ join the chain: the invite behind a shared Line link */
+async function chainInviteState(env, row, root, viewerId, origin, fromRaw) {
+  const rootId = chainRootOf(row);
+  await ensureMembers(env);
+  const people = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT user_id FROM line_chain_members WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE id = ?1)").bind(rootId).first();
+  const under = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE root_id = ?1").bind(rootId).first();
+  const rootAuthor = root ? root.user_id : row.user_id;
+  const mine = viewerId ? await env.DB.prepare("SELECT 1 AS y FROM (SELECT user_id FROM line_chain_members WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE root_id = ?1) WHERE user_id = ?2").bind(rootId, viewerId).first() : null;
+  const fromH = String(fromRaw || "").replace(/^@+/, "").toLowerCase();
+  const inv = USERNAME.test(fromH) ? await env.DB.prepare("SELECT id, name, username, avatar_url FROM users WHERE username = ?1").bind(fromH).first() : null;
+  return {
+    chain: { rootId, exists: (under?.n ?? 0) > 0, seals: under?.n ?? 0, people: people?.n ?? 1, isAuthor: Boolean(viewerId && viewerId === rootAuthor), joined: Boolean(viewerId && (viewerId === rootAuthor || mine)) },
+    invitedBy: inv && inv.id !== viewerId ? { username: inv.username, name: inv.name, avatarUrl: imgUrl(origin, "avatar", inv.id, inv.avatar_url) } : null,
+  };
+}
+async function loadInvite(env, id, viewerId) {
+  if (!EVENT_ID.test(id)) return null;
+  const row = await env.DB.prepare("SELECT id, user_id, world, body, image_url, expires_at, root_id FROM line_posts WHERE id = ?1").bind(id).first();
+  const root = row && row.root_id ? await env.DB.prepare("SELECT id, user_id, world, expires_at FROM line_posts WHERE id = ?1").bind(row.root_id).first() : null;
+  let followed = new Set();
+  if (viewerId && row) {
+    const ids = [row.user_id, root ? root.user_id : row.user_id];
+    const f = await env.DB.prepare("SELECT followee_id FROM user_follows WHERE follower_id = ?1 AND followee_id IN (?2, ?3)").bind(viewerId, ids[0], ids[1]).all();
+    followed = new Set(f.results.map((x) => x.followee_id));
+  }
+  const vis = inviteGate(row, root, viewerId, (a) => followed.has(a), new Date());
+  return vis === "ok" ? { row, root } : null;
 }
 
 async function virtualSourceProfile(env, source, viewer, origin) {
@@ -513,7 +545,8 @@ async function shareLine(env, id, url) {
   const image = absUrl(app, imgUrl(api, "line-image", row.id, row.image_url));
   // Baked feed photos (/media/fs/h/<key>.jpg) are always 1080x1440 JPEGs; saying so lets iMessage lay the card out before it loads.
   const baked = image && /\/media\/fs\/h\/[A-Za-z0-9_-]+\.jpg$/.test(image);
-  const line = { id: row.id, body: row.body, image, imageW: baked ? 1080 : null, imageH: baked ? 1440 : null, imageType: baked ? "image/jpeg" : null, name: row.name || (row.username ? "@" + row.username : "Someone"), username: row.username || null, createdAt: row.created_at, verified: Boolean(row.verified), avatar };
+  const chainN = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE root_id = ?1").bind(row.root_id || row.id).first();
+  const line = { chain: (chainN?.n ?? 0) > 0, id: row.id, body: row.body, image, imageW: baked ? 1080 : null, imageH: baked ? 1440 : null, imageType: baked ? "image/jpeg" : null, name: row.name || (row.username ? "@" + row.username : "Someone"), username: row.username || null, createdAt: row.created_at, verified: Boolean(row.verified), avatar };
   return { vis, app, api, line };
 }
 async function shareProfile(env, handle, url) {
@@ -537,12 +570,25 @@ async function linePage(req, env, id, url) {
   const m = d.vis === "ok" ? lineMeta(d.line, { app: d.app, api: d.api, from }) : genericMeta(d.app, "line");
   return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: 200, headers: SHARE_HEADERS });
 }
+// A shared spot (Wine tab): /?place=<name>&ll=<lat,lon>&t=<type>&a=<address>&from=<handle>. Crawlers get a card; people land in the app on the same query.
+async function placePage(req, env, url) {
+  const app = appOrigin(url, env), q = url.searchParams;
+  const fromRaw = (q.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
+  const keep = new URLSearchParams(); for (const k of ["place", "ll", "t", "k", "a", "from"]) if (q.get(k)) keep.set(k, q.get(k).slice(0, 160));
+  const target = app + "/?" + keep.toString();
+  if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
+  const m = placeMeta({ name: q.get("place") || "", type: q.get("t") || "", address: q.get("a") || "", from }, { app });
+  return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: 200, headers: SHARE_HEADERS });
+}
 async function profilePage(req, env, handle, url) {
   const app = appOrigin(url, env);
-  const target = app + "/?u=" + encodeURIComponent(handle);
+  const fromRaw = (url.searchParams.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
+  const target = app + "/?u=" + encodeURIComponent(handle) + (from ? "&from=" + encodeURIComponent(from) : "");
   if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
   const d = await shareProfile(env, handle, url);
-  const m = d.user ? profileMeta(d.user, { app: d.app, api: d.api }) : genericMeta(d.app, "profile");
+  const m = d.user ? profileMeta(d.user, { app: d.app, api: d.api, from }) : genericMeta(d.app, "profile");
   return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: m.status, headers: SHARE_HEADERS });
 }
 // /og/l/<id>.png and /og/u/<handle>.png: generated 1200x630 cards. Privacy is checked on every request (before the
@@ -822,6 +868,7 @@ async function handle(req, env, ctx) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(req) });
   const pm = /^\/(?:u\/|@)([A-Za-z0-9_.]{1,30})$/.exec(p);
   if (pm && (req.method === "GET" || req.method === "HEAD")) return profilePage(req, env, pm[1].toLowerCase(), url);
+  if (p === "/place" && (req.method === "GET" || req.method === "HEAD")) return placePage(req, env, url);
   if (p === "/api/username/check" && req.method === "GET") {
     const me = await currentUser(req, env);
     const st = await usernameState(env, url.searchParams.get("u"), me ? me.id : null);
@@ -1109,6 +1156,34 @@ async function handle(req, env, ctx) {
   if (p === "/api/line/worlds" && req.method === "GET") {
     const r = await env.DB.prepare("SELECT world, COUNT(*) AS lines, MAX(created_at) AS latest FROM line_posts WHERE (expires_at IS NULL OR expires_at > ?1) GROUP BY world ORDER BY lines DESC LIMIT 80").bind(nowIso()).all();
     return json(req, { worlds: r.results });
+  }
+  const jm = /^\/api\/line\/([A-Za-z0-9_-]{1,64})\/(invite|join-chain)$/.exec(p);
+  if (jm) {
+    const u = await currentUser(req, env);
+    if (jm[2] === "invite" && req.method === "GET") {
+      const ok = await loadInvite(env, jm[1], u ? u.id : null);
+      if (!ok) return fail(req, 404, UNAVAILABLE);
+      let line = await env.DB.prepare(LINE_SELECT + "AND p.id = ?3").bind(u ? u.id : "", nowIso(), jm[1]).first();
+      if (!line) return fail(req, 404, UNAVAILABLE);
+      try { [line] = await attachSourceAvatars([line], env); } catch {}
+      const st = await chainInviteState(env, ok.row, ok.root, u ? u.id : null, origin, url.searchParams.get("from"));
+      return json(req, { line: shapeLine(origin)(line), signedIn: Boolean(u), ...st });
+    }
+    if (jm[2] === "join-chain" && req.method === "POST") {
+      if (!u) return fail(req, 401, "Sign in to join the chain");
+      if (limited("jc:" + u.id, 30)) return fail(req, 429, "Slow down a little");
+      const ok = await loadInvite(env, jm[1], u.id);
+      if (!ok) return fail(req, 404, UNAVAILABLE);
+      const b = (await body(req, 2000)) || {};
+      const fromH = String(b.from || "").replace(/^@+/, "").toLowerCase();
+      const inv = USERNAME.test(fromH) ? await env.DB.prepare("SELECT id FROM users WHERE username = ?1").bind(fromH).first() : null;
+      const rootId = chainRootOf(ok.row);
+      await ensureMembers(env);
+      await env.DB.prepare("INSERT OR IGNORE INTO line_chain_members (root_id, user_id, invited_by, joined_at) VALUES (?1, ?2, ?3, ?4)").bind(rootId, u.id, inv && inv.id !== u.id ? inv.id : null, nowIso()).run();
+      await logActivity(env, "chain_join", u, rootId, { via: "invite", from: inv ? fromH : null });
+      const st = await chainInviteState(env, ok.row, ok.root, u.id, origin, fromH);
+      return json(req, { joined: true, ...st });
+    }
   }
   const lm = /^\/api\/line\/([A-Za-z0-9_-]{1,64})\/(like|save|delete|omg|repost|view)$/.exec(p);
   if (lm && req.method === "POST") {

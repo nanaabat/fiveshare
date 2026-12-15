@@ -7,7 +7,9 @@ import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroBy
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { watchBrokenImages } from "./broken-media";
-import { shareLineUrl, shareProfileUrl } from "./share-urls";
+import { shareLineUrl, shareProfileUrl, sharePlaceUrl } from "./share-urls";
+import { openShare, ShareHost } from "./share-sheet";
+import { InviteLanding, type InviteSpec } from "./invite-landing";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
 /* ------------------------------------------------------------------ types */
@@ -45,6 +47,8 @@ const CAMPUS_NAMES: Record<string, string> = {};
 /** Opens a public @username profile (set by App). Any @handle in the app can call it. */
 let PROFILE: (handle: string) => void = () => {};
 let OPEN_CHAIN: (rootId: string) => void = () => {};
+/** The signed-in handle, kept current by App so share links can say who invited you. */
+let ME: string | null = null;
 let START_SESSION: (k: "music" | "game") => void = () => {};
 /** Tap-In share links live on the site (five.omanano.com/tap/<id>); pages-edge/_worker.js hands crawlers the API Worker's OG card and people the app. */
 const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || SITE).replace(/\/+$/, "");
@@ -370,6 +374,7 @@ export default function App() {
   const [lineRoom, setLineRoom] = useState<LineRoom>("lines");
   const [linePeer, setLinePeer] = useState<string | null>(null);
   const [lineFocus, setLineFocus] = useState<string | null>(null);
+  const [invite, setInvite] = useState<InviteSpec | null>(null);
   const [chainOpen, setChainOpen] = useState<string | null>(null);
   const [sessionKind, setSessionKind] = useState<null | "music" | "game">(null);
   const [cartScope, setCartScope] = useState<Ev | null | undefined>(undefined);
@@ -443,6 +448,7 @@ export default function App() {
   const [signinNote, setSigninNote] = useState("");
   const [creating, setCreating] = useState(false);
   PROFILE = (h: string) => { const v = h.replace(/^@/, "").toLowerCase(); if (v) { setProfile(v); tel("profile_view", { value: v }); } };
+  ME = user?.username || null;
   useEffect(() => {
     const t = document.documentElement.getAttribute("data-esi-theme");
     setThemeRaw(t === "light" ? "light" : "dark");
@@ -481,10 +487,12 @@ export default function App() {
     const f = q.get("filter"); if (f && FILTER_NAMES[f]) setFilterRaw(f);
     const e = q.get("event") || q.get("e"); if (e) { const hit = feed.events.find((x) => x.id === e); if (hit) setOpen(hit); }
     const tq = q.get("tap"); if (tq) { const hit = feed.events.find((x) => x.id === tq); const fr = (q.get("from") || "").replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20); if (hit) { setTap({ ev: hit, from: fr || null }); tel("tap_open", { targetId: hit.id, value: fr }); } }
-    const pq = q.get("u"); if (pq) PROFILE(pq);
+    const fromQ = (q.get("from") || "").replace(/^@+/, "").toLowerCase() || null;
+    const pq = q.get("u"); if (pq) setInvite({ kind: "profile", id: pq.replace(/^@/, "").toLowerCase(), from: fromQ });
+    const plq = q.get("place"); if (plq) { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.get("ll") || ""); setInvite({ kind: "place", from: fromQ, place: { name: plq.slice(0, 80), ll: m ? [Number(m[1]), Number(m[2])] : null, type: (q.get("t") || "").slice(0, 40), address: (q.get("a") || "").slice(0, 120) } }); setTab("dine"); }
     if (q.get("signin")) setOverlay("signin");
     const t = q.get("tab"); const tm: Record<string, Tab> = { line: "line", search: "search", my: "mine", account: "mine", mine: "mine", trending: "wine", rooms: "pine", pine: "pine", dine: "dine", wine: "wine", home: "wine" }; if (t && tm[t]) setTab(tm[t]);
-    const lq2 = q.get("line"); if (lq2 && /^[A-Za-z0-9_-]{1,64}$/.test(lq2)) { setTab("line"); setLineFocus(lq2); }
+    const lq2 = q.get("line"); if (lq2 && /^[A-Za-z0-9_-]{1,64}$/.test(lq2)) { setTab("line"); setLineFocus(lq2); setInvite({ kind: "line", id: lq2, from: fromQ }); }
     const th = q.get("theme"); if (th === "light" || th === "dark") setTheme(th);
     const lq = q.get("loc"); if (lq && (CAMPUS[lq] || metroById(lq))) { setGuestLoc(lq); localStorage.setItem(LOC_KEY, lq); }
     if (q.get("board")) setBoard(true);
@@ -657,7 +665,9 @@ export default function App() {
       {overlay === "admin" && user?.isAdmin && token && <AdminDash token={token} schools={schoolMap} events={feed.events} onClose={() => setOverlay(null)} />}
       {drop && token && user && <DropSheet ctx={drop} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setDrop(null)} onDone={() => { setDrop(null); setLineTick((t) => t + 1); setTab("line"); setLineRoom("lines"); flash("Dropped on the Line"); }} />}
       {chainRoot && <ChainView root={chainRoot} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setChainRoot(null)} onDrop={startDrop} onOpenEvent={openEvent} tick={lineTick} />}
-      {shareEv && <ShareSheet ev={shareEv} isGoing={going.has(shareEv.id)} user={user} school={schoolMap.get(shareEv.school)} onClose={() => setShareEv(null)} flash={flash} />}
+      {shareEv && <TapShareOpen key={shareEv.id + ":" + Date.now()} ev={shareEv} user={user} school={schoolMap.get(shareEv.school)} onDone={() => setShareEv(null)} />}
+      <ShareHost flash={flash} onChannel={(k, c) => tel("share", { value: k + ":" + c })} />
+      {invite && <InviteLanding spec={invite} env={lineEnv} requireSignIn={requireSignIn} onClose={() => { setInvite(null); try { window.history.replaceState(null, "", window.location.pathname); } catch {} }} onOpenChain={(id) => OPEN_CHAIN(id)} onOpenProfile={(h) => PROFILE(h)} onOpenWine={() => { setTab("dine"); window.scrollTo(0, 0); }} />}
       {profile && <ProfileSheet key={profile} handle={profile} ctx={{ ...ctx, open: (e: Ev) => { setProfile(null); setTap(null); openEvent(e); } }} token={token} user={user} onClose={() => setProfile(null)} onEdit={() => { setProfile(null); setOverlay("profile"); }} onCreate={() => { setProfile(null); startCreate(); }} />}
       {creating && token && user && <CreateEventSheet schools={feed.schools} user={user} token={token} onClose={() => setCreating(false)} onCreated={(e) => { setCreating(false); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("Event created · share your Tap In link"); openEvent(e); }} />}
       {sessionKind && token && user && <SessionSheet user={user} token={token} initial={sessionKind} onClose={() => setSessionKind(null)} onCreated={(e) => { setSessionKind(null); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("You're in · your Chain is ready"); setTab("wine"); setWineView("for"); openEvent(e); }} />}
@@ -2625,10 +2635,9 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
   const schoolName = ctx.schoolMap.get(p.school)?.name ?? (p.school === "local" ? (p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name, true) + " local" : "East Coast local") : p.school && p.school !== "other" ? CAMPUS_NAMES[p.school] ?? "" : "");
   const where = p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name ?? CAMPUS_NAMES[id]) : "";
   const joined = p.createdAt ? new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(p.createdAt)) : "";
-  const shareProfile = async () => {
-    const url = shareProfileUrl(SITE + BASE, p.username);
+  const shareProfile = () => {
     tel("profile_share", { value: p.username });
-    try { if (navigator.share) await navigator.share({ title: p.name + " on five", url }); else { await navigator.clipboard.writeText(url); alert("Profile link copied"); } } catch {}
+    openShare({ kind: "profile", url: shareProfileUrl(SITE + BASE, p.username, user?.username), name: p.name, handle: p.username, bio: p.bio ?? null, avatarUrl: p.avatarUrl });
   };
   const del = async (e: Ev) => {
     if (!token || !confirm("Delete “" + e.title + "”? Tap-In links stop working.")) return;
@@ -2817,50 +2826,13 @@ async function storyCard(ev: Ev, school: School | undefined, count: number, tagl
   return blob;
 }
 
-function ShareSheet({ ev, user, school, isGoing, onClose, flash }: { ev: Ev; user: User | null; school?: School; isGoing: boolean; onClose: () => void; flash: (m: string) => void }) {
-  const me = user?.username || null;
-  const url = tapUrl(ev, me);
-  const text = (isGoing ? "Going to " : "Check out ") + decode(ev.title) + " — tap in to see who’s going:";
-  const [count, setCount] = useState(0); const [copied, setCopied] = useState(false); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (API) api<Social>("/api/events/" + encodeURIComponent(ev.id) + "/social").then((x) => setCount(x.goingCount)).catch(() => {}); }, [ev.id]);
-  const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); flash("Tap-In link copied"); window.setTimeout(() => setCopied(false), 1800); } catch { flash(url); } tel("share", { targetId: ev.id, value: "copy" }); };
-  const shareLink = async () => {
-    tel("share", { targetId: ev.id, value: "tap_link" });
-    if (navigator.share) { try { await navigator.share({ title: decode(ev.title), text, url }); return; } catch (x) { if ((x as Error).name === "AbortError") return; } }
-    copy();
-  };
-  const story = async () => {
-    setBusy(true); tel("share", { targetId: ev.id, value: "story_card" });
-    try {
-      const blob = await storyCard(ev, school, count, me ? "@" + me + (isGoing ? " is going" : " invited you") : "");
-      const file = new File([blob], "five-tap-in.png", { type: "image/png" });
-      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-      if (nav.canShare && nav.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file], title: decode(ev.title), text: url }); } catch {} }
-      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "five-tap-in.png"; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash("Story card saved"); }
-    } catch (x) { flash((x as Error).message); }
-    setBusy(false);
-  };
-  const xUrl = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
-  const thumb = evImg(ev);
-  return (
-    <div className="sheet-back share-back" onClick={onClose}>
-      <div className="sheet sharesheet" role="dialog" aria-modal="true" aria-label="Tap In Share" onClick={(e) => e.stopPropagation()}>
-        <div className="share-hd">
-          {thumb ? <img src={thumb} alt="" /> : <span className="ev-ph" style={{ background: hue(ev.school) }}>{I.cal}</span>}
-          <div><p className="tap-kicker">Tap In Share</p><b>{decode(ev.title)}</b><small>{badge(ev)} · {count} tapped in</small></div>
-          <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
-        </div>
-        <div className="share-grid">
-          <button onClick={shareLink}><i>{I.share}</i><span>Share Tap-In Link</span></button>
-          <button onClick={copy}><i>{copied ? I.check : I.link}</i><span>{copied ? "Copied" : "Copy Link"}</span></button>
-          <button onClick={story} disabled={busy}><i>{I.download}</i><span>{busy ? "Rendering…" : "Save Story Card"}</span></button>
-          <a href={xUrl} target="_blank" rel="noopener noreferrer" onClick={() => tel("share", { targetId: ev.id, value: "x" })}><i className="x-ic">𝕏</i><span>Share to X</span></a>
-        </div>
-        <p className="share-url">{url.replace(/^https:\/\//, "")}</p>
-        {user && !me && <p className="fine">Add a @username in your profile so your links say who invited them.</p>}
-      </div>
-    </div>
-  );
+/** The Tap In share now opens the shared five share sheet (share-sheet.tsx): event card, Story card, background styles and the round targets. */
+function TapShareOpen({ ev, user, school, onDone }: { ev: Ev; user: User | null; school?: School; onDone: () => void }) {
+  useEffect(() => {
+    openShare({ kind: "event", url: tapUrl(ev, user?.username || null), title: decode(ev.title), when: badge(ev), where: venue(ev, school), imageUrl: evImg(ev) || null });
+    onDone();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }
 
 /* --------------------------------------------------------- Create Event station */
@@ -3130,7 +3102,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
     <main className="five-mine"><FiveBar className="fs-bar--mine" center={<b className="five-handle">Mine</b>} />
       <div className="five-empty"><p>Sign in to see your profile, your events and your Lines.</p><button className="btn-primary big" onClick={onSignIn}>Sign in</button></div></main>
   );
-  const shareProfile = async () => { const url = shareProfileUrl(SITE, user.username); try { if (navigator.share) await navigator.share({ title: user.name + " on five", url }); else { await navigator.clipboard.writeText(url); env.flash("Profile link copied"); } } catch {} };
+  const shareProfile = () => { openShare({ kind: "profile", url: shareProfileUrl(SITE, user.username), name: user.name, handle: user.username || "", bio: user.bio ?? null, avatarUrl: user.avatarUrl }); };
   const open = (p: PinItem) => { if (p.ev) ctx.open(p.ev); else if (p.line?.eventId) { const e = ctx.feed.events.find((x) => x.id === p.line!.eventId); if (e) ctx.open(e); else onLine(); } else onLine(); };
   const Thumb = ({ p, cls }: { p: PinItem; cls?: string }) => p.img ? <img className={cls} src={p.img} alt="" loading="lazy" /> : <span className={"five-ph " + (cls || "")}>{p.title}</span>;
   return (
@@ -3438,7 +3410,11 @@ function VersePost({ it, first, ctx, cartOpen, flash, onOpenPlace, onSettings }:
   const title = cur ? cur.label : it.title;
   const openMain = () => { if (cur) { cur.open(); return; } if (it.place) onOpenPlace(it.place); else if (it.ev) ctx.open(it.ev); };
   const like = () => { const n = !liked; setLiked(n); try { localStorage.setItem("five_v_like_" + it.key, n ? "1" : "0"); } catch {} };
-  const share = async () => { const url = it.ev ? tapUrl(it.ev) : it.place ? goUrl([it.place.lat, it.place.lon], it.place.name).google : SITE; try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); flash("Link copied"); } setSent((s) => s + 1); } catch {} };
+  const share = () => {
+    if (it.ev) { ctx.share?.(it.ev); setSent((n) => n + 1); return; }
+    if (it.place) { const pl = it.place; openShare({ kind: "place", url: sharePlaceUrl(SITE, { name: pl.name, lat: pl.lat, lon: pl.lon, type: pl.cuisine || pl.type, address: pl.address }, ME), title: pl.name, when: [pl.cuisine || pl.type, pl.distanceM ? (pl.distanceM / 1609.34).toFixed(1) + " mi away" : ""].filter(Boolean).join(" · "), where: pl.address || "", imageUrl: it.img || null }); setSent((n) => n + 1); return; }
+    openShare({ kind: "place", url: SITE, title, when: "", where: "", imageUrl: null });
+  };
   const saved = it.ev ? ctx.saved.has(it.ev.id) : false;
   return (
     <article className="verse-post">
