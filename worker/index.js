@@ -3,10 +3,10 @@ import { attachSourceAvatars } from "./line-avatars.mjs";
 import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
-import { handleChains } from "./line-chains.mjs";
 import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-seed.mjs";
 import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
+import { handleChains } from "./line-chains.mjs";
 import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
 import { renderCard, avatarData } from "./og-render.mjs";
 
@@ -239,6 +239,31 @@ const shapeLine = (origin) => (r) => {
   return { ...rest, card: r.card || null, seeded: Boolean(r.seeded), isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), quote: r.quoteOf && r.quoteBody != null ? { id: r.quoteOf, body: r.quoteBody, name: r.quoteName, username: r.quoteHandle, createdAt: r.quoteAt } : null, imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
 };
 
+/** Loves, saves, seals and views for seeded posts live in D1 under the seed id, like any Line. */
+async function seedEngagement(env, seeds, me) {
+  if (!seeds.length) return seeds;
+  try {
+    const ids = seeds.map((s) => s.id);
+    const ph = ids.map((_, i) => "?" + (i + 2)).join(",");
+    const q = (sql) => env.DB.prepare(sql.replace("IDS", ph)).bind(me, ...ids);
+    const [lk, om, rp, vw, se, mine] = await env.DB.batch([
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_likes WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_omg WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_reposts WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_views WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT root_id AS id, COUNT(*) AS n FROM line_posts WHERE root_id IN (IDS) AND is_addon = 0 AND ?1 = ?1 GROUP BY root_id"),
+      q("SELECT post_id AS id, 'like' AS k FROM line_likes WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'save' FROM line_saves WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'omg' FROM line_omg WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'repost' FROM line_reposts WHERE user_id = ?1 AND post_id IN (IDS)"),
+    ]);
+    const m = (res) => new Map((res.results || []).map((x) => [x.id, x.n]));
+    const L = m(lk), O = m(om), R = m(rp), V = m(vw), S = m(se);
+    const flags = new Set((mine.results || []).map((x) => x.id + ":" + x.k));
+    return seeds.map((s) => ({ ...s, likes: L.get(s.id) || 0, omg: O.get(s.id) || 0, reposts: R.get(s.id) || 0, views: V.get(s.id) || 0, seals: S.get(s.id) || 0,
+      liked: flags.has(s.id + ":like"), saved: flags.has(s.id + ":save"), omgByMe: flags.has(s.id + ":omg"), repostedByMe: flags.has(s.id + ":repost") }));
+  } catch {
+    return seeds;
+  }
+}
+
 /* Pine dock icon: the most recent things you engaged with, newest first. People you followed or replied to, posts you liked or saved (with the post's media as the preview), and events you tapped in to / RSVP'd to.
    Real rows only: never yourself, no empty photos, one item per person / post / event. Events come back as ids; the app resolves their image from the feed. (There is no DM table, so DMs are not included.) */
 async function pineRecent(env, user, origin) {
@@ -270,29 +295,6 @@ async function pineRecent(env, user, origin) {
     seen.set(it.key, it); out.push(it);
   }
   return out.slice(0, 24).map(({ kind, key, at, why, username, name, imageUrl, eventId }) => ({ kind, key, at, why, username: username || null, name: name || null, imageUrl: imageUrl || null, eventId: eventId || null }));
-/** Loves, saves, seals and views for seeded posts live in D1 under the seed id, like any Line. */
-async function seedEngagement(env, seeds, me) {
-  if (!seeds.length) return seeds;
-  try {
-    const ids = seeds.map((s) => s.id);
-    const ph = ids.map((_, i) => "?" + (i + 2)).join(",");
-    const q = (sql) => env.DB.prepare(sql.replace("IDS", ph)).bind(me, ...ids);
-    const [lk, om, rp, vw, se, mine] = await env.DB.batch([
-      q("SELECT post_id AS id, COUNT(*) AS n FROM line_likes WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
-      q("SELECT post_id AS id, COUNT(*) AS n FROM line_omg WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
-      q("SELECT post_id AS id, COUNT(*) AS n FROM line_reposts WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
-      q("SELECT post_id AS id, COUNT(*) AS n FROM line_views WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
-      q("SELECT root_id AS id, COUNT(*) AS n FROM line_posts WHERE root_id IN (IDS) AND is_addon = 0 AND ?1 = ?1 GROUP BY root_id"),
-      q("SELECT post_id AS id, 'like' AS k FROM line_likes WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'save' FROM line_saves WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'omg' FROM line_omg WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'repost' FROM line_reposts WHERE user_id = ?1 AND post_id IN (IDS)"),
-    ]);
-    const m = (res) => new Map((res.results || []).map((x) => [x.id, x.n]));
-    const L = m(lk), O = m(om), R = m(rp), V = m(vw), S = m(se);
-    const flags = new Set((mine.results || []).map((x) => x.id + ":" + x.k));
-    return seeds.map((s) => ({ ...s, likes: L.get(s.id) || 0, omg: O.get(s.id) || 0, reposts: R.get(s.id) || 0, views: V.get(s.id) || 0, seals: S.get(s.id) || 0,
-      liked: flags.has(s.id + ":like"), saved: flags.has(s.id + ":save"), omgByMe: flags.has(s.id + ":omg"), repostedByMe: flags.has(s.id + ":repost") }));
-  } catch {
-    return seeds;
-  }
 }
 
 async function listLines(env, url, user, origin) {
