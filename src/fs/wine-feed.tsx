@@ -13,7 +13,10 @@ import { PlatformGlyph, type WinePlatform } from "./wine-brand-icons";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export type WineCta = "rsvp" | "tickets" | "join" | "table" | "trip";
-export type WineKind = "party" | "trip" | "film" | "game" | "dinner";
+export type WineKind = "party" | "trip" | "film" | "game" | "dinner" | "books";
+/** Wine's dock categories, in dock order. Savor: restaurants and drinks. Watch: films, shows, screenings. Vibe: parties, music, DJ sets. Roam: trips, festivals, games. Unwind: stays, slow days, books to read, book clubs, reading spots. */
+export type WineCategory = "savor" | "watch" | "vibe" | "roam" | "unwind";
+export const WINE_CATEGORIES: { id: WineCategory; label: string }[] = [{ id: "savor", label: "Savor" }, { id: "watch", label: "Watch" }, { id: "vibe", label: "Vibe" }, { id: "roam", label: "Roam" }, { id: "unwind", label: "Unwind" }];
 export type WineClip = {
   id: string;
   poster: string; // still shown in the side thumbnail and as the video poster
@@ -27,7 +30,7 @@ export type WineClip = {
   example: boolean; // true = fake sample content
 };
 export type WinePost = {
-  id: string; kind: WineKind;
+  id: string; kind: WineKind; category: WineCategory;
   who: string; verified?: boolean;
   title: string;
   cta: WineCta; // call to action, drawn as an outline icon that differs by type: RSVP / tickets / join / book a table / plan trip
@@ -46,16 +49,18 @@ const clips = (name: string, rows: [string, WinePlatform, string][]): WineClip[]
 
 /** EXAMPLE DATA. Fake December experiences; the labels say "Example" on purpose. */
 export const WINE_EXAMPLE_POSTS: WinePost[] = [
-  { id: "ex-party", kind: "party", who: "nye.rooftop", verified: true, title: "New Year's Eve rooftop · Dec 31", cta: "rsvp", loves: 0, sends: 1,
+  { id: "ex-party", kind: "party", category: "vibe", who: "nye.rooftop", verified: true, title: "New Year's Eve rooftop · Dec 31", cta: "rsvp", loves: 0, sends: 1,
     clips: clips("party", [["", "instagram", "example_guest_a"], ["the countdown", "pinterest", "example_guest_b"], ["the dance floor", "instagram", "example_guest_c"], ["the view", "instagram", "example_guest_d"]]) },
-  { id: "ex-trip", kind: "trip", who: "alpine.weekend", title: "Snow weekend in the mountains · Dec 19 to 21", cta: "trip", loves: 3, sends: 0,
+  { id: "ex-trip", kind: "trip", category: "roam", who: "alpine.weekend", title: "Snow weekend in the mountains · Dec 19 to 21", cta: "trip", loves: 3, sends: 0,
     clips: clips("trip", [["", "pinterest", "example_host"], ["first snow", "instagram", "example_traveler_a"], ["the drive up", "pinterest", "example_traveler_b"]]) },
-  { id: "ex-film", kind: "film", who: "film.fest.example", verified: true, title: "Film festival midnight screening · Dec 12", cta: "tickets", loves: 12, sends: 2,
+  { id: "ex-film", kind: "film", category: "watch", who: "film.fest.example", verified: true, title: "Film festival midnight screening · Dec 12", cta: "tickets", loves: 12, sends: 2,
     clips: clips("film", [["", "instagram", "example_festival"], ["the Q and A", "instagram", "example_attendee_a"], ["the lobby", "instagram", "example_attendee_b"], ["opening night", "instagram", "example_attendee_c"]]) },
-  { id: "ex-game", kind: "game", who: "game.night.club", title: "Board game night · Dec 17", cta: "join", loves: 0, sends: 0,
+  { id: "ex-game", kind: "game", category: "roam", who: "game.night.club", title: "Board game night · Dec 17", cta: "join", loves: 0, sends: 0,
     clips: clips("game", [["", "pinterest", "example_host"], ["a round of cards", "pinterest", "example_player_a"], ["the finale", "pinterest", "example_player_b"]]) },
-  { id: "ex-dinner", kind: "dinner", who: "candle.table", title: "Holiday tasting dinner · Dec 20", cta: "table", loves: 5, sends: 1,
+  { id: "ex-dinner", kind: "dinner", category: "savor", who: "candle.table", title: "Holiday tasting dinner · Dec 20", cta: "table", loves: 5, sends: 1,
     clips: clips("dinner", [["", "instagram", "example_restaurant"], ["the first course", "pinterest", "example_diner_a"], ["the table", "instagram", "example_diner_b"], ["dessert", "instagram", "example_diner_c"]]) },
+  { id: "ex-books", kind: "books", category: "unwind", who: "book.club.nights", title: "Book club night + reading list · Dec 18", cta: "join", loves: 2, sends: 0,
+    clips: clips("books", [["", "instagram", "example_book_club"], ["the reading list", "pinterest", "example_reader_a"], ["the reading nook", "instagram", "example_reader_b"]]) },
 ];
 
 /* ---- icons: nana's own (VaultTraceIcon, Ii1HeartIcon, Ii1ForkActionIcon, Ii1ShareIcon, VaultsFloatingDock) ---- */
@@ -151,11 +156,37 @@ function WinePostView({ post, first, onMenu, onPlus }: { post: WinePost; first: 
   );
 }
 
+/* ---- Wine's own dock (the original FloatDock look and slot: .ii1-line-dock, 5.2rem above the bottom, above five's tab bar), now five category tabs. Outline icons, 24 grid, stroke 1.55. ---- */
+const CatIcon = ({ id }: { id: WineCategory }) => {
+  const p = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true } as const;
+  const st = { stroke: "currentColor", strokeWidth: 1.55, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  if (id === "savor") return <svg {...p}><path d="M8 3.5h8l-.4 5a3.6 3.6 0 0 1-7.2 0L8 3.5ZM12 12.2V20M8.5 20h7" {...st} /></svg>;
+  if (id === "watch") return <svg {...p}><rect x="3.5" y="5" width="17" height="12" rx="2.5" {...st} /><path d="M10.2 8.6v4.8l4-2.4-4-2.4ZM9 20.2h6" {...st} /></svg>;
+  if (id === "vibe") return <svg {...p}><path d="M9.5 17.4V6.2l9-1.8v11.2" {...st} /><circle cx="7.3" cy="17.6" r="2.2" {...st} /><circle cx="16.3" cy="15.8" r="2.2" {...st} /></svg>;
+  if (id === "roam") return <svg {...p}><circle cx="12" cy="12" r="8.2" {...st} /><path d="m15.6 8.4-1.9 5.3-5.3 1.9 1.9-5.3 5.3-1.9Z" {...st} /></svg>;
+  return <svg {...p}><path d="M12 7.2C10.4 5.8 8.2 5 5.5 5v12c2.7 0 4.9.8 6.5 2.2 1.6-1.4 3.8-2.2 6.5-2.2V5c-2.7 0-4.9.8-6.5 2.2ZM12 7.2v12" {...st} /></svg>;
+};
+function WineDock({ active, onPick }: { active: WineCategory | null; onPick: (id: WineCategory) => void }) {
+  return (
+    <nav className="ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked wf-cats" aria-label="Wine categories">
+      {WINE_CATEGORIES.map((c) => (
+        <button key={c.id} type="button" className={"ii1-line-dock__icon-btn" + (active === c.id ? " is-on" : "")} aria-pressed={active === c.id} aria-label={c.label} title={c.label} onClick={() => onPick(c.id)}>
+          <span className="ii1-line-dock__icon" aria-hidden><CatIcon id={c.id} /></span>
+          <span className="ii1-line-dock__label">{c.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/** No category selected = every post (no separate "All" tab). Tap a category to filter, tap it again to clear. */
 export function WineFeed({ onMenu, onPlus, posts = WINE_EXAMPLE_POSTS }: { onMenu: () => void; onPlus: () => void; posts?: WinePost[] }) {
+  const [cat, setCat] = useState<WineCategory | null>(null);
+  const shown = posts.filter((p) => !cat || p.category === cat).map((p) => ({ ...p, clips: p.clips.filter((c) => c.example || c.rightsCleared) })).filter((p) => p.clips.length > 0); // permission gate: a real (non-example) clip shows only once rightsCleared is true
   return (
     <section className="wf-feed" aria-label="Wine">
-      {/* permission gate: a real (non-example) clip is only shown once rightsCleared is true */}
-      {posts.map((p, i) => ({ ...p, clips: p.clips.filter((c) => c.example || c.rightsCleared) })).filter((p) => p.clips.length > 0).map((p, i) => <WinePostView key={p.id} post={p} first={i === 0} onMenu={onMenu} onPlus={onPlus} />)}
+      {shown.map((p, i) => <WinePostView key={p.id} post={p} first={i === 0} onMenu={onMenu} onPlus={onPlus} />)}
+      <WineDock active={cat} onPick={(id) => setCat(cat === id ? null : id)} />
     </section>
   );
 }

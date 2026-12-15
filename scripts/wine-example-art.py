@@ -107,9 +107,37 @@ def dinner(seed, v):
     d.ellipse([430, 330, 490, 390], fill=(110, 20, 40), outline=(60, 10, 20), width=2)  # wine glass from above
     return im
 
-SCENES = {"party": party, "trip": trip, "film": film, "game": game, "dinner": dinner}
+def books(seed, v):
+    rnd = random.Random(seed)
+    walls = [((58, 38, 30), (120, 78, 52)), ((24, 34, 52), (70, 84, 112)), ((52, 30, 40), (130, 80, 90)), ((30, 46, 40), (90, 120, 96))][v % 4]
+    im = vgrad(walls[0], walls[1]); d = ImageDraw.Draw(im)
+    for r_ in range(3):  # shelves of upright books
+        y0 = 90 + r_ * 190; x = 14
+        while x < W - 30:
+            w = rnd.randint(22, 44); h = rnd.randint(110, 165)
+            c = rnd.choice([(190, 70, 50), (232, 190, 90), (70, 110, 150), (230, 224, 206), (60, 130, 100), (150, 60, 100), (210, 140, 70)])
+            d.rectangle([x, y0 + 170 - h, x + w, y0 + 170], fill=c, outline=lerp(c, (0, 0, 0), .35))
+            d.rectangle([x + 4, y0 + 170 - h + 14, x + w - 4, y0 + 170 - h + 20], fill=lerp(c, (255, 255, 255), .5))
+            x += w + rnd.randint(1, 5)
+        d.rectangle([0, y0 + 170, W, y0 + 184], fill=(34, 22, 16))
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+    lx, ly = [(430, 560), (130, 560), (300, 600), (440, 520)][v % 4]
+    for rr, a in [(210, 22), (150, 36), (96, 58), (50, 90)]: od.ellipse([lx - rr, ly - rr, lx + rr, ly + rr], fill=(255, 205, 120, a))
+    im.paste(Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")); d = ImageDraw.Draw(im)
+    d.polygon([(lx - 38, ly - 30), (lx + 38, ly - 30), (lx + 22, ly - 78), (lx - 22, ly - 78)], fill=(244, 214, 150)); d.rectangle([lx - 4, ly - 30, lx + 4, ly + 40], fill=(40, 30, 24)); d.ellipse([lx - 30, ly + 36, lx + 30, ly + 52], fill=(40, 30, 24))
+    for i in range(3):  # stack of books and an open book on the table
+        bx, by, bw = 40 + i * 6, 560 - i * 30, 190 - i * 14; c = [(190, 70, 50), (70, 110, 150), (232, 190, 90)][i]
+        d.rounded_rectangle([bx, by, bx + bw, by + 28], 5, fill=c, outline=lerp(c, (0, 0, 0), .4)); d.rectangle([bx + 8, by + 6, bx + bw - 6, by + 22], fill=(246, 240, 224))
+    d.polygon([(250, 640), (390, 628), (420, 676), (250, 690)], fill=(250, 246, 232), outline=(80, 60, 40)); d.polygon([(250, 640), (110, 628), (80, 676), (250, 690)], fill=(244, 238, 222), outline=(80, 60, 40))
+    for k in range(5): d.line([(270, 650 + k * 8), (395, 642 + k * 8)], fill=(150, 140, 120), width=2); d.line([(230, 650 + k * 8), (105, 642 + k * 8)], fill=(150, 140, 120), width=2)
+    return im
+
+SCENES = {"books": books, "party": party, "trip": trip, "film": film, "game": game, "dinner": dinner}
 if __name__ == "__main__":
+    import sys
+    only = sys.argv[1:]
     for name, fn in SCENES.items():
+        if only and name not in only: continue
         for i in range(4):
             im = fn(sum(map(ord, name)) + i * 17, i)
             grain(im, random.Random(i + 3), 5)

@@ -55,3 +55,8 @@ html[data-esi-theme="dark"] .wf-feed { --wf-bg: #121212; --wf-text: #f5f5f7; --w
 
 /* Wine page only: the shared bottom tab bar blurs what is behind it; Jesse wants no blur anywhere, so it stays a plain translucent pill here. */
 body:has(.wf-feed) .ii1-phone-tabs { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Wine's category dock: the original FloatDock (.ii1-line-dock) look, position and slot (five.css puts it 5.2rem above the bottom, clear of five's tab bar). Five equal tabs instead of 4 + a Cart pill.
+   The original blurred what was behind it; here it is an opaque fill (surface 92% over the page colour) with no backdrop-filter. */
+.wf-cats.ii1-line-dock { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--esi-surface, #fff) 92%, var(--esi-bg, #f5f5f7)); align-items: center; }
+.wf-cats .ii1-line-dock__icon-btn { flex: 1 1 0; min-width: 0; }
