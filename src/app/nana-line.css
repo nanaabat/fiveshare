@@ -5646,3 +5646,59 @@ html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card
 html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__live { font-size: 0.58rem; padding: 0.12rem 0.45rem; }
 html[data-look="e"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.3rem 0 0; font-size: 0.8rem; line-height: 1.3; color: var(--esi-text-muted, #48484a); }
 html[data-look="e"] .ii1-line-card.is-seed .ii1-line-rail { margin-top: 0; margin-left: -0.5rem; margin-right: -0.5rem; }
+
+/* ===== C2 / C3: Jesse's media-first variant, media tail under the writing ===== */
+html[data-look="c2"] .ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
+html[data-look="c2"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
+html[data-look="c2"] .ii1-line-card.is-seed .ii1-line-embed,
+html[data-look="c2"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
+html[data-look="c2"] .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
+html[data-look="c3"] .ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
+html[data-look="c3"] .ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
+html[data-look="c3"] .ii1-line-card.is-seed .ii1-line-embed,
+html[data-look="c3"] .ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
+html[data-look="c3"] .ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
+
+/* C2: media continues behind the writing and fades to white (no color, no blur) */
+html[data-look="c2"] .ii1-line-card.is-seed { background: #fff; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero { aspect-ratio: 4 / 5.3; margin-bottom: -4.6rem; z-index: 0; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero img { object-position: center top; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9.6rem; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.35) 22%, rgba(255,255,255,.78) 45%, rgba(255,255,255,.95) 60%, #fff 72%); pointer-events: none; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head { position: relative; z-index: 2; color: #1d1d1f; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__body { position: relative; z-index: 2; color: #1d1d1f; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { color: #1d1d1f; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { color: #6e6e73; }
+
+/* C3: media continues behind the writing and fades to white (no color, no blur) */
+html[data-look="c3"] .ii1-line-card.is-seed { background: #fff; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero { aspect-ratio: 4 / 5.1; margin-bottom: -2.75rem; z-index: 0; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero img { object-position: center top; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6.5rem; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.6) 30%, rgba(255,255,255,.88) 50%, #fff 72%); pointer-events: none; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head { position: relative; z-index: 2; color: #1d1d1f; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__body { position: relative; z-index: 2; color: #1d1d1f; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { color: #1d1d1f; }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { color: #6e6e73; }
+
+/* ===== Ladder avatars: filleted squares, not circles. 30% = --dock-squircle from the Mine/Pine dock avatars (five.css .ii1-phone-tabs, branch mine-profile-dock) ===== */
+.ii1-line-card .ii1-msgs__avatar, .ii1-line-cont .ii1-msgs__avatar { border-radius: 30%; }
+
+
+/* C2/C3 v2: fade reaches full white only at the bottom of the writing, so the media tail is visible under it */
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero { aspect-ratio: 4 / 5.5; }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { height: 12.5rem; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.22) 22%, rgba(255,255,255,.52) 45%, rgba(255,255,255,.78) 66%, rgba(255,255,255,.93) 84%, #fff 100%); }
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__hero::after { height: 7rem; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.3) 25%, rgba(255,255,255,.6) 45%, rgba(255,255,255,.8) 65%, rgba(255,255,255,.95) 85%, #fff 100%); }
+html[data-look="c2"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time,
+html[data-look="c3"] .ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { color: #48484a; }
+
