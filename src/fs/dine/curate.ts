@@ -40,7 +40,7 @@ const venueOf = (e: DEv, host: string) => {
   return v;
 };
 
-export function curate(events: DEv[], now: number, hosts: Map<string, { short: string; city: boolean }>, n = 9): Pick[] {
+export function curate(events: DEv[], now: number, hosts: Map<string, { short: string; city: boolean }>, n = 9, wide = false): Pick[] {
   const run = (days: number) => {
     const out: Pick[] = [];
     for (const e of events) {
@@ -67,7 +67,7 @@ export function curate(events: DEv[], now: number, hosts: Map<string, { short: s
     for (const p of out) {
       const tk = p.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 22), ik = p.ev.img || p.ev.id, vk = p.venue.toLowerCase();
       if (seenT.has(tk) || seenI.has(ik) || (seenV.has(vk) && p.venue !== p.host)) continue;
-      const cap = hosts.get(p.ev.school)?.city ? 3 : 2;
+      const cap = (hosts.get(p.ev.school)?.city ? 3 : 2) + (wide ? 3 : 0);
       if ((per[p.ev.school] ?? 0) >= cap) continue;
       if (p.kind === "game" && hoops >= 2) continue;
       seenT.add(tk); seenI.add(ik); seenV.add(vk); per[p.ev.school] = (per[p.ev.school] ?? 0) + 1; if (p.kind === "game") hoops++;
@@ -75,7 +75,7 @@ export function curate(events: DEv[], now: number, hosts: Map<string, { short: s
     }
     return keep;
   };
-  let r = run(10);
+  let r = run(wide ? 14 : 10);
   if (r.length < 6) r = run(21);
   return r;
 }
@@ -84,7 +84,7 @@ const dayKey = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, y
 export const dayId = dayKey;
 export function dayWord(t: number, now: number) {
   const k = dayKey(t);
-  if (k === dayKey(now)) return "Tonight";
+  if (k === dayKey(now)) return Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hour12: false }).format(new Date(t))) % 24 < 17 ? "Today" : "Tonight";
   if (k === dayKey(now + 864e5)) return "Tomorrow";
   return new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "long" }).format(new Date(t));
 }

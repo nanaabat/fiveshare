@@ -65,10 +65,11 @@ export function Actions({ ev, d, className = "" }: { ev: DEv; d: DineState; clas
 /* Poster at its true ratio (or deliberately cropped by the parent); neutral tile when the image is missing. */
 export function Poster({ ev, size = "h", className = "", children }: { ev: DEv; size?: "p" | "h"; className?: string; children?: ReactNode }) {
   const [bad, setBad] = useState(false);
-  const src = posterUrl(ev, size);
+  const [small, setSmall] = useState(false); // full-size file missing: fall back to the small one
+  const src = posterUrl(ev, small ? "p" : size);
   return (
     <div className={"dn-poster " + className}>
-      {src && !bad ? <img src={src} alt="" decoding="async" onError={() => setBad(true)} /> : <span className="dn-ph" aria-hidden>{ev.title.slice(0, 1)}</span>}
+      {src && !bad ? <img src={src} alt="" decoding="async" onError={() => (size === "h" && !small ? setSmall(true) : setBad(true))} /> : <span className="dn-ph" aria-hidden>{ev.title.slice(0, 1)}</span>}
       {children}
     </div>
   );
