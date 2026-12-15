@@ -23,3 +23,25 @@
 .ii1-gchain-start__go { margin-left: auto; color: var(--esi-text-muted, var(--ii1-muted)); font-size: 1.1rem; }
 .ii1-line-card.is-seed > .ii1-gchain-by { order: -1; margin: 0; padding: 0.65rem 0.85rem 0.55rem; }
 .ii1-gchain__sub .ii1-msgs__kind { flex: none; }
+.ii1-gchain__badge { flex: none; margin-left: 0.1rem; padding: 0.08rem 0.4rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); white-space: nowrap; }
+.ii1-gchain.is-barred .ii1-gchain__pill { background: transparent; color: var(--esi-text-muted, var(--ii1-muted)); box-shadow: inset 0 0 0 1px var(--esi-border-subtle, var(--ii1-border)); cursor: default; }
+.ii1-gchain-req { display: flex; align-items: center; gap: 0.62rem; padding: 0.55rem 0.2rem; }
+.ii1-gchain-req__meta { flex: 1 1 auto; min-width: 0; }
+.ii1-gchain-req__meta small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ii1-gchain-req__mutuals { color: var(--esi-text, var(--ii1-text)); opacity: 0.72; }
+.ii1-gchain-req__btns { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+.ii1-gchain-req > .ii1-gchain-req__btns { flex-direction: column; align-items: stretch; }
+.ii1-gchain-req .ii1-eng-people__send { padding: 0.32rem 0.8rem; }
+.ii1-gchain-req .ii1-eng-people__send:disabled { opacity: 0.45; }
+.ii1-gchain-locked { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 0.4rem 0 0.8rem; }
+.ii1-gchain-locked__n { margin: 0; font-size: 0.9rem; font-weight: 650; }
+.ii1-gchain-locked__note { margin: 0; display: flex; gap: 0.5rem; align-items: flex-start; width: 100%; padding: 0.65rem 0.75rem; border-radius: 12.75px; background: color-mix(in srgb, var(--esi-text, #1d1d1f) 5%, transparent); font-size: 0.78rem; line-height: 1.4; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-gchain-locked__note svg { flex: none; margin-top: 1px; color: var(--esi-text, #1d1d1f); }
+.ii1-gchain-plans { margin-bottom: 0.2rem; }
+.ii1-gchain-plans__row { margin: 0 0 0.35rem; display: flex; gap: 0.6rem; font-size: 0.86rem; line-height: 1.35; }
+.ii1-gchain-plans__row b { flex: none; width: 4.6rem; font-weight: 650; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-gchain-report { display: block; margin: 0.9rem 0 0.2rem; padding: 0; border: 0; background: none; font: inherit; font-size: 0.76rem; color: var(--esi-text-muted, var(--ii1-muted)); text-decoration: underline; cursor: pointer; }
+.ii1-gchain-confirm__btns { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
+.ii1-gchain-confirm .ii1-msgs__compose-create { border-radius: 999px; }
+.ii1-gchain-confirm__alt { width: 100%; padding: 0.7rem; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--esi-text, #1d1d1f) 7%, transparent); color: var(--esi-text, #1d1d1f); font: inherit; font-weight: 650; cursor: pointer; }
+.ii1-gchain-req__btns .ii1-eng-people__send { padding: 0.26rem 0.7rem; font-size: 0.74rem; }
