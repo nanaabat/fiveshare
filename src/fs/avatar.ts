@@ -4,15 +4,14 @@ const URI = "data:image/svg+xml;utf8," + encodeURIComponent(SVG);
 /** Same default for everyone without a photo; the name argument is kept for callers. */
 export function defAv(_name?: string | null): string { return URI; }
 
-/* Line placeholder for profiles with no picture: a filleted-square profile glyph inside a filleted-square tile. No circles, no colors:
-   tile #E5E5EA, glyph #8E8E93, person knocked out in the tile color. Every corner uses the dock squircle ratio (30% of the side). */
+/* Line placeholder for profiles with no picture: ONE filleted square (30% radius) filling the whole avatar edge to edge, solid #111 (the verified tick's black),
+   with a pure white person (head and shoulders, filleted to match) knocked out of it. Black and white only; no inner tile, no padding, no gray. */
 const LINE_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'>"
-  + "<defs><clipPath id='g'><rect x='53' y='53' width='150' height='150' rx='45'/></clipPath></defs>"
-  + "<rect width='256' height='256' rx='77' fill='#E5E5EA'/>"
-  + "<rect x='53' y='53' width='150' height='150' rx='45' fill='#8E8E93'/>"
-  + "<g clip-path='url(#g)' fill='#E5E5EA'>"
-  + "<rect x='102' y='75' width='52' height='52' rx='16'/>"
-  + "<rect x='78' y='140' width='100' height='70' rx='30'/>"
+  + "<defs><clipPath id='t'><rect width='256' height='256' rx='77'/></clipPath></defs>"
+  + "<rect width='256' height='256' rx='77' fill='#111111'/>"
+  + "<g clip-path='url(#t)' fill='#ffffff'>"
+  + "<rect x='100' y='56' width='56' height='56' rx='17'/>"
+  + "<rect x='64' y='128' width='128' height='130' rx='38'/>"
   + "</g></svg>";
 const LINE_URI = "data:image/svg+xml;utf8," + encodeURIComponent(LINE_SVG);
 export function lineFallbackAv(_name?: string | null): string { return LINE_URI; }
