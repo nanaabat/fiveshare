@@ -2554,7 +2554,7 @@ function AdminDash({ token, schools, events, onClose }: { token: string; schools
       const r = await fetch(API + "/api/admin/export?format=jsonl", { headers: { Authorization: "Bearer " + token } });
       if (!r.ok) throw new Error("Export failed (" + r.status + ")");
       const blob = await r.blob();
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "fiveshare-training-data.jsonl"; a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "five-training-data.jsonl"; a.click();
       window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } catch (x) { alert((x as Error).message); }
     setBusy(false);
@@ -2833,10 +2833,10 @@ function ShareSheet({ ev, user, school, isGoing, onClose, flash }: { ev: Ev; use
     setBusy(true); tel("share", { targetId: ev.id, value: "story_card" });
     try {
       const blob = await storyCard(ev, school, count, me ? "@" + me + (isGoing ? " is going" : " invited you") : "");
-      const file = new File([blob], "fiveshare-tap-in.png", { type: "image/png" });
+      const file = new File([blob], "five-tap-in.png", { type: "image/png" });
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
       if (nav.canShare && nav.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file], title: decode(ev.title), text: url }); } catch {} }
-      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "fiveshare-tap-in.png"; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash("Story card saved"); }
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "five-tap-in.png"; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash("Story card saved"); }
     } catch (x) { flash((x as Error).message); }
     setBusy(false);
   };

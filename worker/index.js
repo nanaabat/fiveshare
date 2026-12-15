@@ -1026,7 +1026,7 @@ async function handle(req, env, ctx) {
     if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
     if (p === "/api/admin/overview") return json(req, await adminOverview(env, origin));
     const text = await adminExport(env);
-    const h = headers(req, { "Content-Type": "application/x-ndjson; charset=utf-8", "Content-Disposition": 'attachment; filename="fiveshare-training-data.jsonl"' });
+    const h = headers(req, { "Content-Type": "application/x-ndjson; charset=utf-8", "Content-Disposition": 'attachment; filename="five-training-data.jsonl"' });
     return new Response(text, { status: 200, headers: h });
   }
 

@@ -329,9 +329,9 @@ function ShareSheet({ line, env, onClose }: { line: NLine; env: LineEnv; onClose
       <button type="button" className="ii1-line-share__backdrop" aria-label="Close" onClick={onClose} />
       <div className="ii1-line-share__panel">
         <header className="ii1-line-share__head"><h2>Share Line</h2><button type="button" onClick={onClose}>Close</button></header>
-        <p className="ii1-line-share__hint">Permalink opens on Fiveshare.</p>
+        <p className="ii1-line-share__hint">Permalink opens on five.</p>
         <div className="ii1-line-share__preview" aria-hidden>
-          <span className="ii1-line-share__brand">LINE · FIVESHARE</span>
+          <span className="ii1-line-share__brand">LINE · FIVE</span>
           <div className="ii1-line-share__author"><span className={"ii1-line-share__avatar" + (line.avatarUrl ? "" : " is-fallback")}>{line.avatarUrl ? <img src={line.avatarUrl} alt="" /> : <img src={lineFallbackAv()} alt="" />}</span><span className="ii1-line-share__identity"><strong>{cuteLineName(line)}</strong></span></div>
           <p>{line.body.slice(0, 160)}</p>
         </div>
@@ -628,7 +628,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
     return lines.filter((l) => !l.parentId).sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
   }, [lines, reposts, tab, profileMode]);
   const follow = async () => { if (!env.token) { env.signIn(); return; } if (!prof) return; try { const r = await env.api<{ following: boolean; followers: number }>("/api/users/" + prof.username + "/follow", { method: "POST", token: env.token }); setProf({ ...prof, iFollow: r.following, followers: r.followers }); env.flash(r.following ? "Following " + (lineName(prof.name) || "them") : "Unfollowed"); } catch (x) { env.flash((x as Error).message); } };
-  const shareProfile = async () => { if (!prof) return; const url = shareProfileUrl(env.site, prof.username); try { if (navigator.share) await navigator.share({ title: prof.name + " on Fiveshare", url }); else { await navigator.clipboard.writeText(url); setShare("Profile link copied"); window.setTimeout(() => setShare(""), 2200); } } catch {} };
+  const shareProfile = async () => { if (!prof) return; const url = shareProfileUrl(env.site, prof.username); try { if (navigator.share) await navigator.share({ title: prof.name + " on five", url }); else { await navigator.clipboard.writeText(url); setShare("Profile link copied"); window.setTimeout(() => setShare(""), 2200); } } catch {} };
   const emptyHint = profileMode ? (tab === "replies" ? "No replies yet." : tab === "reposts" ? "No reposts yet." : "No posts yet. Drop a Line.") : tip === "following" ? "Nothing from people you follow yet. Follow people in Pine to fill this." : "No Lines yet. Drop the first one.";
   const isYou = Boolean(prof?.isYou);
   return (
