@@ -518,3 +518,10 @@ body:has(.wf-feed), html:has(.wf-feed) { background: #000; }
 /* v8 dark Wine: the app header (lowercase "five" wordmark top-left) and the status-bar edge strip follow the black page while the Wine feed is on screen */
 body:has(.wf-feed) { --esi-bg: #000; }
 body:has(.wf-feed) .fs-bar--ig, body:has(.wf-feed) .fs-bar--ig .five-wm, body:has(.wf-feed) .fs-bar--ig .icon-btn { color: #fff; }
+
+/* v8.1 Join sheet open = ONE dock, like the reference: the shared tab bar (z 80, would show through the 70% dim) is hidden, and the Wine dock drops into the tab bar's
+   slot at the bottom (same bottom offset as five's tab bar), so the sheet floats above a single dock whose right item is the white X. Wine files only. */
+body:has(.wjs) .ii1-phone-tabs { visibility: hidden; }
+body:has(.wjs) .ii1-line-surface .ii1-line-dock.wf-dock { bottom: var(--wf-tabs-bottom, max(0.45rem, env(safe-area-inset-bottom, 0px))) !important; transition: none; }
+/* nothing peeks below the single dock while the sheet is open: a solid black floor from the dock's middle down (under the dock, above the dim) */
+.wjs__floor { position: fixed; left: 0; right: 0; bottom: 0; z-index: 84; background: #000; pointer-events: none; }

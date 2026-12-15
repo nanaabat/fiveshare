@@ -13,12 +13,12 @@ const XI = () => <svg width="18" height="18" viewBox="0 0 18 18" fill="none" ari
 type Row = { key: string; icon: React.ReactNode; title: string; sub: string; href?: string; on: boolean; pill?: string; act?: () => void };
 
 export function WineJoinSheet({ ctx, onClose, onShare, top }: { ctx: JoinCtx; onClose: () => void; onShare: () => void; top?: boolean }) {
-  const [pos, setPos] = useState<{ cx: number; cy: number } | null>(null);
+  const [pos, setPos] = useState<{ cx: number; cy: number; floor: number } | null>(null);
   useLayoutEffect(() => {
     // the X sits exactly where the dock's right item (Vibe) is; the sheet floats 17px above it, like the reference
     const el = document.querySelector<HTMLElement>('.wf-dock [data-tab="vibe"]');
-    if (el) { const r = el.getBoundingClientRect(); setPos({ cx: r.left + r.width / 2, cy: r.top + r.height / 2 }); }
-    else setPos({ cx: window.innerWidth - 49, cy: window.innerHeight - 120 });
+    if (el) { const r = el.getBoundingClientRect(); const d = document.querySelector<HTMLElement>('.wf-dock')?.getBoundingClientRect(); setPos({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, floor: d ? d.top + d.height / 2 : r.top }); }
+    else setPos({ cx: window.innerWidth - 49, cy: window.innerHeight - 120, floor: window.innerHeight - 120 });
   }, []);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   const k = ctx.kind;
@@ -33,6 +33,7 @@ export function WineJoinSheet({ ctx, onClose, onShare, top }: { ctx: JoinCtx; on
   return (
     <div className={"wjs" + (top ? " wjs--top" : "")}>
       <button type="button" className="wjs__dim" aria-label="Close" onClick={onClose} />
+      {pos && !top && <div className="wjs__floor" style={{ top: pos.floor }} aria-hidden />}
       <div className="wjs__sheet wf-glass" role="dialog" aria-label="Join on Spotify" style={{ bottom }}>
         <ul>
           {rows.map((r) => {
