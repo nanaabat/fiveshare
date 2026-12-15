@@ -23,9 +23,18 @@ export function ShareHost({ flash, onChannel }: { flash: (m: string) => void; on
   return <ShareSheet key={target.url} target={target} onClose={() => setTarget(null)} flash={flash} onChannel={onChannel} />;
 }
 
+/** The small share glyph used in every page header (same drawing as the app's share icon). */
+export function ShareIconButton({ onClick, label = "Share this page", overlay = false }: { onClick: () => void; label?: string; overlay?: boolean }) {
+  return (
+    <button type="button" className={overlay ? "sheet-x pg-share pg-share--ov" : "icon-btn pg-share"} aria-label={label} title={label} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8" /><path d="M5 12v7.5h14V12" /></svg>
+    </button>
+  );
+}
+
 const mobile = () => typeof navigator !== "undefined" && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const message = (t: ShareTarget) => (t.kind === "line" ? (t.chain ? "Join the chain on five: " : "Seal this line on five: ") : t.kind === "profile" ? "Follow " + t.name + " on five: " : t.kind === "place" ? t.title + " on five: " : "Tap in to " + t.title + " on five: ") + t.url;
-const titleOf = (t: ShareTarget) => (t.kind === "line" ? "Share line" : t.kind === "profile" ? "Share profile" : t.kind === "place" ? "Share spot" : "Share tap in");
+const message = (t: ShareTarget) => (t.kind === "line" ? (t.chain ? "Join the chain on five: " : "Seal this line on five: ") : t.kind === "profile" ? "Follow " + t.name + " on five: " : t.kind === "page" ? t.title + " on five: " : t.kind === "place" ? t.title + " on five: " : "Tap in to " + t.title + " on five: ") + t.url;
+const titleOf = (t: ShareTarget) => (t.kind === "line" ? "Share line" : t.kind === "profile" ? "Share profile" : t.kind === "place" ? "Share spot" : t.kind === "page" ? "Share " + t.title : "Share tap in");
 
 const I = {
   link: <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>,
@@ -58,8 +67,8 @@ export function ShareSheet({ target, onClose, flash, onChannel }: { target: Shar
     (async () => {
       try { const fam = getComputedStyle(document.body).fontFamily; if (fam) setCardFont(fam); await Promise.all([document.fonts.load("700 40px " + cardFont()), document.fonts.load("800 40px " + cardFont()), document.fonts.load("500 40px " + cardFont())]); } catch {}
       const av = target.kind === "line" || target.kind === "profile" ? target.avatarUrl : null;
-      const [avatar, photo] = await Promise.all([loadImage(av), target.kind === "profile" ? Promise.resolve(null) : loadImage(mainImage(target))]);
-      if (!dead) setImgs({ avatar, photo: target.kind === "profile" ? avatar : photo });
+      const [avatar, photo, tiles] = await Promise.all([loadImage(av), target.kind === "profile" ? Promise.resolve(null) : loadImage(mainImage(target)), target.kind === "page" ? Promise.all(target.items.slice(0, 4).map((i) => loadImage(i.imageUrl))) : Promise.resolve(undefined)]);
+      if (!dead) setImgs({ avatar, photo: target.kind === "profile" ? avatar : photo, tiles });
     })();
     return () => { dead = true; };
   }, [target]);

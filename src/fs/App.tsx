@@ -8,7 +8,8 @@ import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana
 import { TimeMachineMark } from "./TimeMachineMark";
 import { watchBrokenImages } from "./broken-media";
 import { shareLineUrl, shareProfileUrl, sharePlaceUrl } from "./share-urls";
-import { openShare, ShareHost } from "./share-sheet";
+import { openShare, ShareHost, ShareIconButton } from "./share-sheet";
+import { sharePage, setPageItems } from "./page-share";
 import { InviteLanding, type InviteSpec } from "./invite-landing";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
@@ -49,6 +50,8 @@ let PROFILE: (handle: string) => void = () => {};
 let OPEN_CHAIN: (rootId: string) => void = () => {};
 /** The signed-in handle, kept current by App so share links can say who invited you. */
 let ME: string | null = null;
+/** The profile view on screen registers its share action here so the sheet header can offer it. */
+let PROFILE_SHARE: (() => void) | null = null;
 let START_SESSION: (k: "music" | "game") => void = () => {};
 /** Tap-In share links live on the site (five.omanano.com/tap/<id>); pages-edge/_worker.js hands crawlers the API Worker's OG card and people the app. */
 const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || SITE).replace(/\/+$/, "");
@@ -638,7 +641,7 @@ export default function App() {
   const segEl = (<div className="five-wine-seg" role="tablist" aria-label="Dine views"><button role="tab" aria-selected={wineView === "for"} className={wineView === "for" ? "on" : ""} onClick={() => setWineView("for")}>For you</button><button role="tab" aria-selected={wineView === "top10"} className={wineView === "top10" ? "on" : ""} onClick={() => setWineView("top10")}>Top 10</button></div>);
   return (
     <div className="app">
-      {(tab === "wine" || tab === "search") && <TopBar brand={tab === "wine"} overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
+      {(tab === "wine" || tab === "search") && <TopBar brand={tab === "wine"} onShare={tab === "wine" ? () => sharePage("wine", SITE, user?.username) : undefined} overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
         onSearch={() => { setTab("search"); window.scrollTo(0, 0); }} onAccount={() => { setTab("mine"); window.scrollTo(0, 0); }} />}
       {tab === "wine" && (<>
         {wineView !== "for" && segEl}
@@ -698,11 +701,12 @@ function FollowBtn({ on, onClick, small }: { on: boolean; onClick: () => void; s
 }
 
 /* ---------------------------------------------------------------- top bar */
-function TopBar({ scrolled: _scrolled, overlay, brand = false, user, theme, onTheme, onSearch, onAccount }: { scrolled: boolean; overlay?: boolean; brand?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
+function TopBar({ scrolled: _scrolled, overlay, brand = false, user, theme, onTheme, onSearch, onAccount, onShare }: { onShare?: () => void; scrolled: boolean; overlay?: boolean; brand?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
   return (
     <FiveBar className="fs-bar--ig"
       center={brand ? <BrandLink /> : null}
       right={<>
+        {onShare && <ShareIconButton label="Share Dine" onClick={onShare} />}
         <button className="icon-btn" onClick={onTheme} aria-label={theme === "dark" ? "Switch to Light" : "Switch to Dark"} title={theme === "dark" ? "Light" : "Dark"}>{theme === "dark" ? I.sun : I.moon}</button>
         <button className="icon-btn" onClick={onSearch} aria-label="Search">{I.search}</button>
         {user ? <button className="avatar-pill" onClick={onAccount} aria-label="Account"><Avatar p={user} cls="av" /></button> : <button className="signin-pill" onClick={onAccount}>Sign in</button>}
@@ -724,6 +728,7 @@ function Home({ lead, ctx, filter, setFilter, board, setBoard, hsub, setHsub, us
   const fresh = (e: Ev) => Date.parse(e.start) > now && endMs(e) > now;
   const pool = useMemo(() => (filter === "all" ? feed.events : feed.events.filter((e) => matches(filter, e, schoolMap, follows))), [feed, filter, schoolMap, follows]);
   const ranked = useMemo(() => byScore(pool), [pool]);
+  useEffect(() => { setPageItems("wine", ranked.slice(0, 12).map((e) => ({ imageUrl: evImg(e, "h") || null, label: decode(e.title), sub: badge(e) }))); }, [ranked]);
   const netflix = filter === "all" && !board;
   const [heroChip, setHeroChip] = useState("all");
   const showHarvardBar = filter === "harvard" || (filter === "all" && mySchool === "harvard");
@@ -1087,6 +1092,7 @@ function Detail({ ctx, ev, school, schools, token, user, isGoing, isSaved, onClo
           {hero ? <img src={hero} alt="" /> : <div className="ph" style={{ background: hue(ev.school) }} />}
           <div className="sheet-hero-scrim" />
           <button className="sheet-x" onClick={onClose} aria-label="Close">{I.close}</button>
+          <ShareIconButton overlay label="Share this event" onClick={() => onShare(ev)} />
           <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name ?? "Campus"}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
         </div>
         <div className="sheet-body">
@@ -1871,7 +1877,7 @@ function ChainView({ root, token, user, feed, schoolMap, onClose, onDrop, onOpen
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet chainsheet" role="dialog" aria-modal="true" aria-label="Chain" onClick={(e) => e.stopPropagation()}>
-        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">Chain</b>} />
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">Chain</b>} right={<ShareIconButton label="Share this chain" onClick={() => openShare({ kind: "line", url: shareLineUrl(SITE, head.id, user?.username || head.username), body: head.body, name: head.name, handle: head.username, avatarUrl: head.avatarUrl ?? null, imageUrl: head.imageUrl ?? null, chain: true })} />} />
         <div className="chain">
           {(lines ?? [root]).map((l) => <div key={l.id} className={"chain-node" + (l.id === rootId ? " root" : "")}><LineCard line={l} ctx={ctx} user={user} compact={l.id !== rootId} onLike={() => {}} onSave={() => {}} onChain={() => {}} onAddon={() => onDrop({ parent: head, addon: true })} onSeal={() => {}} onFork={() => onDrop({ fork: l })} /></div>)}
         </div>
@@ -2623,6 +2629,11 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
   const saved = useLines(withSaved && self ? "/api/line?view=saved" : null, token, tick + t);
   const setLines: LineSetter = (f) => setData((d) => (d ? { ...d, lines: f(d.lines) ?? [] } : d));
   const act = lineActs(token, () => {}, [setLines, saved.setLines]);
+  useEffect(() => {
+    const u = data?.user;
+    PROFILE_SHARE = u && u.username ? () => { tel("profile_share", { value: u.username }); openShare({ kind: "profile", url: shareProfileUrl(SITE + BASE, u.username, user?.username), name: u.name, handle: u.username, bio: u.bio ?? null, avatarUrl: u.avatarUrl }); } : null;
+    return () => { PROFILE_SHARE = null; };
+  }, [data, user]);
   if (err) return <div className="cta"><p>{err}</p></div>;
   if (!data) return <div className="boot sm"><div className="spinner" /></div>;
   const p = data.user;
@@ -2714,7 +2725,7 @@ function ProfileSheet({ handle, ctx, token, user, onClose, onEdit, onCreate }: {
   return (
     <div className="sheet-back prof-back" onClick={onClose}>
       <div className="sheet profsheet" role="dialog" aria-modal="true" aria-label={"@" + handle} onClick={(e) => e.stopPropagation()}>
-        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">@{handle}</b>} />
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">@{handle}</b>} right={<ShareIconButton label="Share profile" onClick={() => PROFILE_SHARE?.()} />} />
         <ProfileView handle={handle} ctx={ctx} token={token} user={user} onEdit={onEdit} onCreate={onCreate} />
       </div>
     </div>
@@ -2738,6 +2749,7 @@ function TapInSheet({ ev, from, ctx, token, user, isGoing, onTapIn, onClose, onS
           {src ? <img src={src} alt="" /> : <div className="ph" style={{ background: hue(ev.school) }} />}
           <div className="sheet-hero-scrim" />
           <button className="sheet-x" onClick={onClose} aria-label="Close">{I.close}</button>
+          <ShareIconButton overlay label="Share Tap In" onClick={() => onShare(ev)} />
           {from && <button className="tap-invite" onClick={() => PROFILE(from)}><span className="tap-dot" />@{from} invited you to tap in</button>}
           <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name ?? "Campus"}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
         </div>
@@ -3199,7 +3211,7 @@ function PineView({ ctx, env, user, token, mySchool, onSignIn, onLocation }: { c
   const items = [{ id: "groups", label: "Groups", icon: Ico.people }, { id: "friends", label: "Friends", icon: Ico.user }, { id: "followers", label: "Followers", icon: Ico.heart(false) }, { id: "find", label: "Find", icon: Ico.search }];
   return (
     <section className="five-pine ii1-line-surface">
-      <FiveBar center={<h1 className="fs-bar__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1>} />
+      <FiveBar center={<h1 className="fs-bar__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1>} right={<ShareIconButton label="Share Pine" onClick={() => sharePage("pine", SITE, user?.username)} />} />
       {room === "groups" && <RoomsView ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={onSignIn} onLocation={onLocation} />}
       {room !== "groups" && (
         <div className="five-people">
@@ -3373,6 +3385,7 @@ function PlaceTile({ p, cart, flash, onCart }: { p: Place; cart: CartApi; flash:
         {p.kind === "eat" && <a href={reserveUrl(p.name)} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_reserve", { value: p.name.slice(0, 60) })}>Reserve</a>}
         {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer">Site</a>}
         <button onClick={() => setGo(!go)} aria-expanded={go}>Go</button>
+        <button aria-label="Share spot" onClick={() => openShare({ kind: "place", url: sharePlaceUrl(SITE, { name: p.name, lat: p.lat, lon: p.lon, type: p.cuisine || p.type, address: p.address }, ME), title: p.name, when: [p.cuisine || p.type.replace(/_/g, " "), mi(p.distanceM)].filter(Boolean).join(" · "), where: p.address || "", imageUrl: null })}>{I.share}</button>
         <button onClick={() => void add()}>+ Cart</button>
       </div>
       {go && <div className="five-quick sub"><a href={u.google} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_directions", { value: "google" })}>Google Maps</a><a href={u.apple} target="_blank" rel="noopener noreferrer">Apple Maps</a><a href={u.uber} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_ride", { value: "uber" })}>Uber</a><a href={u.lyft} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_ride", { value: "lyft" })}>Lyft</a></div>}
@@ -3573,11 +3586,12 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
       </div>
     );
   };
+  useEffect(() => { setPageItems("dine", [...sessions.slice(0, 4).map((e) => ({ imageUrl: evImg(e, "h") || null, label: decode(e.title), sub: badge(e) })), ...(eat.data?.items ?? []).slice(0, 4).map((p) => ({ imageUrl: null, label: p.name, sub: [p.cuisine || p.type.replace(/_/g, " "), mi(p.distanceM)].filter(Boolean).join(" · ") }))]); }, [sessions, eat.data]);
   const items = [{ id: "plans", label: "Plans", icon: Ico.ticket }, { id: "eat", label: "Eat", icon: Ico.fork2 }, { id: "trips", label: "Trips", icon: Ico.plane }, { id: "pay", label: "Pay", icon: Ico.split }];
   const anchorLabel = anchorEv ? "near " + decode(anchorEv.title).slice(0, 30) + (anchorLL?.approx ? " (campus area)" : "") : "near you";
   return (
     <section className="five-dine ii1-line-surface">
-      <FiveBar className="fs-bar--ig" center={<BrandLink />} right={<button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button>} />
+      <FiveBar className="fs-bar--ig" center={<BrandLink />} right={<><ShareIconButton label="Share Wine" onClick={() => sharePage("dine", SITE, user?.username)} /><button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button></>} />
       <VerseWine ctx={ctx} cart={cart} eat={(eat.data?.items ?? [])} shop={(shop.data?.items ?? [])} trips={trips} sessions={sessions} plans={plans} loved={loved} userMetro={userMetro} onLocation={onLocation} flash={flash} openCart={openCart} />
       {(plans.length > 0 || !user) && <section id="dine-plans" className="five-sec">
         <h2 className="five-h">Your plans<small>Tickets and going</small></h2>

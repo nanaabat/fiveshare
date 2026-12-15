@@ -8,18 +8,21 @@ import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 export type ShareTarget =
   | { kind: "line"; url: string; body: string; name: string; handle: string | null; avatarUrl: string | null; imageUrl: string | null; chain: boolean }
   | { kind: "profile"; url: string; name: string; handle: string; bio: string | null; avatarUrl: string | null }
-  | { kind: "event" | "place"; url: string; title: string; when: string; where: string; imageUrl: string | null };
-export type Variant = "line" | "photo" | "story" | "profile" | "event";
+  | { kind: "event" | "place"; url: string; title: string; when: string; where: string; imageUrl: string | null }
+  | { kind: "page"; url: string; title: string; tagline: string; kicker: string; items: PageItem[] };
+/** One tile of a page collage: a photo (when it has one) or a text tile. */
+export type PageItem = { imageUrl: string | null; label: string; sub?: string };
+export type Variant = "line" | "photo" | "story" | "profile" | "event" | "page";
 export type Bg = "white" | "black" | "orange" | "photo";
-export type Imgs = { avatar: CanvasImageSource | null; photo: CanvasImageSource | null };
+export type Imgs = { avatar: CanvasImageSource | null; photo: CanvasImageSource | null; tiles?: (CanvasImageSource | null)[] };
 
-export const VARIANT_LABEL: Record<Variant, string> = { line: "Line", photo: "Photo", story: "Story", profile: "Profile", event: "Event" };
+export const VARIANT_LABEL: Record<Variant, string> = { line: "Line", photo: "Photo", story: "Story", profile: "Profile", event: "Event", page: "Page" };
 export const BG_LABEL: Record<Bg, string> = { white: "White", black: "Black", orange: "Orange", photo: "Photo" };
 export const BRAND_ORANGE = "#FF5A00";
 
-export const mainImage = (t: ShareTarget): string | null => (t.kind === "profile" ? t.avatarUrl : t.imageUrl);
+export const mainImage = (t: ShareTarget): string | null => (t.kind === "profile" ? t.avatarUrl : t.kind === "page" ? t.items.find((i) => i.imageUrl)?.imageUrl ?? null : t.imageUrl);
 export const variantsFor = (t: ShareTarget): Variant[] =>
-  t.kind === "line" ? (t.imageUrl ? ["line", "photo", "story"] : ["line", "story"]) : t.kind === "profile" ? ["profile", "story"] : ["event", "story"];
+  t.kind === "line" ? (t.imageUrl ? ["line", "photo", "story"] : ["line", "story"]) : t.kind === "profile" ? ["profile", "story"] : t.kind === "page" ? ["page", "story"] : ["event", "story"];
 export const bgsFor = (t: ShareTarget): Bg[] => (mainImage(t) ? ["white", "black", "orange", "photo"] : ["white", "black", "orange"]);
 export const sizeOf = (v: Variant) => (v === "story" ? { w: 1080, h: 1920 } : { w: 1080, h: 1350 });
 
@@ -28,7 +31,9 @@ export const sizeOf = (v: Variant) => (v === "story" ? { w: 1080, h: 1920 } : { 
  * a Line with a chain -> join the chain; a fresh Line -> seal it; a profile -> follow; an event -> tap in; a spot -> see it.
  */
 export const kickerOf = (t: ShareTarget) =>
-  t.kind === "line" ? (t.chain ? "join the chain on five" : "seal this line on five") : t.kind === "profile" ? "follow @" + t.handle + " on five" : t.kind === "place" ? "see this spot on five" : "tap in on five"; 
+  t.kind === "page" ? t.kicker : t.kind === "line" ? (t.chain ? "join the chain on five" : "seal this line on five") : t.kind === "profile" ? "follow @" + t.handle + " on five" : t.kind === "place" ? "see this spot on five" : "tap in on five"; 
+/** The tiles a page collage uses: photos first (they make the collage), then text tiles, at most four. */
+export const pickTiles = (list: PageItem[], max = 4): PageItem[] => [...list.filter((i) => i.imageUrl), ...list.filter((i) => !i.imageUrl)].slice(0, max);
 export const linkText = (url: string) => url.replace(/^https?:\/\//, "");
 
 const PAL: Record<Bg, { bg: string; ink: string; sub: string; chip: string; card: string; cardInk: string; cardSub: string }> = {
@@ -164,6 +169,48 @@ function imageLed(g: G, W: number, H: number, t: ShareTarget, bg: Bg, photo: Can
   } else footer(g, W, H, 64, p, kicker, t.url);
 }
 
+/** Pinterest-style collage of what a page is showing: up to four tiles (photos, or text tiles when a post has no photo). */
+function collage(g: G, x: number, y: number, w: number, h: number, items: PageItem[], tiles: (CanvasImageSource | null)[], bg: Bg) {
+  const p = PAL[bg]; const gap = 20; const cw = (w - gap) / 2; const n = Math.min(4, items.length);
+  const TINT = [{ bg: BRAND_ORANGE, ink: "#ffffff", sub: "rgba(255,255,255,0.86)" }, { bg: "#161616", ink: "#ffffff", sub: "rgba(255,255,255,0.7)" }, { bg: p.chip, ink: p.ink, sub: p.sub }];
+  const tile = (i: number, tx: number, ty: number, tw: number, th: number) => {
+    const it = items[i], im = tiles[i] || null; const r = 36;
+    if (im) {
+      cover(g, im, tx, ty, tw, th, r);
+      g.save(); rr(g, tx, ty, tw, th, r); g.clip(); const sc = g.createLinearGradient(0, ty + th * 0.5, 0, ty + th); sc.addColorStop(0, "rgba(0,0,0,0)"); sc.addColorStop(1, "rgba(0,0,0,0.72)"); g.fillStyle = sc; g.fillRect(tx, ty, tw, th);
+      if (it.label) { const f = fit(g, it.label, (px) => "800 " + px + "px " + FONT, tw - 56, 100, 34, 24, 1.15); g.fillStyle = "#ffffff"; g.font = "800 " + f.px + "px " + FONT; const hh = f.lines.length * f.px * 1.15; f.lines.forEach((l, k) => g.fillText(l, tx + 28, ty + th - 28 - hh + f.px + k * f.px * 1.15 - 4)); }
+      g.restore();
+    } else {
+      const c = TINT[i % 3]; g.fillStyle = c.bg; rr(g, tx, ty, tw, th, r); g.fill();
+      const f = fit(g, it.label, (px) => "800 " + px + "px " + FONT, tw - 64, th - 150, 58, 30, 1.16);
+      g.fillStyle = c.ink; g.font = "800 " + f.px + "px " + FONT; f.lines.forEach((l, k) => g.fillText(l, tx + 32, ty + 32 + f.px + k * f.px * 1.16));
+      if (it.sub) { g.fillStyle = c.sub; g.font = "600 30px " + FONT; g.fillText(ellipsize(g, it.sub, tw - 64), tx + 32, ty + th - 32); }
+    }
+  };
+  if (n === 0) return;
+  if (n === 1) { tile(0, x, y, w, h); return; }
+  if (n === 2) { tile(0, x, y, cw, h); tile(1, x + cw + gap, y, cw, h); return; }
+  if (n === 3) { tile(0, x, y, cw, h); const hh = (h - gap) / 2; tile(1, x + cw + gap, y, cw, hh); tile(2, x + cw + gap, y + hh + gap, cw, hh); return; }
+  const a = (h - gap) * 0.6, b = (h - gap) - a, c2 = (h - gap) * 0.42, d = (h - gap) - c2;
+  tile(0, x, y, cw, a); tile(2, x, y + a + gap, cw, b); tile(1, x + cw + gap, y, cw, c2); tile(3, x + cw + gap, y + c2 + gap, cw, d);
+}
+function pageCard(g: G, W: number, H: number, t: Extract<ShareTarget, { kind: "page" }>, bg: Bg, imgs: Imgs, isStory: boolean, kicker: string) {
+  const p = PAL[bg]; const pad = 72; const tiles = imgs.tiles || [];
+  if (isStory) {
+    const wh = 84; wordmark(g, (W - wordmarkW(wh)) / 2, 150, wh, p.ink);
+    g.textAlign = "center"; g.fillStyle = p.ink; g.font = "800 76px " + FONT; g.fillText(ellipsize(g, t.title, W - 144), W / 2, 372);
+    g.fillStyle = p.sub; g.font = "600 40px " + FONT; g.fillText(ellipsize(g, t.tagline, W - 144), W / 2, 436); g.textAlign = "left";
+    collage(g, pad, 490, W - pad * 2, 1080, t.items, tiles, bg);
+    g.fillStyle = p.ink; g.textAlign = "center"; g.font = "800 62px " + FONT; g.fillText(kicker, W / 2, 1668, W - 144);
+    g.fillStyle = p.sub; g.font = "600 38px " + FONT; g.fillText(ellipsize(g, linkText(t.url), W - 144), W / 2, 1738); g.textAlign = "left";
+  } else {
+    g.fillStyle = p.ink; g.font = "800 80px " + FONT; g.fillText(ellipsize(g, t.title, W - pad * 2), pad, pad + 72);
+    g.fillStyle = p.sub; g.font = "600 40px " + FONT; g.fillText(ellipsize(g, t.tagline, W - pad * 2), pad, pad + 130);
+    collage(g, pad, pad + 176, W - pad * 2, H - 216 - (pad + 176), t.items, tiles, bg);
+    footer(g, W, H, 64, p, kicker, t.url);
+  }
+}
+
 export function drawCard(t: ShareTarget, variant: Variant, bg: Bg, imgs: Imgs): HTMLCanvasElement {
   const { w: W, h: H } = sizeOf(variant);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -171,6 +218,7 @@ export function drawCard(t: ShareTarget, variant: Variant, bg: Bg, imgs: Imgs): 
   const p = PAL[bg];
   paintBg(g, W, H, bg, imgs);
   const kicker = kickerOf(t);
+  if (t.kind === "page") { pageCard(g, W, H, t, bg, imgs, variant === "story", kicker); return c; }
   if (variant === "story") {
     if (imgs.photo && (t.kind === "event" || t.kind === "place" || t.kind === "line")) { imageLed(g, W, H, t, bg, imgs.photo, imgs.avatar, kicker, true); return c; }
     story(g, W, H, t, bg, imgs, kicker); return c;
@@ -226,7 +274,7 @@ function story(g: G, W: number, H: number, t: ShareTarget, bg: Bg, imgs: Imgs, k
     const nf = fit(g, t.name, (px) => "800 " + px + "px " + FONT, cw - pad * 2, 200, 78, 48, 1.1);
     add(150, (y) => { g.textAlign = "center"; g.fillStyle = ink; g.font = "800 " + nf.px + "px " + FONT; g.fillText(nf.lines[0], W / 2, y + 20); g.fillStyle = sub; g.font = "600 42px " + FONT; g.fillText("@" + t.handle, W / 2, y + 84); g.textAlign = "left"; });
     if (t.bio && t.bio.trim()) { const bf = fit(g, t.bio.trim(), (px) => "500 " + px + "px " + FONT, cw - pad * 2, 260, 44, 32, 1.3); add(bf.lines.length * bf.px * 1.3 + 20, (y) => { g.textAlign = "center"; g.fillStyle = ink; g.font = "500 " + bf.px + "px " + FONT; bf.lines.forEach((l, i) => g.fillText(l, W / 2, y + bf.px + i * bf.px * 1.3)); g.textAlign = "left"; }); }
-  } else {
+  } else if (t.kind === "event" || t.kind === "place") {
     if (imgs.photo) add(520 + 30, (y) => cover(g, imgs.photo!, x + pad, y, cw - pad * 2, 520, 36));
     const f = fit(g, t.title, (px) => "800 " + px + "px " + FONT, cw - pad * 2, 330, 68, 42, 1.14);
     add(f.lines.length * f.px * 1.14 + 20, (y) => { g.fillStyle = ink; g.font = "800 " + f.px + "px " + FONT; f.lines.forEach((l, i) => g.fillText(l, x + pad, y + f.px + i * f.px * 1.14 - 6)); });

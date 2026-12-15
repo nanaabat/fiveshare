@@ -10,7 +10,8 @@ import { FiveBar } from "./five-bar";
 import { lineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
 import { shareLineUrl, shareProfileUrl } from "./share-urls";
-import { openShare, type ShareTarget } from "./share-sheet";
+import { openShare, ShareIconButton, type ShareTarget } from "./share-sheet";
+import { sharePage, setPageItems } from "./page-share";
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
 
 export type NLine = {
@@ -319,7 +320,7 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
 }
 
 /* ------------------------------------------------------ share sheet (the shared one lives in share-sheet.tsx) */
-const lineShareTarget = (line: NLine, env: LineEnv): ShareTarget => ({
+export const lineShareTarget = (line: NLine, env: LineEnv): ShareTarget => ({
   kind: "line", url: shareLineUrl(env.site, line.id, env.me?.username || line.username), body: displayBody(line) || line.body, name: cuteLineName(line), handle: line.username,
   avatarUrl: line.avatarUrl, imageUrl: line.imageUrl, chain: (line.seals || 0) > 0 || Boolean(line.rootId),
 });
@@ -455,7 +456,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       </article>
       {detailOpen && (
         <div className="ii1-line-detail" role="dialog" aria-modal="true" aria-label="Line detail"><div className="ii1-line-detail__panel">
-          <header className="ii1-line-detail__bar"><button type="button" className="ii1-line-detail__back" onClick={() => setDetailOpen(false)}>Back</button><span className="ii1-line-detail__title">Line</span></header>
+          <header className="ii1-line-detail__bar"><button type="button" className="ii1-line-detail__back" onClick={() => setDetailOpen(false)}>Back</button><span className="ii1-line-detail__title">Line</span><ShareIconButton label="Share this Line" onClick={() => openShare(lineShareTarget(line, env))} /></header>
           <div className="ii1-line-detail__scroll"><article className={"ii1-line-card is-detail" + (isActive(line) ? "" : " is-inactive")}>{inner}</article></div>
         </div></div>
       )}
@@ -603,6 +604,10 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
     if (tab === "reposts") return reposts;
     return lines.filter((l) => !l.parentId).sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
   }, [lines, reposts, tab, profileMode]);
+  useEffect(() => {
+    if (profileMode || scope !== "feed") return;
+    setPageItems("line", shown.filter((l) => l.world === "all" && !l.parentId && !(l.expiresAt && Date.parse(l.expiresAt) < Date.now())).slice(0, 12).map((l) => ({ imageUrl: l.imageUrl || null, label: (displayBody(l) || l.body).slice(0, 140), sub: l.username ? "@" + l.username : l.name })));
+  }, [shown, profileMode, scope]);
   const follow = async () => { if (!env.token) { env.signIn(); return; } if (!prof) return; try { const r = await env.api<{ following: boolean; followers: number }>("/api/users/" + prof.username + "/follow", { method: "POST", token: env.token }); setProf({ ...prof, iFollow: r.following, followers: r.followers }); env.flash(r.following ? "Following " + (lineName(prof.name) || "them") : "Unfollowed"); } catch (x) { env.flash((x as Error).message); } };
   const shareProfile = () => { if (!prof) return; openShare({ kind: "profile", url: shareProfileUrl(env.site, prof.username, env.me?.username), name: prof.name, handle: prof.username, bio: null, avatarUrl: prof.avatarUrl }); };
   const emptyHint = profileMode ? (tab === "replies" ? "No replies yet." : tab === "reposts" ? "No reposts yet." : "No posts yet. Drop a Line.") : tip === "following" ? "Nothing from people you follow yet. Follow people in Pine to fill this." : "No Lines yet. Drop the first one.";
@@ -640,6 +645,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
         <div className="ii1-line-feed__tip-bar" role="group" aria-label="New Lines tip">
           <button type="button" className={"ii1-line-feed__tip-scope" + (tip === "all" ? " is-on" : "")} aria-pressed={tip === "all"} onClick={() => setTipP("all")}>All</button>
           <button type="button" className={"ii1-line-feed__tip-scope" + (tip === "following" ? " is-on" : "")} aria-pressed={tip === "following"} onClick={() => setTipP("following")}>Following</button>
+          <ShareIconButton label="Share the Line" onClick={() => sharePage("line", env.site, env.me?.username)} />
           {pending.length > 0 && <button type="button" className="ii1-line-feed__new-pill" onClick={() => { setLines((l) => [...pending, ...l]); newest.current = pending[0].createdAt; setPending([]); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{pending.length <= 1 ? "New Lines" : pending.length + " new Lines"}{tip === "following" ? " · Following" : ""}</button>}
         </div>
       )}

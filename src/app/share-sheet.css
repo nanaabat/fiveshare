@@ -67,3 +67,14 @@ body:has(.inv) .ii1-phone-tabs, body:has(.inv) .ii1-line-dock { display: none !i
 .inv-cta.is-done { background: var(--esi-text, #161616); color: var(--esi-surface, #fff); }
 .inv-cta:disabled { opacity: 0.6; }
 .inv-2nd { height: 44px; font-size: 16px; font-weight: 700; color: var(--esi-text-muted, #48484a); }
+
+/* ---- share icon in page headers (share-sheet.tsx ShareIconButton) ---- */
+.pg-share { color: var(--esi-text, #161616); }
+.pg-share svg { width: 22px; height: 22px; }
+.fs-bar--ig .pg-share svg { width: 22px; height: 22px; }
+.sheet-x.pg-share--ov { right: 3.2rem; color: #121212; }
+.sheet-x.pg-share--ov svg { width: 18px; height: 18px; }
+.ii1-line-detail__bar .pg-share { margin-left: auto; }
+.inv-r { display: inline-flex; align-items: center; gap: 4px; }
+.five-quick button[aria-label="Share spot"] svg { width: 16px; height: 16px; vertical-align: -3px; }
+.ii1-line-feed__tip-bar .pg-share { margin-left: auto; flex: none; width: 40px; height: 40px; }

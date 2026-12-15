@@ -9,7 +9,9 @@
  * Signed-out people are asked to sign in first and the action finishes right after. Private, expired and deleted Lines show nothing.
  */
 import { useEffect, useRef, useState } from "react";
-import type { LineEnv, NLine } from "./nana-line";
+import { lineShareTarget, type LineEnv, type NLine } from "./nana-line";
+import { openShare, ShareIconButton } from "./share-sheet";
+import { shareProfileUrl, sharePlaceUrl } from "./share-urls";
 import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 
 export type InviteSpec =
@@ -111,10 +113,15 @@ export function InviteLanding({ spec, env, requireSignIn, onClose, onOpenChain, 
     headline = inviter ? inviter + " invited you to check out " + spec.place.name : "Check out " + spec.place.name; cta = "Get directions"; run = go; doneCta = "See more on Wine"; doneRun = () => { onClose(); onOpenWine(); }; sub = [spec.place.type, spec.place.address].filter(Boolean).join(" · ");
   }
   const L = line?.line;
+  const shareIt: (() => void) | null =
+    spec.kind === "line" && L ? () => openShare(lineShareTarget(L, env))
+    : spec.kind === "profile" && prof ? () => openShare({ kind: "profile", url: shareProfileUrl(env.site, prof.user.username, env.me?.username), name: prof.user.name, handle: prof.user.username, bio: prof.user.bio, avatarUrl: prof.user.avatarUrl })
+    : spec.kind === "place" && spec.place.ll ? () => openShare({ kind: "place", url: sharePlaceUrl(env.site, { name: spec.place.name, lat: spec.place.ll![0], lon: spec.place.ll![1], type: spec.place.type, address: spec.place.address }, env.me?.username), title: spec.place.name, when: spec.place.type, where: spec.place.address, imageUrl: null })
+    : null;
 
   return (
     <div className="inv" role="dialog" aria-modal="true" aria-label="Invite">
-      <header className="inv-top"><svg className="inv-wm" viewBox={"0 0 " + WORDMARK_W + " 100"} role="img" aria-label="five"><path fill="currentColor" d={WORDMARK_D} /></svg><button type="button" className="inv-x" onClick={onClose}>Not now</button></header>
+      <header className="inv-top"><svg className="inv-wm" viewBox={"0 0 " + WORDMARK_W + " 100"} role="img" aria-label="five"><path fill="currentColor" d={WORDMARK_D} /></svg><span className="inv-r">{shareIt && <ShareIconButton label="Share this invite" onClick={shareIt} />}<button type="button" className="inv-x" onClick={onClose}>Not now</button></span></header>
       {phase === "loading" && <div className="inv-body"><div className="spinner" /></div>}
       {phase === "gone" && (
         <div className="inv-body">
