@@ -61,7 +61,7 @@ export function DineScreen({ api, dir }: { api: DineApi; dir: Dir }) {
   const { ctx } = api;
   const d = useDine(api);
   const hosts = useMemo(() => new Map(ctx.feed.schools.map((s) => [s.id, { short: s.short, city: s.city }])), [ctx.feed.schools]);
-  const want = dir === "b" ? 6 : dir === "c" ? 12 : dir === "d" ? 96 : 9;
+  const want = dir === "b" ? 6 : dir === "c" ? 12 : dir === "d" ? 1 : 9;
   const cands = useMemo(() => curate(ctx.feed.events, ctx.now, hosts, want + 14, dir === "d"), [ctx.feed.events, ctx.now, hosts, want]);
   const { bad, flat, ready } = usePosterCheck(cands);
   const picks = useMemo(() => {
@@ -76,14 +76,16 @@ export function DineScreen({ api, dir }: { api: DineApi; dir: Dir }) {
   useEffect(() => {
     const h = document.documentElement;
     h.classList.add("dine-on", "dine-" + dir);
-    return () => { h.classList.remove("dine-on", "dine-" + dir); };
+    const prev = h.getAttribute("data-esi-theme");
+    if (dir === "d") h.setAttribute("data-esi-theme", "dark"); // Dine D is black
+    return () => { h.classList.remove("dine-on", "dine-" + dir); if (dir === "d" && prev) h.setAttribute("data-esi-theme", prev); };
   }, [dir]);
   const header = <FiveBar className="fs-bar--ig dn-bar" left={<BrandLink />} />;
   return (
     <div className={"dn dn-" + dir}>
       {dir === "a" && <DineA picks={picks} d={d} now={ctx.now} header={header} />}
       {dir === "b" && <DineB picks={picks} d={d} now={ctx.now} header={header} />}
-      {dir === "d" && <DineD picks={picks} d={d} now={ctx.now} header={header} />}
+      {dir === "d" && <DineD events={ctx.feed.events} d={d} now={ctx.now} header={header} />}
       {dir === "c" && <DineC picks={picks} d={d} now={ctx.now} header={header} />}
     </div>
   );

@@ -11,6 +11,8 @@ export type DineCtx = {
 };
 export type DineApi = { ctx: DineCtx; signedIn: boolean; flash: (m: string) => void };
 
+const SAVE_KEY = "five.dine.saved";
+const synth = (e: DEv) => Boolean(e.tags?.includes("synthetic"));
 const LIKE_KEY = "five.dine.liked", IN_KEY = "five.dine.reserved";
 const load = (k: string) => { try { return new Set<string>(JSON.parse(localStorage.getItem(k) || "[]")); } catch { return new Set<string>(); } };
 const store = (k: string, s: Set<string>) => { try { localStorage.setItem(k, JSON.stringify([...s])); } catch {} };
@@ -20,22 +22,22 @@ const store = (k: string, s: Set<string>) => { try { localStorage.setItem(k, JSO
 export function useDine({ ctx, signedIn, flash }: DineApi) {
   const [liked, setLiked] = useState<Set<string>>(new Set());
   const [reserved, setReserved] = useState<Set<string>>(new Set());
-  useEffect(() => { setLiked(load(LIKE_KEY)); setReserved(load(IN_KEY)); }, []);
+  const [saved, setSaved] = useState<Set<string>>(new Set());
+  useEffect(() => { setLiked(load(LIKE_KEY)); setReserved(load(IN_KEY)); setSaved(load(SAVE_KEY)); }, []);
   const isIn = useCallback((e: DEv) => reserved.has(e.id) || ctx.going.has(e.id), [reserved, ctx.going]);
   const reserve = useCallback((e: DEv) => {
     if (isIn(e)) return;
     setReserved((s) => { const n = new Set(s); n.add(e.id); store(IN_KEY, n); return n; });
     try { navigator.vibrate?.(14); } catch {}
-    if (signedIn) ctx.tapIn?.(e as never);
+    if (signedIn && !synth(e)) ctx.tapIn?.(e as never);
   }, [isIn, signedIn, ctx]);
   const unreserve = useCallback((e: DEv) => { setReserved((s) => { const n = new Set(s); n.delete(e.id); store(IN_KEY, n); return n; }); }, []);
   const isLiked = useCallback((e: DEv) => liked.has(e.id), [liked]);
   const like = useCallback((e: DEv) => { setLiked((s) => { const n = new Set(s); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); store(LIKE_KEY, n); return n; }); try { navigator.vibrate?.(8); } catch {} }, []);
-  const isSaved = useCallback((e: DEv) => ctx.saved.has(e.id), [ctx.saved]);
-  const save = useCallback((e: DEv) => ctx.toggleSave(e as never), [ctx]);
-  const share = useCallback((e: DEv) => ctx.share?.(e as never), [ctx]);
-  const comment = useCallback((e: DEv) => ctx.openLine?.(e as never), [ctx]);
-  void flash;
+  const isSaved = useCallback((e: DEv) => ctx.saved.has(e.id) || saved.has(e.id), [ctx.saved, saved]);
+  const save = useCallback((e: DEv) => { if (!synth(e)) return ctx.toggleSave(e as never); setSaved((s) => { const n = new Set(s); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); store(SAVE_KEY, n); return n; }); }, [ctx]);
+  const share = useCallback((e: DEv) => { if (!synth(e)) return ctx.share?.(e as never); try { if (navigator.share) navigator.share({ title: e.title, url: e.url || window.location.href }).catch(() => {}); else flash("Link copied"); } catch {} }, [ctx, flash]);
+  const comment = useCallback((e: DEv) => { if (!synth(e)) ctx.openLine?.(e as never); }, [ctx]);
   return { isIn, reserve, unreserve, isLiked, like, isSaved, save, share, comment };
 }
 export type DineState = ReturnType<typeof useDine>;

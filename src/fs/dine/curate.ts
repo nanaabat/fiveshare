@@ -12,11 +12,11 @@ export type DEv = {
   category: string | null; snippet: string; url: string | null; img: string | null; own: boolean; tags?: string[]; imageUrl?: string | null;
 };
 export type Kind = "music" | "food" | "party" | "stage" | "film" | "fest" | "game";
-export type Pick = { ev: DEv; t: number; kind: Kind; title: string; venue: string; host: string; score: number };
+export type Pick = { ev: DEv; t: number; kind: Kind; title: string; venue: string; host: string; score: number; row?: string; top?: number; nodate?: boolean; tier?: "photo" | "poster" };
 export const TZ = "America/New_York";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-export const posterUrl = (e: DEv, size: "p" | "h" = "h") => e.imageUrl || (e.img ? BASE + "/media/fs/" + size + "/" + e.img + ".jpg" : "");
+export const posterUrl = (e: DEv, size: "p" | "h" = "h") => (e.imageUrl ? (e.imageUrl.includes("/dine/d/") ? e.imageUrl.replace("/dine/d/p/", "/dine/d/" + (size === "h" && e.tags?.includes("poster") ? "f" : size) + "/") : e.imageUrl) : "") || (e.img ? BASE + "/media/fs/" + size + "/" + e.img + ".jpg" : "");
 export const decode = (s: string | null | undefined) =>
   (s || "").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "\u2019").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
 
