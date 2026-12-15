@@ -4,14 +4,16 @@
    Only campaign-grade photographs are used; everything else is a designed typographic poster. Tap any tile for the Reels-style full-screen view. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Poster } from "./parts";
-import { dayWord, kindLabel, timeWord, type DEv, type Kind, type Pick } from "./curate";
+import { kindLabel, whenWord, ROW_LABEL, type DEv, type Kind, type Pick } from "./curate";
+import { Trailer } from "./Trailer";
 import { Viewer } from "./Viewer";
 import type { DirProps } from "./DineScreen";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-type Item = { id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean };
+type Item = { id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean; video?: string | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean };
 
 const ROWS: { row: string; title: string }[] = [
+  { row: "premieres", title: "Premieres" }, { row: "festivals", title: "Festivals" }, { row: "onsale", title: "On sale now" }, { row: "popups", title: "Pop-ups" },
   { row: "line", title: "On the Line" }, { row: "sports", title: "Sports" }, { row: "wine", title: "Wine" }, { row: "campus", title: "On campus this week" },
 ];
 
@@ -27,7 +29,9 @@ function useItems(events: DEv[], now: number) {
       const real = it.feed ? byId.get(it.id) : undefined;
       if (it.feed && !real) continue;
       const tags = [...(real?.tags || []), ...(it.feed ? [] : ["synthetic"]), ...(it.tier === "poster" ? ["poster"] : [])];
-      const ev: DEv = real ? { ...real, imageUrl: BASE + "/dine/d/p/" + it.id + ".jpg", tags } : {
+      const extra = { video: it.video, tix: it.tix, when: it.when, pick: it.pick, cta: it.cta, dateonly: it.dateonly };
+      const ev: DEv = real ? { ...real, imageUrl: BASE + "/dine/d/p/" + it.id + ".jpg", tags, ...extra } : {
+        ...extra,
         id: it.id, title: it.title, school: it.school, start: it.start || new Date(now).toISOString(), end: null, allDay: false, location: it.place,
         category: it.row, snippet: it.snippet || "", url: it.url, img: null, own: false, tags, imageUrl: BASE + "/dine/d/p/" + it.id + ".jpg",
       };
@@ -37,10 +41,12 @@ function useItems(events: DEv[], now: number) {
   }, [items, events, now]);
 }
 
-const when = (p: Pick, now: number) => (p.nodate ? "" : dayWord(p.t, now) + " " + timeWord(p.t));
+const when = (p: Pick, now: number) => (p.nodate ? "" : whenWord(p, now).replace(" · ", " "));
+const Sound = <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4v-5Z" fill="currentColor" /><path d="M16 9a4.2 4.2 0 0 1 0 6M18.4 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
 const Mute = <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4v-5Z" fill="currentColor" /><path d="m16 9.5 4.5 5m0-5-4.5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" /></svg>;
 
 function Opening({ set, now, open }: { set: Pick[]; now: number; open: (i: number) => void }) {
+  const [muted, setMuted] = useState(true);
   const hero = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const onHero = useCallback(() => {
@@ -57,16 +63,16 @@ function Opening({ set, now, open }: { set: Pick[]; now: number; open: (i: numbe
         {set.map((p, n) => (
           <button type="button" key={p.ev.id} className="dd-slide" onClick={() => open(n)} aria-label={p.title}>
             <Poster ev={p.ev} className="dd-heroimg" />
+            {n === i && p.ev.video && <Trailer id={p.ev.video} muted={muted} />}
             <span className="dd-herocap">
-              <small>{[when(p, now), kindLabel(p.kind)].filter(Boolean).join(" · ")}</small>
+              <small>{[when(p, now), ROW_LABEL[p.row || ""] || kindLabel(p.kind)].filter(Boolean).join(" · ")}</small>
               <b>{p.title}</b>
               <em>{p.venue}</em>
             </span>
           </button>
         ))}
-        {/* events carry no video today; when one does, this is where its mute control goes */}
-        {false && <span className="dd-mute">{Mute}</span>}
       </div>
+      {set[i]?.ev.video && <button type="button" className="dd-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>{muted ? Mute : Sound}</button>}
       <div className="dd-cards" ref={row} role="tablist" aria-label="Now and next">
         {set.map((p, n) => (
           <button type="button" role="tab" key={p.ev.id} aria-selected={n === i} aria-label={p.title} className={"dd-card" + (n === i ? " on" : "")} onClick={() => go(n)}>
@@ -113,7 +119,7 @@ function Row({ title, set, now, open }: { title: string; set: Pick[]; now: numbe
           <button type="button" key={p.ev.id} className="dd-rt" onClick={() => open(n)} aria-label={p.title}>
             <span className="dd-rtimg"><Poster ev={p.ev} size="p" /></span>
             <b>{p.title}</b>
-            <small>{p.nodate ? p.venue : when(p, now)}</small>
+            <small>{p.nodate ? p.ev.when || p.venue : whenWord(p, now)}</small>
           </button>
         ))}
       </div>
@@ -125,7 +131,7 @@ export function DineD({ d, now, header, events }: Omit<DirProps, "picks"> & { ev
   const all = useItems(events, now);
   const m = useMemo(() => {
     const photos = all.filter((p) => p.tier === "photo");
-    const nowSet = photos.filter((p) => !p.nodate && p.t < now + 20 * 864e5).sort((a, b) => a.t - b.t).slice(0, 6);
+    const nowSet = photos.filter((p) => !p.nodate && p.t < now + 20 * 864e5).sort((a, b) => Number(Boolean(b.ev.video)) - Number(Boolean(a.ev.video)) || a.t - b.t).slice(0, 6);
     const top = all.filter((p) => p.top).sort((a, b) => (a.top! - b.top!)).slice(0, 10);
     const rows = ROWS.map((r) => ({ ...r, set: all.filter((p) => p.row === r.row).sort((a, b) => (a.tier === b.tier ? a.t - b.t : a.tier === "photo" ? -1 : 1)) }));
     return { nowSet, top, rows };
