@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { engagementKind, rowFor, visibleActions, tapIdOf, ENGAGEMENT_ACTIONS } from "./line-engagement";
+import { engagementKind, rowFor, visibleActions, tapIdOf, ENGAGEMENT_ACTIONS, hintLabels, hintKey } from "./line-engagement";
 
 const now = Date.parse("2026-12-15T12:00:00Z");
 const card = (o: Record<string, unknown>) => ({ kind: "event", actions: ["tapin"], startsAt: "2026-12-20T17:00:00Z", endsAt: "2026-12-21T03:00:00Z", ...o });
@@ -39,4 +39,14 @@ test("tap id", () => {
   assert.equal(tapIdOf({ card: { tapinId: "ed:x" }, eventId: "y" }), "ed:x");
   assert.equal(tapIdOf({ eventId: "duke-1" }), "duke-1");
   assert.equal(tapIdOf({}), null);
+});
+
+test("hints name every icon in the row, in order, and hide unwired ones", () => {
+  assert.deepEqual(hintLabels("event", card({ actions: ["tapin"] })), ["tap in", "who's going", "bring a friend", "save", "lines"]);
+  assert.deepEqual(hintLabels("recap", card({}), false), ["love", "bring a friend next time", "lines"]);
+  assert.deepEqual(hintLabels("recap", card({}), true), ["love", "i was there", "next one", "bring a friend next time", "lines"]);
+  assert.deepEqual(hintLabels("text"), ["love", "reply", "invite", "lines"]);
+  assert.deepEqual(hintLabels("photo"), ["love", "omg", "reply", "repost", "send to a friend", "lines"]);
+  assert.equal(hintKey("event"), "fs_eng_hint_event");
+  for (const k of ["event", "recap", "outing", "video", "photo", "text"] as const) assert.ok(!hintLabels(k, card({ actions: ["tapin", "join", "reserve"] }), true).join(" ").includes("thread"));
 });

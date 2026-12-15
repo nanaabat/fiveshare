@@ -5843,10 +5843,6 @@ body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }
 .ii1-line-card.is-text .ii1-line-rail__actions > .ii1-eng-wide { flex: 0 0 auto; max-width: none; }
 /* Videos carry no play mark; the poster is the video (autoplay replaces it). */
 .ii1-line-card__play { display: none !important; }
-/* Variant b: the first action leads as a labelled pill. Same face as the LIVE tag: ink pill, white type. */
-.ii1-eng-pill { display: inline-flex; align-items: center; height: 32px; margin: 0 0.4rem 0 0.15rem; padding: 0 0.85rem; border: 0; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 650; line-height: 1; white-space: nowrap; cursor: pointer; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); }
-.ii1-eng-pill.is-on { color: var(--esi-accent, var(--ii1-accent)); background: transparent; box-shadow: inset 0 0 0 1.5px var(--esi-accent, var(--ii1-accent)); }
-.ii1-eng-pill__n { font-variant-numeric: tabular-nums; opacity: 0.85; white-space: pre; }
 /* Who's going: three overlapped circles, the same circle avatars as the card head. */
 .ii1-eng-faces { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.3rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .ii1-eng-faces__av { display: inline-flex; width: 22px; height: 22px; border-radius: 999px; overflow: hidden; border: 2px solid var(--esi-surface, #fff); box-sizing: content-box; background: #EAEAEC; }
@@ -5865,3 +5861,13 @@ body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }
 /* Counts of three digits would touch the next icon; give a pair that carries a count a little air (rows without counts are unchanged). */
 .ii1-line-card:where(:not(.is-text)) .ii1-line-rail[data-eng-kind] .ii1-line-rail__pair:has(> .ii1-post__count) { margin-right: 0.3rem; }
 .ii1-eng-sheet.ii1-line-share { z-index: 130; }
+
+/* ===== Instagram numbers: followers beside the time, and the Instagram glyph's like count on rows without a love slot ===== */
+.ii1-line-card__ig-followers { margin-left: 0.4rem; font-size: 0.72rem; font-weight: 600; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; }
+.ii1-line-card__ig-followers::before { content: "\00b7"; margin-right: 0.4rem; }
+.ii1-line-rail__origin { display: inline-flex; align-items: center; gap: 0.2rem; }
+.ii1-line-rail__origin-n { color: var(--esi-text-muted, var(--ii1-muted)); }
+/* ===== One-time nudge naming the icons (once per kind of row, fs_eng_hint_<kind>). Same ink pill as the LIVE tag, lowercase, sits in the empty tail under the row. ===== */
+.ii1-line-rail[data-eng-kind] { position: relative; }
+.ii1-eng-hint { position: absolute; left: 0.25rem; top: calc(100% + 7px); z-index: 3; max-width: calc(100% - 0.5rem); margin: 0; padding: 0.34rem 0.75rem; border: 0; border-radius: 0.95rem; font: inherit; font-size: 0.72rem; font-weight: 650; line-height: 1.3; text-align: left; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); cursor: pointer; }
+.ii1-eng-hint::before { content: ""; position: absolute; top: -5px; left: 1.15rem; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--esi-accent, var(--ii1-accent)); }

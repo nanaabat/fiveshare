@@ -8,6 +8,7 @@ import file from "../config/line-seed.json" with { type: "json" };
 import featuredFile from "../config/line-featured.json" with { type: "json" };
 import ladderFile from "../config/line-ladder.json" with { type: "json" };
 import tintsFile from "../config/line-tints.json" with { type: "json" };
+import igStats from "../config/line-ig-stats.json" with { type: "json" };
 import { allEventPosts } from "./line-events.mjs";
 import { sourceById } from "./line-sources.mjs";
 
@@ -54,8 +55,31 @@ function base(post, source) {
   };
 }
 
+/**
+ * Real Instagram numbers for a seeded post (config/line-ig-stats.json: read from Instagram's public pages on a recorded date, never invented).
+ * Returns null when nothing real is known. A null field means Instagram did not show that number.
+ */
+export function igFor(post, source) {
+  const first = post.igPosts && post.igPosts[0];
+  const m = /\/(?:p|reel)\/([A-Za-z0-9_-]+)/.exec((first && first.permalink) || "");
+  const code = (post.image && post.image.ig) || (m && m[1]) || null;
+  const ps = code ? igStats.posts[code] : null;
+  const credit = /^@(\S+) on instagram$/i.exec((post.image && post.image.credit) || "");
+  const handle = (ps && ps.handle) || (first && first.handle) || (credit && credit[1]) || (source && source.ig) || null;
+  const acc = handle ? igStats.accounts[handle.toLowerCase()] : null;
+  if (!ps && !acc) return null;
+  return {
+    handle,
+    followers: acc ? acc.followers : null, followersLabel: acc ? acc.followersLabel : null,
+    postLikes: ps ? ps.likes : null, postComments: ps ? ps.comments : null,
+    postUrl: ps ? ps.sourceUrl : null, profileUrl: acc ? acc.sourceUrl : null,
+    approx: Boolean((ps && ps.approx) || (acc && acc.approx)),
+    fetchedAt: (ps && ps.fetchedAt) || (acc && acc.fetchedAt) || null,
+  };
+}
+
 /** Card data the client needs for the action strip, media and credits. */
-export function seedCard(post) {
+export function seedCard(post, source) {
   const v = post.video || null;
   return {
     kind: post.kind,
@@ -72,6 +96,7 @@ export function seedCard(post) {
     igPosts: (post.igPosts || []).map((p) => ({ permalink: p.permalink, handle: p.handle, name: p.name || p.handle, relation: p.relation || "diner" })),
     tapinId: "ed:" + post.id,
     roomId: "room:watch:" + post.id,
+    ig: igFor(post, source),
     ...(post.cardExtra || {}),
   };
 }
@@ -99,7 +124,7 @@ export function seedLines(opts = {}) {
       permalink: post.sourceUrl || null,
       feed: post.category,
       seedKind: post.kind,
-      card: seedCard(post),
+      card: seedCard(post, source),
     });
   }
   return out;

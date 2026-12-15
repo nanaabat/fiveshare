@@ -86,18 +86,25 @@ export const INVITE_LABEL: Record<EngKind, { aria: string; title: string; hint: 
 export function engPreview(): boolean {
   try { return /[?&]engpreview=1/.test(location.search) || localStorage.getItem("fs_eng_preview") === "1"; } catch { return false; }
 }
-/** The one real design fork: "a" = icons only (matches the existing row), "b" = the first action leads as a labelled pill. */
-export type EngVariant = "a" | "b";
-export function engVariant(): EngVariant {
-  try { const m = /[?&]engv=([ab])/.exec(location.search); if (m) return m[1] as EngVariant; return localStorage.getItem("fs_eng_variant") === "b" ? "b" : "a"; } catch { return "a"; }
-}
-/** Pill label for the leading action in variant b (lowercase). */
-export const PILL_LABEL: Partial<Record<ActionId, string>> = { tapin: "tap in", was: "i was there", join: "join a day" };
-export const PILL_DONE: Partial<Record<ActionId, string>> = { tapin: "you're in", was: "you were there", join: "joined" };
-
 export function visibleActions(ids: ActionId[], preview: boolean): ActionId[] {
   return ids.filter((a) => ENGAGEMENT_ACTIONS[a]?.wiring !== "backend" || preview);
 }
 
 /** The id a Line's own event answers to for Tap In: the card's tapinId, or the event the Line carries. */
 export function tapIdOf(line: EngLike): string | null { return line.card?.tapinId || line.eventId || null; }
+
+/** Real Instagram numbers on a seeded card (worker igFor, config/line-ig-stats.json). Null means Instagram did not show it. */
+export type IgStats = { handle: string | null; followers: number | null; followersLabel: string | null; postLikes: number | null; postComments: number | null; postUrl: string | null; profileUrl: string | null; approx: boolean; fetchedAt: string | null };
+
+/** Short names for the one-time nudge under each row, in row order. Lowercase, no "thread". */
+const HINT_WORD: Partial<Record<ActionId, string>> = { love: "love", omg: "omg", reply: "reply", repost: "repost", save: "save", lines: "lines", tapin: "tap in", going: "who's going", join: "join a day", reserve: "reserve", watch: "watch together", was: "i was there", next: "next one" };
+export function hintLabels(kind: EngKind, card?: EngLike["card"], preview = false, goingShown = true): string[] {
+  const spec = rowFor(kind, card);
+  const out: string[] = [];
+  for (const slot of spec.rail as (ActionId | "plan")[]) {
+    const ids: ActionId[] = slot === "plan" ? visibleActions(spec.plan, preview).filter((a) => a !== "going" || goingShown) : [slot];
+    for (const id of ids) { const w = id === "invite" ? INVITE_LABEL[kind].title : HINT_WORD[id]; if (w) out.push(w); }
+  }
+  return out;
+}
+export const hintKey = (kind: EngKind) => "fs_eng_hint_" + kind;
