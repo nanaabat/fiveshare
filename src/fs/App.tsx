@@ -9,6 +9,8 @@ import { TimeMachineMark } from "./TimeMachineMark";
 import { watchBrokenImages } from "./broken-media";
 import { shareLineUrl, shareProfileUrl, sharePlaceUrl } from "./share-urls";
 import { openShare, ShareHost } from "./share-sheet";
+import { WrappedBanner, WrappedEntry, WrappedHost, openWrapped } from "./wrapped";
+import { wrappedSeason, type EventInfo, type WrappedApi } from "./wrapped-model";
 import { InviteLanding, type InviteSpec } from "./invite-landing";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
@@ -386,6 +388,15 @@ export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const cart = useCart(token);
   const [user, setUser] = useState<User | null>(null);
+  // five Wrapped (December/January): the Line banner and the loader every entry point shares
+  const [wrSeason, setWrSeason] = useState<number | null>(null), [wrHide, setWrHide] = useState(false);
+  useEffect(() => { setWrSeason(wrappedSeason()); try { setWrHide(sessionStorage.getItem("fs_wr_hide") === "1"); } catch {} }, []);
+  const wrLoad = useCallback((year: number) => api<WrappedApi>("/api/wrapped?year=" + year + "&tz=" + new Date().getTimezoneOffset(), { token }), [token]);
+  const wrResolve = useCallback((id: string): EventInfo | null => {
+    const e = rawFeed?.events.find((x) => x.id === id) ?? userEvents.find((x) => x.id === id); // the full feed, not the upcoming-only one: tap ins are mostly past events
+    if (!e) return null;
+    return { title: decode(e.title), imageUrl: evImg(e) || null, venue: decode(e.location).split(" · ")[0].trim() || null, startMs: Date.parse(e.start) || null };
+  }, [rawFeed, userEvents]);
   const [going, setGoing] = useState<Set<string>>(new Set());
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [follows, setFollows] = useState<Follows>(new Set());
@@ -645,6 +656,7 @@ export default function App() {
         {wineView === "for" ? <Home lead={segEl} ctx={ctx} filter={filter} setFilter={setFilter} board={board} setBoard={setBoard} hsub={hsub} setHsub={setHsub} user={user} mySchool={mySchool} openSchools={() => setOverlay("schools")} toggleGoing={toggleGoing} onLocation={() => setOverlay("location")} />
           : <Top10View ctx={ctx} onLocation={() => setOverlay("location")} />}
       </>)}
+      {tab === "line" && wrSeason != null && user && token && !wrHide && <WrappedBanner year={wrSeason} onOpen={() => openWrapped(wrSeason)} onDismiss={() => { try { sessionStorage.setItem("fs_wr_hide", "1"); } catch {} setWrHide(true); }} />}
       {tab === "line" && <LineSurface env={lineEnv} room={lineRoom} setRoom={setLineRoom} peer={linePeer} setPeer={setLinePeer} focusId={lineFocus} refreshKey={lineTick} bump={() => setLineTick((t) => t + 1)} openChainId={chainOpen} />}
       {tab === "pine" && <PineView ctx={ctx} env={lineEnv} user={user} token={token} mySchool={mySchool} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} />}
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
@@ -666,6 +678,7 @@ export default function App() {
       {drop && token && user && <DropSheet ctx={drop} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setDrop(null)} onDone={() => { setDrop(null); setLineTick((t) => t + 1); setTab("line"); setLineRoom("lines"); flash("Dropped on the Line"); }} />}
       {chainRoot && <ChainView root={chainRoot} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setChainRoot(null)} onDrop={startDrop} onOpenEvent={openEvent} tick={lineTick} />}
       {shareEv && <TapShareOpen key={shareEv.id + ":" + Date.now()} ev={shareEv} user={user} school={schoolMap.get(shareEv.school)} onDone={() => setShareEv(null)} />}
+      <WrappedHost enabled={Boolean(user && token)} load={wrLoad} resolve={wrResolve} shareUrl={user?.username ? shareProfileUrl(SITE, user.username) : null} />
       <ShareHost flash={flash} onChannel={(k, c) => tel("share", { value: k + ":" + c })} />
       {invite && <InviteLanding spec={invite} env={lineEnv} requireSignIn={requireSignIn} onClose={() => { setInvite(null); try { window.history.replaceState(null, "", window.location.pathname); } catch {} }} onOpenChain={(id) => OPEN_CHAIN(id)} onOpenProfile={(h) => PROFILE(h)} onOpenWine={() => { setTab("dine"); window.scrollTo(0, 0); }} />}
       {profile && <ProfileSheet key={profile} handle={profile} ctx={{ ...ctx, open: (e: Ev) => { setProfile(null); setTap(null); openEvent(e); } }} token={token} user={user} onClose={() => setProfile(null)} onEdit={() => { setProfile(null); setOverlay("profile"); }} onCreate={() => { setProfile(null); startCreate(); }} />}
@@ -3098,6 +3111,13 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
     ...lines.filter((l) => l.imageUrl && !l.parentId).map((l) => ({ id: "l" + l.id, title: l.body || "Photo", img: l.imageUrl!, line: l, sub: "Photo" })),
     ...evs.map((e) => ({ id: "e" + e.id, title: decode(e.title), img: evImg(e), ev: e, sub: badge(e) })),
   ], [lines, evs]);
+  // five Wrapped: "Your 2026 Wrapped" shows on Mine in December and January; ?wrapped=1 (or =2026) opens it any time
+  const [wrYear, setWrYear] = useState<number | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("wrapped");
+    const y = q && /^\d{4}$/.test(q) ? Number(q) : q ? new Date().getFullYear() : wrappedSeason();
+    setWrYear(y); if (q && user && y != null) { openWrapped(y); try { const u = new URL(window.location.href); u.searchParams.delete("wrapped"); window.history.replaceState(null, "", u.pathname + u.search); } catch {} }
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!user) return (
     <main className="five-mine"><FiveBar className="fs-bar--mine" center={<b className="five-handle">Mine</b>} />
       <div className="five-empty"><p>Sign in to see your profile, your events and your Lines.</p><button className="btn-primary big" onClick={onSignIn}>Sign in</button></div></main>
@@ -3135,6 +3155,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
         </div>
       </section>
       {(user.bio || (user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school))) && <div className="five-about">{user.bio && <p>{user.bio}</p>}{user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school) && <p className="mute">{ctx.schoolMap.get(user.school)!.name}</p>}</div>}
+      {wrYear != null && token && <WrappedEntry year={wrYear} onOpen={() => openWrapped(wrYear)} />}
       {statsOpen && <div className="five-statbox"><p><b>{lines.length}</b> Lines</p><p><b>{lines.reduce((n, l) => n + l.seals, 0)}</b> seals on your Lines</p><p><b>{ctx.going.size}</b> going</p><p><b>{ctx.saved.size}</b> saved</p><p><b>{data?.hostedEvents?.length ?? 0}</b> events hosted</p></div>}
       <div className="ii1-profile ii1-profile--tight five-mine-tabs"><div className="ii1-profile__tabs-row"><nav className="ii1-profile__tabs ii1-profile__tabs--phone" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).map((t) => <button key={t} type="button" className={"ii1-profile__tab" + (tab === t ? " is-active" : "")} aria-label={t} aria-pressed={tab === t} onClick={() => setTab(t)}><span className="ii1-profile__tab--icon">{MINE_ICONS[t]}</span></button>)}</nav></div></div>
       {tab === "grid" && (pins.length ? <div className="ig3">{pins.map((p) => <button key={p.id} className={"g-tile" + (p.img ? "" : " noimg")} onClick={() => open(p)} aria-label={p.title}>{p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="g-type">{p.title}</span>}{p.ev && <span className="g-when">{badge(p.ev)}</span>}</button>)}</div> : <div className="ig3 five-skel" aria-label="Nothing here yet">{[0,1,2,3,4,5,6,7,8].map((i) => <span key={i} className="g-tile sk" />)}</div>)}

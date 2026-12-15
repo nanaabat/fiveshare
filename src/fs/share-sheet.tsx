@@ -10,9 +10,13 @@ import {
   BG_LABEL, BRAND_ORANGE, VARIANT_LABEL, bgsFor, cardFont, drawCard, kickerOf, loadImage, mainImage, setCardFont, variantsFor,
   type Bg, type Imgs, type ShareTarget, type Variant,
 } from "./share-card";
+import { drawWrappedSlide } from "./wrapped-draw";
+import { slideImageUrls } from "./wrapped-model";
 
 export type { ShareTarget } from "./share-card";
 const EVT = "five:share";
+/** Fired when the sheet closes (Wrapped listens so its story timer can resume). */
+export const SHARE_CLOSED = "five:share-closed";
 /** Open the share sheet from anywhere (the host lives in App). */
 export function openShare(target: ShareTarget) { window.dispatchEvent(new CustomEvent(EVT, { detail: target })); }
 
@@ -20,12 +24,12 @@ export function ShareHost({ flash, onChannel }: { flash: (m: string) => void; on
   const [target, setTarget] = useState<ShareTarget | null>(null);
   useEffect(() => { const on = (e: Event) => setTarget((e as CustomEvent<ShareTarget>).detail); window.addEventListener(EVT, on); return () => window.removeEventListener(EVT, on); }, []);
   if (!target) return null;
-  return <ShareSheet key={target.url} target={target} onClose={() => setTarget(null)} flash={flash} onChannel={onChannel} />;
+  return <ShareSheet key={target.url + (target.kind === "wrapped" ? "#" + target.slide.id : "")} target={target} onClose={() => { setTarget(null); window.dispatchEvent(new Event(SHARE_CLOSED)); }} flash={flash} onChannel={onChannel} />;
 }
 
 const mobile = () => typeof navigator !== "undefined" && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const message = (t: ShareTarget) => (t.kind === "line" ? (t.chain ? "Join the chain on five: " : "Seal this line on five: ") : t.kind === "profile" ? "Follow " + t.name + " on five: " : t.kind === "place" ? t.title + " on five: " : "Tap in to " + t.title + " on five: ") + t.url;
-const titleOf = (t: ShareTarget) => (t.kind === "line" ? "Share line" : t.kind === "profile" ? "Share profile" : t.kind === "place" ? "Share spot" : "Share tap in");
+const message = (t: ShareTarget) => (t.kind === "wrapped" ? "My " + t.year + " on five: " : t.kind === "line" ? (t.chain ? "Join the chain on five: " : "Seal this line on five: ") : t.kind === "profile" ? "Follow " + t.name + " on five: " : t.kind === "place" ? t.title + " on five: " : "Tap in to " + t.title + " on five: ") + t.url;
+const titleOf = (t: ShareTarget) => (t.kind === "wrapped" ? "Share your Wrapped" : t.kind === "line" ? "Share line" : t.kind === "profile" ? "Share profile" : t.kind === "place" ? "Share spot" : "Share tap in");
 
 const I = {
   link: <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>,
@@ -58,6 +62,7 @@ export function ShareSheet({ target, onClose, flash, onChannel }: { target: Shar
     (async () => {
       try { const fam = getComputedStyle(document.body).fontFamily; if (fam) setCardFont(fam); await Promise.all([document.fonts.load("700 40px " + cardFont()), document.fonts.load("800 40px " + cardFont()), document.fonts.load("500 40px " + cardFont())]); } catch {}
       const av = target.kind === "line" || target.kind === "profile" ? target.avatarUrl : null;
+      if (target.kind === "wrapped") { const extra = await Promise.all(slideImageUrls(target.slide).map((u) => loadImage(u))); if (!dead) setImgs({ avatar: null, photo: null, extra }); return; }
       const [avatar, photo] = await Promise.all([loadImage(av), target.kind === "profile" ? Promise.resolve(null) : loadImage(mainImage(target))]);
       if (!dead) setImgs({ avatar, photo: target.kind === "profile" ? avatar : photo });
     })();
@@ -66,7 +71,7 @@ export function ShareSheet({ target, onClose, flash, onChannel }: { target: Shar
 
   const render = useCallback(async (v: Variant, b: Bg): Promise<Blob> => {
     const k = keyOf(v, b); const have = blobs.current.get(k); if (have) return have;
-    const c = drawCard(target, v, b, imgs ?? { avatar: null, photo: null });
+    const c = target.kind === "wrapped" ? drawWrappedSlide(target.slide, target.url, imgs?.extra ?? []) : drawCard(target, v, b, imgs ?? { avatar: null, photo: null });
     const blob = await new Promise<Blob>((res, rej) => c.toBlob((x) => (x ? res(x) : rej(new Error("render"))), "image/png"));
     blobs.current.set(k, blob); return blob;
   }, [target, imgs]);
@@ -87,7 +92,7 @@ export function ShareSheet({ target, onClose, flash, onChannel }: { target: Shar
   const ch = (c: string) => onChannel?.(target.kind, c);
 
   const download = (blob: Blob, name: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  const fileName = (v: Variant) => "five-" + target.kind + "-" + v + ".png";
+  const fileName = (v: Variant) => (target.kind === "wrapped" ? "five-wrapped-" + target.year + "-" + target.slide.id : "five-" + target.kind + "-" + v) + ".png";
   const copy = async () => { ch("copy"); try { await navigator.clipboard.writeText(target.url); note("Link copied"); flash("Link copied"); } catch { note(target.url); } };
   const stories = async () => {
     ch("stories");
@@ -137,11 +142,11 @@ export function ShareSheet({ target, onClose, flash, onChannel }: { target: Shar
           </div>
         </div>
         {variants.length > 1 && <div className="shs-dots" aria-hidden>{variants.map((v, i) => <i key={v} className={i === sel ? "on" : ""} />)}</div>}
-        <div className="shs-bgs" role="radiogroup" aria-label="Card background">
+        {bgs.length > 0 && <div className="shs-bgs" role="radiogroup" aria-label="Card background">
           {bgs.map((b) => (
             <button key={b} type="button" role="radio" aria-checked={b === bg} aria-label={BG_LABEL[b] + " background"} className={"shs-bg shs-bg--" + b + (b === bg ? " on" : "")} style={b === "photo" && photoThumb ? { backgroundImage: "url(" + photoThumb + ")" } : b === "orange" ? { background: BRAND_ORANGE } : undefined} onClick={() => setBg(b)} />
           ))}
-        </div>
+        </div>}
         <div className="shs-targets" aria-label="Share to">
           {targets.map((t) => <button key={t.id} type="button" className="shs-t" onClick={t.run}><span className="shs-ic">{t.icon}</span><span className="shs-lb">{t.label}</span></button>)}
         </div>

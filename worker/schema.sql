@@ -67,3 +67,6 @@ CREATE TABLE IF NOT EXISTS line_chain_reads (user_id TEXT NOT NULL, chain_id TEX
 -- five: join the chain from a share link (same as worker/migrations/0002_line_chain_members.sql)
 CREATE TABLE IF NOT EXISTS line_chain_members (root_id TEXT NOT NULL, user_id TEXT NOT NULL, invited_by TEXT, joined_at TEXT NOT NULL, PRIMARY KEY (root_id, user_id));
 CREATE INDEX IF NOT EXISTS idx_line_chain_members_user ON line_chain_members (user_id, joined_at);
+
+-- five Wrapped: optional index for loves given (same as worker/migrations/0003_wrapped_indexes.sql)
+CREATE INDEX IF NOT EXISTS idx_line_likes_user ON line_likes (user_id, created_at);
