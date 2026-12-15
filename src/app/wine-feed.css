@@ -525,3 +525,36 @@ body:has(.wjs) .ii1-phone-tabs { visibility: hidden; }
 body:has(.wjs) .ii1-line-surface .ii1-line-dock.wf-dock { bottom: var(--wf-tabs-bottom, max(0.45rem, env(safe-area-inset-bottom, 0px))) !important; transition: none; }
 /* nothing peeks below the single dock while the sheet is open: a solid black floor from the dock's middle down (under the dock, above the dim) */
 .wjs__floor { position: fixed; left: 0; right: 0; bottom: 0; z-index: 84; background: #000; pointer-events: none; }
+
+/* ---- v9: Spotify-style colourful music card (solid colour from the cover, no blur, no shadow; green only on the play button) ---- */
+.wf-mcard { cursor: default; background: var(--mc, #3a3a3a); color: #fff; padding: 14px; display: flex; flex-direction: column; gap: 8px; transition: background-color 280ms ease; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif; }
+.wf-mcard__top { flex: none; display: flex; align-items: center; justify-content: space-between; height: 22px; }
+.wf-mcard__sp { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; line-height: 16px; font-weight: 700; color: #fff; }
+.wf-mcard__sp b { font-weight: 700; }
+.wf-mcard__sp svg { display: block; }
+.wf-mcard__open { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; line-height: 14px; font-weight: 500; color: rgba(255,255,255,.9); text-decoration: none; padding: 4px 0 4px 8px; }
+.wf-mcard__art { position: relative; flex: 1 1 0; min-height: 0; width: 100%; border: 0; padding: 0; background: none; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wf-mcard__art img { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 100%; max-width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; display: block; background: rgba(0,0,0,.18); }
+.wf-mcard__row { flex: none; display: flex; align-items: center; gap: 12px; }
+.wf-mcard__t { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.wf-mcard__t b { font-size: 17px; line-height: 21px; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.01em; }
+.wf-mcard__t span { font-size: 12.5px; line-height: 16px; font-weight: 400; color: rgba(255,255,255,.78); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wf-mcard__play { flex: none; width: 46px; height: 46px; border: 0; padding: 0; border-radius: 50%; background: #1ed760; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wf-mcard__play svg { display: block; transform: scale(.82); }
+.wf-mcard__play:active { transform: scale(.96); }
+.wf-mcard__bar { flex: none; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
+.wf-mcard__bar i { display: block; height: 100%; background: #fff; border-radius: 2px; }
+.wf-mcard__c { flex: none; margin: -2px 0 0; font-size: 10.5px; line-height: 13px; color: rgba(255,255,255,.72); }
+.wf-face--photo { cursor: default; }
+.wf-join--act svg { width: 17px; height: 17px; }
+
+/* ---- v9: ONE dock at a time on the Wine feed. Scrolled down: the Wine dock sits in the shared tab bar's slot and the tab bar is hidden. Scrolled to the very top
+   (data-top="1"): the shared tab bar shows instead and the Wine dock is hidden (so Line / Pine / Mine stay reachable). Quick opacity crossfade, no blur.
+   While a sheet (.wjs) is open the Wine dock always shows (the white X lives there). Leaving Wine unmounts .wf-feed, so every rule here stops applying and the tab bar is normal. ---- */
+body:has(.wf-feed) .ii1-line-surface .ii1-line-dock.wf-dock { bottom: var(--wf-tabs-bottom, max(0.45rem, env(safe-area-inset-bottom, 0px))) !important; transition: opacity 180ms ease; }
+body:has(.wf-feed) .ii1-phone-tabs { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 180ms ease, visibility 0s linear 180ms; }
+body:has(.wf-feed[data-top="1"]) .ii1-phone-tabs { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 180ms ease; }
+body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 180ms ease, visibility 0s linear 180ms; }
+@media (prefers-reduced-motion: reduce) { body:has(.wf-feed) .ii1-phone-tabs, body:has(.wf-feed) .ii1-line-surface .ii1-line-dock.wf-dock { transition: none; } }
+.wf-join--act { background: var(--wf-text); color: var(--wf-bg); }
+.wf-join--act svg path, .wf-join--act svg rect, .wf-join--act svg circle { stroke: currentColor; }

@@ -27,3 +27,17 @@ They are used as clearly labelled **Example** content (every clip in src/fs/wine
 | books-1.mp4 / books-1.jpg | books | A Woman Reading a Book | ArtHouse Studio | https://www.pexels.com/video/a-woman-reading-a-book-6961722/ | Pexels License |
 | books-2.mp4 / books-2.jpg | books | Man and Woman Reading Book in Library | Yan Krukau | https://www.pexels.com/video/man-and-woman-reading-book-in-library-8199444/ | Pexels License |
 | books-3.mp4 / books-3.jpg | books | People Reading a Book Together at the Library | Andy Barbour | https://www.pexels.com/video/people-reading-a-book-together-at-the-library-6672569/ | Pexels License |
+
+## v9 restaurant media (added after the first 21)
+
+Experience videos (plates, pours, sizzle, friends toasting) and photos for the restaurant posts, also from **Pexels** (Pexels License). Videos: 6 second muted loops, center-cropped to 4:5, 560x700, H.264 CRF 27, poster = a frame of the loop. Photos: cropped to 4:5 and scaled to 840x1050 JPEG (file plate-N.jpg only, no video).
+
+| File | Scene | Title on Pexels | Creator | Pexels page | License |
+|---|---|---|---|---|---|
+| rest-1.mp4 / rest-1.jpg | restaurant | Pouring a Cocktail Drink on a Crystal Glass | ArtHouse Studio | https://www.pexels.com/video/pouring-a-cocktail-drink-on-a-crystal-glass-7219888/ | Pexels License |
+| rest-2.mp4 / rest-2.jpg | restaurant | Delicious Stir Fry in a Wok on Gas Stove | David Lomax | https://www.pexels.com/video/delicious-stir-fry-in-a-wok-on-gas-stove-37327476/ | Pexels License |
+| rest-3.mp4 / rest-3.jpg | restaurant | Friends Making a Toast in a Bar | RDNE Stock project | https://www.pexels.com/video/friends-making-a-toast-in-a-bar-6174374/ | Pexels License |
+| rest-4.mp4 / rest-4.jpg | restaurant | Friends With Drinks and Pizza | Kampus Production | https://www.pexels.com/video/friends-with-drinks-and-pizza-6604365/ | Pexels License |
+| plate-1.jpg | restaurant (photo) | Burger with Cheese and French Fries | Роман Нагаевский | https://www.pexels.com/photo/burger-with-cheese-and-french-fries-20051313/ | Pexels License |
+| plate-2.jpg | restaurant (photo) | Authentic Mexican Tacos on Colorful Table | Susan Flores | https://www.pexels.com/photo/authentic-mexican-tacos-on-colorful-table-37331926/ | Pexels License |
+| plate-3.jpg | restaurant (photo) | A Group of Friends Having Beers and Pizza | Kampus Production | https://www.pexels.com/photo/a-group-of-friends-having-beers-and-pizza-6605274/ | Pexels License |

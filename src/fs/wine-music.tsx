@@ -61,17 +61,17 @@ export const PauseBlack = () => <svg width="22" height="24" viewBox="0 0 22 24" 
 /* ---- background colour sampled from the cover art: average colour, then the same hue pulled to a mid tone (like the olive in the reference). Bottom = 0.44 x top. ---- */
 type RGB = [number, number, number];
 const FALLBACK: RGB = [148, 129, 82];
-function toMidTone(r: number, g: number, b: number): RGB {
+function toMidTone(r: number, g: number, b: number, bold = false): RGB {
   r /= 255; g /= 255; b /= 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0; const d = mx - mn;
   if (d) h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   h /= 6;
-  const s = Math.min(0.5, d ? d / (1 - Math.abs(mx + mn - 1)) : 0), l = 0.45; // grey art stays grey (no invented hue)
+  const s = Math.min(bold ? 0.85 : 0.5, d ? d / (1 - Math.abs(mx + mn - 1)) * (bold ? 1.6 : 1) : 0), l = bold ? 0.4 : 0.45; // grey art stays grey (no invented hue)
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
   const f = (t: number) => { t = (t + 1) % 1; return Math.round(255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p)); };
   return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
 }
-export function useCoverColor(src: string, known?: RGB): RGB {
+export function useCoverColor(src: string, known?: RGB, bold = false): RGB {
   const [c, setC] = useState<RGB>(FALLBACK);
   useEffect(() => {
     if (known || !src) return;
@@ -81,12 +81,12 @@ export function useCoverColor(src: string, known?: RGB): RGB {
         const cv = document.createElement("canvas"); cv.width = cv.height = 16; const x = cv.getContext("2d"); if (!x) return;
         x.drawImage(img, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0;
         for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
-        const n = d.length / 4; if (live) setC(toMidTone(r / n, g / n, b / n));
+        const n = d.length / 4; if (live) setC(toMidTone(r / n, g / n, b / n, bold));
       } catch { /* tainted canvas: keep the fallback */ }
     };
     img.src = src; return () => { live = false; };
-  }, [src, known]);
-  return known ? toMidTone(known[0], known[1], known[2]) : c;
+  }, [src, known, bold]);
+  return known ? toMidTone(known[0], known[1], known[2], bold) : c;
 }
 
 /* ---- connection state (reads the mock services; real: tokens held by the worker) ---- */
