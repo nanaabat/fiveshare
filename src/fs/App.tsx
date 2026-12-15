@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
+import { watchBrokenImages } from "./broken-media";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 
 /* ------------------------------------------------------------------ types */
@@ -341,6 +342,7 @@ function useVisualViewport() {
 /* -------------------------------------------------------------- the app */
 export default function App() {
   useVisualViewport();
+  useEffect(() => watchBrokenImages(), []);
   const [rawFeed, setFeed] = useState<Feed | null>(null);
   const [userEvents, setUserEvents] = useState<Ev[]>([]);
   const loadUserEvents = useCallback(() => { if (API) api<{ events: Ev[] }>("/api/events").then((d) => setUserEvents(d.events || [])).catch(() => {}); }, []);
