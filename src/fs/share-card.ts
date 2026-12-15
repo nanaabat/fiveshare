@@ -127,6 +127,43 @@ function authorRow(g: G, x: number, y: number, r: number, name: string, handle: 
   if (handle) { g.fillStyle = c.sub; g.font = "600 " + Math.round(r * 0.36) + "px " + FONT; g.fillText("@" + handle, x + r * 2 + 28, y + r + r * 0.5); }
 }
 
+
+/**
+ * Image-led card (events, spots and photo Lines): the photo runs edge to edge across the top of the card, the title / date / venue
+ * sit on it over a dark gradient (a plain canvas gradient, no blur), and a clean band below carries the "five" wordmark,
+ * the invite line and the link. The band takes the chosen background style (white, black, orange or the soft photo).
+ */
+function imageLed(g: G, W: number, H: number, t: ShareTarget, bg: Bg, photo: CanvasImageSource, avatarIm: CanvasImageSource | null, kicker: string, isStory: boolean) {
+  const p = PAL[bg];
+  const imgH = isStory ? 1400 : 1100, pad = 72, maxW = W - pad * 2;
+  cover(g, photo, 0, 0, W, imgH);
+  const lo = g.createLinearGradient(0, imgH * (isStory ? 0.42 : 0.38), 0, imgH);
+  lo.addColorStop(0, "rgba(0,0,0,0)"); lo.addColorStop(0.55, "rgba(0,0,0,0.45)"); lo.addColorStop(1, "rgba(0,0,0,0.82)");
+  g.fillStyle = lo; g.fillRect(0, 0, W, imgH);
+  if (isStory) { const hi = g.createLinearGradient(0, 0, 0, 340); hi.addColorStop(0, "rgba(0,0,0,0.5)"); hi.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = hi; g.fillRect(0, 0, W, 340); const wh = 84; wordmark(g, (W - wordmarkW(wh)) / 2, 150, wh, "#ffffff"); }
+  // text block, bottom-aligned on the image
+  const white = "#ffffff", soft = "rgba(255,255,255,0.86)";
+  let bottom = imgH - 60;
+  if (t.kind === "line") {
+    const bodyTxt = t.body.trim();
+    if (bodyTxt) { const f = fit(g, bodyTxt, (px) => "700 " + px + "px " + FONT, maxW, (isStory ? 4 : 3) * 64, isStory ? 60 : 54, 36, 1.22); const hgt = f.lines.length * f.px * 1.22; g.fillStyle = white; g.font = "700 " + f.px + "px " + FONT; f.lines.forEach((l, i) => g.fillText(l, pad, bottom - hgt + f.px + i * f.px * 1.22 - 6)); bottom -= hgt + 34; }
+    const r = 42; authorRow(g, pad, bottom - r * 2, r, t.name, t.handle, avatarIm, { ink: white, sub: soft, chip: "rgba(255,255,255,0.28)" }, maxW);
+  } else if (t.kind === "event" || t.kind === "place") {
+    g.font = "600 " + (isStory ? 42 : 38) + "px " + FONT;
+    const sub = [t.where, t.when].filter(Boolean) as string[];
+    const sp = isStory ? 54 : 50;
+    g.fillStyle = soft; sub.forEach((line, i) => { g.font = "600 " + (isStory ? 42 : 38) + "px " + FONT; g.fillText(ellipsize(g, line, maxW), pad, bottom - (sub.length - 1 - i) * sp); });
+    bottom -= sub.length ? (sub.length - 1) * sp + 30 + (isStory ? 42 : 38) : 0;
+    const f = fit(g, t.title, (px) => "800 " + px + "px " + FONT, maxW, 3 * 100, isStory ? 92 : 84, 44, 1.1);
+    const hgt = f.lines.length * f.px * 1.1; g.fillStyle = white; g.font = "800 " + f.px + "px " + FONT; f.lines.forEach((l, i) => g.fillText(l, pad, bottom - hgt + f.px + i * f.px * 1.1 - 10));
+  }
+  // band
+  if (isStory) {
+    g.fillStyle = p.ink; g.textAlign = "center"; g.font = "800 62px " + FONT; g.fillText(kicker, W / 2, 1626, W - 144);
+    g.fillStyle = p.sub; g.font = "600 38px " + FONT; g.fillText(ellipsize(g, linkText(t.url), W - 144), W / 2, 1696); g.textAlign = "left";
+  } else footer(g, W, H, 64, p, kicker, t.url);
+}
+
 export function drawCard(t: ShareTarget, variant: Variant, bg: Bg, imgs: Imgs): HTMLCanvasElement {
   const { w: W, h: H } = sizeOf(variant);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -134,8 +171,13 @@ export function drawCard(t: ShareTarget, variant: Variant, bg: Bg, imgs: Imgs): 
   const p = PAL[bg];
   paintBg(g, W, H, bg, imgs);
   const kicker = kickerOf(t);
-  if (variant === "story") { story(g, W, H, t, bg, imgs, kicker); return c; }
+  if (variant === "story") {
+    if (imgs.photo && (t.kind === "event" || t.kind === "place" || t.kind === "line")) { imageLed(g, W, H, t, bg, imgs.photo, imgs.avatar, kicker, true); return c; }
+    story(g, W, H, t, bg, imgs, kicker); return c;
+  }
   const pad = 84;
+  const ledOk = imgs.photo && (t.kind === "event" || t.kind === "place" || (t.kind === "line" && variant === "photo"));
+  if (ledOk) { imageLed(g, W, H, t, bg, imgs.photo!, imgs.avatar, kicker, false); return c; }
   if (t.kind === "line") {
     const r = 52;
     if (variant === "photo" && imgs.photo) {

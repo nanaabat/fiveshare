@@ -42,7 +42,7 @@ const I = {
 export function ShareSheet({ target, onClose, flash, onChannel }: { target: ShareTarget; onClose: () => void; flash: (m: string) => void; onChannel?: (kind: ShareTarget["kind"], channel: string) => void }) {
   const variants = useMemo(() => variantsFor(target), [target]);
   const bgs = useMemo(() => bgsFor(target), [target]);
-  const [sel, setSel] = useState(0);
+  const [sel, setSel] = useState(() => (target.kind === "line" ? Math.max(0, variants.indexOf("photo")) : 0)); // a photo Line opens on its photo card
   const [bg, setBg] = useState<Bg>("white");
   const [imgs, setImgs] = useState<Imgs | null>(null);
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -80,6 +80,7 @@ export function ShareSheet({ target, onClose, flash, onChannel }: { target: Shar
   const urlsRef = useRef(urls); urlsRef.current = urls;
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); document.documentElement.classList.add("shs-lock"); return () => { window.removeEventListener("keydown", k); document.documentElement.classList.remove("shs-lock"); }; }, [onClose]);
 
+  useEffect(() => { const el = scroller.current; if (el && sel > 0) el.scrollTo({ left: sel * el.clientWidth }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const goTo = (i: number) => { setSel(i); const el = scroller.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); };
   const onScroll = () => { const el = scroller.current; if (!el) return; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== sel && i >= 0 && i < variants.length) setSel(i); };
   const current = variants[sel] ?? variants[0];

@@ -643,7 +643,8 @@ async function tapPage(req, env, ctx, eventId, url) {
   const lead = handle ? handle + (inv && inv.going ? " is going" : " invited you") : "";
   const tapped = n === 0 ? "Be the first to tap in" : n === 1 ? "1 tapped in" : n + " tapped in";
   const desc = [lead, tapped, ev ? whenText(ev) : "", venue].filter(Boolean).join(" · ") + ". Tap in to see who’s going.";
-  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : APP_ORIGIN + "/og.png";
+  // image-led preview: the event's own poster/photo whenever it has one (user events, feed events, or an image URL on the event)
+  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : ev && /^https:\/\//.test(ev.imageUrl || "") ? ev.imageUrl : APP_ORIGIN + "/og.png";
   const canonical = APP_ORIGIN + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
   const bot = BOT_UA.test(req.headers.get("User-Agent") || "");
   const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
