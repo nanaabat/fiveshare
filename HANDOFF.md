@@ -58,3 +58,9 @@ Refresh: sanctioned route is Graph API Business Discovery (IG_ACCESS_TOKEN, IG_B
 One-time label pill per row kind; localStorage fs_eng_hint_<kind>; dismiss on tap or scroll.
 ## five Wrapped (branch wrapped, not deployed)
 - 'Your 2026 on five' story slides + share. Endpoint GET /api/wrapped (auth), card on Mine, banner on Line in Dec/Jan. See docs/wrapped.md.
+
+## line-ship (Dec 15, 2026, ~2:30 AM ET) — LIVE
+- Pages 657dbffa-e596-4574-ad2a-e9eeb26b0c37, Worker fiveshare-api cf40eaaa-d71b-4247-8cbd-25ceb504a93a. Rollback: Pages 583a2fe7-089d-42f6-80fd-cd046a016857, Worker 831387a2-17bf-4e2d-b0cd-f774ec8bdd33 (release-dec15).
+- Merged on release-dec15 5d308c6: line-autoplay 8d802b6, line-deeplink feeee5c, line-engagement f9ddb08, line-groupchain ad7aed8 + real event chains (worker/event-chains.mjs).
+- D1: worker/migrations/0004_event_chains.sql applied (event_chains, event_chain_members, event_chain_blocks, event_chain_reports + indexes). Additive only.
+- Upload dir: /workspace/five-line-ship-deploy/pages (+ .manifest.json/.meta.json); worker bundle /workspace/five-line-ship-deploy/worker-min. Shots: /workspace/five-line-preview/line-ship-live/.
