@@ -66,3 +66,18 @@ main.page .ig3 .g-tile .five-seal-tag { position: absolute; right: .3rem; top: .
 
 /* iOS 26.1+ home-screen apps draw a system scroll-edge blur/scrim under the status bar unless WebKit finds a solid, fixed, near-full-width box (>10px tall) at the very top edge. This strip is that box: fixed, 100% wide, 12px, opaque page colour, but background-clip:text with no text, so it paints nothing. It is not a bar, it never scrolls content, and the bar below it still scrolls away. Pair with status-bar-style "default" (page starts below the status bar). */
 .fs-top-edge { position: fixed; top: 0; left: 0; right: 0; height: var(--fs-edge); z-index: 2147483000; background-color: var(--esi-bg, #f7f7f5); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 0; pointer-events: auto; }
+
+/* Instagram-style home header (Dine and Wine only): lowercase "five" wordmark top-left, ~26px tall, vertically centred with the right-side icons
+   in a 44pt row with 16px side padding, like Instagram's home feed. Scrolls away with the page like every other bar. */
+.fs-bar--ig { --fs-bar-row: 44px; }
+.fs-bar--ig .fs-bar__row { padding: 0 16px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
+.fs-bar--ig .fs-bar__l .brand { display: flex; align-items: center; height: 44px; padding: 0; margin: 0; line-height: 0; }
+.fs-bar--ig .five-wm { height: 26px; width: auto; display: block; }
+.fs-bar--ig .fs-bar__r { gap: 6px; }
+.fs-bar--ig .icon-btn { width: 40px; height: 40px; }
+.fs-bar--ig .icon-btn svg { width: 24px; height: 24px; }
+/* Line: no wordmark and no title in its bar. A bare bar is only the status-bar clearance; the Chains bar keeps just "New chain". */
+.fs-bar--bare { --fs-bar-row: 6px; }
+.fs-bar--bare .fs-bar__row { display: none; }
+/* keep the wordmark and every right-side control centred on the same 44pt row (screen CSS adds stray top margins) */
+.fs-bar.fs-bar--ig .fs-bar__l > *, .fs-bar.fs-bar--ig .fs-bar__r > * { margin-top: 0; margin-bottom: 0; align-self: center; }

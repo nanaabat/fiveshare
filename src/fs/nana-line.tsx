@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
-import { FiveBar, BrandLink } from "./five-bar";
+import { FiveBar } from "./five-bar";
 import { lineFallbackAv } from "./avatar";
 import { cuteLineName } from "./line-names";
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
@@ -168,7 +168,7 @@ function Rail({ eng, sealCount, sealVerb, onLove, onOmg, onRepost, onQuote, onSa
 
 /* -------------------------------------------------------- composer */
 type CompMode = { reply?: NLine; addon?: boolean; quote?: NLine; fork?: NLine };
-function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onClose, open = true }: { env: LineEnv; mode?: CompMode; variant: "inline" | "sheet"; placeholder?: string; seedEvent?: EvLite | null; onDone: (l: NLine) => void; onClose?: () => void; open?: boolean }) {
+function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onClose, open = true, keepOnDone = false }: { keepOnDone?: boolean; env: LineEnv; mode?: CompMode; variant: "inline" | "sheet"; placeholder?: string; seedEvent?: EvLite | null; onDone: (l: NLine) => void; onClose?: () => void; open?: boolean }) {
   const [body, setBody] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const photo = photos[0] ?? null;
@@ -213,7 +213,7 @@ function Compose({ env, mode = {}, variant, placeholder, seedEvent, onDone, onCl
       const rest: { body: string; image: string | null }[] = [...(chain ? chain.slice(1).map((b) => ({ body: b, image: null })) : []), ...photos.slice(1).map((im) => ({ body: "", image: im }))];
       let prev = r.line.id;
       for (const next of rest) { const c = await env.api<{ line: NLine }>("/api/line", { method: "POST", token: env.token, body: JSON.stringify({ ...next, parentId: prev, isAddon: true }) }); prev = c.line.id; }
-      setBody(""); setPhotos([]); onDone(r.line);
+      if (!keepOnDone) { setBody(""); setPhotos([]); } onDone(r.line);
     } catch (x) { setError((x as Error).message); }
     setBusy(false);
   };
@@ -438,6 +438,26 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
 /* ------------------------------------------------------------ feeds */
 type Tip = "all" | "following";
 type PTab = "posts" | "replies" | "reposts";
+/* Your own just-dropped Lines: shown at the top of Ladder and Yours right away (optimistic), then swapped for the
+   server copy once it comes back, and kept on top for a while like Instagram does for the person who posted. */
+const FRESH_TTL = 10 * 60 * 1000;
+const freshDrops: { line: NLine; at: number }[] = [];
+let lastDrop: { id: string; at: number } | null = null;
+export function rememberDrop(line: NLine) {
+  if (line.parentId || line.isAddon) return;
+  const i = freshDrops.findIndex((f) => f.line.id === line.id); if (i >= 0) freshDrops.splice(i, 1);
+  freshDrops.unshift({ line, at: Date.now() }); lastDrop = { id: line.id, at: Date.now() };
+}
+function withFresh(lines: NLine[], who: string | null): NLine[] {
+  const now = Date.now();
+  for (let i = freshDrops.length - 1; i >= 0; i--) if (now - freshDrops[i].at > FRESH_TTL) freshDrops.splice(i, 1);
+  const mine = freshDrops.filter((f) => !who || f.line.username === who).map((f) => lines.find((l) => l.id === f.line.id) || f.line);
+  if (!mine.length) return lines;
+  const ids = new Set(mine.map((l) => l.id));
+  return [...mine, ...lines.filter((l) => !ids.has(l.id))];
+}
+const isFreshDrop = (id: string) => Boolean(lastDrop && lastDrop.id === id && Date.now() - lastDrop.at < 4000);
+
 export function LineFeed({ env, scope, handle, active = true, focusId, refreshKey = 0 }: { env: LineEnv; scope: "feed" | "mine"; handle?: string | null; active?: boolean; focusId?: string | null; refreshKey?: number }) {
   const [lines, setLines] = useState<NLine[]>([]);
   const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null);
@@ -449,6 +469,33 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const [penOpen, setPenOpen] = useState(false);
   const [share, setShare] = useState("");
   const [tick, setTick] = useState(0);
+  const feedRef = useRef<HTMLDivElement>(null); const bubbleRef = useRef<HTMLDivElement>(null); const penRef = useRef<HTMLButtonElement>(null);
+  const [tailX, setTailX] = useState<number | null>(null);
+  const [morph, setMorph] = useState<number | null>(null); const [collapsing, setCollapsing] = useState(false);
+  const [fall, setFall] = useState<{ x: number; y0: number; dy: number } | null>(null);
+  const [freshId, setFreshId] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (!penOpen) return;
+    const place = () => { const b = bubbleRef.current, pen = penRef.current; if (!b || !pen) return; const br = b.getBoundingClientRect(), pr = pen.getBoundingClientRect(); setTailX(pr.left + pr.width / 2 - br.left); };
+    place(); window.addEventListener("resize", place); return () => window.removeEventListener("resize", place);
+  }, [penOpen, prof]);
+  /* Drop: the bubble shrinks into a water drop, the drop falls into the Posts list, splashes, and the new post expands in at the top. */
+  const dropped = (line: NLine) => {
+    rememberDrop(line);
+    const insert = () => { setTab("posts"); setLines((ls) => [line, ...ls.filter((x) => x.id !== line.id)]); setFreshId(line.id); window.setTimeout(() => setFreshId(null), 1300); window.setTimeout(() => setTick((t) => t + 1), 1600); };
+    const close = () => { setPenOpen(false); setMorph(null); setCollapsing(false); };
+    const root = feedRef.current, b = bubbleRef.current, tabs = root?.querySelector<HTMLElement>(".ii1-line-yours__tabs");
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !root || !b || !tabs) { close(); insert(); return; }
+    const rr = root.getBoundingClientRect(), br = b.getBoundingClientRect(), tr = tabs.getBoundingClientRect();
+    const x = br.left - rr.left + (tailX ?? br.width / 2), y0 = br.top - rr.top + br.height / 2;
+    setMorph(br.height); setFall({ x, y0, dy: Math.max(60, tr.bottom - rr.top - 14 - y0) });
+    // 0-300ms bubble shrinks into a drop; 160-680ms the drop falls into the Posts list; ~660ms splash;
+    // 900ms the bubble's space closes up while the new post expands in at the top of the list.
+    window.setTimeout(() => { setCollapsing(true); insert(); }, 900);
+    window.setTimeout(() => setFall(null), 1000);
+    window.setTimeout(close, 1240);
+  };
   const newest = useRef<string>("");
   const anchorRef = useRef<{ id: string; top: number } | null>(null);
   useLayoutEffect(() => { const a = anchorRef.current; if (!a) return; anchorRef.current = null; if (window.scrollY < 40) return; const el = document.getElementById(a.id); if (!el) return; const d = el.getBoundingClientRect().top - a.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }, [lines]);
@@ -462,13 +509,13 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
       if (scope === "mine") {
         if (!target) { setLines([]); setProf(null); setLoading(false); return; }
         const r = await env.api<{ user: { name: string; username: string; avatarUrl: string | null; followers: number; following: number; iFollow: boolean; isYou: boolean; verified?: boolean }; lines: NLine[] }>("/api/users/" + encodeURIComponent(target), { token: env.token });
-        setProf(r.user); setLines(r.lines);
+        setProf(r.user); setLines(r.user.isYou ? withFresh(r.lines, r.user.username) : r.lines);
         const rp = await env.api<{ lines: NLine[] }>("/api/line?view=reposts&handle=" + encodeURIComponent(target), { token: env.token }).catch(() => ({ lines: [] as NLine[] }));
         setReposts(rp.lines);
       } else {
         const r = await env.api<{ lines: NLine[] }>("/api/line?scope=all&limit=60" + (tip === "following" ? "&tip=following" : ""), { token: env.token });
         { const f = document.querySelector<HTMLElement>(".ii1-line-feed__item"); anchorRef.current = f ? { id: f.id, top: f.getBoundingClientRect().top } : null; }
-        setLines(r.lines); newest.current = r.lines[0]?.createdAt || new Date().toISOString(); setPending([]);
+        setLines(env.me?.username ? withFresh(r.lines, env.me.username) : r.lines); newest.current = r.lines[0]?.createdAt || new Date().toISOString(); setPending([]);
       }
     } catch (x) { setError((x as Error).message); setLines([]); }
     setLoading(false);
@@ -488,14 +535,14 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
     if (!profileMode) return lines;
     if (tab === "replies") return lines.filter((l) => l.parentId && !l.isAddon);
     if (tab === "reposts") return reposts;
-    return lines.filter((l) => !l.parentId);
+    return lines.filter((l) => !l.parentId).sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
   }, [lines, reposts, tab, profileMode]);
   const follow = async () => { if (!env.token) { env.signIn(); return; } if (!prof) return; try { const r = await env.api<{ following: boolean; followers: number }>("/api/users/" + prof.username + "/follow", { method: "POST", token: env.token }); setProf({ ...prof, iFollow: r.following, followers: r.followers }); env.flash(r.following ? "Following " + (lineName(prof.name) || "them") : "Unfollowed"); } catch (x) { env.flash((x as Error).message); } };
   const shareProfile = async () => { if (!prof) return; const url = env.site + "/?u=" + prof.username; try { if (navigator.share) await navigator.share({ title: prof.name + " on Fiveshare", url }); else { await navigator.clipboard.writeText(url); setShare("Profile link copied"); window.setTimeout(() => setShare(""), 2200); } } catch {} };
   const emptyHint = profileMode ? (tab === "replies" ? "No replies yet." : tab === "reposts" ? "No reposts yet." : "No posts yet. Drop a Line.") : tip === "following" ? "Nothing from people you follow yet. Follow people in Pine to fill this." : "No Lines yet. Drop the first one.";
   const isYou = Boolean(prof?.isYou);
   return (
-    <div className={"ii1-line-feed" + (profileMode ? " ii1-line-feed--ladder-yours" : " ii1-line-feed--public")} aria-label={profileMode ? "Line profile" : "Line feed"}>
+    <div ref={feedRef} className={"ii1-line-feed" + (profileMode ? " ii1-line-feed--ladder-yours" : " ii1-line-feed--public")} aria-label={profileMode ? "Line profile" : "Line feed"}>
       {profileMode && (
         <header className="ii1-line-yours">
           {!target ? <div className="ii1-line-feed__hint"><p>Sign in to see Yours: your Lines, replies and reposts.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div> : (
@@ -510,12 +557,12 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
               </ul>
               <div className="ii1-line-yours__actions">
                 <button type="button" className="ii1-line-yours__icon-btn" aria-label="Share Line profile" title="Share Line profile" onClick={() => void shareProfile()}>{Ico.share}</button>
-                {isYou && <button type="button" className={"ii1-line-yours__icon-btn ii1-line-yours__icon-btn--primary" + (penOpen ? " is-on" : "")} aria-label="Drop a Line" aria-expanded={penOpen} title="Drop a Line" onClick={() => setPenOpen((v) => !v)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+                {isYou && <button ref={penRef} type="button" className={"ii1-line-yours__icon-btn ii1-line-yours__icon-btn--primary" + (penOpen ? " is-on" : "")} aria-label="Drop a Line" aria-expanded={penOpen} title="Drop a Line" onClick={() => setPenOpen((v) => !v)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                 {prof && !isYou && <button type="button" className="ii1-line-yours__icon-btn ii1-line-yours__icon-btn--primary" style={{ width: "auto", padding: "0 0.9rem", fontWeight: 700, fontSize: "0.82rem" }} onClick={() => void follow()}>{prof.iFollow ? "Following" : "Follow"}</button>}
                 {prof && <ProfileMenu username={prof.username} api={env.api} flash={env.flash} />}
               </div>
               {share && <p className="ii1-line-yours__share-msg" role="status">{share}</p>}
-              {isYou && penOpen && <div className="ii1-line-yours__compose ii1-line-yours__compose--teardrop"><Compose env={env} variant="inline" onDone={() => { setPenOpen(false); setTab("posts"); setTick((t) => t + 1); env.flash("Dropped on the Line"); }} /></div>}
+              {isYou && penOpen && <div ref={bubbleRef} className={"ii1-line-yours__compose ii1-line-yours__bubble" + (morph != null ? " is-morphing" : "") + (collapsing ? " is-collapsing" : "")} style={{ ...(tailX != null ? { "--tail-x": tailX + "px" } : {}), ...(morph != null ? { "--bh": morph + "px" } : {}) } as React.CSSProperties}><Compose env={env} variant="inline" keepOnDone onDone={dropped} /></div>}
             </div>
           )}
           <nav className="ii1-line-yours__tabs" aria-label="Line profile tabs">
@@ -523,6 +570,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           </nav>
         </header>
       )}
+      {fall && <div className="ii1-line-yours-drop" aria-hidden style={{ "--x": fall.x + "px", "--y0": fall.y0 + "px", "--dy": fall.dy + "px" } as React.CSSProperties}><span className="ii1-line-yours-drop__drop">{Ico.drop}</span><span className="ii1-line-yours-drop__ripple" /><span className="ii1-line-yours-drop__ripple is-2" /></div>}
       {scope === "feed" && (
         <div className="ii1-line-feed__tip-bar" role="group" aria-label="New Lines tip">
           <button type="button" className={"ii1-line-feed__tip-scope" + (tip === "all" ? " is-on" : "")} aria-pressed={tip === "all"} onClick={() => setTipP("all")}>All</button>
@@ -534,7 +582,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
       {error && <p className="ii1-line-feed__error" role="alert">{error}</p>}
       {!loading && !error && shown.length === 0 && (target || !profileMode) && <p className="ii1-line-feed__hint">{emptyHint}</p>}
       <ul className="ii1-line-feed__list">
-        {shown.map((l) => <li key={l.id} id={"ii1-line-" + l.id} className={"ii1-line-feed__item" + (focusId === l.id ? " is-focused" : "")}><LineCard line={l} env={env} detailEnabled onChanged={() => setTick((t) => t + 1)} onDeleted={(id) => setLines((x) => x.filter((y) => y.id !== id))} /></li>)}
+        {shown.map((l) => <li key={l.id} id={"ii1-line-" + l.id} className={"ii1-line-feed__item" + (focusId === l.id ? " is-focused" : "") + (freshId === l.id || isFreshDrop(l.id) ? " is-fresh-drop" : "")}><LineCard line={l} env={env} detailEnabled onChanged={() => setTick((t) => t + 1)} onDeleted={(id) => setLines((x) => x.filter((y) => y.id !== id))} /></li>)}
       </ul>
     </div>
   );
@@ -671,13 +719,13 @@ export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEn
     setBusy(false);
   };
   const newBtn = <button type="button" className="ii1-msgs__refresh ii1-msgs__refresh--primary" onClick={() => setComposeOpen(true)}>New chain</button>;
-  if (!env.token) return <section className="ii1-msgs ii1-msgs--sheet ii1-msgs--embedded is-embedded" aria-label="Chains"><div className="ii1-msgs__layout"><aside className="ii1-msgs__inbox" aria-label="Chains"><FiveBar className="fs-bar--chains" left={<BrandLink />} center={<h1 className="fs-bar__title">Chains</h1>} /><div className="ii1-msgs__empty"><span className="ii1-msgs__pane-empty-mark" aria-hidden>{chainIcon}</span><p className="ii1-msgs__hint">Sign in to see your Chains: the people you talk with and the Lines you started or sealed.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div></aside></div></section>;
+  if (!env.token) return <section className="ii1-msgs ii1-msgs--sheet ii1-msgs--embedded is-embedded" aria-label="Chains"><div className="ii1-msgs__layout"><aside className="ii1-msgs__inbox" aria-label="Chains"><FiveBar className="fs-bar--chains fs-bar--bare" /><div className="ii1-msgs__empty"><span className="ii1-msgs__pane-empty-mark" aria-hidden>{chainIcon}</span><p className="ii1-msgs__hint">Sign in to see your Chains: the people you talk with and the Lines you started or sealed.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div></aside></div></section>;
   const max = active?.kind === "direct" ? 1000 : MAX;
   return (
     <section className="ii1-msgs ii1-msgs--sheet ii1-msgs--embedded is-embedded" aria-label="Chains">
       <div className={"ii1-msgs__layout" + (active ? " is-chat-open" : "")}>
         <aside className="ii1-msgs__inbox" aria-label="Chains">
-          <FiveBar className="fs-bar--chains" left={<BrandLink />} center={<h1 className="fs-bar__title">Chains</h1>} right={newBtn} />
+          <FiveBar className="fs-bar--chains fs-bar--line" right={newBtn} />
           <label className="ii1-msgs__search"><span className="sr-only">Search chains</span><span className="ii1-msgs__search-icon" aria-hidden>{Ico.search}</span><input type="search" className="ii1-msgs__search-input" placeholder="Search chains" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search chains" /></label>
           <div className="ii1-msgs__folders" role="tablist" aria-label="Chain folders">{CHAIN_FOLDERS.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={folder === id} className={"ii1-msgs__folder" + (folder === id ? " is-active" : "")} onClick={() => { setFolder(id); setActive(null); }}>{l}{counts[id] > 0 ? " · " + counts[id] : ""}</button>)}</div>
           <div className="ii1-msgs__world"><p className="ii1-msgs__world-hint">{CHAIN_HINT[folder]}</p></div>
@@ -758,9 +806,9 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
   ];
   const pick = (id: string) => { setPeer(null); setRoom(id as LineRoom); window.scrollTo(0, 0); };
   return (
-    <section className={"ii1-line-surface ii1-line-surface--lane" + (room === "inbox" ? " is-chains-room" : "")} aria-label="Line">
+    <section className={"ii1-line-surface ii1-line-surface--lane" + (room === "inbox" ? " is-chains-room" : "")} aria-label={"Line: " + title}>
       {room !== "inbox" && (
-        <FiveBar left={peer && room === "yours" ? <button type="button" className="ii1-line-surface__back" onClick={() => { setPeer(null); setRoom("lines"); }} aria-label="Back">Back</button> : <BrandLink />} center={<h1 className="fs-bar__title">{title}</h1>} />
+        <FiveBar className={"fs-bar--line" + (peer && room === "yours" ? "" : " fs-bar--bare")} left={peer && room === "yours" ? <button type="button" className="ii1-line-surface__back" onClick={() => { setPeer(null); setRoom("lines"); }} aria-label="Back">Back</button> : null} />
       )}
       <div className={"ii1-line-surface__body" + (room === "inbox" ? " is-chains-room" : "")} role={room === "inbox" ? undefined : "region"} aria-label={room === "inbox" ? undefined : "Line feed"}>
         {room === "lines" && <div className="ii1-line-surface__panel"><LineFeed env={env} scope="feed" focusId={focusId} refreshKey={refreshKey} /></div>}
@@ -769,7 +817,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
         {room === "inbox" && <div className="ii1-line-surface__panel ii1-line-surface__panel--inbox"><ChainsRoom env={env} refreshKey={refreshKey} openId={openChainId} /></div>}
       </div>
       <FloatDock items={items} active={room} onSelect={pick} pill="Drop a Line" onPill={() => { if (!env.token) env.signIn(); else setDrop(true); }} ariaLabel="Line navigation" />
-      {drop && <Compose env={env} variant="sheet" onClose={() => setDrop(false)} onDone={() => { setDrop(false); setPeer(null); if (room !== "lines") setRoom("lines"); bump(); env.flash("Dropped on the Line"); }} />}
+      {drop && <Compose env={env} variant="sheet" onClose={() => setDrop(false)} onDone={(l) => { rememberDrop(l); setDrop(false); setPeer(null); if (room !== "lines") setRoom("lines"); bump(); env.flash("Dropped on the Line"); }} />}
     </section>
   );
 }
