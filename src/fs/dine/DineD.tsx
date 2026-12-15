@@ -9,12 +9,14 @@ import { Ic, type DineState } from "./parts";
 import type { DirProps } from "./DineScreen";
 
 const VIBE: Record<Kind, string> = {
-  music: "Live music, this week", food: "Food, drink and good company", party: "Socials worth showing up for",
+  music: "Live music, this week", food: "Food, drink and good company", party: "Out and about this week",
   stage: "On stage", fest: "Winter lights and holiday plans", film: "Screenings", game: "Game day",
 };
 /* A "Live music" strip may only hold events that are actually music; anything else stays in the loose masonry. */
-const MUSIC = /music|concert|recital|orchestra|philharmonic|choir|chorus|chorale|jazz|band|symphon|sing|ensemble|cappella|organ|piano|guitar|dj|open mic|serenade|carol|a cappella|opera|gospel|DJ/i;
-const isMusic = (p: Pick) => MUSIC.test(decode(p.title + " " + (p.ev.snippet || "") + " " + (p.ev.category || "")));
+const MUSIC = /music|concert|recital|orchestra|philharmonic|choir|chorus|chorale|jazz|\bband\b|symphon|ensemble|cappella|\bdj\b|open mic|karaoke|serenade|opera|gospel/i;
+const NOT_STAGE = /\btea\b|collection|exhibit|lecture|workshop/i;
+const isMusic = (p: Pick) => MUSIC.test(decode(p.title)) && !/dance|theat|carol/i.test(p.title);
+const isStageOk = (p: Pick) => !NOT_STAGE.test(decode(p.title));
 const ASPECTS = ["3 / 4", "4 / 5", "2 / 3", "1 / 1", "3 / 5", "4 / 5", "3 / 4", "5 / 7"];
 
 type Model = { now: Pick[]; top: Pick[]; blocks: ({ kind: "masonry"; items: Pick[] } | { kind: "strip"; vibe: Kind; items: Pick[] })[] };
@@ -27,7 +29,7 @@ function build(pool: Pick[], now: number): Model {
   let rest = byScore.filter((p) => !used.has(p.ev.id) && !top.some((t) => t.ev.id === p.ev.id));
   if (rest.length < 18) rest = byScore.filter((p) => !used.has(p.ev.id));
   const groups = new Map<Kind, Pick[]>();
-  for (const p of rest) { if (p.kind === "music" && !isMusic(p)) continue; const l = groups.get(p.kind) ?? []; l.push(p); groups.set(p.kind, l); }
+  for (const p of rest) { if ((p.kind === "music" && !isMusic(p)) || (p.kind === "stage" && !isStageOk(p))) continue; const l = groups.get(p.kind) ?? []; l.push(p); groups.set(p.kind, l); }
   const strips = [...groups.entries()].filter(([, l]) => l.length >= 4).sort((a, b) => b[1].length - a[1].length).slice(0, 3)
     .map(([k, l]) => ({ kind: "strip" as const, vibe: k, items: l.slice(0, l.length >= 8 ? 8 : 4).sort((a, b) => a.t - b.t) }));
   const inStrip = new Set(strips.flatMap((s) => s.items.map((p) => p.ev.id)));
