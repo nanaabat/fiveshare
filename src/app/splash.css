@@ -8,13 +8,13 @@ html.fs-splash-pending::before {
 @keyframes sp-failsafe { to { opacity: 0; visibility: hidden; } }
 
 .fs-splash {
-  --sp-c: #FF5A00; --sp-core: #FFD9C2;
+  --sp-c: #E50914; --sp-core: #FFD3D5;
   position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 2147483600; overflow: hidden;
   background: #141414 url(/splash/grain.png) 0 0 / 96px 96px; /* 192px tile at half size: grain cells of ~1px (about 0.3% of the width, like the reference) */
   touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; cursor: pointer;
   animation: sp-out .28s cubic-bezier(.4, 0, 1, 1) 1.22s forwards;
 }
-.fs-splash[data-color="red"] { --sp-c: #E50914; --sp-core: #FFD3D5; }
+.fs-splash[data-color="orange"] { --sp-c: #FF5A00; --sp-core: #FFD9C2; }
 .fs-splash.is-leaving { animation: sp-out .18s ease-in forwards; }
 @keyframes sp-out { to { opacity: 0; } }
 

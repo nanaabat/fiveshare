@@ -14,8 +14,8 @@ export const SPLASH_BG = "#141414";
 export const SPLASH_GRAIN_STD = 5.5;
 export type SplashColor = "orange" | "red";
 export const SPLASH_COLORS: Record<SplashColor, { main: string; core: string }> = {
-  orange: { main: "#FF5A00", core: "#FFD9C2" }, // brand orange
-  red: { main: "#E50914", core: "#FFD3D5" }, // Netflix-ish red, for comparing
+  orange: { main: "#FF5A00", core: "#FFD9C2" }, // orange: the old brand-orange version, preview only (?splash=orange)
+  red: { main: "#E50914", core: "#FFD3D5" }, // default: Netflix-ish red (#E50914)
 };
 export const WORDMARK_FILL = "#E2DCDA";
 

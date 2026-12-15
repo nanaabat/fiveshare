@@ -17,7 +17,7 @@ export function Splash() {
   useEffect(() => {
     const root = document.documentElement;
     if (!root.classList.contains("fs-splash-pending")) return;
-    setMode({ color: root.getAttribute("data-fs-splash") === "red" ? "red" : "orange", reduced: root.getAttribute("data-fs-splash-motion") === "reduced" });
+    setMode({ color: root.getAttribute("data-fs-splash") === "orange" ? "orange" : "red", reduced: root.getAttribute("data-fs-splash-motion") === "reduced" });
     return () => { timers.current.forEach(window.clearTimeout); timers.current = []; };
   }, []);
 

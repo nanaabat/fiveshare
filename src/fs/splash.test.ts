@@ -40,7 +40,9 @@ test("boot: never for bots, deep links, share landings or ?splash=off", () => {
 });
 test("boot: force/red and reduced motion flags", () => {
   const r = run({ url: "https://five.omanano.com/?splash=red", seen: true, url2: undefined } as Env); assert.equal(r.shown, true); assert.equal(r.attrs["data-fs-splash"], "red");
-  assert.equal(run({}).attrs["data-fs-splash"], "orange");
+  assert.equal(run({}).attrs["data-fs-splash"], "red");
+  assert.equal(run({ url: "https://five.omanano.com/?splash=orange" }).attrs["data-fs-splash"], "orange");
+  assert.equal(run({ url: "https://five.omanano.com/?splash=force" }).attrs["data-fs-splash"], "red");
   assert.equal(run({ reduced: true }).attrs["data-fs-splash-motion"], "reduced");
   assert.equal(run({}).attrs["data-fs-splash-motion"], undefined);
 });
@@ -49,7 +51,7 @@ test("art: layout follows the reference proportions and svg has no blur/filter",
   assert.ok(Math.abs(L.gh - Math.min(0.215 * 2556, 0.4404 * 1179)) < 0.01); assert.ok(Math.abs(splashLayout(1000, 1000).gh - 215) < 0.01); assert.ok(Math.abs(L.gy + L.gh / 2 - 0.507 * 2556) < 1);
   assert.ok(splashLayout(2752, 2064).gh <= 0.4404 * 2752 + 1); // landscape iPad: capped
   for (const c of ["orange", "red"] as const) { const s = splashSvg(390, 844, c); assert.ok(!/blur|filter|feGaussian/i.test(s)); assert.ok(s.includes(SPLASH_COLORS[c].main)); }
-  assert.equal(SPLASH_COLORS.orange.main, "#FF5A00");
+  assert.equal(SPLASH_COLORS.orange.main, "#FF5A00"); assert.equal(SPLASH_COLORS.red.main, "#E50914");
   assert.ok(FIVE5_W > 0 && GLOW.length > 8 && WM_SCALE > 0);
   assert.ok(GLOW.every(([, o]) => o >= 0 && o < 1));
 });

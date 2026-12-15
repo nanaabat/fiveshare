@@ -1,6 +1,6 @@
 // Builds the iOS Home Screen launch images (apple-touch-startup-image) into public/splash/, plus the small grain tile the in-app intro tiles.
 // Run: npx tsx scripts/make-splash.ts   (npm run build / dev and scripts/export-static.mjs call it first)
-// Variants: five-<w>x<h>[-l].png in orange (default); red comparison renders with --red into public/splash/red/. Seeded grain, so output is reproducible.
+// Variants: five-<w>x<h>[-l].png in red (default, #E50914); the orange preview renders with --orange into public/splash/orange/. Seeded grain, so output is reproducible.
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -11,7 +11,7 @@ const root = process.cwd();
 const outDir = path.join(root, "public", "splash");
 const args = process.argv.slice(2);
 const only = args.find((a) => a.startsWith("--only="))?.slice(7); // e.g. --only=1179x2556
-const wantRed = args.includes("--red");
+const wantOrange = args.includes("--orange");
 
 function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function gauss(r: () => number) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
@@ -51,10 +51,10 @@ async function main() {
     await sharp(g, { raw: { width: T, height: T, channels: 1 } }).png({ compressionLevel: 9, palette: true, colours: 48, dither: 0 }).toFile(path.join(outDir, "grain.png")); }
   const sizes = new Map<string, [number, number]>();
   for (const d of devicesJson.devices) { const pw = d.w * d.dpr, ph = d.h * d.dpr; sizes.set(pw + "x" + ph, [pw, ph]); sizes.set(ph + "x" + pw + "-l", [ph, pw]); }
-  const colors: SplashColor[] = wantRed ? ["red"] : ["orange"];
+  const colors: SplashColor[] = wantOrange ? ["orange"] : ["red"];
   let n = 0, bytes = 0;
   for (const color of colors) {
-    const dir = color === "orange" ? outDir : path.join(outDir, color); fs.mkdirSync(dir, { recursive: true });
+    const dir = color === "red" ? outDir : path.join(outDir, color); fs.mkdirSync(dir, { recursive: true });
     for (const [key, [w, h]] of sizes) {
       if (only && key !== only) continue;
       const f = path.join(dir, "five-" + key + ".png"); await render(w, h, color, f); n++; bytes += fs.statSync(f).size;

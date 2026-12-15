@@ -4,7 +4,7 @@
 //
 // Rules: skipped for bots, ?splash=off, deep links / share landings (any query param other than standalone, theme, splash, or a path other than /),
 // and in standalone for reloads / back-forward. Standalone (Home Screen app): every launch. Browser: once per session.
-// ?splash=force|orange|red shows it regardless (red = the red comparison colour).
+// ?splash=force|orange|red shows it regardless (red is the default; orange is a preview of the old brand-orange version).
 export const SPLASH_BOOT = "(function(){try{" +
   "var d=document.documentElement,l=location,q=new URLSearchParams(l.search),f=q.get('splash');" +
   "if(f==='off'||f==='0')return;" +
@@ -18,6 +18,6 @@ export const SPLASH_BOOT = "(function(){try{" +
     "if(sa){var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(nav&&(nav.type==='reload'||nav.type==='back_forward'))return}" +
     "else{if(sessionStorage.getItem('fs_splash')==='1')return;sessionStorage.setItem('fs_splash','1')}" +
   "}" +
-  "d.classList.add('fs-splash-pending');d.setAttribute('data-fs-splash',f==='red'?'red':'orange');" +
+  "d.classList.add('fs-splash-pending');d.setAttribute('data-fs-splash',f==='orange'?'orange':'red');" +
   "if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)d.setAttribute('data-fs-splash-motion','reduced');" +
 "}catch(e){}})();";
