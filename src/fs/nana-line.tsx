@@ -463,7 +463,7 @@ function withFresh(lines: NLine[], who: string | null): NLine[] {
    tail, the drop falls (ease-in, slight stretch) and splashes where landY says, then onInsert gets the new line while the
    bubble's space closes up. Timing ~1.2s: 0-0.3s shrink, 0.16-0.68s fall, ~0.66s splash, 0.9s insert, 1.24s closed.
    prefers-reduced-motion skips the fall and just fades. */
-export function DropBubble({ env, anchor, landY, onInsert, onClose, onDismiss, mode, placeholder, className = "" }: {
+export function DropBubble({ env, anchor, landY, onInsert, onClose, onDismiss, mode, placeholder, className = "", up = false }: { up?: boolean;
   env: LineEnv; anchor: (bubble: HTMLElement) => HTMLElement | null; landY?: (bubble: HTMLElement) => number | null;
   onInsert: (l: NLine) => void; onClose: () => void; onDismiss?: () => void; mode?: CompMode; placeholder?: string; className?: string;
 }) {
@@ -484,17 +484,17 @@ export function DropBubble({ env, anchor, landY, onInsert, onClose, onDismiss, m
     if (reduce) { setMorph(br.height); window.setTimeout(() => { onInsert(line); onClose(); }, 200); return; }
     const x = br.left + (tailX ?? br.width / 2), y0 = br.top + br.height / 2;
     const y1 = (landY ? landY(b) : null) ?? br.bottom + 26;
-    setMorph(br.height); setFall({ x, y0, dy: Math.max(60, y1 - y0) });
+    setMorph(br.height); setFall({ x, y0, dy: up ? Math.min(-60, y1 - y0) : Math.max(60, y1 - y0) });
     window.setTimeout(() => { setCollapsing(true); onInsert(line); }, 900);
     window.setTimeout(() => setFall(null), 1000);
     window.setTimeout(onClose, 1240);
   };
   return (
-    <div ref={ref} className={"ii1-drop-bubble" + (className ? " " + className : "") + (morph != null ? " is-morphing" : "") + (collapsing ? " is-collapsing" : "")}
+    <div ref={ref} className={"ii1-drop-bubble" + (up ? " ii1-drop-bubble--up" : "") + (className ? " " + className : "") + (morph != null ? " is-morphing" : "") + (collapsing ? " is-collapsing" : "")}
       style={{ ...(tailX != null ? { "--tail-x": tailX + "px" } : {}), ...(morph != null ? { "--bh": morph + "px" } : {}) } as React.CSSProperties}>
       {onDismiss && morph == null && <button type="button" className="ii1-drop-bubble__close" aria-label="Close" onClick={onDismiss}>×</button>}
       <Compose env={env} variant="inline" keepOnDone mode={mode} placeholder={placeholder} onDone={dropped} />
-      {fall && typeof document !== "undefined" && createPortal(<div className="ii1-drop-fall" aria-hidden style={{ "--x": fall.x + "px", "--y0": fall.y0 + "px", "--dy": fall.dy + "px" } as React.CSSProperties}><span className="ii1-drop-fall__drop">{Ico.drop}</span><span className="ii1-drop-fall__ripple" /><span className="ii1-drop-fall__ripple is-2" /></div>, document.body)}
+      {fall && typeof document !== "undefined" && createPortal(<div className={"ii1-drop-fall" + (up ? " is-rise" : "")} aria-hidden style={{ "--x": fall.x + "px", "--y0": fall.y0 + "px", "--dy": fall.dy + "px" } as React.CSSProperties}><span className="ii1-drop-fall__drop">{Ico.drop}</span><span className="ii1-drop-fall__ripple" /><span className="ii1-drop-fall__ripple is-2" /></div>, document.body)}
     </div>
   );
 }
@@ -511,15 +511,17 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const [penOpen, setPenOpen] = useState(false);
   const [share, setShare] = useState("");
   const [tick, setTick] = useState(0);
-  const feedRef = useRef<HTMLDivElement>(null); const penRef = useRef<HTMLButtonElement>(null); const avRef = useRef<HTMLSpanElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null); const penRef = useRef<HTMLButtonElement>(null); 
   const [freshId, setFreshId] = useState<string | null>(null);
   /* Instagram-style: your new line shows at the top straight away (optimistic), then the server copy replaces it. */
   const insertFresh = (line: NLine) => { if (profileModeRef.current) setTab("posts"); setLines((ls) => [line, ...ls.filter((x) => x.id !== line.id)]); setFreshId(line.id); window.setTimeout(() => setFreshId(null), 1300); window.setTimeout(() => setTick((t) => t + 1), 1600); };
   const profileModeRef = useRef(scope === "mine"); profileModeRef.current = scope === "mine";
   const penAnchor = useCallback(() => penRef.current, []);
-  const avAnchor = useCallback(() => avRef.current, []);
+  const pillAnchor = useCallback(() => document.querySelector<HTMLElement>("[aria-label='Line navigation'] .ii1-line-dock__drop"), []);
+  const [dockGap, setDockGap] = useState(150);
+  useLayoutEffect(() => { if (!composeOpen) return; const m = () => { const d = document.querySelector<HTMLElement>("[aria-label='Line navigation']"); if (d) setDockGap(Math.round(window.innerHeight - d.getBoundingClientRect().top + 12)); }; m(); window.addEventListener("resize", m); return () => window.removeEventListener("resize", m); }, [composeOpen]);
   const tabsLand = useCallback(() => { const t = feedRef.current?.querySelector<HTMLElement>(".ii1-line-yours__tabs"); return t ? t.getBoundingClientRect().bottom - 14 : null; }, []);
-  const listLand = useCallback(() => { const u = feedRef.current?.querySelector<HTMLElement>(".ii1-line-feed__list"); return u ? u.getBoundingClientRect().top + 4 : null; }, []);
+  const listLand = useCallback(() => { const u = feedRef.current?.querySelector<HTMLElement>(".ii1-line-feed__list"); return u ? Math.max(70, u.getBoundingClientRect().top + 4) : null; }, []);
   const newest = useRef<string>("");
   const anchorRef = useRef<{ id: string; top: number } | null>(null);
   useLayoutEffect(() => { const a = anchorRef.current; if (!a) return; anchorRef.current = null; if (window.scrollY < 40) return; const el = document.getElementById(a.id); if (!el) return; const d = el.getBoundingClientRect().top - a.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }, [lines]);
@@ -601,12 +603,13 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           {pending.length > 0 && <button type="button" className="ii1-line-feed__new-pill" onClick={() => { setLines((l) => [...pending, ...l]); newest.current = pending[0].createdAt; setPending([]); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{pending.length <= 1 ? "New Lines" : pending.length + " new Lines"}{tip === "following" ? " · Following" : ""}</button>}
         </div>
       )}
-      {scope === "feed" && composeOpen && env.token && (
-        <div className="ii1-line-feed__drop">
-          <span ref={avRef} className="ii1-line-feed__drop-av" aria-hidden><img src={env.me?.avatarUrl || lineFallbackAv()} alt="" /></span>
-          <DropBubble env={env} anchor={avAnchor} landY={listLand} onInsert={insertFresh} onClose={() => onComposeClose?.()} onDismiss={() => onComposeClose?.()} />
-        </div>
-      )}
+      {scope === "feed" && composeOpen && env.token && typeof document !== "undefined" && createPortal(
+        <div className="ii1-line-drop-up" style={{ "--dock-gap": dockGap + "px" } as React.CSSProperties}>
+          <button type="button" className="ii1-line-drop-up__away" aria-label="Close" onClick={() => onComposeClose?.()} />
+          <div className="ii1-line-drop-up__holder">
+            <DropBubble env={env} up anchor={pillAnchor} landY={listLand} onInsert={insertFresh} onClose={() => onComposeClose?.()} onDismiss={() => onComposeClose?.()} />
+          </div>
+        </div>, document.body)}
       {loading && lines.length === 0 && <p className="ii1-line-feed__hint">Loading…</p>}
       {error && <p className="ii1-line-feed__error" role="alert">{error}</p>}
       {!loading && !error && shown.length === 0 && (target || !profileMode) && <p className="ii1-line-feed__hint">{emptyHint}</p>}
@@ -845,7 +848,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
         {room === "worlds" && <div className="ii1-line-surface__panel ii1-line-surface__panel--worlds"><WorldsFeed env={env} refreshKey={refreshKey} /></div>}
         {room === "inbox" && <div className="ii1-line-surface__panel ii1-line-surface__panel--inbox"><ChainsRoom env={env} refreshKey={refreshKey} openId={openChainId} /></div>}
       </div>
-      <FloatDock items={items} active={room} onSelect={pick} pill="Drop a Line" onPill={() => { if (!env.token) { env.signIn(); return; } setPeer(null); if (room !== "lines") { setRoom("lines"); setDrop(true); } else setDrop((d) => !d); window.scrollTo({ top: 0 }); }} ariaLabel="Line navigation" />
+      <FloatDock items={items} active={room} onSelect={pick} pill="Drop a Line" pillDoubleTap onPill={() => { if (!env.token) { env.signIn(); return; } setPeer(null); if (room !== "lines") { setRoom("lines"); setDrop(true); } else setDrop((d) => !d); window.scrollTo({ top: 0 }); }} ariaLabel="Line navigation" />
     </section>
   );
 }

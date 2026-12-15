@@ -1,6 +1,7 @@
 "use client";
 /* Dock + icons ported from nanaabat/nana (new/esi): Ii1DesktopShell phone tabs, Ii1LineFloatingDock, Ii1LineDockIcons, Ii1ActionIcons, LineWaterDropIcon. */
 import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { lineFallbackAv } from "./avatar";
 
 export const Ico = {
@@ -76,7 +77,20 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTil
 
 export type DockItem = { id: string; label: string; icon: ReactNode };
 /** nana Line floating dock: two icons, a wide pill, two icons. Used on every tab as the upper dock. */
-export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "Section navigation" }: { items: DockItem[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; ariaLabel?: string }) {
+const DOCK_DOUBLE_TAP_MS = 320;
+export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "Section navigation", pillDoubleTap = false, hintKey = "fs_dock_drop_hint" }: { items: DockItem[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; ariaLabel?: string; pillDoubleTap?: boolean; hintKey?: string }) {
+  const lastTap = useRef<number | null>(null); const armTimer = useRef<number | undefined>(undefined);
+  const [armed, setArmed] = useState(false); const [hint, setHint] = useState(false);
+  const needDouble = () => pillDoubleTap && !(typeof window !== "undefined" && window.matchMedia?.("(min-width: 821px)").matches);
+  useEffect(() => { if (!pillDoubleTap) return; try { if (!localStorage.getItem(hintKey) && needDouble()) setHint(true); } catch { /* ignore */ } return () => window.clearTimeout(armTimer.current); }, [pillDoubleTap, hintKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fire = () => { setArmed(false); window.clearTimeout(armTimer.current); lastTap.current = null; if (hint) { setHint(false); try { localStorage.setItem(hintKey, "1"); } catch { /* ignore */ } } onPill(); };
+  const tapPill = () => {
+    if (!needDouble()) { fire(); return; }
+    const now = Date.now();
+    if (lastTap.current != null && now - lastTap.current <= DOCK_DOUBLE_TAP_MS) { fire(); return; }
+    lastTap.current = now; setArmed(true); window.clearTimeout(armTimer.current); armTimer.current = window.setTimeout(() => { setArmed(false); lastTap.current = null; }, DOCK_DOUBLE_TAP_MS);
+  };
+  const pillLabel = pillDoubleTap ? pill + ", double tap to drop" : pill;
   const btn = (it: DockItem) => (
     <button key={it.id} type="button" className={"ii1-line-dock__icon-btn" + (active === it.id ? " is-on" : "")} aria-current={active === it.id ? "page" : undefined} aria-label={it.label} title={it.label} onClick={() => onSelect(it.id)}>
       <span className="ii1-line-dock__icon" aria-hidden>{it.icon}</span>
@@ -86,7 +100,7 @@ export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "
   return (
     <nav className="ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked" aria-label={ariaLabel}>
       {items.slice(0, 2).map(btn)}
-      <button type="button" className="ii1-line-dock__drop" aria-label={pill} title={pill} onClick={onPill}>{pill}</button>
+      <button type="button" className={"ii1-line-dock__drop" + (armed ? " is-compose-armed" : "")} aria-label={pillLabel} title={pillDoubleTap ? "Double tap to drop" : pill} onClick={tapPill}>{pill}{hint ? <span className="ii1-line-dock__action-hint" aria-hidden>Double tap</span> : null}</button>
       {items.slice(2, 4).map(btn)}
     </nav>
   );
