@@ -20,6 +20,7 @@ import { FiveBar, BrandLink } from "./five-bar";
 import awardsJson from "./wine-playlists.json";
 import { WineMusicCard } from "./wine-music-card";
 import { WineMusicHero, heroStill } from "./wine-music-hero";
+import { WineListBuilder, WineListCard, type ListItem } from "./wine-list-builder";
 import type { MusicTrack as HeroTrack } from "./wine-music-services";
 import { WineViewer } from "./wine-viewer";
 import { usePullRefresh, PullSpinner } from "./pull-refresh";
@@ -27,7 +28,7 @@ import { buildActions, actionLabel, shareLink, postUrl } from "./wine-actions";
 import type { ActionCtx } from "./wine-join-sheet";
 import { BUNDLED, CITIES, CITY_KEY, GEO_ASK_KEY, TASTE_KEY, DEFAULT_TASTE, buildFeed, cityById, cityByName, fetchGeo, geolocate, loadWinePosts, nearestCity, profileCity, ymd, GROUP_LABEL, railFor, shortTitle, featuredName, type RailItem, type WineCity } from "./wine-data";
 import { WineTripSheet, WineSplitSheet, FRIENDS } from "./wine-trip";
-import { WineCartPanel, WineCreateListSheet, LISTS_KEY, CART_KEY, CART_THEME_KEY, type CartTheme, itemFromPost, ingredientItems, type CartItem } from "./wine-cart";
+import { WineCartPanel, LISTS_KEY, CART_KEY, CART_THEME_KEY, type CartTheme, itemFromPost, ingredientItems, type CartItem } from "./wine-cart";
 import type { MusicTrack } from "./wine-music-services";
 import { EX_TRACKS, EX_FRIENDS, EX_JAM_URL, SERVICE_LABEL, sharedFrom, spotifyPlaylistUrl, track, type PlayerSource, type SharedPlaylist, type JoinCtx, profileFor } from "./wine-music-services";
 
@@ -273,14 +274,14 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
           hero ? <WineMusicHero pl={pl} title={post.title} popArtist={!!post.maker} onTrack={setMTrack} onOpenPlayer={() => onOpenPlayer(post)} /> : <WineMusicCard pl={pl} title={post.title} who={post.who} onOpenPlayer={() => onOpenPlayer(post)} />
         ) : (
           <>
-            <div className={"wf-face" + (active.yt && !active.short ? " wf-face--wide" : active.video || active.short ? "" : " wf-face--photo")}>
+            {post.list && post.list.items.length > 0 ? <WineListCard items={post.list.items as ListItem[]} kind={post.list.type} /> : <div className={"wf-face" + (active.yt && !active.short ? " wf-face--wide" : active.video || active.short ? "" : " wf-face--photo")}>
               {active.yt
                 ? <WineYt key={active.id} id={active.yt.id} title={post.theme ? caption : shortTitle(shownTitle)} poster={active.poster} regId={post.id + ":" + active.id} vertical={!!active.short} onOpen={openFrom} />
                 : active.video
                   ? <WineVid key={active.id} src={active.video} poster={active.poster} title={shortTitle(shownTitle)} regId={post.id + ":" + active.id} onOpen={openFrom} />
                   // eslint-disable-next-line @next/next/no-img-element
                   : <img key={active.id} className="wf-media" src={active.poster} alt={shortTitle(shownTitle)} draggable={false} onClick={(e) => setViewer((e.currentTarget.parentElement as HTMLElement).getBoundingClientRect())} />}
-            </div>
+            </div>}
             <ul className="wf-sides" aria-label="More like this">
               {items.map((it) => (
                 <li key={it.id}>
@@ -300,7 +301,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
       {post.date && <p className="wf-when">{whenLabel(post.date)}</p>}
       {viewer !== undefined && items.length > 0 && <WineViewer items={items} startId={active.id} from={viewer} theme={(document.querySelector(".wf-feed") as HTMLElement | null)?.dataset.wineTheme || "light"} onChange={(id) => setActiveId(id)} onClose={() => setViewer(undefined)}
         render={(it) => it.clip.yt ? <WineYt key={it.id} id={it.clip.yt.id} title={it.title} poster={it.poster} regId={"viewer:" + it.id} vertical={!!it.clip.short} /> : it.clip.video ? <WineVid key={it.id} src={it.clip.video} poster={it.poster} title={it.title} regId={"viewer:" + it.id} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="wf-media" src={it.poster} alt="" draggable={false} />} />}
-      {post.list && <ol className="wf-list">{post.list.items.slice(0, 6).map((it) => <li key={it.id}>{it.title}<small>{it.sub}</small></li>)}{post.list.items.length > 6 && <li className="wf-list__more">+{post.list.items.length - 6} more</li>}</ol>}
+      {post.list && !post.list.items.length && <ol className="wf-list">{post.list.items.slice(0, 6).map((it) => <li key={it.id}>{it.title}<small>{it.sub}</small></li>)}{post.list.items.length > 6 && <li className="wf-list__more">+{post.list.items.length - 6} more</li>}</ol>}
       {pl && pl.playlistUrl && <div className="wf-joins">
         <button type="button" className="wf-join wf-join--pl" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the playlist " + pl.title + " in Spotify"}><ServiceGlyph service="spotify" size={16} /> Join playlist</button>
         {pl.jamUrl && <button type="button" className="wf-join wf-join--jam" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the Jam for " + pl.title + " in Spotify"}><HeadphonesIcon size={17} /> Join Jam</button>}
@@ -492,7 +493,7 @@ export function WineFeed({ onMenu, onPlus, locationLabel, posts = WINE_EXAMPLE_P
         <WineCartPanel theme={cartTheme} onTheme={chooseCartTheme} posts={allPosts} query={query} setQuery={setQuery} cart={cart} inCart={(id) => cartIds.has(id)} toggle={toggleCart} remove={removeCart} city={cityKnown || city ? city : null} locLabel={city ? city.name : locationLabel}
           onPickCity={(c) => { chooseCity(c); setOpen(false); window.scrollTo(0, 0); }} onUseMyLocation={() => void useMyLocation()} onMakeList={() => { setOpen(false); setMakeOpen(true); }} onShareList={() => { close(); setShare(true); }} onClose={close} inputRef={inputRef} />
       )}
-      {makeOpen && <WineCreateListSheet theme={cartTheme} cart={cart} today={today} onClose={() => setMakeOpen(false)} onPost={(p) => {
+      {makeOpen && <WineListBuilder theme={cartTheme} cart={cart} posts={allPosts} today={today} onClose={() => setMakeOpen(false)} onPost={(p) => {
         setLists((cur) => { const next = [p, ...cur]; save(LISTS_KEY, next); return next; });
         const used = new Set(p.list!.items.map((i) => i.id)); setCart((cur) => { const next = cur.filter((c) => !used.has(c.id)); save(CART_KEY, next); return next; });
         setMakeOpen(false); setTab(null); setQuery(""); window.scrollTo(0, 0); notify("Posted to your Wine");

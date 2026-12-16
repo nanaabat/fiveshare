@@ -993,3 +993,56 @@ body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opac
    following the thumbnail's own radius (box-shadow rings track border-radius), a soft drop shadow and a slight lift; the others sit back a little. */
 .wfv .wf-side { border: 0; opacity: .78; transition: transform 180ms cubic-bezier(0.32,0.72,0,1), box-shadow 180ms ease, opacity 180ms ease; }
 .wfv .wf-side.is-on { opacity: 1; border: 0; box-shadow: 0 0 0 1.5px #000, 0 0 0 3.25px #fff, 0 6px 14px rgba(0,0,0,.5); transform: scale(1.04); }
+/* v12 user list builder (Cart → Create a playlist or list) */
+.wlb { max-height: calc(100dvh - 40px); display: flex; flex-direction: column; overflow: hidden; bottom: 20px; }
+.wlb__q, .wlb__name { width: 100%; box-sizing: border-box; border: 1px solid var(--wf-line); border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 14px; background: var(--wf-tile); color: var(--wf-text); outline: none; }
+.wlb__scroll { flex: 1 1 auto; min-height: 90px; overflow: auto; margin-top: 6px; }
+.wlb__list, .wlb__order { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.wlb__row { display: flex; align-items: center; gap: 10px; }
+.wlb__th { flex: none; width: 42px; height: 42px; border-radius: 8px; overflow: hidden; background: var(--wf-tile); display: grid; place-items: center; }
+.wlb__th.is-book { width: 32px; height: 46px; border-radius: 4px; }
+.wlb__th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wlb__th i, .wlb__cover i { font-style: normal; font-weight: 700; color: var(--wf-muted); }
+.wlb__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.wlb__t b { font-size: 13.5px; line-height: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wlb__t small { font-size: 12px; line-height: 15px; color: var(--wf-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wlb__pv { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--wf-line); background: transparent; color: var(--wf-text); font-size: 10px; cursor: pointer; }
+.wlb__add { flex: none; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 650; background: var(--wf-text); color: var(--wf-bg); cursor: pointer; }
+.wlb__add.is-on { background: var(--wf-tile); color: var(--wf-text); }
+.wlb__picked { display: flex; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--wf-line); max-height: 150px; }
+.wlb__cover { flex: none; width: 76px; display: flex; flex-direction: column; gap: 4px; }
+.wlb__cover img, .wlb__cover i { width: 76px; height: 76px; border-radius: 10px; object-fit: cover; display: grid; place-items: center; background: var(--wf-tile); }
+.wlb__cover small { font-size: 10.5px; color: var(--wf-muted); text-align: center; }
+.wlb__order { flex: 1; overflow: auto; }
+.wlb__order li { display: flex; align-items: center; gap: 6px; }
+.wlb__order button { flex: none; width: 26px; height: 26px; border: 0; border-radius: 7px; background: var(--wf-tile); color: var(--wf-text); display: grid; place-items: center; cursor: pointer; font-size: 15px; }
+.wlb__order button:disabled { opacity: .35; }
+.wlb__n { flex: none; width: 16px; font-size: 12px; color: var(--wf-muted); text-align: right; }
+.wlb__me { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; }
+.wlb__av { position: relative; flex: none; width: 36px; height: 36px; border-radius: 9px; overflow: hidden; background: var(--wf-tile); display: grid; place-items: center; cursor: pointer; }
+.wlb__av img { width: 100%; height: 100%; object-fit: cover; }
+.wlb__av i { font-style: normal; font-weight: 700; color: var(--wf-muted); }
+.wlb__av input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.wlb__hint { opacity: .8; }
+/* list card in the feed (user lists, maker book lists) */
+.wlc { background: var(--wf-tile); display: flex; flex-direction: column; padding: 0; }
+.wlc__stage { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #111; }
+.wlc__big { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.wlc--books .wlc__stage { background: var(--wf-avbg); display: grid; place-items: center; }
+.wlc--books .wlc__big { position: static; width: auto; height: 72%; max-width: 70%; object-fit: contain; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.35); margin-top: -8%; }
+.wlc__type { width: 58%; aspect-ratio: 2 / 3; border-radius: 4px; background: #1d1d1f; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 16px; box-sizing: border-box; gap: 8px; margin-top: -8%; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.wlc__type b { font-size: 20px; line-height: 24px; font-weight: 800; }
+.wlc__type small { font-size: 13px; opacity: .7; }
+.wlc__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; background: linear-gradient(to top, rgba(0,0,0,.72), transparent); color: #fff; display: flex; flex-direction: column; }
+.wlc--books .wlc__cap { background: none; color: var(--wf-text); text-align: center; padding-bottom: 14px; }
+.wlc__cap b { font-size: 16px; line-height: 20px; font-weight: 700; }
+.wlc__cap small { font-size: 13px; line-height: 17px; opacity: .75; }
+.wlc__count { position: absolute; top: 10px; right: 10px; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; }
+.wlc__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.wlc__nav--l { left: 8px; } .wlc__nav--r { right: 8px; }
+.wlc__rail { list-style: none; margin: 0; padding: 8px 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.wlc__rail button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--wf-avbg); opacity: .7; cursor: pointer; display: grid; place-items: center; }
+.wlc--books .wlc__rail button { width: 34px; height: 50px; border-radius: 3px; }
+.wlc__rail button.is-on { opacity: 1; box-shadow: 0 0 0 1.5px var(--wf-bg), 0 0 0 3px var(--wf-text); }
+.wlc__rail img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wlc__rail i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--wf-muted); }
