@@ -12,6 +12,7 @@ import { cuteLineName } from "./line-names";
 import { shareLineUrl, shareProfileUrl } from "./share-urls";
 import { openShare, ShareIconButton, type ShareTarget } from "./share-sheet";
 import { sharePage, setPageItems } from "./page-share";
+import { LADDER_PAGE, PREFETCH_MARGIN, PULL_TRIGGER, ladderUrl, mergePage, newSeed, pullDistance, type LadderPage } from "./line-pages";
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
 import { ChainByline, ChainPage, ChainStrip, LeaveChainConfirm, RequestsSheet, StartChainSheet } from "./line-groupchain-ui";
 import { type GroupChain } from "./line-groupchain";
@@ -1073,7 +1074,16 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   const meHandle = env.me?.username || null;
   const profileMode = scope === "mine";
   const target = peer || meHandle;
-  const load = useCallback(async () => {
+  /* Ladder paging: the seed fixes the order for this visit (sessionStorage), nextCursor is where page 2, 3 ... start. */
+  const seedRef = useRef<number>(0);
+  if (!seedRef.current) { let s0 = 0; try { s0 = Number(sessionStorage.getItem("fs_ladder_seed")) || 0; } catch {} seedRef.current = s0 || newSeed(); try { sessionStorage.setItem("fs_ladder_seed", String(seedRef.current)); } catch {} }
+  const nextCursor = useRef<number | null>(null);
+  const shownCount = useRef(0);
+  const [moreLeft, setMoreLeft] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const moreBusy = useRef(false);
+  const sentinelRef = useRef<HTMLLIElement>(null);
+  const load = useCallback(async (fresh = false) => {
     setLoading(true); setError(null);
     try {
       if (scope === "mine") {
@@ -1083,14 +1093,60 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
         const rp = await env.api<{ lines: NLine[] }>("/api/line?view=reposts&handle=" + encodeURIComponent(target), { token: env.token }).catch(() => ({ lines: [] as NLine[] }));
         setReposts(rp.lines);
       } else {
-        const r = await env.api<{ lines: NLine[] }>("/api/line?scope=all&limit=60" + (tip === "following" ? "&tip=following" : ""), { token: env.token });
-        { const f = document.querySelector<HTMLElement>(".ii1-line-feed__item"); anchorRef.current = f ? { id: f.id, top: f.getBoundingClientRect().top } : null; }
-        setLines(env.me?.username ? withFresh(r.lines, env.me.username) : r.lines); newest.current = r.lines[0]?.createdAt || new Date().toISOString(); setPending([]);
+        /* Pages of about 20. A reload after a love or a drop keeps the same seed and refetches what is already on screen (up to 100),
+           so the order and the scroll position hold; a pull-to-refresh (fresh) starts over with a new seed. */
+        if (fresh) { seedRef.current = newSeed(); try { sessionStorage.setItem("fs_ladder_seed", String(seedRef.current)); } catch {} }
+        const span = fresh ? LADDER_PAGE : Math.min(100, Math.max(LADDER_PAGE, shownCount.current));
+        const r = await env.api<LadderPage<NLine>>(ladderUrl({ limit: span, seed: seedRef.current, following: tip === "following" }), { token: env.token });
+        if (!fresh) { const f = document.querySelector<HTMLElement>(".ii1-line-feed__item"); anchorRef.current = f ? { id: f.id, top: f.getBoundingClientRect().top } : null; }
+        const page = mergePage<NLine>([], r.lines);
+        setLines(env.me?.username ? withFresh(page, env.me.username) : page); newest.current = page[0]?.createdAt || new Date().toISOString(); setPending([]);
+        nextCursor.current = r.nextCursor ?? null; setMoreLeft(r.nextCursor != null);
       }
     } catch (x) { setError((x as Error).message); setLines([]); }
     setLoading(false);
   }, [env, scope, target, tip]);
   useEffect(() => { void load(); }, [load, refreshKey, env.token, tick]);
+  shownCount.current = lines.length;
+  /* Next page: same seed, from nextCursor; anything already on screen is skipped. */
+  const loadMore = useCallback(async () => {
+    if (scope !== "feed" || moreBusy.current || nextCursor.current == null) return;
+    moreBusy.current = true; setLoadingMore(true);
+    try {
+      const r = await env.api<LadderPage<NLine>>(ladderUrl({ cursor: nextCursor.current, seed: seedRef.current, following: tip === "following" }), { token: env.token });
+      setLines((ls) => mergePage(ls, r.lines));
+      nextCursor.current = r.nextCursor ?? null; setMoreLeft(r.nextCursor != null);
+    } catch { /* the sentinel tries again when it comes back into view */ }
+    moreBusy.current = false; setLoadingMore(false);
+  }, [env, scope, tip]);
+  /* Infinite scroll: a sentinel after the last card starts the next page about two cards before the end. */
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || scope !== "feed" || !moreLeft || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) void loadMore(); }, { rootMargin: PREFETCH_MARGIN });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [scope, moreLeft, loadMore, lines.length]);
+  /* Pull-to-refresh at the top of the Ladder: pull down past the trigger and let go for a fresh mix (new seed, page 1). */
+  const [pull, setPull] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const pullRef = useRef({ y0: -1, d: 0 });
+  const refresh = useCallback(async () => {
+    setRefreshing(true); setPull(PULL_TRIGGER * 0.75);
+    await load(true);
+    window.scrollTo({ top: 0 });
+    setRefreshing(false); setPull(0);
+  }, [load]);
+  useEffect(() => {
+    if (scope !== "feed" || !active) return;
+    const start = (e: TouchEvent) => { pullRef.current = { y0: window.scrollY <= 0 && e.touches.length === 1 && !document.body.style.overflow ? e.touches[0].clientY : -1, d: 0 }; };
+    const move = (e: TouchEvent) => { const p = pullRef.current; if (p.y0 < 0 || refreshingRef.current) return; if (window.scrollY > 0) { p.y0 = -1; setPull(0); return; } p.d = pullDistance(e.touches[0].clientY - p.y0); setPull(p.d); };
+    const end = () => { const p = pullRef.current; if (p.y0 < 0) return; pullRef.current = { y0: -1, d: 0 }; if (p.d >= PULL_TRIGGER) void refresh(); else setPull(0); };
+    window.addEventListener("touchstart", start, { passive: true }); window.addEventListener("touchmove", move, { passive: true });
+    window.addEventListener("touchend", end); window.addEventListener("touchcancel", end);
+    return () => { window.removeEventListener("touchstart", start); window.removeEventListener("touchmove", move); window.removeEventListener("touchend", end); window.removeEventListener("touchcancel", end); };
+  }, [scope, active, refresh]);
+  const refreshingRef = useRef(false); refreshingRef.current = refreshing;
   useEffect(() => {
     if (!active || scope !== "feed") return;
     const t = window.setInterval(async () => {
@@ -1144,6 +1200,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           </nav>
         </header>
       )}
+      {scope === "feed" && (pull > 0 || refreshing) && <div className={"ii1-line-feed__ptr" + (refreshing ? " is-refreshing" : pull >= PULL_TRIGGER ? " is-armed" : "")} style={{ height: Math.round(pull) + "px" }} role="status" aria-label={refreshing ? "Refreshing the Ladder" : "Pull to refresh"}><span className="ii1-line-feed__ptr-ring" style={{ transform: "rotate(" + Math.round(pull * 4) + "deg)", opacity: Math.min(1, pull / PULL_TRIGGER) }} /></div>}
       {scope === "feed" && (
         <div className="ii1-line-feed__tip-bar" role="group" aria-label="New Lines tip">
           <button type="button" className={"ii1-line-feed__tip-scope" + (tip === "all" ? " is-on" : "")} aria-pressed={tip === "all"} onClick={() => setTipP("all")}>All</button>
@@ -1159,6 +1216,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
       {!loading && !error && shown.length === 0 && (target || !profileMode) && <p className="ii1-line-feed__hint">{emptyHint}</p>}
       <ul className="ii1-line-feed__list">
         {shown.map((l) => <li key={l.id} id={"ii1-line-" + l.id} className={"ii1-line-feed__item" + (focusId === l.id ? " is-focused" : "") + (freshId === l.id || isFreshDrop(l.id) ? " is-fresh-drop" : "")}><LineCard line={l} env={env} detailEnabled onChanged={() => setTick((t) => t + 1)} onDeleted={(id) => setLines((x) => x.filter((y) => y.id !== id))} /></li>)}
+        {scope === "feed" && moreLeft && <li ref={sentinelRef} className="ii1-line-feed__more" aria-hidden={!loadingMore}>{loadingMore && <span className="ii1-line-feed__ptr-ring is-spinning" />}</li>}
       </ul>
     </div>
   );
