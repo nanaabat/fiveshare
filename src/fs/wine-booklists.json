@@ -15,15 +15,6 @@
   },
   "items": [
    {
-    "id": "ob26b-0",
-    "type": "book",
-    "title": "Days of Love and Rage",
-    "sub": "Anand Gopal",
-    "author": "Anand Gopal",
-    "poster": "",
-    "url": ""
-   },
-   {
     "id": "ob26b-1",
     "type": "book",
     "title": "Kin",
@@ -60,15 +51,6 @@
     "url": "https://openlibrary.org/works/OL45341740W"
    },
    {
-    "id": "ob26b-5",
-    "type": "book",
-    "title": "Dangerous, Dirty, Violent, and Young",
-    "sub": "Zayd Ayers Dohrn",
-    "author": "Zayd Ayers Dohrn",
-    "poster": "",
-    "url": ""
-   },
-   {
     "id": "ob26b-6",
     "type": "book",
     "title": "Brawler",
@@ -78,15 +60,6 @@
     "url": "https://openlibrary.org/works/OL45064341W"
    },
    {
-    "id": "ob26b-7",
-    "type": "book",
-    "title": "The Price of Mercy",
-    "sub": "Emily Galvin Almanza",
-    "author": "Emily Galvin Almanza",
-    "poster": "",
-    "url": ""
-   },
-   {
     "id": "ob26b-8",
     "type": "book",
     "title": "Switzy",
@@ -94,15 +67,6 @@
     "author": "Emma Cline",
     "poster": "https://covers.openlibrary.org/b/id/15240354-L.jpg",
     "url": "https://openlibrary.org/works/OL45813669W"
-   },
-   {
-    "id": "ob26b-9",
-    "type": "book",
-    "title": "Exit Party",
-    "sub": "Emily St. John Mandel",
-    "author": "Emily St. John Mandel",
-    "poster": "",
-    "url": ""
    },
    {
     "id": "ob26b-10",
@@ -139,6 +103,42 @@
     "author": "Ann Patchett",
     "poster": "https://covers.openlibrary.org/b/id/15230760-L.jpg",
     "url": "https://openlibrary.org/works/OL45619934W"
+   },
+   {
+    "id": "ob26b-0",
+    "type": "book",
+    "title": "Days of Love and Rage",
+    "sub": "Anand Gopal",
+    "author": "Anand Gopal",
+    "poster": "",
+    "url": ""
+   },
+   {
+    "id": "ob26b-5",
+    "type": "book",
+    "title": "Dangerous, Dirty, Violent, and Young",
+    "sub": "Zayd Ayers Dohrn",
+    "author": "Zayd Ayers Dohrn",
+    "poster": "",
+    "url": ""
+   },
+   {
+    "id": "ob26b-7",
+    "type": "book",
+    "title": "The Price of Mercy",
+    "sub": "Emily Galvin Almanza",
+    "author": "Emily Galvin Almanza",
+    "poster": "",
+    "url": ""
+   },
+   {
+    "id": "ob26b-9",
+    "type": "book",
+    "title": "Exit Party",
+    "sub": "Emily St. John Mandel",
+    "author": "Emily St. John Mandel",
+    "poster": "",
+    "url": ""
    }
   ]
  },
@@ -221,15 +221,6 @@
     "url": "https://openlibrary.org/works/OL45397869W"
    },
    {
-    "id": "ob26s-7",
-    "type": "book",
-    "title": "Seek Immediate Shelter",
-    "sub": "Vincent Yu",
-    "author": "Vincent Yu",
-    "poster": "",
-    "url": ""
-   },
-   {
     "id": "ob26s-8",
     "type": "book",
     "title": "Data Empire",
@@ -255,6 +246,15 @@
     "author": "Colson Whitehead",
     "poster": "https://covers.openlibrary.org/b/id/15288702-L.jpg",
     "url": "https://openlibrary.org/works/OL45345738W"
+   },
+   {
+    "id": "ob26s-7",
+    "type": "book",
+    "title": "Seek Immediate Shelter",
+    "sub": "Vincent Yu",
+    "author": "Vincent Yu",
+    "poster": "",
+    "url": ""
    }
   ]
  }

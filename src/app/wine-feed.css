@@ -1046,3 +1046,12 @@ body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opac
 .wlc__rail button.is-on { opacity: 1; box-shadow: 0 0 0 1.5px var(--wf-bg), 0 0 0 3px var(--wf-text); }
 .wlc__rail img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .wlc__rail i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--wf-muted); }
+.wlb__order { min-width: 0; }
+.wlb__order li { min-width: 0; gap: 4px; }
+.wlb__order button { width: 24px; height: 24px; }
+.wlb > * { flex-shrink: 0; }
+.wlb > .wlb__scroll { flex: 1 1 auto; min-height: 96px; overflow-x: hidden; }
+.wlb__list, .wlb__order { grid-template-columns: minmax(0, 1fr); }
+.wlb__row { min-width: 0; }
+.wlb__picked { max-height: 136px; }
+.wf-face.wf-mcard { background: var(--mc, #3a3a3a); } /* v12: the later .wf-face tile rule was painting user playlist cards light grey under white text */
