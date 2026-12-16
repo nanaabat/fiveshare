@@ -968,3 +968,16 @@ body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opac
 .wmh__big.is-dot text { font-family: "Arial Black", Arial, sans-serif; }
 .wmh__credit { position: absolute; z-index: 3; left: 10px; bottom: 6px; max-width: 70%; background: transparent; border: 0; padding: 0; font-size: 9.5px; line-height: 12px; color: rgba(255,255,255,.55); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .wmh__media > img.is-hq { transform: scale(1.34); }
+
+/* v12 music hero, sized against the reference side by side */
+.wmh__tint { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 58% 46% at 50% 40%, var(--g1) 0%, transparent 78%); mix-blend-mode: color; opacity: .6; }
+.wmh__mini { top: 18px; width: 46%; min-width: 172px; }
+.wmh__t { font-size: 13px; line-height: 16px; gap: 4px; }
+.wmh__e { width: 11px; height: 11px; font-size: 8px; border-radius: 2px; }
+.wmh__a { font-size: 13px; line-height: 16px; }
+.wmh__scrub { margin-top: 5px; font-size: 8px; line-height: 10px; gap: 6px; }
+.wmh__scrub i { height: 3px; }
+.wmh__ctl { margin-top: 8px; gap: 64px; }
+.wmh__ctl svg { width: 24px; height: 16px; }
+.wmh__big { bottom: 4%; height: 15%; }
+.wmh__big text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 900; font-stretch: condensed; }

@@ -23,7 +23,8 @@
           "channel": "KendrickLamarVEVO",
           "title": "Kendrick Lamar, SZA - luther",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 77
         },
         "grade": [
           [
@@ -54,7 +55,8 @@
           "channel": "BillieEilishVEVO",
           "title": "Billie Eilish - WILDFLOWER (BILLIE BY FINNEAS)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 48
         },
         "grade": [
           [
@@ -84,7 +86,8 @@
           "channel": "LolaYoungVEVO",
           "title": "Lola Young - Messy (Official Video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 77
         },
         "grade": [
           [
@@ -124,7 +127,8 @@
           "channel": "LadyGagaVEVO",
           "title": "Lady Gaga - Abracadabra (Official Music Video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 66
         },
         "grade": [
           [
@@ -155,7 +159,8 @@
           "channel": "Kehlani",
           "title": "Kehlani - Folded [Official Music Video]",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 39
         },
         "grade": [
           [
@@ -198,7 +203,8 @@
           "from": 52,
           "to": 60,
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 0
         },
         "grade": [
           [
@@ -228,7 +234,8 @@
           "channel": "clipseVEVO",
           "title": "Clipse, Kendrick Lamar, Pusha T, Malice - Chains & Whips (Official Music Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 50
         },
         "grade": [
           [
@@ -301,7 +308,8 @@
           "channel": "AsakeVEVO",
           "title": "Asake - Lonely At The Top (Official Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 84
         },
         "grade": [
           [
@@ -331,7 +339,8 @@
           "channel": "TemsVEVO",
           "title": "Tems - Burning (Official Video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 91
         },
         "grade": [
           [
@@ -361,7 +370,8 @@
           "channel": "Chike",
           "title": "Chiké & Mohbad - Egwu (Official Video)",
           "frame": 3,
-          "maxres": true
+          "maxres": true,
+          "pos": 45
         },
         "grade": [
           [
@@ -395,7 +405,8 @@
           "from": 40,
           "to": 48,
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 34
         },
         "grade": [
           [
@@ -435,7 +446,8 @@
           "channel": "KizzDanielVEVO",
           "title": "Kizz Daniel - Showa (Official Video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 84
         },
         "grade": [
           [
@@ -465,7 +477,8 @@
           "channel": "TemsVEVO",
           "title": "Tems - Love Me JeJe (Official Video)",
           "frame": 3,
-          "maxres": true
+          "maxres": true,
+          "pos": 39
         },
         "grade": [
           [
@@ -499,7 +512,8 @@
           "from": 52,
           "to": 60,
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 0
         },
         "grade": [
           [
@@ -529,7 +543,8 @@
           "channel": "Official Flavour",
           "title": "Flavour - Big Baller (Official Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 55
         },
         "grade": [
           [
@@ -559,7 +574,8 @@
           "channel": "Yemi Alade",
           "title": "Yemi Alade - You Are (Iyanu) - Official video",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 50
         },
         "grade": [
           [
@@ -602,7 +618,8 @@
           "channel": "King Paluta",
           "title": "King Paluta - ASEDA (Official Music Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 48
         },
         "grade": [
           [
@@ -642,7 +659,8 @@
           "channel": "KiDiVEVO",
           "title": "KiDi, Black Sherif - Lomo Lomo (Official Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 45
         },
         "grade": [
           [
@@ -692,7 +710,8 @@
           "channel": "KingPromiseVEVO",
           "title": "King Promise - Terminator feat. Young Jonn (Official Video)",
           "frame": 3,
-          "maxres": true
+          "maxres": true,
+          "pos": 68
         },
         "grade": [
           [
@@ -733,7 +752,8 @@
           "channel": "KingPromiseVEVO",
           "title": "King Promise - Paris (Official Video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 30
         },
         "grade": [
           [
@@ -785,7 +805,8 @@
           "channel": "King Paluta",
           "title": "King Paluta - ASEDA (Official Music Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 48
         },
         "grade": [
           [
@@ -835,7 +856,8 @@
           "channel": "Kofi Kinaata",
           "title": "Kofi Kinaata - Things Fall Apart (Official Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 66
         },
         "grade": [
           [
@@ -928,7 +950,8 @@
           "channel": "Darkoo",
           "title": "Darkoo ft Dess Dior -  Favourite Girl (Official video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 64
         },
         "grade": [
           [
@@ -969,7 +992,8 @@
           "channel": "Central Cee",
           "title": "CENTRAL CEE FT. LIL BABY - BAND4BAND (MUSIC VIDEO)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 45
         },
         "grade": [
           [
@@ -999,7 +1023,8 @@
           "channel": "Steeze Factory 🏭",
           "title": "Bashy - Being Poor is Expensive",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 68
         },
         "grade": [
           [
@@ -1029,7 +1054,8 @@
           "channel": "EzracollectiveVEVO",
           "title": "Ezra Collective - God Gave Me Feet For Dancing (ft. Yazmin Lacey)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 77
         },
         "grade": [
           [
@@ -1060,7 +1086,8 @@
           "channel": "AyraStarrVEVO",
           "title": "Ayra Starr - Rush (Official Music Video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 23
         },
         "grade": [
           [
@@ -1090,7 +1117,8 @@
           "channel": "OdealVEVO",
           "title": "Odeal - Nights In The Sun (feat. Wizkid)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 52
         },
         "grade": [
           [
@@ -1142,7 +1170,8 @@
           "channel": "TylaVEVO",
           "title": "Tyla - Water (Official Music Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 61
         },
         "grade": [
           [
@@ -1176,7 +1205,8 @@
           "from": 52,
           "to": 60,
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 0
         },
         "grade": [
           [
@@ -1206,7 +1236,8 @@
           "channel": "TitoM",
           "title": "TitoM & Yuppe - Tshwala Bam [Ft. S.N.E & EeQue] (Official Music Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 68
         },
         "grade": [
           [
@@ -1256,7 +1287,8 @@
           "channel": "Uncle Waffles",
           "title": "Uncle Waffles and Tony Duardo - Tanzania [Feat. Sino Msolo & Boibizza] (Official Music Video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 61
         },
         "grade": [
           [
@@ -1286,7 +1318,8 @@
           "channel": "Young Stunna",
           "title": "Young Stunna - Adiwele (Official Video) ft. Kabza De Small & DJ Maphorisa",
           "frame": 3,
-          "maxres": true
+          "maxres": true,
+          "pos": 66
         },
         "grade": [
           [
@@ -1349,7 +1382,8 @@
           "channel": "OliviaDeanVEVO",
           "title": "Olivia Dean - Man I Need",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 32
         },
         "grade": [
           [
@@ -1379,7 +1413,8 @@
           "channel": "sombr",
           "title": "sombr - back to friends (official video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 43
         },
         "grade": [
           [
@@ -1410,7 +1445,8 @@
           "channel": "LolaYoungVEVO",
           "title": "Lola Young - Messy (Official Video)",
           "frame": 1,
-          "maxres": true
+          "maxres": true,
+          "pos": 77
         },
         "grade": [
           [
@@ -1440,7 +1476,8 @@
           "channel": "LeonThomasVEVO",
           "title": "Leon Thomas, Freddie Gibbs - MUTT (REMIX) Official Video",
           "frame": 3,
-          "maxres": true
+          "maxres": true,
+          "pos": 55
         },
         "grade": [
           [
@@ -1470,7 +1507,8 @@
           "channel": "King Paluta",
           "title": "King Paluta - ASEDA (Official Music Video)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 48
         },
         "grade": [
           [
@@ -1501,7 +1539,8 @@
           "channel": "OliviaDeanVEVO",
           "title": "Olivia Dean - So Easy (To Fall In Love)",
           "frame": 3,
-          "maxres": true
+          "maxres": true,
+          "pos": 48
         },
         "grade": [
           [
@@ -1541,7 +1580,8 @@
           "channel": "Beeztrap KOTM",
           "title": "Beeztrap KOTM - BANG BANG BANG (ft. Kwesi Arthur & Sarkodie)",
           "frame": 2,
-          "maxres": true
+          "maxres": true,
+          "pos": 50
         },
         "grade": [
           [

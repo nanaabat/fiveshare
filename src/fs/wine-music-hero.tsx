@@ -18,11 +18,19 @@ const Fwd = () => <svg width="30" height="20" viewBox="0 0 30 20" aria-hidden st
 /** Huge bottom title. SVG so it fits the width exactly at any length; dot = dot-matrix fill (white dots inside the letters, like the reference). */
 export function BigTitle({ text, dot }: { text: string; dot?: boolean }) {
   const t = text.toUpperCase().replace(/\s*\(.*?\)\s*/g, "").slice(0, 18);
-  const w = Math.max(4, t.length) * 62; const pid = "wmh-dot-" + t.replace(/[^A-Z0-9]/g, "");
+  const w = Math.max(4, t.length) * 66; const k = t.replace(/[^A-Z0-9]/g, "") + t.length;
+  const txt = (fill: string) => <text x={w / 2} y="90" textAnchor="middle" textLength={w - 10} lengthAdjust="spacingAndGlyphs" fill={fill} stroke={dot ? fill : "none"} strokeWidth={dot ? 7 : 0} strokeLinejoin="round">{t}</text>;
   return (
     <svg className={"wmh__big" + (dot ? " is-dot" : "")} viewBox={"0 0 " + w + " 100"} preserveAspectRatio="xMidYMax meet" aria-hidden>
-      {dot && <defs><pattern id={pid} width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.35" fill="#fff" /></pattern></defs>}
-      <text x={w / 2} y="92" textAnchor="middle" textLength={w - 8} lengthAdjust="spacingAndGlyphs" fill={dot ? "url(#" + pid + ")" : "#fff"}>{t}</text>
+      {dot ? (
+        <>
+          <defs>
+            <pattern id={"wmhp" + k} width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3.1" fill="#fff" /></pattern>
+            <mask id={"wmhm" + k} maskUnits="userSpaceOnUse" x="0" y="0" width={w} height="100">{txt("#fff")}</mask>
+          </defs>
+          <rect x="0" y="0" width={w} height="100" fill={"url(#wmhp" + k + ")"} mask={"url(#wmhm" + k + ")"} />
+        </>
+      ) : txt("#fff")}
     </svg>
   );
 }
@@ -65,8 +73,9 @@ export function WineMusicHero({ pl, title, onTrack, onOpenPlayer }: { pl: Shared
         {mv.loop
           ? <WineYt key={mv.id} id={mv.id} title={t.title + " by " + t.artist} poster={still} regId={"loop:" + mv.id} loopFrom={mv.from} loopTo={mv.to} silent onOpen={toggle} />
           // eslint-disable-next-line @next/next/no-img-element
-          : <img key={mv.id} className={mv.maxres === false ? "is-hq" : ""} src={still} alt="" draggable={false} />}
+          : <img key={mv.id} className={mv.maxres === false ? "is-hq" : ""} src={still} alt="" draggable={false} style={{ objectPosition: (mv.pos ?? 50) + "% 35%" }} />}
       </div>
+      <span className="wmh__tint" aria-hidden />
       <span className="wmh__grade" aria-hidden />
       {!mv.loop && <button type="button" className="wmh__tap" onClick={toggle} aria-label={(playing ? "Pause " : "Play ") + t.title + " by " + t.artist} />}
       <div className="wmh__mini">

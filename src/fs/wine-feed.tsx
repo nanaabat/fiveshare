@@ -251,7 +251,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
             <span className="wf-av" aria-hidden>{creator.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={creator.avatar} alt="" draggable={false} /> : null}</span>
             <span className="wf-name">{creator.handle}</span>
           </a>
-        ) : pl ? (
+        ) : pl && !hero ? (
           <button type="button" className="wf-author wf-author--btn" onClick={() => onProfile(pl.host.handle)} aria-label={"Open " + pl.host.name + "'s music profile"}>
             <span className="wf-av">{PROFILE_HANDLES.includes(pl.host.handle) ? <img src={profileFor(pl.host.handle).avatar} alt="" draggable={false} /> : avatar ? <img src={avatar} alt="" draggable={false} /> : post.who[0].toUpperCase()}</span>
             <span className="wf-name">{post.who}{post.verified && <WineSeal title="Verified" />}</span>
@@ -485,7 +485,7 @@ export function WineFeed({ onMenu, onPlus, locationLabel, posts = WINE_EXAMPLE_P
       {items.length === 0 && today && (
         <p className="wf-empty">{tab === "plans" ? "No plans yet. Tap the bookmark on a post to add it here." : "Nothing here yet."}</p>
       )}
-      <WineDock items={DOCK_ITEMS} active={tab ?? ""} onSelect={pickTab} pill={cart.length ? "Cart " + cart.length : "Cart"} onPill={() => setOpen(true)} hideLast={sheetOpen && !player} />
+      <WineDock items={DOCK_ITEMS} active={tab ?? "foryou"} onSelect={pickTab} pill={cart.length ? "Cart " + cart.length : "Cart"} onPill={() => setOpen(true)} hideLast={sheetOpen && !player} />
       {open && (
         <WineCartPanel theme={cartTheme} onTheme={chooseCartTheme} posts={allPosts} query={query} setQuery={setQuery} cart={cart} inCart={(id) => cartIds.has(id)} toggle={toggleCart} remove={removeCart} city={cityKnown || city ? city : null} locLabel={city ? city.name : locationLabel}
           onPickCity={(c) => { chooseCity(c); setOpen(false); window.scrollTo(0, 0); }} onUseMyLocation={() => void useMyLocation()} onMakeList={() => { setOpen(false); setMakeOpen(true); }} onShareList={() => { close(); setShare(true); }} onClose={close} inputRef={inputRef} />
