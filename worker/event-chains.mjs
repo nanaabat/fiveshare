@@ -336,7 +336,7 @@ export async function ecAnswerInvite(env, id, me, accept) {
  * the viewer, never closed or over). One chain per source post (newest). If the source post is already on the page the chain rides on it;
  * otherwise the source is resolved (resolve(ids) -> rows) and placed at positions 1, 4, 7 ...
  */
-export async function attachEventChains(env, rows, user, { avatar, resolve, max = 6 }) {
+export async function attachEventChains(env, rows, user, { avatar, resolve, max = 6, inject = true }) {
   const me = user ? user.id : "";
   let list;
   try {
@@ -352,7 +352,7 @@ export async function attachEventChains(env, rows, user, { avatar, resolve, max 
   const out = rows.map((row) => (shaped.has(row.id) ? { ...row, chain: shaped.get(row.id) } : row));
   const onPage = new Set(rows.map((row) => row.id));
   const missing = [...shaped.keys()].filter((id) => !onPage.has(id));
-  if (!missing.length) return out;
+  if (!missing.length || !inject) return out; // reposts ride in on the first Ladder page only, so later pages never repeat them
   const found = (await resolve(missing).catch(() => [])).filter(Boolean);
   let at = 1;
   for (const src of found) {

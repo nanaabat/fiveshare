@@ -397,7 +397,7 @@ async function listLines(env, url, user, origin) {
     rows = await engageSeeds(env, pageItems.map((item) => ({ ...item.line, curation: item.curation })), me);
     // Event chains ride on their event post like a repost (public / followers only; invite only never shows). Not on "since" polls or Following.
     if (!url.searchParams.get("since") && (url.searchParams.get("tip") || "") !== "following") {
-      rows = await attachEventChains(env, rows, user, { avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), resolve: (ids) => resolveLineRows(env, ids, me) });
+      rows = await attachEventChains(env, rows, user, { avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), resolve: (ids) => resolveLineRows(env, ids, me), inject: !(Number(url.searchParams.get("cursor")) > 0) });
     }
     if (url.searchParams.get("debug") === "1") hidden = ranked.hidden.slice(0, 80);
     rows = await attachSourceAvatars(rows, env);
