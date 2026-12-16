@@ -82,3 +82,12 @@ Goal: Line feed runs on Dine's data. Pool of 1,000+ real posts, 20 per page, inf
 - worker/line-dine.mjs: dineItemPosts (new Dine items -> seed-dn-* posts, ranked first under the pinned Ladder; Line's own cards that Dine echoes are skipped) and dinePostsFrom (catalog -> seed-dine-* posts; opts.pool relaxes go-out caps to build the 1,000+ pool, drops broken images, past events except real-photo recaps, admin/academic, near-duplicates, anything Line curation would hide).
 - worker/line-seed.mjs: seedRow() + author fallback (sourceOf). Old request-time feed.json fetch in index.js was removed (index.js back to 8ab2cac).
 Next: scripts/build-line-pool.mjs -> config/line-pool.json; line-seed serves pool; /api/line cursor+seed pagination (engagement only for the page); nana-line infinite scroll (IntersectionObserver sentinel) + pull-to-refresh; tests; previews in /workspace/five-line-preview/line-dine-feed/.
+
+## release-dec16b live (Dec 16, 2026, 4:24 PM ET) — new Dine feed
+- Branch release-dec16b: 44fee61 = merge dine-feed 6015583 into release-dec16 (8b64020); 9e47ac6 = merge line-dine-ship 4e6e98b (the Line Dine-pool build that was actually live as Pages c62eafbe since 3:37 PM ET, after release-dec16). Only conflict: App.tsx (kept Wine import + Dine's DineScreen wiring, kept the Dine share button on the old TopBar which now only shows for ?dine=old); HANDOFF.md kept both sections.
+- App.tsx: internal tab "wine" = dock label Dine shows DineScreen (default ?dine=d, ?dine=old keeps old Home/Top 10). Internal tab "dine" = dock label Wine keeps WineFeed.
+- no-blur.css unchanged: exempts .wf-glass and .wp-glass; Wine Cart, city picker and list builder all carry .wf-glass, so they keep blur(20px) saturate(1.3). Verified live.
+- Pages 01e5cf61-8213-429f-b446-564ce176c3a6 (production, alias five.omanano.com). Upload dir /workspace/five-ship/deploy-dec16b (out + _worker.js/_routes.json from the line-dine build + /media and /data from deploy-splash + public/dine/d + public/line/dine). Worker NOT redeployed (Dine needs no worker change; live worker stays the line-dine one).
+- Deployed through the Cloudflare API (wrangler has no CLOUDFLARE_API_TOKEN in this shell): uploaded the 75 missing assets, then created the deployment with the manifest.
+- Rollback: Pages c62eafbe-f3e6-468f-9b88-f58d21d40dd3 (line-dine-feed, the deploy live just before this one). 8e37162c is older and would also drop the Line Dine pool.
+- Shots: /workspace/five-mine-preview/live10/ (contact-sheet.png).
