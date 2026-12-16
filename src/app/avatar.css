@@ -34,3 +34,6 @@ img.ii1-line-dock__avatar, img.ii1-line-dock__avatar.is-fallback {
 .ii1-line-yours__avatar.is-fallback,
 .ii1-line-share__avatar.is-fallback,
 img.ii1-line-dock__avatar.is-fallback { background: #EAEAEC !important; }
+/* The signed-in profile picture in the app-wide tab bar is a profile picture too: circle, not the 30% squircle. (The signed-out person glyph is a tab icon and stays as live.) */
+.ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback),
+.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { border-radius: 50% !important; object-fit: cover !important; aspect-ratio: 1 / 1; }
