@@ -91,3 +91,13 @@ Next: scripts/build-line-pool.mjs -> config/line-pool.json; line-seed serves poo
 - Bundle: /workspace/five-line-ship-deploy/dinefeed/pages (+ .manifest/.meta), worker /workspace/five-line-ship-deploy/dinefeed/worker. Media union (incl. 304 Dec 15 photos) in /workspace/five-line-ship-deploy/media-dinefeed. Note: cf1c0c33 shipped without media/fs (Dine hero grey); this bundle restores it.
 - Shots: /workspace/five-line-preview/line-dine-feed/final/ (01-03 pages, 04 pull, 05/06 refresh; live-*; preview/; regress*/).
 
+
+## Follow-up: real likers only + circle avatars — LIVE (Dec 16, 5:27 PM ET)
+- Jesse [pt68u]: no repeated/fabricated likers; profile pictures always the chosen shape (circle).
+- Likers: src/fs/wine-feed.tsx had a hard-coded AVATARS = [ama, jo, kofi] going/liker stack (same three example faces + count on every Dine/Wine card). Removed; the stack now renders realFaces(engagement.faces) only, and with no real faces it renders nothing (src/fs/social-proof.ts). Line going faces (CardActions, tap.attendees from D1) are filtered through realFaces too. Wine letter-initial fallbacks in .wf-av now use the grey placeholder.
+- Avatars: src/app/avatar.css (loaded last in layout.tsx) is the one shared circle rule: border-radius 50%, overflow hidden, object-fit cover, aspect-ratio 1/1. It covers .ii1-msgs__avatar (+is-fallback), .ii1-eng-faces__av, .ii1-line-yours__avatar, .ii1-line-share__avatar, .ii1-line-dock__avatar, .wf-av, .wf-stack img, .wp__av, .wpf__av, .wq__by-av, .wsp__av, .verse-who__av, .inv-av, .ii1-profile__avatar, and the signed-in tab-bar profile picture. Line placeholders now use the grey #EAEAEC/#828186 person everywhere (liveLineFallbackAv no longer used in nana-line.tsx).
+- Left alone on purpose: dock/tab-bar Pine faces (.ii1-phone-tabs__pine-face, 30% squircle; these are post photos) and the signed-out tab-bar person glyph (a tab icon).
+- Tests: src/fs/social-proof.test.ts (no fake likers, adjacent cards distinct) and src/fs/avatar-shape.test.ts. tsc clean; 69 + 114 pass.
+- Base: merged release-dec16b 9e47ac6 (live Pages 01e5cf61, new Dine feed) as bcf270b. Head cdbdca9.
+- Deployed Pages: preview 4cd9eb8e, production 39ae648e-9c8f-4916-af9f-672ff5d71907. Worker unchanged (c25f4cb6). Rollback Pages: 01e5cf61-8213-429f-b446-564ce176c3a6.
+- Evidence: /workspace/five-line-preview/line-dine-feed/avatars/ (PROGRESS.md).
