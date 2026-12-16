@@ -5877,3 +5877,11 @@ body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }
 .ii1-line-rail[data-eng-kind] { position: relative; }
 .ii1-eng-hint { position: absolute; left: 0.25rem; top: calc(100% + 7px); z-index: 3; max-width: calc(100% - 0.5rem); margin: 0; padding: 0.34rem 0.75rem; border: 0; border-radius: 0.95rem; font: inherit; font-size: 0.72rem; font-weight: 650; line-height: 1.3; text-align: left; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); cursor: pointer; }
 .ii1-eng-hint::before { content: ""; position: absolute; top: -5px; left: 1.15rem; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--esi-accent, var(--ii1-accent)); }
+
+/* Ladder paging (line-dine-feed): pull-to-refresh at the top, a quiet ring while the next page loads. */
+.ii1-line-feed__ptr { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; padding-bottom: 6px; box-sizing: border-box; transition: height .18s ease; }
+.ii1-line-feed__ptr-ring { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #EAEAEC; border-top-color: #828186; box-sizing: border-box; display: block; }
+.ii1-line-feed__ptr.is-refreshing .ii1-line-feed__ptr-ring, .ii1-line-feed__ptr-ring.is-spinning { animation: ii1-line-ptr-spin .7s linear infinite; opacity: 1 !important; }
+.ii1-line-feed__more { list-style: none; display: flex; justify-content: center; align-items: center; min-height: 48px; }
+@keyframes ii1-line-ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ii1-line-feed__ptr { transition: none; } .ii1-line-feed__ptr-ring.is-spinning, .ii1-line-feed__ptr.is-refreshing .ii1-line-feed__ptr-ring { animation-duration: 2s; } }

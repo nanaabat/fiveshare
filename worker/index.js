@@ -1,3 +1,4 @@
+import { pageOf, pageParams } from "./line-page.mjs";
 import { curateLadder } from "./line-curate.mjs";
 import { attachSourceAvatars } from "./line-avatars.mjs";
 import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
@@ -251,18 +252,6 @@ async function engageSeeds(env, rows, me) {
   return rows.map((r) => done.get(r.id) || r);
 }
 
-/** Pinned posts stay on top in order; with a seed, the ranked rest is shuffled inside windows of 12, so quality order holds but each refresh is a new mix. */
-function mixWithSeed(items, seed) {
-  if (!seed) return items;
-  let a = seed >>> 0;
-  const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const pinned = items.filter((it) => it.line.featured), rest = items.filter((it) => !it.line.featured);
-  for (let w = 0; w < rest.length; w += 12) {
-    for (let i = Math.min(rest.length, w + 12) - 1; i > w; i -= 1) { const j = w + Math.floor(rnd() * (i - w + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  }
-  return [...pinned, ...rest];
-}
-
 /** Loves, saves, seals and views for seeded posts live in D1 under the seed id, like any Line. */
 async function seedEngagement(env, seeds, me) {
   if (!seeds.length) return seeds;
@@ -397,16 +386,14 @@ async function listLines(env, url, user, origin) {
   let hidden = null, nextCursor = null, total = null;
   if (curate) {
     const mirrored = await mirrorPosts(env).catch(() => []);
-    // Seeded posts (config/line-seed.json): only on the full ladder, not "since" polls or Following.
     // Seeded posts (config/line-seed.json + the Dine pool, config/line-pool.json): only on the full ladder, not "since" polls or Following.
     const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : seedLines({ hidden: await hiddenSeeds(env) });
     const ranked = curateLadder(rows.concat(mirrored, seeds), { viewer: user, rank: !url.searchParams.get("since") });
     // Pages: ?cursor=<offset>&seed=<n>. The order is fixed for a given seed, so pages never repeat; pull-to-refresh sends a new seed for a fresh mix.
-    const order = mixWithSeed(ranked.kept, Number(url.searchParams.get("seed")) || 0);
-    const cursor = Math.max(0, Math.min(Number(url.searchParams.get("cursor")) || 0, 100000));
-    const pageItems = order.slice(cursor, cursor + limit);
-    nextCursor = cursor + limit < order.length ? cursor + limit : null;
-    total = order.length;
+    const pg = pageOf(ranked.kept, pageParams(url.searchParams));
+    const pageItems = pg.page;
+    nextCursor = pg.nextCursor;
+    total = pg.total;
     rows = await engageSeeds(env, pageItems.map((item) => ({ ...item.line, curation: item.curation })), me);
     // Event chains ride on their event post like a repost (public / followers only; invite only never shows). Not on "since" polls or Following.
     if (!url.searchParams.get("since") && (url.searchParams.get("tip") || "") !== "following") {
