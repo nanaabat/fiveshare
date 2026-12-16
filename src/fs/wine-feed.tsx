@@ -66,6 +66,8 @@ export type WineClip = {
 /** v12: creator of an embedded traveler clip. */
 export type WineCreator = { handle: string; name?: string; url: string; avatar?: string; platform?: "youtube" | "tiktok" };
 export type WinePost = {
+  /** v12: who actually published this list (e.g. Barack Obama via the Obama Foundation, the Recording Academy). Header = maker; "via" credit + link in the caption. Never implies they post on five. */
+  maker?: { name: string; avatar: string; url: string; via: string };
   theme?: string; // v12: experience posts: the caption ("Girls trip · Cancún"); the header is the clip creator
   creator?: WineCreator;
   railTheme?: string;
@@ -121,12 +123,12 @@ const SEED_KOFI = sharedFrom({ id: "candle", service: "spotify", title: "Candlel
 
 /** v10: the feed is the dated catalog (src/fs/wine-catalog.json, loaded through wine-data.ts). Only the three shared-playlist examples stay here (dated so past days drop off). */
 /** v11: award playlists (Grammys, Headies, AFRIMA, TGMA, MOBO ...). Every song was looked up in the iTunes Search API (trackId + 30 s preview exist, cover = its iTunes artwork); the award is cited on each card. */
-type AwardPl = { id: string; title: string; blurb: string; color: string; src: { label: string; url: string }; tracks: { title: string; artist: string; award: string; itunesId: number; cover: string; url: string; query: string; mv?: MusicTrack["mv"]; grade?: MusicTrack["grade"]; dot?: boolean; explicit?: boolean }[] };
-const AWARD_DAYS = ["2026-12-16", "2026-12-18", "2026-12-20", "2026-12-22", "2026-12-26", "2026-12-28", "2026-12-30"];
+type AwardPl = { id: string; title: string; blurb: string; color: string; src: { label: string; url: string }; maker?: WinePost["maker"]; tracks: { title: string; artist: string; award: string; itunesId: number; cover: string; url: string; query: string; mv?: MusicTrack["mv"]; grade?: MusicTrack["grade"]; dot?: boolean; explicit?: boolean }[] };
+const AWARD_DAYS = ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-20", "2026-12-22", "2026-12-24", "2026-12-26", "2026-12-28", "2026-12-30"];
 const AWARD_POSTS: WinePost[] = (awardsJson as unknown as AwardPl[]).map((a, i) => {
   const tracks: MusicTrack[] = a.tracks.filter((t) => t.mv).map((t, n) => ({ id: "aw-" + a.id + "-" + n, title: t.title, artist: t.artist, secs: 30, example: false, note: t.award, itunes: t.itunesId, art: t.cover, q: t.query, am: t.url, mv: t.mv, grade: t.grade, dot: t.dot, explicit: t.explicit })); // v12: only songs with an official music video (campaign imagery); the rest are dropped
   const pl: SharedPlaylist = { id: "aw-" + a.id, service: "apple_music", title: a.title, cover: tracks[0].art!, tracks, host: { name: "five awards", handle: "five.awards", service: "apple_music" }, thumbs: [], playlistUrl: "", pasted: false, kind: "playlist" };
-  return { ...playlistPost("aw-" + a.id, "five.awards", pl, 12 + i * 3, 2), date: AWARD_DAYS[i % AWARD_DAYS.length], group: "music" as WineGroup, city: null, avatar: tracks[0].art, avatarCredit: "cover art of the first song (iTunes)", sources: [{ label: a.src.label, url: a.src.url, checked: "2026-12-15" }] };
+  return { ...playlistPost("aw-" + a.id, "five.awards", pl, 12 + i * 3, 2), date: AWARD_DAYS[i % AWARD_DAYS.length], group: "music" as WineGroup, city: null, maker: a.maker ? { ...a.maker, avatar: BASE + "/" + a.maker.avatar } : undefined, avatar: tracks[0].art, avatarCredit: "cover art of the first song (iTunes)", sources: [{ label: a.src.label, url: a.src.url, checked: "2026-12-15" }] };
 });
 /** v12: the three made-up friend playlists (album covers only, example songs) are no longer in the feed: music posts need campaign-level artist imagery. Kept for the Cart demo. */
 export const WINE_SEED_PLAYLISTS = [SEED_AMA, SEED_ZOE, SEED_KOFI];
@@ -237,8 +239,8 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
   const caption = post.theme ? (active.theme || post.theme) : shortTitle(shownTitle);
   // v12: header = the featured entity of the item now showing (updates when the rail / viewer moves to another item).
   const otherPost = !!activeItem && activeItem.postId !== post.id;
-  const headName = hero && mTrack ? mTrack.artist : otherPost && activeItem?.head ? activeItem.head.name : featuredName(post);
-  const headAvatar = hero && mTrack?.mv ? heroStill(mTrack.mv) : otherPost && activeItem?.head ? activeItem.head.avatar : avatar;
+  const headName = post.maker ? post.maker.name : hero && mTrack ? mTrack.artist : otherPost && activeItem?.head ? activeItem.head.name : featuredName(post);
+  const headAvatar = post.maker ? post.maker.avatar : hero && mTrack?.mv ? heroStill(mTrack.mv) : otherPost && activeItem?.head ? activeItem.head.avatar : avatar;
   const headGroup = otherPost && activeItem?.head ? activeItem.head.group : post.group;
   const restaurantish = headGroup === "restaurant";
   // small muted credit when the media comes from someone other than the featured entity
@@ -268,7 +270,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
       </header>
       <div className="wf-stage">
         {pl ? (
-          hero ? <WineMusicHero pl={pl} title={post.title} onTrack={setMTrack} onOpenPlayer={() => onOpenPlayer(post)} /> : <WineMusicCard pl={pl} title={post.title} who={post.who} onOpenPlayer={() => onOpenPlayer(post)} />
+          hero ? <WineMusicHero pl={pl} title={post.title} popArtist={!!post.maker} onTrack={setMTrack} onOpenPlayer={() => onOpenPlayer(post)} /> : <WineMusicCard pl={pl} title={post.title} who={post.who} onOpenPlayer={() => onOpenPlayer(post)} />
         ) : (
           <>
             <div className={"wf-face" + (active.yt && !active.short ? " wf-face--wide" : active.video || active.short ? "" : " wf-face--photo")}>
@@ -294,7 +296,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
         )}
       </div>
       <div className="wf-likes">{fmtCount(post.loves)} likes</div>
-      <p className="wf-caption"><span className="wf-title"><b className="wf-capwho">{creator ? creator.handle : pl ? post.who : headName}</b> {caption}</span></p>
+      <p className="wf-caption"><span className="wf-title"><b className="wf-capwho">{creator ? creator.handle : post.maker ? "five.awards" : pl ? post.who : headName}</b> {caption}{post.maker && <> · <a className="wf-via" href={post.maker.url} target="_blank" rel="noopener noreferrer">{post.maker.via}</a></>}</span></p>
       {post.date && <p className="wf-when">{whenLabel(post.date)}</p>}
       {viewer !== undefined && items.length > 0 && <WineViewer items={items} startId={active.id} from={viewer} theme={(document.querySelector(".wf-feed") as HTMLElement | null)?.dataset.wineTheme || "light"} onChange={(id) => setActiveId(id)} onClose={() => setViewer(undefined)}
         render={(it) => it.clip.yt ? <WineYt key={it.id} id={it.clip.yt.id} title={it.title} poster={it.poster} regId={"viewer:" + it.id} vertical={!!it.clip.short} /> : it.clip.video ? <WineVid key={it.id} src={it.clip.video} poster={it.poster} title={it.title} regId={"viewer:" + it.id} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="wf-media" src={it.poster} alt="" draggable={false} />} />}

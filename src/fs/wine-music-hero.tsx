@@ -40,7 +40,8 @@ export const heroStill = (mv: NonNullable<MusicTrack["mv"]>) => "https://i.ytimg
 
 let current: HTMLAudioElement | null = null;
 
-export function WineMusicHero({ pl, title, onTrack, onOpenPlayer }: { pl: SharedPlaylist; title: string; onTrack?: (t: MusicTrack) => void; onOpenPlayer?: () => void }) {
+export function WineMusicHero({ pl, title, onTrack, onOpenPlayer, popArtist = false }: { pl: SharedPlaylist; title: string; onTrack?: (t: MusicTrack) => void; onOpenPlayer?: () => void; popArtist?: boolean }) {
+  const [pop, setPop] = useState(0); // playlist by a maker: the artist pops up while their song plays
   const tracks = pl.tracks.filter((t) => t.mv);
   const [i, setI] = useState(0);
   const t = tracks[i] ?? pl.tracks[0];
@@ -49,7 +50,8 @@ export function WineMusicHero({ pl, title, onTrack, onOpenPlayer }: { pl: Shared
   const [pv, setPv] = useState<Preview | null | undefined>(undefined);
   const audio = useRef<HTMLAudioElement>(null); const want = useRef(false);
   const regId = "music:" + pl.id;
-  useEffect(() => { onTrack?.(t); }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onTrack?.(t); }, [t]);
+  useEffect(() => { if (!popArtist || !playing) return; setPop((n) => n + 1); }, [i, playing, popArtist]); // eslint-disable-line react-hooks/exhaustive-deps // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { audio.current?.pause(); releasePlayback(regId); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const load = async (idx: number, autoplay: boolean) => {
     const a = audio.current; if (!a) return; a.pause(); setPos(0); setPv(undefined);
@@ -91,6 +93,7 @@ export function WineMusicHero({ pl, title, onTrack, onOpenPlayer }: { pl: Shared
           <button type="button" onClick={() => go(i + 1)} aria-label="Next song"><Fwd /></button>
         </div>
       </div>
+      {popArtist && pop > 0 && <span key={pop} className="wmh__pop" aria-live="polite"><img src={heroStill(mv)} alt="" style={{ objectPosition: (mv.pos ?? 50) + "% 35%" }} /><span><small>Now playing</small><b>{t.artist}</b></span></span>}
       <BigTitle text={t.title} dot={t.dot} />
       <button type="button" className="wmh__credit" onClick={onOpenPlayer}>{pv === null ? "No preview found" : "video · " + mv.channel + " · preview Apple Music"}</button>
       <audio ref={audio} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration || 30)} onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)} onEnded={() => go(i + 1)} />

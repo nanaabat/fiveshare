@@ -1,5 +1,1018 @@
 [
   {
+    "id": "roy27",
+    "title": "Record of the Year nominees · 2027 Grammys",
+    "blurb": "The eight Record of the Year nominees for the 69th Grammy Awards (announced Nov 2026)",
+    "color": "#b8860b",
+    "src": {
+      "label": "Recording Academy: 69th Grammy Awards nominations",
+      "url": "https://www.grammy.com/awards/69th-annual-grammy-awards-2027/"
+    },
+    "maker": {
+      "name": "Recording Academy",
+      "avatar": "wine-example/avatar/recording-academy.png",
+      "url": "https://www.grammy.com/awards/69th-annual-grammy-awards-2027/",
+      "via": "via the Recording Academy"
+    },
+    "tracks": [
+      {
+        "title": "Man I Need",
+        "artist": "Olivia Dean",
+        "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+        "itunesId": 1817609509,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/e2/21/08e22164-7c0b-1522-818f-e0e74f62dc49/25UMGIM69703.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/man-i-need/1817609404?i=1817609509&uo=4",
+        "album": "The Art of Loving",
+        "query": "Man I Need | Olivia Dean",
+        "explicit": false,
+        "mv": {
+          "id": "oIv_Y2RPQ_A",
+          "channel": "OliviaDeanVEVO",
+          "title": "Olivia Dean - Man I Need",
+          "frame": 2,
+          "maxres": true,
+          "pos": 32
+        },
+        "grade": [
+          [
+            158,
+            135,
+            14
+          ],
+          [
+            35,
+            41,
+            26
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "Choosin' Texas",
+        "artist": "Ella Langley",
+        "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+        "itunesId": 1844932150,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e2/91/4d/e2914d0a-7f1d-f04c-fbf4-c50b38548838/196873638690.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/choosin-texas/1844932149?i=1844932150&uo=4",
+        "album": "Choosin' Texas - Single",
+        "query": "Choosin' Texas | Ella Langley",
+        "explicit": false,
+        "mv": {
+          "id": "nUsrYVxrDwI",
+          "channel": "EllaLangleyVEVO",
+          "title": "Ella Langley - Choosin' Texas (Official Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 32
+        },
+        "grade": [
+          [
+            158,
+            114,
+            69
+          ],
+          [
+            32,
+            41,
+            26
+          ]
+        ]
+      },
+      {
+        "title": "I Just Might",
+        "artist": "Bruno Mars",
+        "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+        "itunesId": 1866732800,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ed/46/bf/ed46bf4e-7cb9-965a-54f3-03059977fe6c/075679589293.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/i-just-might/1866732792?i=1866732800&uo=4",
+        "album": "The Romantic",
+        "query": "I Just Might | Bruno Mars",
+        "explicit": false,
+        "mv": {
+          "id": "mrV8kK5t0V8",
+          "channel": "Bruno Mars",
+          "title": "Bruno Mars - I Just Might [Official Music Video]",
+          "frame": 2,
+          "maxres": true,
+          "pos": 50
+        },
+        "grade": [
+          [
+            158,
+            82,
+            38
+          ],
+          [
+            41,
+            32,
+            19
+          ]
+        ]
+      },
+      {
+        "title": "WHERE IS MY HUSBAND!",
+        "artist": "RAYE",
+        "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+        "itunesId": 1838737598,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/69/10/8a/69108a18-55ec-d774-a653-90b2242733db/199538765458.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/where-is-my-husband/1838737596?i=1838737598&uo=4",
+        "album": "WHERE IS MY HUSBAND! - Single",
+        "query": "WHERE IS MY HUSBAND! | RAYE",
+        "explicit": false,
+        "mv": {
+          "id": "rK5TyISxZ_M",
+          "channel": "RAYE",
+          "title": "RAYE - WHERE IS MY HUSBAND! (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 61
+        },
+        "grade": [
+          [
+            158,
+            16,
+            13
+          ],
+          [
+            41,
+            19,
+            13
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "the cure",
+        "artist": "Olivia Rodrigo",
+        "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+        "itunesId": 6779097756,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/92/51/b9925128-dac6-2cef-5674-d5ebbe1a4e83/26UMGIM75556.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/the-cure/6779097512?i=6779097756&uo=4",
+        "album": "you seem pretty sad for a girl so in love",
+        "query": "the cure | Olivia Rodrigo",
+        "explicit": false,
+        "mv": {
+          "id": "B402rKl4bUg",
+          "channel": "OliviaRodrigoVEVO",
+          "title": "Olivia Rodrigo - the cure (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 95
+        },
+        "grade": [
+          [
+            158,
+            28,
+            43
+          ],
+          [
+            41,
+            31,
+            36
+          ]
+        ]
+      },
+      {
+        "title": "Berghain",
+        "artist": "ROSALÍA",
+        "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+        "itunesId": 1851819563,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/43/aa/e2/43aae2b3-d1b8-6079-3b00-c54ae9778a68/4657843579673.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/berghain/1851819550?i=1851819563&uo=4",
+        "album": "berghain - Single",
+        "query": "Berghain | ROSALÍA",
+        "explicit": false,
+        "mv": {
+          "id": "htQBS2Ikz6c",
+          "channel": "RosaliaVEVO",
+          "title": "ROSALÍA - Berghain (Official Video) feat. Björk & Yves Tumor",
+          "frame": 2,
+          "maxres": true,
+          "pos": 95
+        },
+        "grade": [
+          [
+            158,
+            65,
+            22
+          ],
+          [
+            41,
+            28,
+            22
+          ]
+        ]
+      },
+      {
+        "title": "The Fate of Ophelia",
+        "artist": "Taylor Swift",
+        "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+        "itunesId": 1856301586,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a3/f4/e8/a3f4e86d-b574-ae74-7b92-fe582ceefc73/25UM1IM98397.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/the-fate-of-ophelia-the-chainsmokers-remix/1856301585?i=1856301586&uo=4",
+        "album": "The Fate of Ophelia (The Chainsmokers Remix) - Single",
+        "query": "The Fate of Ophelia | Taylor Swift",
+        "explicit": false,
+        "mv": {
+          "id": "ko70cExuzZM",
+          "channel": "Taylor Swift",
+          "title": "Taylor Swift - The Fate of Ophelia (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 50
+        },
+        "grade": [
+          [
+            22,
+            144,
+            158
+          ],
+          [
+            18,
+            37,
+            41
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "Dracula",
+        "artist": "Tame Impala",
+        "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+        "itunesId": 1842444457,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/36/be/b4/36beb41f-c644-55cb-9fbb-bf0622a66653/196873644783.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/dracula/1842444456?i=1842444457&uo=4",
+        "album": "Dracula - Single",
+        "query": "Dracula | Tame Impala",
+        "explicit": false,
+        "mv": {
+          "id": "xnP7qKxwzjg",
+          "channel": "tameimpalaVEVO",
+          "title": "Tame Impala - Dracula (Official Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 84
+        },
+        "grade": [
+          [
+            158,
+            0,
+            105
+          ],
+          [
+            28,
+            32,
+            41
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "obama25",
+    "title": "President Obama's favorite music of 2025",
+    "blurb": "Published by Barack Obama on Dec 19, 2025 (Obama Foundation)",
+    "color": "#1a2a44",
+    "src": {
+      "label": "Obama Foundation: President Obama's favorite films, books, and music of 2025",
+      "url": "https://www.obama.org/stories/favorites-2025/"
+    },
+    "maker": {
+      "name": "Barack Obama",
+      "avatar": "wine-example/avatar/obama-foundation.jpg",
+      "url": "https://www.obama.org/stories/favorites-2025/",
+      "via": "via Barack Obama"
+    },
+    "tracks": [
+      {
+        "title": "Nice to Each Other",
+        "artist": "Olivia Dean",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1814620247,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/80/03/27/800327cf-1563-c72e-d20e-0281ae33defa/25UMGIM60342.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/nice-to-each-other/1814620245?i=1814620247&uo=4",
+        "album": "Nice To Each Other - Single",
+        "query": "Nice to Each Other | Olivia Dean",
+        "explicit": false,
+        "mv": {
+          "id": "VI0NDsh2b8k",
+          "channel": "OliviaDeanVEVO",
+          "title": "Olivia Dean - Nice To Each Other",
+          "frame": 2,
+          "maxres": true,
+          "pos": 59
+        },
+        "grade": [
+          [
+            158,
+            111,
+            0
+          ],
+          [
+            37,
+            41,
+            32
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "Luther",
+        "artist": "Kendrick Lamar & SZA",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1781270323,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/c2/cc/50c2cc95-3658-9417-0d4b-831abde44ba1/24UM1IM28978.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/luther/1781270319?i=1781270323&uo=4",
+        "album": "GNX",
+        "query": "Luther | Kendrick Lamar & SZA",
+        "explicit": false,
+        "mv": {
+          "id": "sNY_2TEmzho",
+          "channel": "KendrickLamarVEVO",
+          "title": "Kendrick Lamar, SZA - luther",
+          "frame": 2,
+          "maxres": true,
+          "pos": 77
+        },
+        "grade": [
+          [
+            158,
+            142,
+            142
+          ],
+          [
+            41,
+            35,
+            35
+          ]
+        ]
+      },
+      {
+        "title": "TaTaTa",
+        "artist": "Burna Boy ft. Travis Scott",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1815620835,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/a5/b6/25a5b6bf-c1ef-81de-4ddf-e5a8bfd1383d/075679623539.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/tatata-feat-travis-scott/1815620619?i=1815620835&uo=4",
+        "album": "No Sign of Weakness",
+        "query": "TaTaTa | Burna Boy ft. Travis Scott",
+        "explicit": false,
+        "mv": {
+          "id": "Uj1g5oumzWY",
+          "channel": "Burna Boy",
+          "title": "Burna Boy - TaTaTa (feat. Travis Scott) [Official Video]",
+          "frame": 2,
+          "maxres": true,
+          "pos": 77
+        },
+        "grade": [
+          [
+            48,
+            158,
+            117
+          ],
+          [
+            21,
+            41,
+            37
+          ]
+        ]
+      },
+      {
+        "title": "JUMP",
+        "artist": "BLACKPINK",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1824672652,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ee/5e/74/ee5e747e-52e5-458c-e850-0ed3d703b184/8809519880736.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/jump/1824672650?i=1824672652&uo=4",
+        "album": "JUMP - Single",
+        "query": "JUMP | BLACKPINK",
+        "explicit": false,
+        "mv": {
+          "id": "CgCVZdcKcqY",
+          "channel": "BLACKPINK",
+          "title": "BLACKPINK - ‘뛰어(JUMP)’ M/V",
+          "frame": 2,
+          "maxres": true,
+          "pos": 18
+        },
+        "grade": [
+          [
+            158,
+            131,
+            41
+          ],
+          [
+            29,
+            41,
+            39
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "Faithless",
+        "artist": "Bruce Springsteen",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1804689912,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c5/6f/eb/c56feb9d-b333-a761-41ae-2dffe517eef2/196873001647.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/faithless/1804688733?i=1804689912&uo=4",
+        "album": "Tracks II: The Lost Albums",
+        "query": "Faithless | Bruce Springsteen",
+        "explicit": false
+      },
+      {
+        "title": "Pasayadan",
+        "artist": "Ganavya",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 6826241641,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cc/9b/d2/cc9bd28c-00f9-dfca-8a52-100525dc07d1/4069472014362_3000.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/pasayadan/6826240674?i=6826241641&uo=4",
+        "album": "Nilam",
+        "query": "Pasayadan | Ganavya",
+        "explicit": false,
+        "mv": {
+          "id": "qulNjYAd69A",
+          "channel": "LEITER",
+          "title": "ganavya - Pasayadan (Official Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 50
+        },
+        "grade": [
+          [
+            74,
+            124,
+            158
+          ],
+          [
+            28,
+            38,
+            41
+          ]
+        ]
+      },
+      {
+        "title": "99",
+        "artist": "Olamide",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1811180157,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ba/6d/fb/ba6dfb0f-3eb5-d02a-79f6-6a4483231e13/199316074352_cover.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/99-feat-daecolm/1811179601?i=1811180157&uo=4",
+        "album": "Olamidé",
+        "query": "99 | Olamide",
+        "explicit": false,
+        "mv": {
+          "id": "AKdFb0ljCJ0",
+          "channel": "OlamideVEVO",
+          "title": "Olamide, Seyi Vibez, Asake, Young John - 99 (Official Video) ft. Daecolm",
+          "frame": 2,
+          "maxres": true,
+          "pos": 36
+        },
+        "grade": [
+          [
+            158,
+            116,
+            2
+          ],
+          [
+            41,
+            36,
+            20
+          ]
+        ]
+      },
+      {
+        "title": "Pending",
+        "artist": "Lil Naay & Myke Towers",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1858330845,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/ed/2a/41ed2a4d-a354-d7eb-b13c-2d8ef2045123/25UM2IM01441.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/pending/1858330844?i=1858330845&uo=4",
+        "album": "PENDING - Single",
+        "query": "Pending | Lil Naay & Myke Towers",
+        "explicit": false,
+        "mv": {
+          "id": "lKs7492mPEo",
+          "channel": "Lil Naay",
+          "title": "LIL NAAY X MYKE TOWERS - PENDING (VIDEO OFICIAL)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 32
+        },
+        "grade": [
+          [
+            154,
+            158,
+            40
+          ],
+          [
+            33,
+            38,
+            41
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "Sexo, Violencia y Llantas",
+        "artist": "ROSALÍA",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1848167520,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/95/ae/80/95ae8046-a6b9-e493-0def-5ae33d63f43a/196873722672.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/sexo-violencia-y-llantas/1848167516?i=1848167520&uo=4",
+        "album": "LUX",
+        "query": "Sexo, Violencia y Llantas | ROSALÍA",
+        "explicit": false
+      },
+      {
+        "title": "Metal",
+        "artist": "The Beths",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1807092000,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/00/49/67/00496753-a362-21b4-cf2c-f324ca3521a2/0045778813100.png/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/metal/1807091999?i=1807092000&uo=4",
+        "album": "Metal - Single",
+        "query": "Metal | The Beths",
+        "explicit": false,
+        "mv": {
+          "id": "YrVEgP0LkDA",
+          "channel": "The Beths",
+          "title": "The Beths - \"Metal\" (Official)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 52
+        },
+        "grade": [
+          [
+            158,
+            49,
+            12
+          ],
+          [
+            41,
+            34,
+            29
+          ]
+        ]
+      },
+      {
+        "title": "Abracadabra",
+        "artist": "Lady Gaga",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1808047423,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/29/96/b4/2996b402-38eb-4c14-9a79-5fe255c14b25/25UMGIM55567.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/abracadabra-gesaffelstein-remix/1808047420?i=1808047423&uo=4",
+        "album": "Abracadabra (Gesaffelstein Remix) - Single",
+        "query": "Abracadabra | Lady Gaga",
+        "explicit": false,
+        "mv": {
+          "id": "vBynw9Isr28",
+          "channel": "LadyGagaVEVO",
+          "title": "Lady Gaga - Abracadabra (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 59
+        },
+        "grade": [
+          [
+            158,
+            51,
+            80
+          ],
+          [
+            33,
+            32,
+            41
+          ]
+        ]
+      },
+      {
+        "title": "just say dat",
+        "artist": "Gunna",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1831834625,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/21/63/4121634b-1efc-95d4-7902-ff7b7a763e8f/075679606365.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/just-say-dat/1831834622?i=1831834625&uo=4",
+        "album": "The Last Wun",
+        "query": "just say dat | Gunna",
+        "explicit": false,
+        "mv": {
+          "id": "8gy-Y9tWK6M",
+          "channel": "Gunna",
+          "title": "Gunna - just say dat [Official Video]",
+          "frame": 2,
+          "maxres": true,
+          "pos": 61
+        },
+        "grade": [
+          [
+            0,
+            88,
+            158
+          ],
+          [
+            26,
+            35,
+            41
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "The Giver",
+        "artist": "Chappell Roan",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1801197851,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/16/27/33/16273329-753a-df6e-6c40-7a843f9bbe5d/25UMGIM41700.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/the-giver/1801197841?i=1801197851&uo=4",
+        "album": "The Giver - Single",
+        "query": "The Giver | Chappell Roan",
+        "explicit": false
+      },
+      {
+        "title": "AURORA",
+        "artist": "Mora & De La Rose",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1416711128,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/67/bf/6e/67bf6e80-01d7-6c7f-b6ba-b44ae3ff6418/8429006255078.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/aurora/1416710771?i=1416711128&uo=4",
+        "album": "Bonita",
+        "query": "AURORA | Mora & De La Rose",
+        "explicit": false
+      },
+      {
+        "title": "Silver Lining",
+        "artist": "Laufey",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1802075065,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f1/4e/37/f14e373e-2199-d463-1e4b-5c5e5092eb8b/199350129001.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/silver-lining/1802075060?i=1802075065&uo=4",
+        "album": "Silver Lining - Single",
+        "query": "Silver Lining | Laufey",
+        "explicit": false,
+        "mv": {
+          "id": "wbzJB36Z1F4",
+          "channel": "Laufey",
+          "title": "Laufey - Silver Lining (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 50
+        },
+        "grade": [
+          [
+            14,
+            140,
+            158
+          ],
+          [
+            29,
+            40,
+            41
+          ]
+        ]
+      },
+      {
+        "title": "No More Old Men",
+        "artist": "Chance the Rapper & Jamila Woods",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1853938306,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/51/43/a5/5143a558-9031-8449-563f-2aa9f5a091b0/5063858349382_cover.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/no-more-old-men-live-at-apple-music-radio/1853938060?i=1853938306&uo=4",
+        "album": "Live at Apple Music Radio",
+        "query": "No More Old Men | Chance the Rapper & Jamila Woods",
+        "explicit": false,
+        "mv": {
+          "id": "4FaXrAhcJ5M",
+          "channel": "Chance The Rapper - Topic",
+          "title": "No More Old Men (feat. Jamila Woods)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 52
+        },
+        "grade": [
+          [
+            33,
+            158,
+            84
+          ],
+          [
+            14,
+            28,
+            41
+          ]
+        ]
+      },
+      {
+        "title": "Bury Me",
+        "artist": "Jason Isbell",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1790456399,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c7/78/9d/c7789d58-674c-5e75-fac5-81606c952f82/199066511251.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/bury-me/1790456398?i=1790456399&uo=4",
+        "album": "Foxes in the Snow",
+        "query": "Bury Me | Jason Isbell",
+        "explicit": false
+      },
+      {
+        "title": "I Wish I Could Go Travelling Again",
+        "artist": "Stacey Kent",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1532375623,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/40/b3/9b/40b39bdd-ab20-c6ec-e333-171d1cf28922/cover.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/i-wish-i-could-go-travelling-again/1532375619?i=1532375623&uo=4",
+        "album": "Breakfast on the Morning Tram (Bonus Edition)",
+        "query": "I Wish I Could Go Travelling Again | Stacey Kent",
+        "explicit": false
+      },
+      {
+        "title": "Never Felt Better",
+        "artist": "Everything Is Recorded",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1794109771,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/64/11/cb/6411cb0e-c1ff-b0c5-4c19-846f988c9666/191404154274.png/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/never-felt-better/1794109769?i=1794109771&uo=4",
+        "album": "Never Felt Better - Single",
+        "query": "Never Felt Better | Everything Is Recorded",
+        "explicit": false,
+        "mv": {
+          "id": "HRz_C1LVhCU",
+          "channel": "Everything Is Recorded",
+          "title": "Everything Is Recorded - Never Felt Better (ft. Florence Welch & Sampha)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 5
+        },
+        "grade": [
+          [
+            46,
+            64,
+            158
+          ],
+          [
+            26,
+            33,
+            41
+          ]
+        ]
+      },
+      {
+        "title": "Please Don't Cry",
+        "artist": "Kacy Hill",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1806530779,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7f/c6/09/7fc60963-2a07-13a0-2082-352c0ef12cf1/067003980869.png/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/please-dont-cry/1806530775?i=1806530779&uo=4",
+        "album": "Please Don’t Cry - Single",
+        "query": "Please Don't Cry | Kacy Hill",
+        "explicit": false,
+        "mv": {
+          "id": "QGSObGtXE1c",
+          "channel": "Kacy Hill",
+          "title": "Kacy Hill - Please Don't Cry (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 0
+        },
+        "grade": [
+          [
+            158,
+            0,
+            0
+          ],
+          [
+            34,
+            41,
+            20
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "In the Name of Love",
+        "artist": "Victoria Noelle",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1822029101,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f5/2f/ec/f52fecc7-3059-766d-e5c0-0321953ea722/artwork.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/in-the-name-of-love/1822029100?i=1822029101&uo=4",
+        "album": "In the Name of Love - Single",
+        "query": "In the Name of Love | Victoria Noelle",
+        "explicit": false,
+        "mv": {
+          "id": "xMhM_am0rWA",
+          "channel": "Victoria Noelle",
+          "title": "Victoria Noelle - In the Name of Love (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 39
+        },
+        "grade": [
+          [
+            158,
+            77,
+            31
+          ],
+          [
+            41,
+            36,
+            22
+          ]
+        ]
+      },
+      {
+        "title": "Ancient Light",
+        "artist": "I'm With Her",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1872182306,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/68/0c/bf/680cbf7b-1cd7-6720-197f-9042d404384a/25CRGIM53092.rgb.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/ancient-light-atlanta/1872182303?i=1872182306&uo=4",
+        "album": "Sing Me Alive",
+        "query": "Ancient Light | I'm With Her",
+        "explicit": false,
+        "mv": {
+          "id": "3xIh2j1Gq0s",
+          "channel": "ImWithHerVEVO",
+          "title": "I’m With Her - Ancient Light (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 66
+        },
+        "grade": [
+          [
+            158,
+            82,
+            18
+          ],
+          [
+            41,
+            28,
+            20
+          ]
+        ]
+      },
+      {
+        "title": "Vitamina",
+        "artist": "Jombriel",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1797187190,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/16/35/a5/1635a550-01d5-ce4f-5a6c-1f36275723e9/5021732721099.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/vitamina/1797187189?i=1797187190&uo=4",
+        "album": "VITAMINA - Single",
+        "query": "Vitamina | Jombriel",
+        "explicit": false
+      },
+      {
+        "title": "Float",
+        "artist": "Jay Som",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1817546716,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/30/c9/65/30c965fb-8987-1f52-5051-4b214c370205/644110051752.png/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/float-feat-jim-adkins/1817546712?i=1817546716&uo=4",
+        "album": "What You Need - EP",
+        "query": "Float | Jay Som",
+        "explicit": false,
+        "mv": {
+          "id": "L8zILRiE5wk",
+          "channel": "Jay Som",
+          "title": "Jay Som - Float [OFFICIAL MUSIC VIDEO]",
+          "frame": 2,
+          "maxres": true,
+          "pos": 48
+        },
+        "grade": [
+          [
+            158,
+            134,
+            40
+          ],
+          [
+            23,
+            41,
+            38
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "Ordinary",
+        "artist": "Alex Warren",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1793663645,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/46/78/fb/4678fb84-d19e-f11b-93ff-4dc17660bff8/075679619075.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/ordinary/1793663382?i=1793663645&uo=4",
+        "album": "Ordinary - Single",
+        "query": "Ordinary | Alex Warren",
+        "explicit": false,
+        "mv": {
+          "id": "u2ah9tWTkmk",
+          "channel": "Alex Warren",
+          "title": "Alex Warren - Ordinary (Official Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 43
+        },
+        "grade": [
+          [
+            158,
+            107,
+            75
+          ],
+          [
+            41,
+            40,
+            28
+          ]
+        ]
+      },
+      {
+        "title": "Sycamore Tree",
+        "artist": "Khamari",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1819511899,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/6e/b0/71/6eb071e2-fd5f-b94d-88cd-c1aabe96fd97/199350911125.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/sycamore-tree/1819511565?i=1819511899&uo=4",
+        "album": "Sycamore Tree - Single",
+        "query": "Sycamore Tree | Khamari",
+        "explicit": false
+      },
+      {
+        "title": "NOKIA",
+        "artist": "Drake",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 6814098030,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/65/a1/d8/65a1d809-dede-adf4-d85e-964070e77f58/808391285897.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/nokia/6814097810?i=6814098030&uo=4",
+        "album": "$ome $exy $ongs 4 U",
+        "query": "NOKIA | Drake",
+        "explicit": false,
+        "mv": {
+          "id": "8ekJMC8OtGU",
+          "channel": "DrakeVEVO",
+          "title": "Drake - NOKIA (Official Music Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 82
+        },
+        "grade": [
+          [
+            158,
+            142,
+            142
+          ],
+          [
+            41,
+            35,
+            35
+          ]
+        ]
+      },
+      {
+        "title": "En Privado",
+        "artist": "Xavi & Manuel Turizo",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1794249206,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0b/f4/45/0bf4453c-1cc2-dd13-6c88-18aa74ccd37e/198704345081_Cover.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/en-privado/1794249204?i=1794249206&uo=4",
+        "album": "En Privado - Single",
+        "query": "En Privado | Xavi & Manuel Turizo",
+        "explicit": false,
+        "mv": {
+          "id": "kE1-O0tU-UU",
+          "channel": "Xavi Oficial",
+          "title": "Xavi, Manuel Turizo - En Privado (Official Video)",
+          "frame": 2,
+          "maxres": true,
+          "pos": 61
+        },
+        "grade": [
+          [
+            158,
+            21,
+            16
+          ],
+          [
+            41,
+            31,
+            32
+          ]
+        ],
+        "dot": true
+      },
+      {
+        "title": "Not In Surrender",
+        "artist": "Obongjayar",
+        "award": "President Obama's favorite music of 2025",
+        "itunesId": 1792524312,
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b4/a1/f0/b4a1f0f3-7524-0210-1e85-bc785b885dda/196872839487.jpg/1000x1000bb.jpg",
+        "url": "https://music.apple.com/us/album/not-in-surrender/1792524311?i=1792524312&uo=4",
+        "album": "Not In Surrender - Single",
+        "query": "Not In Surrender | Obongjayar",
+        "explicit": false
+      }
+    ]
+  },
+  {
     "id": "grammys26",
     "title": "Grammys 2026 winners",
     "blurb": "Winners from the 68th Grammy Awards (Feb 1, 2026)",
@@ -282,7 +1295,13 @@
         "album": "Songs Of A Lost World",
         "query": "Alone | The Cure"
       }
-    ]
+    ],
+    "maker": {
+      "name": "Recording Academy",
+      "avatar": "wine-example/avatar/recording-academy.png",
+      "url": "https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/",
+      "via": "via the Recording Academy"
+    }
   },
   {
     "id": "afrobeats",

@@ -981,3 +981,15 @@ body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opac
 .wmh__ctl svg { width: 24px; height: 16px; }
 .wmh__big { bottom: 4%; height: 15%; }
 .wmh__big text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 900; font-stretch: condensed; }
+
+/* v12 maker playlists: the artist pops up while their song plays */
+.wmh__pop { position: absolute; z-index: 4; left: 12px; top: 50%; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 12px; background: rgba(20,20,22,.78); color: #fff; animation: wmhPop 3.2s ease forwards; pointer-events: none; }
+.wmh__pop img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; display: block; }
+.wmh__pop small { display: block; font-size: 10px; line-height: 12px; color: rgba(255,255,255,.6); }
+.wmh__pop b { display: block; font-size: 13px; line-height: 16px; font-weight: 600; }
+@keyframes wmhPop { 0% { opacity: 0; transform: translateY(8px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+.wf-via { color: inherit; opacity: .7; text-decoration: underline; text-underline-offset: 2px; }
+/* v12 selected thumbnail in the full-screen rail (vs v11/ref-rail-selected-current.jpg): no grey frame. Thin crisp 1.75px white edge with a 1.5px gap,
+   following the thumbnail's own radius (box-shadow rings track border-radius), a soft drop shadow and a slight lift; the others sit back a little. */
+.wfv .wf-side { border: 0; opacity: .78; transition: transform 180ms cubic-bezier(0.32,0.72,0,1), box-shadow 180ms ease, opacity 180ms ease; }
+.wfv .wf-side.is-on { opacity: 1; border: 0; box-shadow: 0 0 0 1.5px #000, 0 0 0 3.25px #fff, 0 6px 14px rgba(0,0,0,.5); transform: scale(1.04); }
