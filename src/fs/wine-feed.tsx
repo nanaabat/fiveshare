@@ -19,7 +19,7 @@ import { WineYt, WineVid, ytPoster } from "./wine-yt";
 import { FiveBar, BrandLink } from "./five-bar";
 import awardsJson from "./wine-playlists.json";
 import { WineMusicCard } from "./wine-music-card";
-import { WineMusicHero } from "./wine-music-hero";
+import { WineMusicHero, heroStill } from "./wine-music-hero";
 import type { MusicTrack as HeroTrack } from "./wine-music-services";
 import { WineViewer } from "./wine-viewer";
 import { usePullRefresh, PullSpinner } from "./pull-refresh";
@@ -121,18 +121,17 @@ const SEED_KOFI = sharedFrom({ id: "candle", service: "spotify", title: "Candlel
 
 /** v10: the feed is the dated catalog (src/fs/wine-catalog.json, loaded through wine-data.ts). Only the three shared-playlist examples stay here (dated so past days drop off). */
 /** v11: award playlists (Grammys, Headies, AFRIMA, TGMA, MOBO ...). Every song was looked up in the iTunes Search API (trackId + 30 s preview exist, cover = its iTunes artwork); the award is cited on each card. */
-type AwardPl = { id: string; title: string; blurb: string; color: string; src: { label: string; url: string }; tracks: { title: string; artist: string; award: string; itunesId: number; cover: string; url: string; query: string }[] };
+type AwardPl = { id: string; title: string; blurb: string; color: string; src: { label: string; url: string }; tracks: { title: string; artist: string; award: string; itunesId: number; cover: string; url: string; query: string; mv?: MusicTrack["mv"]; grade?: MusicTrack["grade"]; dot?: boolean; explicit?: boolean }[] };
 const AWARD_DAYS = ["2026-12-16", "2026-12-18", "2026-12-20", "2026-12-22", "2026-12-26", "2026-12-28", "2026-12-30"];
 const AWARD_POSTS: WinePost[] = (awardsJson as unknown as AwardPl[]).map((a, i) => {
-  const tracks: MusicTrack[] = a.tracks.map((t, n) => ({ id: "aw-" + a.id + "-" + n, title: t.title, artist: t.artist, secs: 30, example: false, note: t.award, itunes: t.itunesId, art: t.cover, q: t.query, am: t.url }));
+  const tracks: MusicTrack[] = a.tracks.filter((t) => t.mv).map((t, n) => ({ id: "aw-" + a.id + "-" + n, title: t.title, artist: t.artist, secs: 30, example: false, note: t.award, itunes: t.itunesId, art: t.cover, q: t.query, am: t.url, mv: t.mv, grade: t.grade, dot: t.dot, explicit: t.explicit })); // v12: only songs with an official music video (campaign imagery); the rest are dropped
   const pl: SharedPlaylist = { id: "aw-" + a.id, service: "apple_music", title: a.title, cover: tracks[0].art!, tracks, host: { name: "five awards", handle: "five.awards", service: "apple_music" }, thumbs: [], playlistUrl: "", pasted: false, kind: "playlist" };
   return { ...playlistPost("aw-" + a.id, "five.awards", pl, 12 + i * 3, 2), date: AWARD_DAYS[i % AWARD_DAYS.length], group: "music" as WineGroup, city: null, avatar: tracks[0].art, avatarCredit: "cover art of the first song (iTunes)", sources: [{ label: a.src.label, url: a.src.url, checked: "2026-12-15" }] };
 });
+/** v12: the three made-up friend playlists (album covers only, example songs) are no longer in the feed: music posts need campaign-level artist imagery. Kept for the Cart demo. */
+export const WINE_SEED_PLAYLISTS = [SEED_AMA, SEED_ZOE, SEED_KOFI];
 export const WINE_EXAMPLE_POSTS: WinePost[] = [
-  ...AWARD_POSTS,
-  { ...playlistPost("ex-pl-ama", "ama.plays", SEED_AMA, 4, 1), date: "2026-12-15", group: "music", city: null },
-  { ...playlistPost("ex-pl-zoe", "zoe.mixes", SEED_ZOE, 7, 2), date: "2026-12-19", group: "music", city: null },
-  { ...playlistPost("ex-pl-kofi", "kofi.listens", SEED_KOFI, 2, 0), date: "2026-12-24", group: "music", city: null },
+  ...AWARD_POSTS.filter((p) => (p.playlist?.tracks.length ?? 0) > 0),
 ];
 
 /* ---- icons: nana's own (VaultTraceIcon, Ii1HeartIcon, Ii1ForkActionIcon, Ii1ShareIcon, VaultsFloatingDock) ---- */
@@ -239,7 +238,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
   // v12: header = the featured entity of the item now showing (updates when the rail / viewer moves to another item).
   const otherPost = !!activeItem && activeItem.postId !== post.id;
   const headName = hero && mTrack ? mTrack.artist : otherPost && activeItem?.head ? activeItem.head.name : featuredName(post);
-  const headAvatar = hero && mTrack?.mv ? "https://i.ytimg.com/vi/" + mTrack.mv.id + "/hqdefault.jpg" : otherPost && activeItem?.head ? activeItem.head.avatar : avatar;
+  const headAvatar = hero && mTrack?.mv ? heroStill(mTrack.mv) : otherPost && activeItem?.head ? activeItem.head.avatar : avatar;
   const headGroup = otherPost && activeItem?.head ? activeItem.head.group : post.group;
   const restaurantish = headGroup === "restaurant";
   // small muted credit when the media comes from someone other than the featured entity

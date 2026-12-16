@@ -27,6 +27,9 @@ export function BigTitle({ text, dot }: { text: string; dot?: boolean }) {
   );
 }
 
+/** A real frame of the official video (YouTube's auto frames 1-3, no thumbnail text or logos); maxres when YouTube has it, else the 4:3 hq frame (bars cropped in CSS). */
+export const heroStill = (mv: NonNullable<MusicTrack["mv"]>) => "https://i.ytimg.com/vi/" + mv.id + "/" + (mv.maxres === false ? "hq" : "maxres") + (mv.frame ?? 2) + ".jpg";
+
 let current: HTMLAudioElement | null = null;
 
 export function WineMusicHero({ pl, title, onTrack, onOpenPlayer }: { pl: SharedPlaylist; title: string; onTrack?: (t: MusicTrack) => void; onOpenPlayer?: () => void }) {
@@ -55,14 +58,14 @@ export function WineMusicHero({ pl, title, onTrack, onOpenPlayer }: { pl: Shared
   const rew = () => { const a = audio.current; if (a && a.currentTime > 2) { a.currentTime = 0; setPos(0); } else go(i - 1); };
   const grade = t.grade ?? [[150, 70, 40], [20, 32, 26]];
   const mv = t.mv!;
-  const still = "https://i.ytimg.com/vi/" + mv.id + "/maxresdefault.jpg";
+  const still = heroStill(mv);
   return (
     <div className="wf-face wmh" style={{ ["--g1" as string]: rgb(grade[0]), ["--g2" as string]: rgb(grade[1]) }}>
       <div className="wmh__media">
         {mv.loop
           ? <WineYt key={mv.id} id={mv.id} title={t.title + " by " + t.artist} poster={still} regId={"loop:" + mv.id} loopFrom={mv.from} loopTo={mv.to} silent onOpen={toggle} />
           // eslint-disable-next-line @next/next/no-img-element
-          : <img key={mv.id} src={still} alt="" draggable={false} onError={(e) => { const el = e.currentTarget; if (!el.src.includes("hqdefault")) el.src = "https://i.ytimg.com/vi/" + mv.id + "/hqdefault.jpg"; }} />}
+          : <img key={mv.id} className={mv.maxres === false ? "is-hq" : ""} src={still} alt="" draggable={false} />}
       </div>
       <span className="wmh__grade" aria-hidden />
       {!mv.loop && <button type="button" className="wmh__tap" onClick={toggle} aria-label={(playing ? "Pause " : "Play ") + t.title + " by " + t.artist} />}

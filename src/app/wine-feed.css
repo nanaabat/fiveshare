@@ -967,3 +967,4 @@ body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opac
 .wmh__big text { font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 900; font-size: 100px; letter-spacing: 0; }
 .wmh__big.is-dot text { font-family: "Arial Black", Arial, sans-serif; }
 .wmh__credit { position: absolute; z-index: 3; left: 10px; bottom: 6px; max-width: 70%; background: transparent; border: 0; padding: 0; font-size: 9.5px; line-height: 12px; color: rgba(255,255,255,.55); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.wmh__media > img.is-hq { transform: scale(1.34); }
