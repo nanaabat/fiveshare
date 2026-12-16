@@ -11,6 +11,7 @@ import "./line-groupchain.css";
 import "./share-sheet.css";
 import "./wrapped.css";
 import "./splash.css";
+import "./no-blur.css";
 import { TopEdgeFade } from "../fs/top-edge-fade";
 import splashDevices from "../fs/splash-devices.json";
 import { Splash } from "../fs/Splash";
