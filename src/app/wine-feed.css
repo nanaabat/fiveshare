@@ -830,3 +830,111 @@ body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opac
 
 .wf-mcard__aw { flex: none; margin: 0; font-size: 11px; line-height: 14px; font-weight: 600; color: rgba(255,255,255,.92); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wf-mcard__c { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- v12: vertical traveler clips (YouTube Shorts in YouTube's own embed). ---- */
+.wyt--vert { background: #000; }
+.wf-author--link { text-decoration: none; color: inherit; }
+.wf-author--link:focus-visible { outline: 2px solid var(--wf-text); outline-offset: 2px; border-radius: 0.65rem; }
+
+/* ---- v12: selected side-rail thumbnail, after ref-light-theme.png: one thin crisp edge (1.75px) drawn right on the image edge, same corner radius, a hair larger, soft shadow. No heavy frame, no grey halo. ---- */
+.wf-side { overflow: hidden; transition: transform 180ms cubic-bezier(0.32,0.72,0,1), box-shadow 180ms ease; }
+.wf-side .wf-side-media { border-radius: calc(0.65rem - 1px); }
+.wf-side.is-on { border-color: #1c1b1f; box-shadow: inset 0 0 0 0.75px #1c1b1f, 0 2px 6px rgba(28,27,31,.18); transform: scale(1.03); z-index: 1; }
+.wf-feed[data-wine-theme="dark"] .wf-side.is-on { border-color: #ffffff; box-shadow: inset 0 0 0 0.75px #ffffff, 0 2px 8px rgba(0,0,0,.45); }
+@media (prefers-reduced-motion: reduce) { .wf-side { transition: none; } }
+
+/* ---- v12 clean video (Instagram / TikTok style): iframe scaled up inside the clipped box so YouTube's title strip, logo and bars are cropped; the still covers it until PLAYING and returns on pause / end. ---- */
+.wyt--clean { overflow: hidden; }
+.wyt--clean .wyt__frame { opacity: 1; pointer-events: none; transition: none; inset: 0; width: 100%; height: 100%; transform: scale(1.3); transform-origin: 50% 50%; }
+.wyt--clean .wyt__still { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 1; transition: opacity 260ms ease; pointer-events: none; }
+.wyt--clean.is-playing .wyt__still { opacity: 0; }
+.wyt--clean .wyt__tap { z-index: 2; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.wyt--clean .wf-snd { z-index: 3; }
+.wyt__prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 3; background: rgba(255,255,255,.22); pointer-events: none; }
+.wyt__prog i { display: block; height: 100%; background: #fff; transition: width 240ms linear; }
+/* vertical Shorts in a 4:5 card */
+.wyt--clean.wyt--vert .wyt__frame { inset: auto; left: 50%; top: 50%; width: 100%; height: 142.3%; transform: translate(-50%, -50%) scale(1.02); }
+/* v12 IG-style mute flash in the centre on tap; during press-and-hold the overlay UI (progress, mute icon) hides */
+.wyt__flash { position: absolute; left: 50%; top: 50%; z-index: 4; width: 3.6rem; height: 3.6rem; margin: -1.8rem 0 0 -1.8rem; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; pointer-events: none; animation: wytFlash 800ms ease forwards; }
+.wyt__flash svg { width: 22px; height: 22px; }
+@keyframes wytFlash { 0% { opacity: 0; transform: scale(.8); } 15% { opacity: 1; transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+.wyt--clean.is-held .wyt__prog, .wyt--clean.is-held .wf-snd { opacity: 0; transition: opacity 120ms ease; }
+.wvid.wyt--clean { position: relative; overflow: hidden; }
+.wvid .wyt__tap { z-index: 2; }
+
+/* ================= v12 Instagram-style feed layout ================= */
+.wf-feed { gap: 0; padding-bottom: 7rem; }
+.wf-post { gap: 0; padding-bottom: 0.9rem; }
+
+/* slim sticky top bar: wordmark left at IG-logo scale, plain line icons right */
+.wf-igbar { position: sticky; top: 0; z-index: 40; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: var(--wf-bg); color: var(--wf-text); }
+.wf-igbar[data-scrolled="1"] { background: color-mix(in srgb, var(--wf-bg) 82%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+.wf-igbar .five-wm { height: 29px; width: auto; color: var(--wf-text); display: block; }
+.wf-igbar .brand { display: inline-flex; align-items: center; }
+.wf-igbar__r { display: flex; align-items: center; gap: 14px; }
+.wf-igbar__ic { width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--wf-text); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wf-igbar__ic svg { width: 24px; height: 24px; }
+
+/* post header: 54px row, 32px avatar filling its rounded-square frame, name, ... menu right */
+.wf-people { height: 54px; padding: 0 12px 0 12px; gap: 10px; justify-content: flex-start; }
+.wf-people .wf-author { gap: 10px; }
+.wf-av, .wf-author--btn .wf-av { width: 32px; height: 32px; border-radius: 9px; }
+.wf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wf-namecol { display: flex; flex-direction: column; min-width: 0; }
+.wf-name { font-size: 14px; font-weight: 600; line-height: 18px; }
+.wf-sub { font-size: 12px; line-height: 15px; color: var(--wf-muted); font-weight: 400; }
+.wf-more { margin-left: auto; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--wf-text); display: grid; place-items: center; cursor: pointer; }
+.wf-people .wf-worth { margin-left: 0; }
+
+/* media edge to edge, full width, no radius */
+.wf-stage { display: block; padding-inline: 0; position: relative; }
+.wf-stage > .wf-sides { display: none; } /* v12: the side rail lives in the full-screen viewer */
+.wf-face { border-radius: 0; width: 100%; }
+.wf-mcredit { position: absolute; left: 12px; bottom: 10px; z-index: 3; font-size: 11px; line-height: 14px; color: rgba(255,255,255,.82); text-shadow: 0 1px 2px rgba(0,0,0,.45); pointer-events: none; }
+
+/* action row, likes, caption, date: IG order and sizes */
+.wf-post > .wf-rail { order: 3; padding: 6px 12px 0; }
+.wf-post > .wf-likes { order: 4; }
+.wf-post > .wf-caption { order: 5; }
+.wf-post > .wf-when { order: 6; }
+.wf-post > .wf-list, .wf-post > .wf-joins { order: 7; }
+.wf-post { display: flex; flex-direction: column; }
+.wf-rail { padding-inline: 12px; }
+.wf-actions { min-height: 40px; }
+.wf-likes { padding: 2px 16px 0; font-size: 14px; font-weight: 600; line-height: 18px; }
+.wf-caption { padding: 2px 16px 0; font-size: 14px; line-height: 18px; }
+.wf-capwho { font-weight: 600; margin-right: 4px; }
+.wf-when { margin: 4px 0 0; padding: 0 16px; font-size: 12px; line-height: 16px; color: var(--wf-muted); text-transform: uppercase; letter-spacing: 0; }
+
+/* Wine dock: same position as Line's row, floating just above the main tab bar */
+body:has(.wf-feed) .ii1-phone-tabs { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+body:has(.wf-feed) .ii1-line-surface .ii1-line-dock.wf-dock, body:has(.wjs) .ii1-line-surface .ii1-line-dock.wf-dock { bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)) !important; }
+body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opacity: 1; visibility: visible; pointer-events: auto; }
+/* v12: Wine row matches Line's FloatDock exactly: undo the v11 frosted-pill restyle */
+.wf-feed .wf-dock { border-radius: 999px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); --esi-text: revert; --esi-text-muted: revert; }
+.wf-feed[data-wine-theme="light"] .wf-dock, .wf-feed[data-wine-theme="dark"] .wf-dock { background: color-mix(in srgb, var(--esi-surface) 92%, transparent); border-color: var(--esi-border-subtle, var(--ii1-border)); box-shadow: 0 8px 28px color-mix(in srgb, var(--esi-text) 18%, transparent); color: var(--esi-text, var(--ii1-text)); }
+.wf-feed .wf-dock .ii1-line-dock__icon-btn, .wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on { color: var(--esi-text-muted, var(--ii1-muted)); }
+.wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on, .wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { color: var(--esi-text); }
+.wf-feed .wf-dock .ii1-line-dock__label { font-size: 0.58rem; font-weight: 650; }
+.wf-feed .wf-dock .ii1-line-dock__drop { background: color-mix(in srgb, var(--esi-bg) 55%, var(--esi-surface)); color: var(--esi-text-muted, var(--ii1-muted)); }
+.wf-dock__ind { display: none; }
+.wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__icon { background: var(--esi-accent, var(--ii1-accent)); color: var(--esi-on-accent, #fff); }
+
+/* v12 full-screen viewer */
+.wfv { position: fixed; inset: 0; z-index: 120; background: #000; color: #fff; }
+.wfv__stage { position: absolute; inset: 0; overflow: hidden; background: #000; transition: transform 300ms cubic-bezier(0.32,0.72,0,1), border-radius 300ms ease; touch-action: none; }
+.wfv.is-closed { background: transparent; }
+.wfv.is-closed .wfv__back, .wfv.is-closed .wfv__rail, .wfv.is-closed .wfv__cap { opacity: 0; }
+.wfv__media { position: absolute; inset: 0; display: grid; place-items: center; }
+.wfv__media .wyt, .wfv__media .wvid, .wfv__media .wf-media { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+.wfv__media .wyt--clean .wyt__frame { transform: scale(1.18); }
+.wfv__back { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 8px; z-index: 3; width: 40px; height: 40px; border: 0; background: none; display: grid; place-items: center; transition: opacity 160ms ease; }
+.wfv__rail { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 3; width: 48px; max-height: 60vh; overflow-y: auto; transition: opacity 160ms ease; }
+.wfv .wf-side { border-color: rgba(255,255,255,.35); }
+.wfv__cap { position: absolute; left: 16px; right: 76px; bottom: calc(28px + env(safe-area-inset-bottom)); z-index: 3; font-size: 14px; line-height: 18px; color: #fff; transition: opacity 160ms ease; }
+/* v12 pull to refresh */
+.ptr { position: fixed; top: 0; left: 50%; z-index: 45; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--wf-bg, #fff); color: var(--wf-text, #111); box-shadow: 0 1px 6px rgba(0,0,0,.18); transition: opacity 120ms ease; pointer-events: none; }
+.ptr.is-refreshing svg { animation: ptrSpin 800ms linear infinite; }
+@keyframes ptrSpin { to { transform: rotate(360deg); } }
+.wf-feed[data-fresh]:not([data-fresh="0"]) .wf-post { animation: ptrFade 420ms ease both; }
+@keyframes ptrFade { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

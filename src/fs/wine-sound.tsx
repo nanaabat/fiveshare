@@ -37,3 +37,34 @@ export function useInView60(ref: React.RefObject<HTMLElement | null>, enter: () 
 export const SpeakerIcon = ({ on }: { on: boolean }) => on
   ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5H4Z" fill="currentColor" /><path d="M16 9a4.2 4.2 0 0 1 0 6M18.4 6.6a7.6 7.6 0 0 1 0 10.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
   : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5H4Z" fill="currentColor" /><path d="m16.2 9.6 5 5M21.2 9.6l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+
+/* ---- v12 global player controller (Instagram-style), shared by main-feed videos, trailers, Shorts and music previews ----
+   One media plays at a time anywhere in Wine (claimPlayback above). Page hidden / app backgrounded = every player pauses (like IG); back in view = the one that was playing resumes.
+   Positions are remembered per media id so a feed video resumes where it left off when you scroll back (IG feed behaviour). */
+let hidden = false; const hiddenSubs = new Set<(h: boolean) => void>();
+if (typeof document !== "undefined") {
+  const upd = () => { const h = document.visibilityState === "hidden"; if (h !== hidden) { hidden = h; hiddenSubs.forEach((f) => f(h)); } };
+  document.addEventListener("visibilitychange", upd);
+  window.addEventListener("pagehide", () => { if (!hidden) { hidden = true; hiddenSubs.forEach((f) => f(true)); } });
+  window.addEventListener("pageshow", () => { if (hidden && document.visibilityState !== "hidden") { hidden = false; hiddenSubs.forEach((f) => f(false)); } });
+}
+export const isPageHidden = () => hidden;
+export function usePageHidden() { return useSyncExternalStore((f) => { hiddenSubs.add(f); return () => { hiddenSubs.delete(f); }; }, () => hidden, () => false); }
+
+const positions = new Map<string, number>();
+export const savePosition = (id: string, t: number) => { if (t > 0.5) positions.set(id, t); };
+export const loadPosition = (id: string) => positions.get(id) || 0;
+export const clearPosition = (id: string) => { positions.delete(id); };
+
+/** Fade an audio/video element's volume down over ms, then pause (IG fades audio out quickly when you scroll away). Returns a cancel function. */
+export function fadeOutThenPause(el: HTMLMediaElement, ms = 200, done?: () => void) {
+  const start = el.volume; const t0 = performance.now(); let raf = 0; let cancelled = false;
+  const step = (t: number) => { if (cancelled) return; const k = Math.min(1, (t - t0) / ms); el.volume = Math.max(0, start * (1 - k)); if (k < 1) raf = requestAnimationFrame(step); else { el.pause(); el.volume = start; done?.(); } };
+  raf = requestAnimationFrame(step);
+  return () => { cancelled = true; cancelAnimationFrame(raf); el.volume = start; };
+}
+export function fadeIn(el: HTMLMediaElement, ms = 180) {
+  const t0 = performance.now(); el.volume = 0;
+  const step = (t: number) => { const k = Math.min(1, (t - t0) / ms); el.volume = k; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}

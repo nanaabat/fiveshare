@@ -53,18 +53,20 @@ export const geolocate = (): Promise<{ lat: number; lon: number } | null> => new
 export const profileCity = (): string | null => { try { return localStorage.getItem("five.wine.profilecity"); } catch { return null; } };
 
 /* ---- schema -> WinePost ---- */
-export type CatalogClip = { yt?: { id: string; channel: string }; still?: { src: string; credit: string; url: string }; poster?: string; video?: string; label: string; handle: string; platform?: "instagram" | "pinterest"; credit?: Record<string, unknown>; moodImage?: boolean };
+export type CatalogClip = { yt?: { id: string; channel: string }; short?: boolean; creator?: CatalogCreator; theme?: string; still?: { src: string; credit: string; url: string }; poster?: string; video?: string; label: string; handle: string; platform?: "instagram" | "pinterest"; credit?: Record<string, unknown>; moodImage?: boolean };
+/** v12: the creator of an embedded traveler clip (experience posts). handle = their real handle, url = their channel / profile, avatar = their official channel thumbnail (saved locally, cropped to fill the frame). */
+export type CatalogCreator = { handle: string; name?: string; url: string; avatar?: string; platform?: "youtube" | "tiktok" };
 export type CatalogPost = {
-  id: string; date: string; group: WineGroup; city: string | null; kind: WinePost["kind"]; category: WinePost["category"]; who: string; verified?: boolean; avatar?: string; avatarCredit?: string; title: string; cta: WinePost["cta"];
+  theme?: string; creator?: CatalogCreator; railTheme?: string;  id: string; date: string; group: WineGroup; city: string | null; kind: WinePost["kind"]; category: WinePost["category"]; who: string; verified?: boolean; avatar?: string; avatarCredit?: string; title: string; cta: WinePost["cta"];
   address?: string; media: { type: "yt" | "video" | "photo"; clips: CatalogClip[] }; links?: WinePost["links"]; engagement: NonNullable<WinePost["engagement"]>; rating?: WinePost["rating"];
   sources: NonNullable<WinePost["sources"]>; trip?: WinePost["trip"]; recipe?: WinePost["recipe"]; tags?: string[]; local?: boolean;
 };
 const HOST = { instagram: "https://www.instagram.com/", pinterest: "https://www.pinterest.com/" };
 export function toWinePost(c: CatalogPost): WinePost {
   const clips: WineClip[] = c.media.clips.map((m, i) => m.yt
-    ? { id: c.id + "-" + (i + 1), poster: m.still ? BASE + "/" + m.still.src : ytPoster(m.yt.id), still: m.still ? { credit: m.still.credit, url: m.still.url } : undefined, video: "", label: m.label, platform: "instagram", creatorHandle: m.yt.channel, profileUrl: ytWatchUrl(m.yt.id), postUrl: ytWatchUrl(m.yt.id), source: "example", example: true, yt: m.yt }
+    ? { id: c.id + "-" + (i + 1), short: m.short || undefined, creator: m.creator ? { ...m.creator, avatar: m.creator.avatar ? (/^https?:/.test(m.creator.avatar) ? m.creator.avatar : BASE + "/" + m.creator.avatar) : undefined } : undefined, theme: m.theme, poster: m.still ? BASE + "/" + m.still.src : m.short ? "https://i.ytimg.com/vi/" + m.yt.id + "/oar2.jpg" : ytPoster(m.yt.id), still: m.still ? { credit: m.still.credit, url: m.still.url } : undefined, video: "", label: m.label, platform: "instagram", creatorHandle: m.yt.channel, profileUrl: ytWatchUrl(m.yt.id), postUrl: ytWatchUrl(m.yt.id), source: "example", example: true, yt: m.yt }
     : { id: c.id + "-" + (i + 1), poster: /^https?:|^data:/.test(m.poster || "") ? m.poster! : BASE + "/" + m.poster, video: m.video ? BASE + "/" + m.video : "", label: m.label, platform: m.platform || "instagram", creatorHandle: m.handle, profileUrl: HOST[m.platform || "instagram"] + m.handle + "/", postUrl: HOST[m.platform || "instagram"] + m.handle + "/", source: "example", example: true, credit: m.credit as WineClip["credit"], mood: !!m.moodImage });
-  return { id: c.id, date: c.date, group: c.group, city: c.city, kind: c.kind, category: c.category, who: c.who, verified: c.verified, avatar: c.avatar ? (/^https?:/.test(c.avatar) ? c.avatar : BASE + "/" + c.avatar) : undefined, avatarCredit: c.avatarCredit, title: c.title, cta: c.cta, address: c.address, clips, loves: c.engagement.loves, sends: c.engagement.sends,
+  return { id: c.id, date: c.date, group: c.group, theme: c.theme, creator: c.creator ? { ...c.creator, avatar: c.creator.avatar ? (/^https?:/.test(c.creator.avatar) ? c.creator.avatar : BASE + "/" + c.creator.avatar) : undefined } : undefined, railTheme: c.railTheme, city: c.city, kind: c.kind, category: c.category, who: c.who, verified: c.verified, avatar: c.avatar ? (/^https?:/.test(c.avatar) ? c.avatar : BASE + "/" + c.avatar) : undefined, avatarCredit: c.avatarCredit, title: c.title, cta: c.cta, address: c.address, clips, loves: c.engagement.loves, sends: c.engagement.sends,
     watchOn: c.links?.watchOn, links: c.links, engagement: c.engagement, rating: c.rating, sources: c.sources, trip: c.trip, recipe: c.recipe, tags: c.tags, local: c.local };
 }
 export const BUNDLED: WinePost[] = (catalogJson.posts as unknown as CatalogPost[]).map(toWinePost);
@@ -108,15 +110,24 @@ export const GROUP_LABEL: Record<string, string> = { prime: "Prime Video", kdram
 
 /* ---- v11: the side rail. Every post's rail has at least 5 similar items (same group, then same city / cuisine / tags, then same category), each with its own image: the post's own clips first, then
    related posts' first clip. Posters are never repeated inside a rail. Tapping an item shows that item's media in the card. ---- */
-export type RailItem = { id: string; poster: string; title: string; postId: string; clip: WineClip };
+export type RailItem = { id: string; poster: string; title: string; postId: string; clip: WineClip; head?: { name: string; avatar?: string; group?: string } };
 export const shortTitle = (t: string) => t.split(" · ")[0];
 export function railFor(post: WinePost, all: WinePost[], min = 5, max = 8): RailItem[] {
   const out: RailItem[] = []; const seen = new Set<string>();
-  const push = (p: WinePost, c: WineClip) => { if (!c.poster || seen.has(c.poster)) return; seen.add(c.poster); out.push({ id: c.id, poster: c.poster, title: p.title, postId: p.id, clip: c }); };
+  const push = (p: WinePost, c0: WineClip) => { if (!c0.poster || seen.has(c0.poster)) return; seen.add(c0.poster); const c = post.theme && p.id !== post.id && p.theme && !c0.theme ? { ...c0, theme: p.theme } : c0; out.push({ id: c.id, poster: c.poster, title: p.title, postId: p.id, clip: c, head: { name: featuredName(p), avatar: p.avatar, group: p.group } }); };
   post.clips.forEach((c) => push(post, c));
   const tags = new Set(post.tags || []);
   const score = (p: WinePost) => (p.group === post.group ? 40 : 0) + (p.city && p.city === post.city ? 20 : 0) + (p.category === post.category ? 5 : 0) + (p.tags || []).filter((t) => tags.has(t)).length * 3;
-  const pool = all.filter((p) => p.id !== post.id && !p.local && !p.playlist && p.clips.length).sort((a, b) => score(b) - score(a) || (a.date || "").localeCompare(b.date || "") || a.id.localeCompare(b.id));
-  for (const p of pool) { if (out.length >= max) break; if (score(p) < 5 && out.length >= min) break; push(p, p.clips[0]); }
+  const pool = all.filter((p) => p.id !== post.id && !p.local && !p.playlist && p.clips.length && (!post.railTheme || p.railTheme === post.railTheme)).sort((a, b) => score(b) - score(a) || (a.date || "").localeCompare(b.date || "") || a.id.localeCompare(b.id));
+  for (const p of pool) { if (out.length >= max) break; if (score(p) < 5 && out.length >= min) break; if (post.railTheme) p.clips.forEach((c) => push(p, c)); else push(p, p.clips[0]); }
   return out;
+}
+
+/** v12 header rule: the header is the real featured thing (restaurant, streaming service for shows, venue / event, recipe author, game studio), never a theme account.
+    Trip / theme clips use the traveler who filmed them (handled in the post view). */
+const SERVICE_NAMES: Record<string, string> = { primevideo: "Prime Video", primevideoin: "Prime Video India", "primevideo.sg": "Prime Video", netflixkcontent: "Netflix K-Content", coupangplay: "Coupang Play", tvndrama: "tvN drama", playstation: "PlayStation", xbox: "XBOX" };
+export function featuredName(p: WinePost): string {
+  if (p.group === "restaurant" || p.group === "event") return p.title.split(" · ")[0];
+  if (p.group === "prime" || p.group === "kdrama" || p.group === "theater" || p.group === "game") return SERVICE_NAMES[p.who] || p.who;
+  return p.who;
 }

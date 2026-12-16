@@ -393,6 +393,11 @@
      "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
      "url": "https://www.google.com/travel/flights",
      "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/104kDAKvpEA",
+     "checked": "2026-12-16"
     }
    ],
    "tags": [
@@ -404,27 +409,154 @@
    "id": "trip-cancun",
    "date": "2026-12-16",
    "group": "trip",
-   "who": "cancun.trips",
+   "who": "MetrogypsieS",
    "title": "Cancún spring break · Mar 13 to 20 (example dates)",
    "media": {
-    "type": "photo",
+    "type": "yt",
     "clips": [
      {
-      "poster": "wine-example/trip-4.jpg",
-      "video": "",
-      "label": "mood image",
-      "handle": "experience.reel",
-      "platform": "instagram",
-      "credit": {
-       "site": "Pexels",
-       "creator": "Pimon Kumsri",
-       "title": "Aerial View of Tropical Beach Resort with Turquoise Waters",
-       "pageUrl": "https://www.pexels.com/photo/aerial-view-of-tropical-beach-resort-with-turquoise-waters-39550243/",
-       "license": "Pexels License",
-       "licenseUrl": "https://www.pexels.com/license/",
-       "mood": true
+      "yt": {
+       "id": "104kDAKvpEA",
+       "channel": "Metrogypsie"
       },
-      "moodImage": true
+      "short": true,
+      "creator": {
+       "handle": "@MetrogypsieS",
+       "name": "Metrogypsie",
+       "url": "https://www.youtube.com/@MetrogypsieS",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-metrogypsies.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@MetrogypsieS",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Metrogypsie",
+       "title": "Cancun Girls Trip Day 2 | Spring Break Outfits & Resort Fun 🌴",
+       "pageUrl": "https://www.youtube.com/shorts/104kDAKvpEA",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "ULYLlQ0YHMI",
+       "channel": "Kari Morfy"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@karimorfy-w5l",
+       "name": "Kari Morfy",
+       "url": "https://www.youtube.com/@karimorfy-w5l",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-karimorfy-w5l.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@karimorfy-w5l",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Kari Morfy",
+       "title": "POV: Your Girls Trip in Cancún Turns Into a Movie Scene 🎬🌊 #shorts",
+       "pageUrl": "https://www.youtube.com/shorts/ULYLlQ0YHMI",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "8pdtAxIMs1I",
+       "channel": "Rosa Picosa at Home"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@rosapicosaathome",
+       "name": "Rosa Picosa at Home",
+       "url": "https://www.youtube.com/@rosapicosaathome",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-rosapicosaathome.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@rosapicosaathome",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Rosa Picosa at Home",
+       "title": "Girls Trip! 🇲🇽 ❤️ #shorts #voiceover #vlog #vacation #girlstrip #cancun",
+       "pageUrl": "https://www.youtube.com/shorts/8pdtAxIMs1I",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "IvqFbpeLhIQ",
+       "channel": "Alishia Naz"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@alishia_naz",
+       "name": "Alishia Naz",
+       "url": "https://www.youtube.com/@alishia_naz",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-alishia_naz.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@alishia_naz",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Alishia Naz",
+       "title": "Girls trip! Mexico recap 🇲🇽 #girlgroup #vacation #cancun #bachelorette #travel #beachvacation",
+       "pageUrl": "https://www.youtube.com/shorts/IvqFbpeLhIQ",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "9hcplJSmsL8",
+       "channel": "Emily Askin"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@askinem",
+       "name": "Emily Askin",
+       "url": "https://www.youtube.com/@askinem",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-askinem.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@askinem",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Emily Askin",
+       "title": "A WEEK IN CANCUN! #asmr #travel #mexico #cancun #vacation #vlog #minivlog #travelvlog #holiday",
+       "pageUrl": "https://www.youtube.com/shorts/9hcplJSmsL8",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "c_2s_Tz5ID0",
+       "channel": "Wander With Ra"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@Wanderwithra",
+       "name": "Wander With Ra",
+       "url": "https://www.youtube.com/@Wanderwithra",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-wanderwithra.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@Wanderwithra",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Wander With Ra",
+       "title": "Waking Up to THIS in Cancun 🌴😍 #cancun #mexico #shorts",
+       "pageUrl": "https://www.youtube.com/shorts/c_2s_Tz5ID0",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
      }
     ]
    },
@@ -445,8 +577,17 @@
     "sends": 11,
     "example": true
    },
-   "avatar": "wine-example/avatar/av-trip-cancun.jpg",
-   "avatarCredit": "cropped from this post's own image (Pimon Kumsri, Pexels)"
+   "avatar": "wine-example/avatar/yt-metrogypsies.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @MetrogypsieS",
+   "theme": "Girls trip · Cancún",
+   "railTheme": "cancun",
+   "creator": {
+    "handle": "@MetrogypsieS",
+    "name": "Metrogypsie",
+    "url": "https://www.youtube.com/@MetrogypsieS",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-metrogypsies.jpg"
+   }
   },
   {
    "kind": "game",
@@ -692,6 +833,11 @@
      "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
      "url": "https://www.google.com/travel/flights",
      "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/CSFnzTlq-nU",
+     "checked": "2026-12-16"
     }
    ],
    "tags": [
@@ -703,27 +849,154 @@
    "id": "trip-miami",
    "date": "2026-12-17",
    "group": "trip",
-   "who": "miami.trips",
+   "who": "zeniadiaries",
    "title": "Miami spring break · Mar 13 to 20 (example dates)",
    "media": {
-    "type": "photo",
+    "type": "yt",
     "clips": [
      {
-      "poster": "wine-example/trip-5.jpg",
-      "video": "",
-      "label": "mood image",
-      "handle": "experience.reel",
-      "platform": "instagram",
-      "credit": {
-       "site": "Pexels",
-       "creator": "Tamara G.P",
-       "title": "Vibrant Miami Beachfront Hotels at Dusk",
-       "pageUrl": "https://www.pexels.com/photo/vibrant-miami-beachfront-hotels-at-dusk-37680039/",
-       "license": "Pexels License",
-       "licenseUrl": "https://www.pexels.com/license/",
-       "mood": true
+      "yt": {
+       "id": "CSFnzTlq-nU",
+       "channel": "Zenia Diaries"
       },
-      "moodImage": true
+      "short": true,
+      "creator": {
+       "handle": "@zeniadiaries",
+       "name": "Zenia Diaries",
+       "url": "https://www.youtube.com/@zeniadiaries",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-zeniadiaries.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@zeniadiaries",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Zenia Diaries",
+       "title": "Girls trip to Miami 🌴 | POV you made it out the chat",
+       "pageUrl": "https://www.youtube.com/shorts/CSFnzTlq-nU",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "PnRMVMTUqZg",
+       "channel": "Karen"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@aplacelikethis",
+       "name": "Karen",
+       "url": "https://www.youtube.com/@aplacelikethis",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-aplacelikethis.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@aplacelikethis",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Karen",
+       "title": "What to do in Miami on a girls trip ✨ #southbeach #miamitravel",
+       "pageUrl": "https://www.youtube.com/shorts/PnRMVMTUqZg",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "LzWUKoBxJ20",
+       "channel": "Alexis Aaliyah"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@alexisaaliyah401",
+       "name": "Alexis Aaliyah",
+       "url": "https://www.youtube.com/@alexisaaliyah401",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-alexisaaliyah401.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@alexisaaliyah401",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Alexis Aaliyah",
+       "title": "MIAMI SPRING BREAK 2023 VLOG…OUT NOW 😝😝😝🌴 #miamibeach #miami",
+       "pageUrl": "https://www.youtube.com/shorts/LzWUKoBxJ20",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "fw2ZYTb9Otk",
+       "channel": "Hope Clarke"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@Beachblondemermaid",
+       "name": "Hope Clarke",
+       "url": "https://www.youtube.com/@Beachblondemermaid",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-beachblondemermaid.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@Beachblondemermaid",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Hope Clarke",
+       "title": "have u ever been to miami?? #miami #influencer #minivlog #realatable #inspo # #vlog #aesthetic",
+       "pageUrl": "https://www.youtube.com/shorts/fw2ZYTb9Otk",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "5fqcVMFcoRk",
+       "channel": "ISABEL ANGELLO ADRIAN"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@isabeladrian",
+       "name": "ISABEL ANGELLO ADRIAN",
+       "url": "https://www.youtube.com/@isabeladrian",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-isabeladrian.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@isabeladrian",
+      "credit": {
+       "site": "YouTube",
+       "creator": "ISABEL ANGELLO ADRIAN",
+       "title": "MORNINGS AT THE SETAI, MIAMI BEACH | #shorts #viral #trending #youtubeshorts #miami #isabeladrian",
+       "pageUrl": "https://www.youtube.com/shorts/5fqcVMFcoRk",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "j95qhA1ovcQ",
+       "channel": "Emilia in Miami"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@emiliainmiami",
+       "name": "Emilia in Miami",
+       "url": "https://www.youtube.com/@emiliainmiami",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-emiliainmiami.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@emiliainmiami",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Emilia in Miami",
+       "title": "Miami Wakesurfing Hits Different 🌴🩷 #shorts",
+       "pageUrl": "https://www.youtube.com/shorts/j95qhA1ovcQ",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
      }
     ]
    },
@@ -744,8 +1017,17 @@
     "sends": 8,
     "example": true
    },
-   "avatar": "wine-example/avatar/av-trip-miami.jpg",
-   "avatarCredit": "cropped from this post's own image (Tamara G.P, Pexels)"
+   "avatar": "wine-example/avatar/yt-zeniadiaries.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @zeniadiaries",
+   "theme": "Girls trip · Miami",
+   "railTheme": "miami",
+   "creator": {
+    "handle": "@zeniadiaries",
+    "name": "Zenia Diaries",
+    "url": "https://www.youtube.com/@zeniadiaries",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-zeniadiaries.jpg"
+   }
   },
   {
    "kind": "party",
@@ -1046,6 +1328,214 @@
    "avatarCredit": "cropped from this post's own image (cottonbro studio, Pexels)"
   },
   {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/QsCSQi0YqGU",
+     "checked": "2026-12-16"
+    }
+   ],
+   "tags": [
+    "trip",
+    "boys-trip",
+    "beach",
+    "mexico"
+   ],
+   "id": "trip-cancun-boys",
+   "date": "2026-12-18",
+   "group": "trip",
+   "who": "TDOTGlobeTrotter",
+   "title": "Cancún spring break · Mar 13 to 20 (example dates)",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "QsCSQi0YqGU",
+       "channel": "TDOT GlobeTrotter"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@TDOTGlobeTrotter",
+       "name": "TDOT GlobeTrotter",
+       "url": "https://www.youtube.com/@TDOTGlobeTrotter",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-tdotglobetrotter.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@TDOTGlobeTrotter",
+      "credit": {
+       "site": "YouTube",
+       "creator": "TDOT GlobeTrotter",
+       "title": "Cheers with the guys 🥂 #Cancun #Mexico #Vacation #TravelVlog",
+       "pageUrl": "https://www.youtube.com/shorts/QsCSQi0YqGU",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "18UA8Xg5S_U",
+       "channel": "THE WAIRHOUSE"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@thewairhouse",
+       "name": "THE WAIRHOUSE",
+       "url": "https://www.youtube.com/@thewairhouse",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-thewairhouse.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@thewairhouse",
+      "credit": {
+       "site": "YouTube",
+       "creator": "THE WAIRHOUSE",
+       "title": "Cancun Guys Trip! #travel #cancun #funderstruck  #carnival #fun #lifestyle #vlog #reels #shorts",
+       "pageUrl": "https://www.youtube.com/shorts/18UA8Xg5S_U",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "RNWRzjJQhO8",
+       "channel": "Major Grewal"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@MJRGrewal",
+       "name": "Major Grewal",
+       "url": "https://www.youtube.com/@MJRGrewal",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-mjrgrewal.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@MJRGrewal",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Major Grewal",
+       "title": "#mjrgrewal #shorts #grewalbrothers #vacation #vacationmode #cancun",
+       "pageUrl": "https://www.youtube.com/shorts/RNWRzjJQhO8",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "ofyTzLlmKWQ",
+       "channel": "Jordan Sara"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@jordansarakinis",
+       "name": "Jordan Sara",
+       "url": "https://www.youtube.com/@jordansarakinis",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-jordansarakinis.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@jordansarakinis",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Jordan Sara",
+       "title": "The boys take more pics than us😝📸 #vlog #travel  #mexico #cancun #vacation #shorts",
+       "pageUrl": "https://www.youtube.com/shorts/ofyTzLlmKWQ",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "SakK7m-0NDQ",
+       "channel": "Cancun Charter"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@cancuncharter",
+       "name": "Cancun Charter",
+       "url": "https://www.youtube.com/@cancuncharter",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-cancuncharter.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@cancuncharter",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Cancun Charter",
+       "title": "Boys Will Be Boys | Cancun Yacht Party on the Caribbean Sea",
+       "pageUrl": "https://www.youtube.com/shorts/SakK7m-0NDQ",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "USqfjs-YZGY",
+       "channel": "Cancun Charter"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@cancuncharter",
+       "name": "Cancun Charter",
+       "url": "https://www.youtube.com/@cancuncharter",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-cancuncharter.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@cancuncharter",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Cancun Charter",
+       "title": "Perfect Day With Friends on a Private Yacht in Cancun",
+       "pageUrl": "https://www.youtube.com/shorts/USqfjs-YZGY",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Cancún, Mexico",
+    "iata": "CUN",
+    "start": "2027-03-13",
+    "end": "2027-03-20",
+    "estTotal": 2400,
+    "exampleDates": true,
+    "exampleTotal": true
+   },
+   "engagement": {
+    "tapins": 87,
+    "going": 78,
+    "chain": 7,
+    "loves": 82,
+    "sends": 11,
+    "example": true
+   },
+   "avatar": "wine-example/avatar/yt-tdotglobetrotter.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @TDOTGlobeTrotter",
+   "theme": "Boys trip · Cancún",
+   "railTheme": "cancun",
+   "creator": {
+    "handle": "@TDOTGlobeTrotter",
+    "name": "TDOT GlobeTrotter",
+    "url": "https://www.youtube.com/@TDOTGlobeTrotter",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-tdotglobetrotter.jpg"
+   }
+  },
+  {
    "kind": "film",
    "category": "watch",
    "verified": true,
@@ -1321,6 +1811,11 @@
      "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
      "url": "https://www.google.com/travel/flights",
      "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/u3Z_rvXgdAc",
+     "checked": "2026-12-16"
     }
    ],
    "tags": [
@@ -1331,27 +1826,154 @@
    "id": "trip-accra",
    "date": "2026-12-19",
    "group": "trip",
-   "who": "accra.trips",
+   "who": "ItsShayWhite",
    "title": "Detty December in Accra · Dec 26 to Jan 2 (example dates)",
    "media": {
-    "type": "photo",
+    "type": "yt",
     "clips": [
      {
-      "poster": "wine-example/trip-9.jpg",
-      "video": "",
-      "label": "mood image",
-      "handle": "experience.reel",
-      "platform": "instagram",
-      "credit": {
-       "site": "Pexels",
-       "creator": "Zeal Creative Studios",
-       "title": "Vibrant Street Photography in Accra, Ghana",
-       "pageUrl": "https://www.pexels.com/photo/vibrant-street-photography-in-accra-ghana-33762908/",
-       "license": "Pexels License",
-       "licenseUrl": "https://www.pexels.com/license/",
-       "mood": true
+      "yt": {
+       "id": "u3Z_rvXgdAc",
+       "channel": "Shay White"
       },
-      "moodImage": true
+      "short": true,
+      "creator": {
+       "handle": "@ItsShayWhite",
+       "name": "Shay White",
+       "url": "https://www.youtube.com/@ItsShayWhite",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-itsshaywhite.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@ItsShayWhite",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Shay White",
+       "title": "A Day in Accra During Detty December #accra #ghana #dettydecember #capecoast #nightlife",
+       "pageUrl": "https://www.youtube.com/shorts/u3Z_rvXgdAc",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "fxDJFEYr2z0",
+       "channel": "Richard Boateng"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@RichardBoateng1",
+       "name": "Richard Boateng",
+       "url": "https://www.youtube.com/@RichardBoateng1",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-richardboateng1.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@RichardBoateng1",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Richard Boateng",
+       "title": "This is ACCRA IN DECEMBER 🇬🇭#ghana #dettydecember #accra #shorts #ghananews #ghanaentertainment",
+       "pageUrl": "https://www.youtube.com/shorts/fxDJFEYr2z0",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "lV3L6ttgXAg",
+       "channel": "EfyaKimora"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@EfyaKimora",
+       "name": "EfyaKimora",
+       "url": "https://www.youtube.com/@EfyaKimora",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-efyakimora.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@EfyaKimora",
+      "credit": {
+       "site": "YouTube",
+       "creator": "EfyaKimora",
+       "title": "Detty December in Ghana is here💃💃💃 #ghana #dettydecember #accraghana",
+       "pageUrl": "https://www.youtube.com/shorts/lV3L6ttgXAg",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "g_fuS5e-BUQ",
+       "channel": "Caline Jhay"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@calinjhay",
+       "name": "Caline Jhay",
+       "url": "https://www.youtube.com/@calinjhay",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-calinjhay.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@calinjhay",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Caline Jhay",
+       "title": "Detty December !!! Who’s joining me in Ghana?💃🏼🥰 #dettydecember #ghana #decemberinghana",
+       "pageUrl": "https://www.youtube.com/shorts/g_fuS5e-BUQ",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "LLgeb9-mwkE",
+       "channel": "SUNDAY VISIONS"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@sundayvisions",
+       "name": "SUNDAY VISIONS",
+       "url": "https://www.youtube.com/@sundayvisions",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-sundayvisions.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@sundayvisions",
+      "credit": {
+       "site": "YouTube",
+       "creator": "SUNDAY VISIONS",
+       "title": "7AM IN GHANA DETTY DECEMBER",
+       "pageUrl": "https://www.youtube.com/shorts/LLgeb9-mwkE",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "OaqJ4qA8YiQ",
+       "channel": "CicaMedia"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@cicamedia",
+       "name": "CicaMedia",
+       "url": "https://www.youtube.com/@cicamedia",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-cicamedia.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@cicamedia",
+      "credit": {
+       "site": "YouTube",
+       "creator": "CicaMedia",
+       "title": "Pov its December in Accra🇬🇭 #ghana #accra  #africa",
+       "pageUrl": "https://www.youtube.com/shorts/OaqJ4qA8YiQ",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
      }
     ]
    },
@@ -1372,8 +1994,17 @@
     "sends": 1,
     "example": true
    },
-   "avatar": "wine-example/avatar/av-trip-accra.jpg",
-   "avatarCredit": "cropped from this post's own image (Zeal Creative Studios, Pexels)"
+   "avatar": "wine-example/avatar/yt-itsshaywhite.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @ItsShayWhite",
+   "theme": "Detty December · Accra",
+   "railTheme": "accra",
+   "creator": {
+    "handle": "@ItsShayWhite",
+    "name": "Shay White",
+    "url": "https://www.youtube.com/@ItsShayWhite",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-itsshaywhite.jpg"
+   }
   },
   {
    "kind": "party",
@@ -1512,6 +2143,11 @@
      "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
      "url": "https://www.google.com/travel/flights",
      "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/ztuWA0y6fNY",
+     "checked": "2026-12-16"
     }
    ],
    "tags": [
@@ -1522,27 +2158,154 @@
    "id": "trip-lagos",
    "date": "2026-12-20",
    "group": "trip",
-   "who": "lagos.trips",
+   "who": "AdesuwasSoftLife",
    "title": "Detty December in Lagos · Dec 26 to Jan 2 (example dates)",
    "media": {
-    "type": "photo",
+    "type": "yt",
     "clips": [
      {
-      "poster": "wine-example/trip-10.jpg",
-      "video": "",
-      "label": "mood image",
-      "handle": "experience.reel",
-      "platform": "instagram",
-      "credit": {
-       "site": "Pexels",
-       "creator": "Bamidele Olamilekan",
-       "title": "Bustling Lagos Street Market Scene at Sunset",
-       "pageUrl": "https://www.pexels.com/photo/bustling-lagos-street-market-scene-at-sunset-30583818/",
-       "license": "Pexels License",
-       "licenseUrl": "https://www.pexels.com/license/",
-       "mood": true
+      "yt": {
+       "id": "ztuWA0y6fNY",
+       "channel": "Adesuwa’s Soft Life"
       },
-      "moodImage": true
+      "short": true,
+      "creator": {
+       "handle": "@AdesuwasSoftLife",
+       "name": "Adesuwa’s Soft Life",
+       "url": "https://www.youtube.com/@AdesuwasSoftLife",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-adesuwassoftlife.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@AdesuwasSoftLife",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Adesuwa’s Soft Life",
+       "title": "IJGB Reporting for Detty December! 🇳🇬💃🏽 | Travel to Lagos, Nigeria",
+       "pageUrl": "https://www.youtube.com/shorts/ztuWA0y6fNY",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "nRPbkgZzwkI",
+       "channel": "Cheta's World"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@chetasworld1",
+       "name": "Cheta's World",
+       "url": "https://www.youtube.com/@chetasworld1",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-chetasworld1.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@chetasworld1",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Cheta's World",
+       "title": "So THIS Is What Detty December in Lagos 🇳🇬 Looks Like?! 😳😂#lagos #travelvlog #abuja",
+       "pageUrl": "https://www.youtube.com/shorts/nRPbkgZzwkI",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "8P0i-W5OZ-U",
+       "channel": "Tia Taylor"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@misstiataylor_",
+       "name": "Tia Taylor",
+       "url": "https://www.youtube.com/@misstiataylor_",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-misstiataylor_.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@misstiataylor_",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Tia Taylor",
+       "title": "I took 10 tourists to Nigeria for Detty December, here’s what we did! #travel #nigeria #africa",
+       "pageUrl": "https://www.youtube.com/shorts/8P0i-W5OZ-U",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "2R3VwlL6kHg",
+       "channel": "Faye"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@Fayyebae",
+       "name": "Faye",
+       "url": "https://www.youtube.com/@Fayyebae",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-fayyebae.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@Fayyebae",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Faye",
+       "title": "5 Things to do in Lagos that don’t include clubbing 🤍 Which would you try? #dettydecember",
+       "pageUrl": "https://www.youtube.com/shorts/2R3VwlL6kHg",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "mhmB6srffMs",
+       "channel": "Oluwamayowa"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@OLUWAMAYOWA.",
+       "name": "Oluwamayowa",
+       "url": "https://www.youtube.com/@OLUWAMAYOWA.",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-oluwamayowa-.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@OLUWAMAYOWA.",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Oluwamayowa",
+       "title": "Detty December in Lagos ! #fyp #trending #viral #blackgirl #lagos #dettydecember",
+       "pageUrl": "https://www.youtube.com/shorts/mhmB6srffMs",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "J-HTNBQGUYA",
+       "channel": "Winslet-Theodora"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@winslettheodora",
+       "name": "Winslet-Theodora",
+       "url": "https://www.youtube.com/@winslettheodora",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-winslettheodora.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@winslettheodora",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Winslet-Theodora",
+       "title": "HOW DID A RANDOM DAY IN LAGOS TURN INTO A BOAT CRUISE? 🇳🇬 | December Vlog #makeup #vlog #boat",
+       "pageUrl": "https://www.youtube.com/shorts/J-HTNBQGUYA",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
      }
     ]
    },
@@ -1563,8 +2326,17 @@
     "sends": 1,
     "example": true
    },
-   "avatar": "wine-example/avatar/av-trip-lagos.jpg",
-   "avatarCredit": "cropped from this post's own image (Bamidele Olamilekan, Pexels)"
+   "avatar": "wine-example/avatar/yt-adesuwassoftlife.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @AdesuwasSoftLife",
+   "theme": "Detty December · Lagos",
+   "railTheme": "lagos",
+   "creator": {
+    "handle": "@AdesuwasSoftLife",
+    "name": "Adesuwa’s Soft Life",
+    "url": "https://www.youtube.com/@AdesuwasSoftLife",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-adesuwassoftlife.jpg"
+   }
   },
   {
    "kind": "film",
@@ -1695,6 +2467,11 @@
      "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
      "url": "https://www.google.com/travel/flights",
      "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/5EZObOhiXNY",
+     "checked": "2026-12-16"
     }
    ],
    "tags": [
@@ -1706,27 +2483,82 @@
    "id": "trip-sanjuan",
    "date": "2026-12-21",
    "group": "trip",
-   "who": "sanjuan.trips",
+   "who": "JustBrittany-K",
    "title": "San Juan, Puerto Rico · Mar 20 to 27 (example dates)",
    "media": {
-    "type": "photo",
+    "type": "yt",
     "clips": [
      {
-      "poster": "wine-example/trip-6.jpg",
-      "video": "",
-      "label": "mood image",
-      "handle": "experience.reel",
-      "platform": "instagram",
-      "credit": {
-       "site": "Pexels",
-       "creator": "Sayefotograf",
-       "title": "Silhouette of Friends at Sunset",
-       "pageUrl": "https://www.pexels.com/photo/silhouette-of-friends-at-sunset-28462804/",
-       "license": "Pexels License",
-       "licenseUrl": "https://www.pexels.com/license/",
-       "mood": true
+      "yt": {
+       "id": "5EZObOhiXNY",
+       "channel": "JustBrittany"
       },
-      "moodImage": true
+      "short": true,
+      "creator": {
+       "handle": "@JustBrittany-K",
+       "name": "JustBrittany",
+       "url": "https://www.youtube.com/@JustBrittany-K",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-justbrittany-k.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@JustBrittany-K",
+      "credit": {
+       "site": "YouTube",
+       "creator": "JustBrittany",
+       "title": "Puerto Rico, no excursions—just pure relaxation & vibes 🌴☀️ #puertorico #onedaytrip #beach #shorts",
+       "pageUrl": "https://www.youtube.com/shorts/5EZObOhiXNY",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "cNACx9Cg1vc",
+       "channel": "love, aniah"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@loveaniah",
+       "name": "love, aniah",
+       "url": "https://www.youtube.com/@loveaniah",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-loveaniah.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@loveaniah",
+      "credit": {
+       "site": "YouTube",
+       "creator": "love, aniah",
+       "title": "beach days in puerto rico 🇵🇷🎀 #aesthetic #solotravel #minivlog",
+       "pageUrl": "https://www.youtube.com/shorts/cNACx9Cg1vc",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "VYjAx93pw7o",
+       "channel": "briii_spamsss"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@briii_spamsss",
+       "name": "briii_spamsss",
+       "url": "https://www.youtube.com/@briii_spamsss",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-briii_spamsss.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@briii_spamsss",
+      "credit": {
+       "site": "YouTube",
+       "creator": "briii_spamsss",
+       "title": "puerto rico 🇵🇷✨ | getting back to normal posting now #aesthetic #vacation #puertorico #beach #fyp",
+       "pageUrl": "https://www.youtube.com/shorts/VYjAx93pw7o",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
      }
     ]
    },
@@ -1747,8 +2579,17 @@
     "sends": 5,
     "example": true
    },
-   "avatar": "wine-example/avatar/av-trip-sanjuan.jpg",
-   "avatarCredit": "cropped from this post's own image (Sayefotograf, Pexels)"
+   "avatar": "wine-example/avatar/yt-justbrittany-k.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @JustBrittany-K",
+   "theme": "Beach days · Puerto Rico",
+   "railTheme": "island",
+   "creator": {
+    "handle": "@JustBrittany-K",
+    "name": "JustBrittany",
+    "url": "https://www.youtube.com/@JustBrittany-K",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-justbrittany-k.jpg"
+   }
   },
   {
    "kind": "recipe",
@@ -1824,6 +2665,215 @@
    },
    "avatar": "wine-example/avatar/av-rec-kelewele.jpg",
    "avatarCredit": "cropped from this post's own image (Ophelia Acquah, Pexels)"
+  },
+  {
+   "kind": "trip",
+   "category": "roam",
+   "verified": false,
+   "cta": "trip",
+   "city": null,
+   "links": {},
+   "sources": [
+    {
+     "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
+     "url": "https://www.google.com/travel/flights",
+     "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/tFcGsa-Ty8o",
+     "checked": "2026-12-16"
+    }
+   ],
+   "tags": [
+    "trip",
+    "hike",
+    "friends",
+    "outdoors"
+   ],
+   "id": "trip-hike-boys",
+   "date": "2026-12-22",
+   "group": "trip",
+   "who": "sparke1",
+   "title": "Group hike trip · spring (example dates)",
+   "media": {
+    "type": "yt",
+    "clips": [
+     {
+      "yt": {
+       "id": "tFcGsa-Ty8o",
+       "channel": "SPARKE"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@sparke1",
+       "name": "SPARKE",
+       "url": "https://www.youtube.com/@sparke1",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-sparke1.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@sparke1",
+      "credit": {
+       "site": "YouTube",
+       "creator": "SPARKE",
+       "title": "With bros🏔️👀 #hiking #trekking #mountains #adventure",
+       "pageUrl": "https://www.youtube.com/shorts/tFcGsa-Ty8o",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "wXwVgRSQUp0",
+       "channel": "Enzo Hartland"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@enzohartland",
+       "name": "Enzo Hartland",
+       "url": "https://www.youtube.com/@enzohartland",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-enzohartland.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@enzohartland",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Enzo Hartland",
+       "title": "Hike with friends #hiking #friends #motivation",
+       "pageUrl": "https://www.youtube.com/shorts/wXwVgRSQUp0",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "CI7hucBLIp0",
+       "channel": "Olivia Is Out of Office"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@Oliviaisoutofoffice",
+       "name": "Olivia Is Out of Office",
+       "url": "https://www.youtube.com/@Oliviaisoutofoffice",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-oliviaisoutofoffice.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@Oliviaisoutofoffice",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Olivia Is Out of Office",
+       "title": "Everyone needs friends like these if you ask me 🤍🌲 #hikers #nature #camping",
+       "pageUrl": "https://www.youtube.com/shorts/CI7hucBLIp0",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "AOPl5o_mTeo",
+       "channel": "Divisha Agrawal"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@DivishaAgrawal",
+       "name": "Divisha Agrawal",
+       "url": "https://www.youtube.com/@DivishaAgrawal",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-divishaagrawal.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@DivishaAgrawal",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Divisha Agrawal",
+       "title": "Living our YJHD moment🥰 | Mountains | Trekking with Friends #yjhd #trekking #mountains #friends",
+       "pageUrl": "https://www.youtube.com/shorts/AOPl5o_mTeo",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "XxT0A-Gpcoo",
+       "channel": "Amanda Douin"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@AmandaDouin",
+       "name": "Amanda Douin",
+       "url": "https://www.youtube.com/@AmandaDouin",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-amandadouin.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@AmandaDouin",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Amanda Douin",
+       "title": "Goofin on Goose Eye Mountain - #hiking #newengland #dancemoves #friends #hikingadventures #nature",
+       "pageUrl": "https://www.youtube.com/shorts/XxT0A-Gpcoo",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "gHQcTUA1tNs",
+       "channel": "Je N."
+      },
+      "short": true,
+      "creator": {
+       "handle": "@jingwandering",
+       "name": "Je N.",
+       "url": "https://www.youtube.com/@jingwandering",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-jingwandering.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@jingwandering",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Je N.",
+       "title": "Hiking hits differently with friends ⛰️",
+       "pageUrl": "https://www.youtube.com/shorts/gHQcTUA1tNs",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     }
+    ]
+   },
+   "trip": {
+    "destination": "Blue Ridge Mountains, North Carolina",
+    "iata": "AVL",
+    "start": "2027-01-15",
+    "end": "2027-01-18",
+    "estTotal": 900,
+    "exampleDates": true,
+    "exampleTotal": true,
+    "note": "Mood image is generic."
+   },
+   "engagement": {
+    "tapins": 111,
+    "going": 100,
+    "chain": 2,
+    "loves": 56,
+    "sends": 3,
+    "example": true
+   },
+   "avatar": "wine-example/avatar/yt-sparke1.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @sparke1",
+   "theme": "Boys hike · mountains with friends",
+   "railTheme": "hike",
+   "creator": {
+    "handle": "@sparke1",
+    "name": "SPARKE",
+    "url": "https://www.youtube.com/@sparke1",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-sparke1.jpg"
+   }
   },
   {
    "id": "prime-maxton-finale",
@@ -2020,6 +3070,11 @@
      "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
      "url": "https://www.google.com/travel/flights",
      "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/HWkLUVBZjL0",
+     "checked": "2026-12-16"
     }
    ],
    "tags": [
@@ -2030,27 +3085,58 @@
    "id": "trip-puntacana",
    "date": "2026-12-23",
    "group": "trip",
-   "who": "puntacana.trips",
+   "who": "galiciagordon",
    "title": "Punta Cana · Mar 13 to 20 (example dates)",
    "media": {
-    "type": "photo",
+    "type": "yt",
     "clips": [
      {
-      "poster": "wine-example/trip-7.jpg",
-      "video": "",
-      "label": "mood image",
-      "handle": "experience.reel",
-      "platform": "instagram",
-      "credit": {
-       "site": "Pexels",
-       "creator": "Chris The Island",
-       "title": "Aerial View of Luxury Beachfront Resorts in Anguilla",
-       "pageUrl": "https://www.pexels.com/photo/aerial-view-of-luxury-beachfront-resorts-in-anguilla-38856940/",
-       "license": "Pexels License",
-       "licenseUrl": "https://www.pexels.com/license/",
-       "mood": true
+      "yt": {
+       "id": "HWkLUVBZjL0",
+       "channel": "Galicia Gordon"
       },
-      "moodImage": true
+      "short": true,
+      "creator": {
+       "handle": "@galiciagordon",
+       "name": "Galicia Gordon",
+       "url": "https://www.youtube.com/@galiciagordon",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-galiciagordon.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@galiciagordon",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Galicia Gordon",
+       "title": "*asmr* diml on vacation 🌴✨ #ASMR #dayinmylife #vacationvibes#selfcare#aesthetic#dr#puntacana#shorts",
+       "pageUrl": "https://www.youtube.com/shorts/HWkLUVBZjL0",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "R_VPcinF7oY",
+       "channel": "Cana Life Experiences: Punta Cana Tours & Resorts"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@CanaLifeExperiences",
+       "name": "Cana Life Experiences: Punta Cana Tours & Resorts",
+       "url": "https://www.youtube.com/@CanaLifeExperiences",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-canalifeexperiences.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@CanaLifeExperiences",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Cana Life Experiences: Punta Cana Tours & Resorts",
+       "title": "PUNTA CANA VIBES 🌴🔥☀️",
+       "pageUrl": "https://www.youtube.com/shorts/R_VPcinF7oY",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
      }
     ]
    },
@@ -2071,8 +3157,17 @@
     "sends": 10,
     "example": true
    },
-   "avatar": "wine-example/avatar/av-trip-puntacana.jpg",
-   "avatarCredit": "cropped from this post's own image (Chris The Island, Pexels)"
+   "avatar": "wine-example/avatar/yt-galiciagordon.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @galiciagordon",
+   "theme": "Punta Cana vibes",
+   "railTheme": "island",
+   "creator": {
+    "handle": "@galiciagordon",
+    "name": "Galicia Gordon",
+    "url": "https://www.youtube.com/@galiciagordon",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-galiciagordon.jpg"
+   }
   },
   {
    "kind": "film",
@@ -2686,6 +3781,11 @@
      "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
      "url": "https://www.google.com/travel/flights",
      "checked": "2026-12-15"
+    },
+    {
+     "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+     "url": "https://www.youtube.com/shorts/ru0XrPr-TDM",
+     "checked": "2026-12-16"
     }
    ],
    "tags": [
@@ -2696,27 +3796,58 @@
    "id": "trip-nassau",
    "date": "2026-12-26",
    "group": "trip",
-   "who": "nassau.trips",
+   "who": "kellypickup",
    "title": "Nassau, Bahamas · Mar 20 to 27 (example dates)",
    "media": {
-    "type": "photo",
+    "type": "yt",
     "clips": [
      {
-      "poster": "wine-example/trip-8.jpg",
-      "video": "",
-      "label": "mood image",
-      "handle": "experience.reel",
-      "platform": "instagram",
-      "credit": {
-       "site": "Pexels",
-       "creator": "Asad Photo Maldives",
-       "title": "Tropical Resort on an Island",
-       "pageUrl": "https://www.pexels.com/photo/tropical-resort-on-an-island-27099924/",
-       "license": "Pexels License",
-       "licenseUrl": "https://www.pexels.com/license/",
-       "mood": true
+      "yt": {
+       "id": "ru0XrPr-TDM",
+       "channel": "Kelly Pickup"
       },
-      "moodImage": true
+      "short": true,
+      "creator": {
+       "handle": "@kellypickup",
+       "name": "Kelly Pickup",
+       "url": "https://www.youtube.com/@kellypickup",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-kellypickup.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@kellypickup",
+      "credit": {
+       "site": "YouTube",
+       "creator": "Kelly Pickup",
+       "title": "a fun little 24 hour vlog to Nassau 🌴🌴🌴 #bahamas #travelvlog #ditl #travel #vlog",
+       "pageUrl": "https://www.youtube.com/shorts/ru0XrPr-TDM",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
+     },
+     {
+      "yt": {
+       "id": "huD0vyEbFXM",
+       "channel": "hanna noelle shorts"
+      },
+      "short": true,
+      "creator": {
+       "handle": "@hannanoellevlogs",
+       "name": "hanna noelle shorts",
+       "url": "https://www.youtube.com/@hannanoellevlogs",
+       "platform": "youtube",
+       "avatar": "wine-example/avatar/yt-hannanoellevlogs.jpg"
+      },
+      "label": "traveler clip",
+      "handle": "@hannanoellevlogs",
+      "credit": {
+       "site": "YouTube",
+       "creator": "hanna noelle shorts",
+       "title": "when the trip makes it out of the group chat #springbreak #bahamas #friends #shorts #summer #travel",
+       "pageUrl": "https://www.youtube.com/shorts/huD0vyEbFXM",
+       "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+       "licenseUrl": "https://www.youtube.com/t/terms"
+      }
      }
     ]
    },
@@ -2738,8 +3869,17 @@
     "sends": 0,
     "example": true
    },
-   "avatar": "wine-example/avatar/av-trip-nassau.jpg",
-   "avatarCredit": "cropped from this post's own image (Asad Photo Maldives, Pexels)"
+   "avatar": "wine-example/avatar/yt-kellypickup.jpg",
+   "avatarCredit": "official YouTube channel thumbnail of @kellypickup",
+   "theme": "Nassau getaway · Bahamas",
+   "railTheme": "island",
+   "creator": {
+    "handle": "@kellypickup",
+    "name": "Kelly Pickup",
+    "url": "https://www.youtube.com/@kellypickup",
+    "platform": "youtube",
+    "avatar": "wine-example/avatar/yt-kellypickup.jpg"
+   }
   },
   {
    "kind": "dinner",
