@@ -76,3 +76,12 @@ Goal: Line feed runs on Dine's data. Pool of 1,000+ real posts, 20 per page, inf
 - worker/line-dine.mjs: dineItemPosts (new Dine items -> seed-dn-* posts, ranked first under the pinned Ladder; Line's own cards that Dine echoes are skipped) and dinePostsFrom (catalog -> seed-dine-* posts; opts.pool relaxes go-out caps to build the 1,000+ pool, drops broken images, past events except real-photo recaps, admin/academic, near-duplicates, anything Line curation would hide).
 - worker/line-seed.mjs: seedRow() + author fallback (sourceOf). Old request-time feed.json fetch in index.js was removed (index.js back to 8ab2cac).
 Next: scripts/build-line-pool.mjs -> config/line-pool.json; line-seed serves pool; /api/line cursor+seed pagination (engagement only for the page); nana-line infinite scroll (IntersectionObserver sentinel) + pull-to-refresh; tests; previews in /workspace/five-line-preview/line-dine-feed/.
+
+## line-dine-feed (Dec 16, 2026, ~3:40 PM ET) — LIVE
+- Pages c62eafbe-f3e6-468f-9b88-f58d21d40dd3 (preview twin 798663b6), Worker fiveshare-api c25f4cb6-4fef-4131-bdba-6576851ad2f0. Rollback: Pages cf1c0c33-fd8f-44da-811f-fcde04e8cd70, Worker 39c72bf3-b710-4d79-b7e9-3a6e6cb76237 (see /workspace/five-line-preview/line-dine-feed/ROLLBACK.md).
+- Code: branch line-dine-ship (worktree /workspace/fiveshare-line-dinefeed-ship) = release-dec16 1d4d30e + line-dine-feed. D1 untouched.
+- Pool: config/line-pool.json, 1,089 posts (served total ~1,090 with pinned + D1). Refresh: node scripts/sync-line-dine.mjs (reads /workspace/fiveshare-dine public/dine/d/items.json, never writes), then node scripts/build-line-pool.mjs --catalog=<live data/v1/feed.json> --news=<campus-news.json> --media=<dir with h/*.jpg> --report=...; redeploy the Worker (pool is bundled). Expired events drop at request time.
+- Paging: worker/line-page.mjs (?limit=20&cursor=&seed=; dedupe; top 3 pinned fixed, rest mixed per seed). Client: src/fs/line-pages.ts + LineFeed (IntersectionObserver sentinel 1600px ahead, pull-to-refresh = new seed). Event-chain reposts inject on page 1 only.
+- Bundle: /workspace/five-line-ship-deploy/dinefeed/pages (+ .manifest/.meta), worker /workspace/five-line-ship-deploy/dinefeed/worker. Media union (incl. 304 Dec 15 photos) in /workspace/five-line-ship-deploy/media-dinefeed. Note: cf1c0c33 shipped without media/fs (Dine hero grey); this bundle restores it.
+- Shots: /workspace/five-line-preview/line-dine-feed/final/ (01-03 pages, 04 pull, 05/06 refresh; live-*; preview/; regress*/).
+
