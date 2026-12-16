@@ -6,6 +6,8 @@
    loops made from it with ffmpeg in public/wine-example/video). Nothing is scraped, embedded or iframed from Instagram or Pinterest: the main card is five's own
    plain <video> (tap to play or pause, no link-out). Only the Instagram / Pinterest icon in the engagement row leaves five, to the creator's profile in a new tab.
    Real clips replace WINE_EXAMPLE_POSTS later, and only with source "instagram_api" or "pinterest_api" (streamed from the API media URL, never downloaded or re-hosted). No blur anywhere. */
+import { realFaces, type Face } from "./social-proof";
+import { lineFallbackAv } from "./avatar";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "../app/wine-feed.css";
 import { PlatformGlyph, type WinePlatform } from "./wine-brand-icons";
@@ -160,7 +162,6 @@ const fmtCount = (n: number) => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 :
 const TapInIcon = ({ on = false }: { on?: boolean }) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={on ? "currentColor" : "none"} /><path d="m9.4 10.1 1.8 1.8 3.5-3.6" stroke={on ? "#000" : "currentColor"} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const InviteIcon = () => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="10" cy="8.6" r="3.4" stroke="currentColor" strokeWidth="1.55" /><path d="M3.8 19.6c1.3-3 3.4-4.4 6.2-4.4s4.2.9 5.2 2.4M18 9v6M15 12h6" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const SaveIcon = ({ on = false }: { on?: boolean }) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={on ? "currentColor" : "none"} /></svg>;
-const AVATARS = ["ama", "jo", "kofi", "you", "zoe"];
 const ThemeGlyph = ({ light }: { light: boolean }) => light
   ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>
   : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>;
@@ -168,13 +169,13 @@ const CartAddIcon = ({ on = false }: { on?: boolean }) => <svg width="26" height
 /** v11 engagement row: Tap in, going stack, invite, save, repost, share, then the post's ONE primary action as an icon (watch / reserve / tickets / trip / cook) and add to cart. No text pills. */
 function EngRow({ post, x, inPlan, onTogglePlan, onShare, onPrimary, label }: { post: WinePost; x: PostX; inPlan: boolean; onTogglePlan: () => void; onShare: () => void; onPrimary: () => void; label: string }) {
   const e = post.engagement || { tapins: 0, going: 0, chain: 0, loves: 0, sends: 0, example: false };
-  const tap = e.tapins + (x.eng.tapped ? 1 : 0); const chain = e.chain + (x.eng.reposted ? 1 : 0); const plus = Math.max(0, e.going - 3) + (x.eng.tapped ? 1 : 0);
+  const tap = e.tapins + (x.eng.tapped ? 1 : 0); const chain = e.chain + (x.eng.reposted ? 1 : 0); const faces = realFaces((e as { faces?: Face[] }).faces).slice(0, 3); const plus = Math.max(0, e.going - faces.length) + (x.eng.tapped ? 1 : 0);
   return (
     <div className="wf-rail wf-rail--eng">
       <div className="wf-actions">
         <span className="wf-pair"><button type="button" className={"wf-btn" + (x.eng.tapped ? " is-on" : "")} aria-pressed={!!x.eng.tapped} aria-label={x.eng.tapped ? "Tapped in" : "Tap in"} title="Tap in" onClick={() => x.setEng({ tapped: !x.eng.tapped })}><TapInIcon on={!!x.eng.tapped} /></button><span className="wf-count">{fmtCount(tap)}</span></span>
-        {e.going > 0 && <span className="wf-pair wf-going" aria-label={e.going + " going"}>
-          <span className="wf-stack" aria-hidden>{AVATARS.slice(0, 3).map((a) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={a} src={BASE + "/wine-example/avatar/" + a + ".jpg"} alt="" draggable={false} />)}</span><span className="wf-count">+{fmtCount(plus)}</span></span>}
+        {faces.length > 0 && <span className="wf-pair wf-going" aria-label={e.going + " going"}>
+          <span className="wf-stack" aria-hidden>{faces.map((f) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={String(f.id)} src={f.avatarUrl || lineFallbackAv()} alt="" draggable={false} />)}</span>{plus > 0 && <span className="wf-count">+{fmtCount(plus)}</span>}</span>}
         <span className="wf-pair"><button type="button" className="wf-btn" aria-label="Invite" title="Invite" onClick={onShare}><InviteIcon /></button></span>
         <span className="wf-pair"><button type="button" className={"wf-btn" + (inPlan ? " is-on" : "")} aria-pressed={inPlan} aria-label={inPlan ? "Saved" : "Save"} title="Save" onClick={onTogglePlan}><SaveIcon on={inPlan} /></button></span>
         <span className="wf-pair"><button type="button" className={"wf-btn" + (x.eng.reposted ? " is-on" : "")} aria-pressed={!!x.eng.reposted} aria-label={x.eng.reposted ? "Reposted" : "Repost"} title="Repost" onClick={() => x.setEng({ reposted: !x.eng.reposted })}><ForkIcon /></button>{chain > 0 && <span className="wf-count">{chain}</span>}</span>
@@ -222,12 +223,12 @@ function WinePostView({ post, first, rail, onMenu, onPlus, inPlan, onTogglePlan,
       <header className="wf-people">
         {pl ? (
           <button type="button" className="wf-author wf-author--btn" onClick={() => onProfile(pl.host.handle)} aria-label={"Open " + pl.host.name + "'s music profile"}>
-            <span className="wf-av">{PROFILE_HANDLES.includes(pl.host.handle) ? <img src={profileFor(pl.host.handle).avatar} alt="" draggable={false} /> : avatar ? <img src={avatar} alt="" draggable={false} /> : post.who[0].toUpperCase()}</span>
+            <span className="wf-av">{PROFILE_HANDLES.includes(pl.host.handle) ? <img src={profileFor(pl.host.handle).avatar} alt="" draggable={false} /> : avatar ? <img src={avatar} alt="" draggable={false} /> : <img src={lineFallbackAv()} alt="" draggable={false} />}</span>
             <span className="wf-name">{post.who}{post.verified && <WineSeal title="Verified" />}</span>
           </button>
         ) : (
           <span className="wf-author">
-            <span className="wf-av" aria-hidden>{avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={avatar} alt="" draggable={false} /> : post.who[0].toUpperCase()}</span>
+            <span className="wf-av" aria-hidden>{avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={avatar} alt="" draggable={false} /> : <img src={lineFallbackAv()} alt="" draggable={false} />}</span>
             <span className="wf-name">{post.who}{post.verified && <WineSeal title="Verified" />}</span>
           </span>
         )}
