@@ -18,6 +18,7 @@ import { WineJoinSheet } from "./wine-join-sheet";
 import { WineYt, WineVid, ytPoster } from "./wine-yt";
 import { FiveBar, BrandLink } from "./five-bar";
 import awardsJson from "./wine-playlists.json";
+import bookListsJson from "./wine-booklists.json";
 import { WineMusicCard } from "./wine-music-card";
 import { WineMusicHero, heroStill } from "./wine-music-hero";
 import { WineListBuilder, WineListCard, type ListItem } from "./wine-list-builder";
@@ -133,8 +134,18 @@ const AWARD_POSTS: WinePost[] = (awardsJson as unknown as AwardPl[]).map((a, i) 
 });
 /** v12: the three made-up friend playlists (album covers only, example songs) are no longer in the feed: music posts need campaign-level artist imagery. Kept for the Cart demo. */
 export const WINE_SEED_PLAYLISTS = [SEED_AMA, SEED_ZOE, SEED_KOFI];
+/** v12: published book lists (maker = who published it; every title from the cited source; covers from the Open Library Covers API, a type tile where Open Library has none). */
+type BookList = { id: string; title: string; date: string; maker: NonNullable<WinePost["maker"]>; src: { label: string; url: string }; items: (CartItem & { author: string; url: string })[] };
+const BOOK_POSTS: WinePost[] = (bookListsJson as unknown as BookList[]).map((b) => {
+  const cover = b.items.find((x) => x.poster)?.poster || "";
+  return { id: "bl-" + b.id, kind: "list" as WineKind, category: "unwind" as WineCategory, group: "list" as WineGroup, city: null, date: b.date, who: b.maker.name, verified: false,
+    maker: { ...b.maker, avatar: BASE + "/" + b.maker.avatar }, avatar: BASE + "/" + b.maker.avatar, avatarCredit: "Obama Foundation photo", title: b.title + " · " + b.items.length + " books", cta: "tapin" as WineCta, loves: 31, sends: 6,
+    clips: [{ id: "bl-" + b.id + "-c", poster: cover, video: "", label: "", platform: "instagram" as WinePlatform, creatorHandle: b.maker.name, profileUrl: b.maker.url, postUrl: b.src.url, source: "example" as WineClipSource, example: true }],
+    list: { type: "books", items: b.items, audience: "everyone" as const, cover }, sources: [{ label: b.src.label, url: b.src.url, checked: "2026-12-16" }] } as WinePost;
+});
 export const WINE_EXAMPLE_POSTS: WinePost[] = [
   ...AWARD_POSTS.filter((p) => (p.playlist?.tracks.length ?? 0) > 0),
+  ...BOOK_POSTS,
 ];
 
 /* ---- icons: nana's own (VaultTraceIcon, Ii1HeartIcon, Ii1ForkActionIcon, Ii1ShareIcon, VaultsFloatingDock) ---- */
@@ -274,7 +285,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
           hero ? <WineMusicHero pl={pl} title={post.title} popArtist={!!post.maker} onTrack={setMTrack} onOpenPlayer={() => onOpenPlayer(post)} /> : <WineMusicCard pl={pl} title={post.title} who={post.who} onOpenPlayer={() => onOpenPlayer(post)} />
         ) : (
           <>
-            {post.list && post.list.items.length > 0 ? <WineListCard items={post.list.items as ListItem[]} kind={post.list.type} /> : <div className={"wf-face" + (active.yt && !active.short ? " wf-face--wide" : active.video || active.short ? "" : " wf-face--photo")}>
+            {post.list && post.list.items.length > 0 && !post.playlist ? <WineListCard items={post.list.items as ListItem[]} kind={post.list.type} /> : <div className={"wf-face" + (active.yt && !active.short ? " wf-face--wide" : active.video || active.short ? "" : " wf-face--photo")}>
               {active.yt
                 ? <WineYt key={active.id} id={active.yt.id} title={post.theme ? caption : shortTitle(shownTitle)} poster={active.poster} regId={post.id + ":" + active.id} vertical={!!active.short} onOpen={openFrom} />
                 : active.video
@@ -301,7 +312,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
       {post.date && <p className="wf-when">{whenLabel(post.date)}</p>}
       {viewer !== undefined && items.length > 0 && <WineViewer items={items} startId={active.id} from={viewer} theme={(document.querySelector(".wf-feed") as HTMLElement | null)?.dataset.wineTheme || "light"} onChange={(id) => setActiveId(id)} onClose={() => setViewer(undefined)}
         render={(it) => it.clip.yt ? <WineYt key={it.id} id={it.clip.yt.id} title={it.title} poster={it.poster} regId={"viewer:" + it.id} vertical={!!it.clip.short} /> : it.clip.video ? <WineVid key={it.id} src={it.clip.video} poster={it.poster} title={it.title} regId={"viewer:" + it.id} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="wf-media" src={it.poster} alt="" draggable={false} />} />}
-      {post.list && !post.list.items.length && <ol className="wf-list">{post.list.items.slice(0, 6).map((it) => <li key={it.id}>{it.title}<small>{it.sub}</small></li>)}{post.list.items.length > 6 && <li className="wf-list__more">+{post.list.items.length - 6} more</li>}</ol>}
+      {post.list && (!post.list.items.length || post.playlist) && <ol className="wf-list">{post.list.items.slice(0, 6).map((it) => <li key={it.id}>{it.title}<small>{it.sub}</small></li>)}{post.list.items.length > 6 && <li className="wf-list__more">+{post.list.items.length - 6} more</li>}</ol>}
       {pl && pl.playlistUrl && <div className="wf-joins">
         <button type="button" className="wf-join wf-join--pl" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the playlist " + pl.title + " in Spotify"}><ServiceGlyph service="spotify" size={16} /> Join playlist</button>
         {pl.jamUrl && <button type="button" className="wf-join wf-join--jam" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the Jam for " + pl.title + " in Spotify"}><HeadphonesIcon size={17} /> Join Jam</button>}

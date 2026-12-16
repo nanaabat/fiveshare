@@ -1,0 +1,261 @@
+[
+ {
+  "id": "obama26books",
+  "title": "President Obama's favorite books of 2026",
+  "date": "2026-12-17",
+  "maker": {
+   "name": "Barack Obama",
+   "avatar": "wine-example/avatar/obama-foundation.jpg",
+   "via": "via Barack Obama",
+   "url": "https://x.com/BarackObama"
+  },
+  "src": {
+   "label": "USA Today: Barack Obama's favorite movies, books and music of 2026 (posted on his X, Dec 9, 2026)",
+   "url": "https://www.usatoday.com/story/entertainment/movies/2026/12/09/barack-obama-list-favorite-movies-books-music-2026/93157554007/"
+  },
+  "items": [
+   {
+    "id": "ob26b-0",
+    "type": "book",
+    "title": "Days of Love and Rage",
+    "sub": "Anand Gopal",
+    "author": "Anand Gopal",
+    "poster": "",
+    "url": ""
+   },
+   {
+    "id": "ob26b-1",
+    "type": "book",
+    "title": "Kin",
+    "sub": "Tayari Jones",
+    "author": "Tayari Jones",
+    "poster": "https://covers.openlibrary.org/b/id/15220747-L.jpg",
+    "url": "https://openlibrary.org/works/OL45346558W"
+   },
+   {
+    "id": "ob26b-2",
+    "type": "book",
+    "title": "London Falling",
+    "sub": "Patrick Radden Keefe",
+    "author": "Patrick Radden Keefe",
+    "poster": "https://covers.openlibrary.org/b/id/15254324-L.jpg",
+    "url": "https://openlibrary.org/works/OL45399274W"
+   },
+   {
+    "id": "ob26b-3",
+    "type": "book",
+    "title": "Paradiso 17",
+    "sub": "Hannah Lillith Assadi",
+    "author": "Hannah Lillith Assadi",
+    "poster": "https://covers.openlibrary.org/b/id/15255668-L.jpg",
+    "url": "https://openlibrary.org/works/OL45986595W"
+   },
+   {
+    "id": "ob26b-4",
+    "type": "book",
+    "title": "American Hagwon",
+    "sub": "Min Jin Lee",
+    "author": "Min Jin Lee",
+    "poster": "https://covers.openlibrary.org/b/id/15264441-L.jpg",
+    "url": "https://openlibrary.org/works/OL45341740W"
+   },
+   {
+    "id": "ob26b-5",
+    "type": "book",
+    "title": "Dangerous, Dirty, Violent, and Young",
+    "sub": "Zayd Ayers Dohrn",
+    "author": "Zayd Ayers Dohrn",
+    "poster": "",
+    "url": ""
+   },
+   {
+    "id": "ob26b-6",
+    "type": "book",
+    "title": "Brawler",
+    "sub": "Lauren Groff",
+    "author": "Lauren Groff",
+    "poster": "https://covers.openlibrary.org/b/id/15203409-L.jpg",
+    "url": "https://openlibrary.org/works/OL45064341W"
+   },
+   {
+    "id": "ob26b-7",
+    "type": "book",
+    "title": "The Price of Mercy",
+    "sub": "Emily Galvin Almanza",
+    "author": "Emily Galvin Almanza",
+    "poster": "",
+    "url": ""
+   },
+   {
+    "id": "ob26b-8",
+    "type": "book",
+    "title": "Switzy",
+    "sub": "Emma Cline",
+    "author": "Emma Cline",
+    "poster": "https://covers.openlibrary.org/b/id/15240354-L.jpg",
+    "url": "https://openlibrary.org/works/OL45813669W"
+   },
+   {
+    "id": "ob26b-9",
+    "type": "book",
+    "title": "Exit Party",
+    "sub": "Emily St. John Mandel",
+    "author": "Emily St. John Mandel",
+    "poster": "",
+    "url": ""
+   },
+   {
+    "id": "ob26b-10",
+    "type": "book",
+    "title": "The Infinity Machine",
+    "sub": "Sebastian Mallaby",
+    "author": "Sebastian Mallaby",
+    "poster": "https://covers.openlibrary.org/b/id/15203597-L.jpg",
+    "url": "https://openlibrary.org/works/OL45068494W"
+   },
+   {
+    "id": "ob26b-11",
+    "type": "book",
+    "title": "Cool Machine",
+    "sub": "Colson Whitehead",
+    "author": "Colson Whitehead",
+    "poster": "https://covers.openlibrary.org/b/id/15288702-L.jpg",
+    "url": "https://openlibrary.org/works/OL45345738W"
+   },
+   {
+    "id": "ob26b-12",
+    "type": "book",
+    "title": "Fear and Fury",
+    "sub": "Heather Ann Thompson",
+    "author": "Heather Ann Thompson",
+    "poster": "https://covers.openlibrary.org/b/id/15223154-L.jpg",
+    "url": "https://openlibrary.org/works/OL45531633W"
+   },
+   {
+    "id": "ob26b-13",
+    "type": "book",
+    "title": "Whistler",
+    "sub": "Ann Patchett",
+    "author": "Ann Patchett",
+    "poster": "https://covers.openlibrary.org/b/id/15230760-L.jpg",
+    "url": "https://openlibrary.org/works/OL45619934W"
+   }
+  ]
+ },
+ {
+  "id": "obama26read",
+  "title": "President Obama's 2026 summer reading list",
+  "date": "2026-12-19",
+  "maker": {
+   "name": "Barack Obama",
+   "avatar": "wine-example/avatar/obama-foundation.jpg",
+   "via": "via Barack Obama",
+   "url": "https://www.obama.org/stories/president-obama-summer-favorites-2026/"
+  },
+  "src": {
+   "label": "Obama Foundation: President Obama's 2026 summer favorites",
+   "url": "https://www.obama.org/stories/president-obama-summer-favorites-2026/"
+  },
+  "items": [
+   {
+    "id": "ob26s-0",
+    "type": "book",
+    "title": "Kin",
+    "sub": "Tayari Jones",
+    "author": "Tayari Jones",
+    "poster": "https://covers.openlibrary.org/b/id/15220747-L.jpg",
+    "url": "https://openlibrary.org/works/OL45346558W"
+   },
+   {
+    "id": "ob26s-1",
+    "type": "book",
+    "title": "The Things We Never Say",
+    "sub": "Elizabeth Strout",
+    "author": "Elizabeth Strout",
+    "poster": "https://covers.openlibrary.org/b/id/15284917-L.jpg",
+    "url": "https://openlibrary.org/works/OL44679187W"
+   },
+   {
+    "id": "ob26s-2",
+    "type": "book",
+    "title": "A World Appears",
+    "sub": "Michael Pollan",
+    "author": "Michael Pollan",
+    "poster": "https://covers.openlibrary.org/b/id/15182394-L.jpg",
+    "url": "https://openlibrary.org/works/OL45011996W"
+   },
+   {
+    "id": "ob26s-3",
+    "type": "book",
+    "title": "Whistler",
+    "sub": "Ann Patchett",
+    "author": "Ann Patchett",
+    "poster": "https://covers.openlibrary.org/b/id/15230760-L.jpg",
+    "url": "https://openlibrary.org/works/OL45619934W"
+   },
+   {
+    "id": "ob26s-4",
+    "type": "book",
+    "title": "This Land is Your Land",
+    "sub": "Beverly Gage",
+    "author": "Beverly Gage",
+    "poster": "https://covers.openlibrary.org/b/id/15234246-L.jpg",
+    "url": "https://openlibrary.org/works/OL45152438W"
+   },
+   {
+    "id": "ob26s-5",
+    "type": "book",
+    "title": "Vigil",
+    "sub": "George Saunders",
+    "author": "George Saunders",
+    "poster": "https://covers.openlibrary.org/b/id/15167710-L.jpg",
+    "url": "https://openlibrary.org/works/OL44876808W"
+   },
+   {
+    "id": "ob26s-6",
+    "type": "book",
+    "title": "One Sun Only",
+    "sub": "Camille Bordas",
+    "author": "Camille Bordas",
+    "poster": "https://covers.openlibrary.org/b/id/15252768-L.jpg",
+    "url": "https://openlibrary.org/works/OL45397869W"
+   },
+   {
+    "id": "ob26s-7",
+    "type": "book",
+    "title": "Seek Immediate Shelter",
+    "sub": "Vincent Yu",
+    "author": "Vincent Yu",
+    "poster": "",
+    "url": ""
+   },
+   {
+    "id": "ob26s-8",
+    "type": "book",
+    "title": "Data Empire",
+    "sub": "Roopika Risam",
+    "author": "Roopika Risam",
+    "poster": "https://covers.openlibrary.org/b/id/15258287-L.jpg",
+    "url": "https://openlibrary.org/works/OL45347743W"
+   },
+   {
+    "id": "ob26s-9",
+    "type": "book",
+    "title": "Transcription",
+    "sub": "Ben Lerner",
+    "author": "Ben Lerner",
+    "poster": "https://covers.openlibrary.org/b/id/15252595-L.jpg",
+    "url": "https://openlibrary.org/works/OL45342225W"
+   },
+   {
+    "id": "ob26s-10",
+    "type": "book",
+    "title": "Cool Machine",
+    "sub": "Colson Whitehead",
+    "author": "Colson Whitehead",
+    "poster": "https://covers.openlibrary.org/b/id/15288702-L.jpg",
+    "url": "https://openlibrary.org/works/OL45345738W"
+   }
+  ]
+ }
+]
