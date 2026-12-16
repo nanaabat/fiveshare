@@ -1,0 +1,229 @@
+"use client";
+/* Direction D (black, Netflix-style): full-bleed bright hero with a muted looping trailer, Top 10, horizontal rows of portrait tiles that expand in place
+   (wider, a bit taller) into a swipeable gallery of videos and images, and the warm 4-up strip. Tap an expanded tile (or its open button) for the Reels-style full-screen view.
+   Content comes from public/dine/d/items.json, built offline from official sources only (see /workspace/dine-content/build_d.py). Media is the wrapper; the glass title pill sits on it. No blur anywhere. */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Ic, Poster } from "./parts";
+import { kindLabel, whenWord, ROW_LABEL, type DEv, type Kind, type Pick } from "./curate";
+import { Trailer } from "./Trailer";
+import { Viewer } from "./Viewer";
+import type { DirProps } from "./DineScreen";
+import type { DineState } from "./parts";
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
+type Item = { id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean };
+
+const ROWS: { row: string; title: string }[] = [
+  { row: "premieres", title: "Premieres" }, { row: "festivals", title: "Festivals" }, { row: "STRIP", title: "Warm picks" }, { row: "onsale", title: "On sale now" }, { row: "popups", title: "Pop-ups" },
+  { row: "line", title: "On the Line" }, { row: "sports", title: "Sports" }, { row: "wine", title: "Wine" }, { row: "campus", title: "On campus this week" },
+];
+const HERO = ["line-avengers", "prem-harry-potter", "prem-dune-3", "prem-cliff-booth", "prem-frisco-king", "prem-jumanji"];
+const STRIP = ["line-rhode-holidays", "pop-loveshackfancy", "wine-hillwood", "line-kai-collective", "line-land-bar", "pop-glossier-meltdown", "line-ci-siamo", "line-topicals"];
+
+function useItems(events: DEv[], now: number) {
+  const [items, setItems] = useState<Item[]>([]);
+  useEffect(() => { let live = true; fetch(BASE + "/dine/d/items.json").then((r) => r.json()).then((d: Item[]) => live && setItems(d)).catch(() => {}); return () => { live = false; }; }, []);
+  return useMemo<Pick[]>(() => {
+    const byId = new Map(events.map((e) => [e.id, e] as const));
+    const out: Pick[] = [];
+    for (const it of items) {
+      const t = it.start ? Date.parse(it.start) : 0;
+      if (it.start && t < now - 3 * 36e5) continue; // already over
+      const real = it.feed ? byId.get(it.id) : undefined;
+      if (it.feed && !real) continue;
+      const tags = [...(real?.tags || []), ...(it.feed ? [] : ["synthetic"])];
+      const extra = { video: it.vids?.[0] || it.video, vids: it.vids, vstart: it.vstart, xs: it.xs, tix: it.tix, when: it.when, pick: it.pick, cta: it.cta, dateonly: it.dateonly };
+      const ev: DEv = real ? { ...real, imageUrl: BASE + "/dine/d/p/" + it.id + ".jpg", tags, ...extra } : {
+        ...extra,
+        id: it.id, title: it.title, school: it.school, start: it.start || new Date(now).toISOString(), end: null, allDay: false, location: it.place,
+        category: it.row, snippet: it.snippet || "", url: it.url, img: null, own: false, tags, imageUrl: BASE + "/dine/d/p/" + it.id + ".jpg",
+      };
+      out.push({ ev, t: t || now, kind: it.kind, title: it.title, venue: it.place, host: it.host, score: 0, row: it.row, top: it.top ?? undefined, nodate: it.nodate, tier: it.tier });
+    }
+    return out;
+  }, [items, events, now]);
+}
+
+const Sound = <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4v-5Z" fill="currentColor" /><path d="M16 9a4.2 4.2 0 0 1 0 6M18.4 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+const Mute = <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4v-5Z" fill="currentColor" /><path d="m16 9.5 4.5 5m0-5-4.5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" /></svg>;
+const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+
+/* Primary action by item type: tickets link out, undated brand items link to the official page, everything else is Tap in. */
+function Primary({ p, d, cls }: { p: Pick; d: DineState; cls: string }) {
+  const ev = p.ev, done = d.isIn(ev);
+  if (ev.tix) return <a className={cls} href={ev.tix} target="_blank" rel="noopener noreferrer" onClick={stop}><span>Get tickets</span>{Ic.out}</a>;
+  if (p.nodate) return ev.url && ev.cta ? <a className={cls} href={ev.url} target="_blank" rel="noopener noreferrer" onClick={stop}><span>{ev.cta}</span>{Ic.out}</a> : null;
+  return <button type="button" className={cls + (done ? " done" : "")} aria-pressed={done} onClick={(e) => { stop(e); if (done) d.unreserve(ev); else d.reserve(ev); }}>{done ? <>{Ic.check}<span>{"You\u2019re in"}</span></> : <span>Tap in</span>}</button>;
+}
+
+function Hero({ set, now, d, header, open }: { set: Pick[]; now: number; d: DineState; header: React.ReactNode; open: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [i, setI] = useState(0);
+  const [muted, setMuted] = useState(true);
+  const onScroll = useCallback(() => { const el = ref.current; if (el) setI(Math.round(el.scrollLeft / el.clientWidth)); }, []);
+  if (!set.length) return <div className="dh-bar dh-bar--solid">{header}</div>;
+  const cur = set[i] || set[0];
+  return (
+    <section className="dh" aria-label="Featured">
+      <div className="dh-scroll" ref={ref} onScroll={onScroll}>
+        {set.map((p, n) => {
+          const rem = d.isReminded(p.ev);
+          return (
+            <div className="dh-slide" key={p.ev.id} onClick={() => open(n)} role="button" tabIndex={0} aria-label={p.title} onKeyDown={(e) => { if (e.key === "Enter") open(n); }}>
+              <Poster ev={p.ev} className="dh-img" />
+              {n === i && p.ev.video && <Trailer id={p.ev.video} muted={muted} start={p.ev.vstart ?? 32} />}
+              <div className="dh-shade" aria-hidden />
+              <div className="dh-copy">
+                <small>{[whenWord(p, now), ROW_LABEL[p.row || ""] || kindLabel(p.kind)].filter(Boolean).join(" \u00b7 ")}</small>
+                <h1>{p.title}</h1>
+                {p.ev.snippet && <p>{p.ev.snippet}</p>}
+                <div className="dh-ctas">
+                  <Primary p={p} d={d} cls="dh-btn" />
+                  {!p.nodate && <button type="button" className={"dh-btn ghost" + (rem ? " done" : "")} aria-pressed={rem} onClick={(e) => { stop(e); d.remind(p.ev); }}>{Ic.bell(rem)}<span>{rem ? "Reminder set" : "Remind me"}</span></button>}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="dh-bar">{header}</div>
+      {cur.ev.video && <button type="button" className="dh-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>{muted ? Mute : Sound}</button>}
+      <div className="dh-dots" aria-hidden>{set.map((p, n) => <i key={p.ev.id} className={n === i ? "on" : ""} />)}</div>
+    </section>
+  );
+}
+
+const Num = ({ n }: { n: number }) => {
+  const w = n >= 10 ? 150 : 84;
+  return (
+    <svg className="dd-num" viewBox={"0 0 " + w + " 130"} width={w * 0.9} height={130 * 0.9} aria-hidden>
+      <text x={w / 2} y="118" textAnchor="middle" fontSize="150" fontWeight="800" letterSpacing={n >= 10 ? "-10" : "0"}>{n}</text>
+    </svg>
+  );
+};
+function TopTen({ set, open }: { set: Pick[]; open: (i: number) => void }) {
+  if (!set.length) return null;
+  return (
+    <section className="dd-top" aria-label="Top 10">
+      <h2 className="dd-h">Top 10 this week</h2>
+      <ol className="dd-toprow">
+        {set.map((p, n) => (
+          <li key={p.ev.id}>
+            <Num n={n + 1} />
+            <button type="button" className="dd-topposter" onClick={() => open(n)} aria-label={(n + 1) + ". " + p.title}><Poster ev={p.ev} size="p" /></button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/* Glass title pill: translucent white, hairline border, top highlight, no backdrop-filter. */
+const Pill = ({ t }: { t: string }) => <><span className="dr-pill">{t}</span><i className="dr-dots" aria-hidden>{"\u00b7\u00b7\u00b7"}</i></>;
+
+type Slide = { k: "v"; id: string } | { k: "i"; src: string };
+function slidesOf(p: Pick): Slide[] {
+  const ev = p.ev, out: Slide[] = [];
+  for (const v of ev.vids || (ev.video ? [ev.video] : [])) out.push({ k: "v", id: v });
+  const n = ev.xs || 0;
+  for (let k = 0; k < n; k++) out.push({ k: "i", src: BASE + "/dine/d/l/" + ev.id + "-" + k + ".jpg" });
+  return out;
+}
+
+function Tile({ p, on, toggle, openFull, now }: { p: Pick; on: boolean; toggle: () => void; openFull: () => void; now: number }) {
+  const slides = useMemo(() => (on ? slidesOf(p) : []), [on, p]);
+  const [k, setK] = useState(0);
+  const sc = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!on) setK(0); }, [on]);
+  return (
+    <div className={"dr-t" + (on ? " on" : "")} role="group" aria-label={p.title} aria-expanded={on}>
+      <div className="dr-media" onClick={on ? openFull : toggle} role="button" tabIndex={0} aria-label={on ? "Open " + p.title : "Expand " + p.title} onKeyDown={(e) => { if (e.key === "Enter") (on ? openFull : toggle)(); }}>
+        {!on && <Poster ev={p.ev} size="p" />}
+        {on && (
+          <div className="dr-slides" ref={sc} onScroll={() => { const el = sc.current; if (el) setK(Math.round(el.scrollLeft / el.clientWidth)); }}>
+            {slides.length === 0 && <div className="dr-slide"><Poster ev={p.ev} size="h" /></div>}
+            {slides.map((s, n) => (
+              <div className="dr-slide" key={n}>
+                {s.k === "v" ? (<><Poster ev={p.ev} size="p" />{n === k && <Trailer id={s.id} muted start={p.ev.vstart ?? 32} />}</>) : <img src={s.src} alt="" decoding="async" />}
+              </div>
+            ))}
+          </div>
+        )}
+        <Pill t={p.title} />
+      </div>
+      {on && (
+        <>
+          <button type="button" className="dr-btn dr-open" aria-label={"Open " + p.title} onClick={openFull}>{Ic.out}</button>
+          <button type="button" className="dr-btn dr-x" aria-label="Close" onClick={toggle}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></button>
+          {slides.length > 1 && <div className="dr-pager" aria-hidden>{slides.map((_, n) => <i key={n} className={n === k ? "on" : ""} />)}</div>}
+          <span className="dr-when">{p.nodate ? p.ev.when || "" : whenWord(p, now)}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Row({ title, set, now, open }: { title: string; set: Pick[]; now: number; open: (i: number) => void }) {
+  const [ex, setEx] = useState<string | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  if (!set.length) return null;
+  const toggle = (p: Pick) => () => {
+    const on = ex === p.ev.id; setEx(on ? null : p.ev.id);
+    if (!on) setTimeout(() => { const el = scroller.current?.querySelector<HTMLElement>('[aria-label="' + p.title.replace(/"/g, '') + '"]'); if (el && scroller.current) scroller.current.scrollTo({ left: Math.max(0, el.offsetLeft - 16), behavior: "smooth" }); }, 40);
+  };
+  return (
+    <section className="dd-row" aria-label={title}>
+      <h2 className="dd-h">{title}</h2>
+      <div className="dd-rowscroll" ref={scroller}>
+        {set.map((p, n) => <Tile key={p.ev.id} p={p} on={ex === p.ev.id} toggle={toggle(p)} openFull={() => open(n)} now={now} />)}
+      </div>
+    </section>
+  );
+}
+
+/* Warm 4-up: four tall tiles per page, thin gaps, rounded outer corners; swipe to page in fours. */
+function Strip({ title, set, open }: { title: string; set: Pick[]; open: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pg, setPg] = useState(0);
+  const pages = Math.floor(set.length / 4);
+  if (pages < 1) return null;
+  return (
+    <section className="ds" aria-label={title}>
+      <h2 className="dd-h">{title}</h2>
+      <div className="ds-scroll" ref={ref} onScroll={() => { const el = ref.current; if (el) setPg(Math.round(el.scrollLeft / el.clientWidth)); }}>
+        {Array.from({ length: pages }, (_, g) => (
+          <div className="ds-page" key={g}>
+            {set.slice(g * 4, g * 4 + 4).map((p, n) => (
+              <button type="button" className="ds-t" key={p.ev.id} onClick={() => open(g * 4 + n)} aria-label={p.title}><Poster ev={p.ev} size="p" /><Pill t={p.title} /></button>
+            ))}
+          </div>
+        ))}
+      </div>
+      {pages > 1 && <div className="ds-dots" aria-hidden>{Array.from({ length: pages }, (_, g) => <i key={g} className={g === pg ? "on" : ""} />)}</div>}
+    </section>
+  );
+}
+
+export function DineD({ d, now, header, events }: Omit<DirProps, "picks"> & { events: DEv[] }) {
+  const all = useItems(events, now);
+  const m = useMemo(() => {
+    const byId = new Map(all.map((p) => [p.ev.id, p] as const));
+    const hero = HERO.map((id) => byId.get(id)).filter(Boolean) as Pick[];
+    const top = all.filter((p) => p.top).sort((a, b) => (a.top! - b.top!)).slice(0, 10);
+    const strip = STRIP.map((id) => byId.get(id)).filter(Boolean) as Pick[];
+    const rows = ROWS.map((r) => ({ ...r, set: r.row === "STRIP" ? strip : all.filter((p) => p.row === r.row).sort((a, b) => (a.tier === b.tier ? a.t - b.t : a.tier === "photo" ? -1 : 1)) }));
+    return { hero, top, rows };
+  }, [all]);
+  const [view, setView] = useState<{ set: Pick[]; i: number } | null>(null);
+  const openSet = (set: Pick[]) => (i: number) => setView({ set, i });
+  const close = useCallback(() => setView(null), []);
+  useEffect(() => { if (view) { const y = window.scrollY; return () => window.scrollTo(0, y); } }, [view]);
+  return (
+    <main className="dd dd--net">
+      <Hero set={m.hero} now={now} d={d} header={header} open={openSet(m.hero)} />
+      <TopTen set={m.top} open={openSet(m.top)} />
+      {m.rows.map((r) => (r.row === "STRIP" ? <Strip key={r.row} title={r.title} set={r.set} open={openSet(r.set)} /> : <Row key={r.row} title={r.title} set={r.set} now={now} open={openSet(r.set)} />))}
+      {view && <Viewer set={view.set} start={view.i} d={d} now={now} onClose={close} />}
+    </main>
+  );
+}
