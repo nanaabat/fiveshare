@@ -10,7 +10,7 @@
 export type DEv = {
   id: string; title: string; school: string; start: string; end: string | null; allDay: boolean; location: string | null;
   category: string | null; snippet: string; url: string | null; img: string | null; own: boolean; tags?: string[]; imageUrl?: string | null;
-  video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean;
+  mp4?: string | null; mode?: "go" | "watch" | null; airs?: string | null; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean;
 };
 export type Kind = "music" | "food" | "party" | "stage" | "film" | "fest" | "game";
 export type Pick = { ev: DEv; t: number; kind: Kind; title: string; venue: string; host: string; score: number; row?: string; top?: number; nodate?: boolean; tier?: "photo" | "poster" };
