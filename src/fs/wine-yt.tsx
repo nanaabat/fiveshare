@@ -42,7 +42,7 @@ export function YtPlayer({ id, title, poster, autoStart = false, className = "" 
     Feed behaviour: starts at 60% visible; one player at a time via the global controller; leaving view fades the audio (~200 ms) then pauses and remembers the position;
     scrolling back resumes; pauses while the page is hidden; the iframe loads well before the post arrives. */
 const REVEAL_MS = 3900; const REVEAL_S = 3.6; const BUFFER_HIDE_MS = 400;
-export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, loopTo, onOpen }: { id: string; title: string; poster: string; regId: string; vertical?: boolean; loopFrom?: number; loopTo?: number; onOpen?: (el: HTMLElement) => void }) {
+export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, loopTo, onOpen, silent = false }: { id: string; title: string; poster: string; regId: string; vertical?: boolean; loopFrom?: number; loopTo?: number; onOpen?: (el: HTMLElement) => void; silent?: boolean }) {
   const box = useRef<HTMLDivElement>(null); const frame = useRef<HTMLIFrameElement>(null);
   const [near, setNear] = useState(false); const [ready, setReady] = useState(false); const [shown, setShown] = useState(false);
   const [held, setHeld] = useState(false); const [flash, setFlash] = useState(0);
@@ -58,7 +58,7 @@ export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, l
   const pageHiddenRef = useRef(pageHidden); pageHiddenRef.current = pageHidden;
   const cmd = (func: string, args: unknown[] = []) => { try { frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"); } catch { /* not ready */ } };
   const stopFade = () => { if (fadeTimer.current !== null) { window.clearInterval(fadeTimer.current); fadeTimer.current = null; } };
-  const applySound = () => { if (mutedRef.current || (quietUntilShown.current && !shownRef.current)) cmd("mute"); else { cmd("unMute"); cmd("setVolume", [100]); } };
+  const applySound = () => { if (silent || mutedRef.current || (quietUntilShown.current && !shownRef.current)) cmd("mute"); else { cmd("unMute"); cmd("setVolume", [100]); } };
   const setShownBoth = (v: boolean) => { shownRef.current = v; setShown(v); };
   const clearBuf = () => { if (bufTimer.current !== null) { window.clearTimeout(bufTimer.current); bufTimer.current = null; } };
   /** cover the player again and restart the reveal clock (any start, resume, seek or loop) */
@@ -70,12 +70,12 @@ export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, l
     if (performance.now() - playWall.current < REVEAL_MS) return;
     if (playCt.current !== null && ct !== undefined && ct - playCt.current < REVEAL_S && ct >= playCt.current) return;
     setShownBoth(true);
-    if (quietUntilShown.current) { quietUntilShown.current = false; if (!mutedRef.current) { cmd("unMute"); cmd("setVolume", [0]); let v = 0; const t = window.setInterval(() => { v += 25; cmd("setVolume", [Math.min(100, v)]); if (v >= 100) window.clearInterval(t); }, 50); } }
+    if (quietUntilShown.current) { quietUntilShown.current = false; if (!mutedRef.current && !silent) { cmd("unMute"); cmd("setVolume", [0]); let v = 0; const t = window.setInterval(() => { v += 25; cmd("setVolume", [Math.min(100, v)]); if (v >= 100) window.clearInterval(t); }, 50); } }
   };
   const sync = () => {
     if (!ready || pageHiddenRef.current) return;
     if (inView.current && !holdPaused.current) {
-      stopFade(); claimPlayback(regId, () => { cmd("pauseVideo"); rearm(); });
+      stopFade(); if (!silent) claimPlayback(regId, () => { cmd("pauseVideo"); rearm(); });
       if (!restored.current) { restored.current = true; const t = loadPosition(regId); if (t > 0) { rearm(); seekPreroll(t); } }
       applySound(); cmd("playVideo");
     }
@@ -85,9 +85,9 @@ export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, l
     inView.current = false; holdPaused.current = false; setHeld(false);
     savePosition(regId, time.current); restored.current = false;
     stopFade();
-    if (!mutedRef.current && shownRef.current) { let v = 100; fadeTimer.current = window.setInterval(() => { v -= 20; if (v <= 0) { stopFade(); cmd("pauseVideo"); cmd("setVolume", [100]); } else cmd("setVolume", [v]); }, 40); }
+    if (!mutedRef.current && !silent && shownRef.current) { let v = 100; fadeTimer.current = window.setInterval(() => { v -= 20; if (v <= 0) { stopFade(); cmd("pauseVideo"); cmd("setVolume", [100]); } else cmd("setVolume", [v]); }, 40); }
     else cmd("pauseVideo");
-    releasePlayback(regId); rearm();
+    if (!silent) releasePlayback(regId); rearm();
   }, [ready, muted]);
   useOnPlaybackFree(() => { if (inView.current) { restored.current = false; sync(); } }, [ready]);
   useEffect(() => { if (ready) applySound(); }, [muted]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,7 +149,7 @@ export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, l
       <button type="button" className="wyt__tap" aria-label={onOpen ? "Open " + title : (on ? "Turn sound off" : "Turn sound on") + ". Hold to pause"} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onContextMenu={(e) => e.preventDefault()} onClick={onTap} />
       {flash > 0 && <span key={flash} className="wyt__flash" aria-hidden><SpeakerIcon on={on} /></span>}
       <span className="wyt__prog" aria-hidden><i style={{ width: (prog * 100).toFixed(1) + "%" }} /></span>
-      <button type="button" className="wf-snd" aria-label={on ? "Turn sound off" : "Turn sound on"} aria-pressed={on} onClick={(e) => { e.stopPropagation(); toggleSound(); }}><SpeakerIcon on={on} /></button>
+      {!silent && <button type="button" className="wf-snd" aria-label={on ? "Turn sound off" : "Turn sound on"} aria-pressed={on} onClick={(e) => { e.stopPropagation(); toggleSound(); }}><SpeakerIcon on={on} /></button>}
     </div>
   );
 }

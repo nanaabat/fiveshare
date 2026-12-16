@@ -19,6 +19,8 @@ import { WineYt, WineVid, ytPoster } from "./wine-yt";
 import { FiveBar, BrandLink } from "./five-bar";
 import awardsJson from "./wine-playlists.json";
 import { WineMusicCard } from "./wine-music-card";
+import { WineMusicHero } from "./wine-music-hero";
+import type { MusicTrack as HeroTrack } from "./wine-music-services";
 import { WineViewer } from "./wine-viewer";
 import { usePullRefresh, PullSpinner } from "./pull-refresh";
 import { buildActions, actionLabel, shareLink, postUrl } from "./wine-actions";
@@ -214,6 +216,8 @@ function postNotes(post: WinePost, active: WineClip): { text: string; url?: stri
 
 function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenPlayer, onProfile, onJoin, onAction, notify, x }: { x: PostX; post: WinePost; first: boolean; rail: RailItem[]; onPlus: () => void; inPlan: boolean; onTogglePlan: () => void; onOpenPlayer: (p: WinePost) => void; onProfile: (handle: string) => void; onJoin: (c: JoinCtx) => void; onAction: (c: ActionCtx) => void; notify: (m: string) => void }) {
   const pl = post.playlist;
+  const [mTrack, setMTrack] = useState<HeroTrack | null>(null); // v12 music hero: the song on screen, so the header is its artist
+  const hero = !!pl && pl.tracks.some((t) => t.mv);
   const items: RailItem[] = pl ? [] : rail.length ? rail : post.clips.map((c) => ({ id: c.id, poster: c.poster, title: post.title, postId: post.id, clip: c }));
   const [activeId, setActiveId] = useState(items[0]?.id ?? post.clips[0].id);
   const [loved, setLoved] = useState(false);
@@ -234,8 +238,8 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
   const caption = post.theme ? (active.theme || post.theme) : shortTitle(shownTitle);
   // v12: header = the featured entity of the item now showing (updates when the rail / viewer moves to another item).
   const otherPost = !!activeItem && activeItem.postId !== post.id;
-  const headName = otherPost && activeItem?.head ? activeItem.head.name : featuredName(post);
-  const headAvatar = otherPost && activeItem?.head ? activeItem.head.avatar : avatar;
+  const headName = hero && mTrack ? mTrack.artist : otherPost && activeItem?.head ? activeItem.head.name : featuredName(post);
+  const headAvatar = hero && mTrack?.mv ? "https://i.ytimg.com/vi/" + mTrack.mv.id + "/hqdefault.jpg" : otherPost && activeItem?.head ? activeItem.head.avatar : avatar;
   const headGroup = otherPost && activeItem?.head ? activeItem.head.group : post.group;
   const restaurantish = headGroup === "restaurant";
   // small muted credit when the media comes from someone other than the featured entity
@@ -265,7 +269,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
       </header>
       <div className="wf-stage">
         {pl ? (
-          <WineMusicCard pl={pl} title={post.title} who={post.who} onOpenPlayer={() => onOpenPlayer(post)} />
+          hero ? <WineMusicHero pl={pl} title={post.title} onTrack={setMTrack} onOpenPlayer={() => onOpenPlayer(post)} /> : <WineMusicCard pl={pl} title={post.title} who={post.who} onOpenPlayer={() => onOpenPlayer(post)} />
         ) : (
           <>
             <div className={"wf-face" + (active.yt && !active.short ? " wf-face--wide" : active.video || active.short ? "" : " wf-face--photo")}>
