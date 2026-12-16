@@ -40,7 +40,7 @@ export function Viewer({ set, start, d, now, onClose }: { set: Pick[]; start: nu
           return (
             <section key={ev.id} className="ddv-slide" data-i={i} aria-label={p.title}>
               <Poster ev={ev} className="ddv-img" />
-              {i === cur && ev.video && <Trailer id={ev.video} muted={muted} />}
+              {i === cur && ev.video && <Trailer id={ev.video} muted={muted} start={ev.vstart ?? 32} />}
               <div className="ddv-shade" aria-hidden />
               <div className="ddv-rail" role="group" aria-label="Engage">
                 <button type="button" className={"ddv-act" + (liked ? " like" : "")} aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked} onClick={() => d.like(ev)}>{Ic.heart(liked)}</button>
@@ -67,7 +67,7 @@ export function Viewer({ set, start, d, now, onClose }: { set: Pick[]; start: nu
                 <div className="ddv-ctas">
                   {ev.tix ? <a className="ddv-cta" href={ev.tix} target="_blank" rel="noopener noreferrer"><span>Get tickets</span>{Ic.out}</a>
                     : p.nodate ? (ev.url && ev.cta ? <a className="ddv-cta" href={ev.url} target="_blank" rel="noopener noreferrer"><span>{ev.cta}</span>{Ic.out}</a> : null)
-                    : <button type="button" className={"ddv-cta" + (done ? " done" : "")} aria-pressed={done} onClick={() => (done ? d.unreserve(ev) : d.reserve(ev))}>{done ? <>{Ic.check}<span>You\u2019re in</span></> : <span>Tap in</span>}</button>}
+                    : <button type="button" className={"ddv-cta" + (done ? " done" : "")} aria-pressed={done} onClick={() => (done ? d.unreserve(ev) : d.reserve(ev))}>{done ? <>{Ic.check}<span>{"You\u2019re in"}</span></> : <span>Tap in</span>}</button>}
                   {!p.nodate && <button type="button" className={"ddv-cta ghost" + (rem ? " done" : "")} aria-pressed={rem} onClick={() => d.remind(ev)}>{Ic.bell(rem)}<span>{rem ? "Reminder set" : "Remind me"}</span></button>}
                   {ev.tix && !p.nodate && !done && null}
                 </div>

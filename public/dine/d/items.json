@@ -25,7 +25,10 @@
   "src": "https://five.omanano.com/line/seed/seed-knicks-spurs-xmas.jpg",
   "top": 3,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": null,
@@ -50,7 +53,10 @@
   "src": "https://five.omanano.com/line/seed/featured-rhode.jpg",
   "top": 5,
   "nodate": true,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": null,
@@ -75,7 +81,10 @@
   "src": "https://five.omanano.com/line/seed/featured-kaicollective.jpg",
   "top": 6,
   "nodate": true,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": null,
@@ -100,7 +109,10 @@
   "src": "https://washington.org/sites/default/files/dc_import/48_68_1-2--2025-v05_96B13520-5559-4B9D-9233415CA78AB634_af53ebe3-2505-4160-8ff8a42d0bbbde48.jpg",
   "top": null,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": "irVNGjRFZGk",
@@ -125,35 +137,13 @@
   "src": "https://five.omanano.com/line/seed/seed-mv-avengers-doomsday.jpg",
   "top": 1,
   "nodate": false,
-  "color": null
- },
- {
-  "video": null,
-  "tix": null,
-  "when": null,
-  "pick": [
-   "Heat",
-   "Celtics"
+  "color": null,
+  "vids": [
+   "irVNGjRFZGk",
+   "iFl4YeX6jmc"
   ],
-  "cta": null,
-  "dateonly": false,
-  "id": "line-celtics-heat",
-  "feed": false,
-  "row": "sports",
-  "kind": "game",
-  "title": "Heat at Celtics on Christmas",
-  "start": "2026-12-25T19:30:00Z",
-  "place": "TD Garden, Boston",
-  "host": "The Line",
-  "school": "line",
-  "city": true,
-  "snippet": "",
-  "url": "https://www.nba.com/heat/game/0022600011-heat-vs-celtics-boston-ma-12-25-2026",
-  "tier": "photo",
-  "src": "https://five.omanano.com/line/seed/seed-celtics-heat-xmas.jpg",
-  "top": 8,
-  "nodate": false,
-  "color": null
+  "xs": 0,
+  "vstart": null
  },
  {
   "video": null,
@@ -178,7 +168,10 @@
   "src": "https://five.omanano.com/line/seed/seed-ev-fabric-nye.jpg",
   "top": null,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": null,
@@ -203,7 +196,10 @@
   "src": "https://five.omanano.com/line/seed/seed-landbar-tanaka-open.jpg",
   "top": null,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": null,
@@ -228,7 +224,10 @@
   "src": "https://five.omanano.com/line/seed/seed-cisiamo-boston-open.jpg",
   "top": null,
   "nodate": true,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": null,
@@ -253,7 +252,10 @@
   "src": "https://five.omanano.com/line/seed/featured-topicals.jpg",
   "top": null,
   "nodate": true,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": "NdvqHc56lE0",
@@ -278,7 +280,13 @@
   "src": "https://five.omanano.com/line/seed/seed-mv-dune-part-three.jpg",
   "top": 2,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": [
+   "NdvqHc56lE0",
+   "uJqaGLmZpGo"
+  ],
+  "xs": 0,
+  "vstart": 44
  },
  {
   "video": "5wUzpKCAD6k",
@@ -291,7 +299,7 @@
   "feed": false,
   "row": "premieres",
   "kind": "film",
-  "title": "Harry Potter and the Philosopher\u2019s Stone",
+  "title": "Harry Potter and the Philosopher’s Stone",
   "start": "2026-12-25T05:00:00Z",
   "place": "HBO Max",
   "host": "HBO",
@@ -303,7 +311,13 @@
   "src": "https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/9d3f89d6-da94-4780-88d1-d12a36887992/2f091313-f321-11f1-b4c8-12fff01f4ac3.jpeg?host=wbd-images.prod-vod.h264.io&partner=beamcom",
   "top": 4,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": [
+   "5wUzpKCAD6k",
+   "SJVmeJaS44s"
+  ],
+  "xs": 4,
+  "vstart": null
  },
  {
   "video": "wAFHBHXUzWE",
@@ -326,9 +340,15 @@
   "url": null,
   "tier": "photo",
   "src": "https://www.paramountplus.com/sneak-peak/wp-content/uploads/2026/10/FSKG_S1_ShowPage_DMC_9000x6000_082426_BV07_alt.jpg",
-  "top": null,
+  "top": 10,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": [
+   "wAFHBHXUzWE",
+   "s3EPaBCzwXM"
+  ],
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": "RjEZaUBbUvU",
@@ -351,9 +371,15 @@
   "url": null,
   "tier": "photo",
   "src": "https://five.omanano.com/line/seed/seed-mv-cliff-booth.jpg",
-  "top": 10,
+  "top": 9,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": [
+   "RjEZaUBbUvU",
+   "fJH-wfSXnWg"
+  ],
+  "xs": 0,
+  "vstart": null
  },
  {
   "video": "zhApeaHMvfs",
@@ -378,7 +404,12 @@
   "src": "https://five.omanano.com/line/seed/seed-mv-jumanji-open-world.jpg",
   "top": 7,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": [
+   "zhApeaHMvfs"
+  ],
+  "xs": 0,
+  "vstart": null
  },
  {
   "video": "cmjpadVj-Vk",
@@ -403,12 +434,17 @@
   "src": "https://images.contentstack.io/v3/assets/blt223a4a92692ca457/bltc56e9a2c23500694/6a3d520c6391ef7c261677e4/werwulf_4marquee_image.png?branch=production&width=3840",
   "top": null,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": [
+   "cmjpadVj-Vk"
+  ],
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": null,
   "tix": null,
-  "when": "Dec 28 \u2013 Jan 1",
+  "when": "Dec 28 – Jan 1",
   "pick": null,
   "cta": null,
   "dateonly": true,
@@ -426,14 +462,17 @@
   "url": null,
   "tier": "photo",
   "src": "https://cdn.prod.website-files.com/648115b4326dd238192d2196/6a680da4b1b9385be2c3b829_BTV_DAY04_WED31_NYE-AshleaCaygill-1%20(1).jpg",
-  "top": 9,
+  "top": 8,
   "nodate": false,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 3,
+  "vstart": null
  },
  {
   "video": null,
   "tix": "https://rhythmandvines.co.nz/",
-  "when": "Dec 28 \u2013 31",
+  "when": "Dec 28 – 31",
   "pick": null,
   "cta": null,
   "dateonly": true,
@@ -447,38 +486,16 @@
   "host": "Rhythm & Vines",
   "school": "line",
   "city": true,
-  "snippet": "Three main days under the NZ sun, New Year\u2019s Eve on the vines.",
+  "snippet": "Three main days under the NZ sun, New Year’s Eve on the vines.",
   "url": null,
   "tier": "photo",
   "src": "https://cdn.prod.website-files.com/6af146d36f0b2c6ba722817c/6af3d827967da95ac3585685_95e2b6fdbd5dd1dd1a298ccf401bc099_legends-1.jpg",
   "top": null,
   "nodate": false,
-  "color": null
- },
- {
-  "video": null,
-  "tix": "https://cali.rollingloud.com/",
-  "when": "Dec 10\u201312, 2027",
-  "pick": null,
-  "cta": "Get tickets",
-  "dateonly": false,
-  "id": "sale-rolling-loud-ca",
-  "feed": false,
-  "row": "onsale",
-  "kind": "fest",
-  "title": "Rolling Loud California",
-  "start": null,
-  "place": "NOS Events Center, San Bernardino, CA",
-  "host": "Rolling Loud",
-  "school": "line",
-  "city": true,
-  "snippet": "10-year anniversary. Presale tickets on now.",
-  "url": null,
-  "tier": "photo",
-  "src": "https://d3vhc53cl8e8km.cloudfront.net/hello-staging/wp-content/uploads/sites/121/2026/09/21090536/CA_Desktop-Hero-3200x1520-OPT1-scaled.png",
-  "top": null,
-  "nodate": true,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 1,
+  "vstart": null
  },
  {
   "video": null,
@@ -503,12 +520,15 @@
   "src": "https://www.loveshackfancy.com/cdn/shop/files/StoreLocator_Soho-min.jpg",
   "top": null,
   "nodate": true,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 2,
+  "vstart": null
  },
  {
   "video": null,
   "tix": null,
-  "when": "Dec 5 \u2013 Jan 2",
+  "when": "Dec 5 – Jan 2",
   "pick": null,
   "cta": "Visit",
   "dateonly": false,
@@ -528,6 +548,9 @@
   "src": "https://glossier-prod.imgix.net/files/Locations_Hero_D.png?auto=compress,format&cs=srgb&w={width}",
   "top": null,
   "nodate": true,
-  "color": null
+  "color": null,
+  "vids": null,
+  "xs": 3,
+  "vstart": null
  }
 ]
