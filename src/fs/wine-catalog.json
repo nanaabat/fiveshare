@@ -4370,6 +4370,11 @@
           "label": "Dates and prices are examples: pick your own on Google Flights and Airbnb",
           "url": "https://www.google.com/travel/flights",
           "checked": "2026-12-15"
+        },
+        {
+          "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
+          "url": "https://www.youtube.com/shorts/GOfGLeggd0A",
+          "checked": "2026-12-16"
         }
       ],
       "tags": [
@@ -4380,27 +4385,154 @@
       "id": "trip-ski-mlk",
       "date": "2026-12-28",
       "group": "trip",
-      "who": "ski-mlk.trips",
+      "who": "jocbump",
       "title": "MLK weekend ski trip · Jan 15 to 18, 2027",
       "media": {
-        "type": "photo",
+        "type": "yt",
         "clips": [
           {
-            "poster": "wine-example/trip-11.jpg",
-            "video": "",
-            "label": "mood image",
-            "handle": "experience.reel",
-            "platform": "instagram",
-            "credit": {
-              "site": "Pexels",
-              "creator": "Gustavo Fring",
-              "title": "Group of Snowboarders and Skiiers",
-              "pageUrl": "https://www.pexels.com/photo/group-of-snowboarders-and-skiiers-6699206/",
-              "license": "Pexels License",
-              "licenseUrl": "https://www.pexels.com/license/",
-              "mood": true
+            "yt": {
+              "id": "GOfGLeggd0A",
+              "channel": "Joc"
             },
-            "moodImage": true
+            "short": true,
+            "creator": {
+              "handle": "@jocbump",
+              "name": "Joc",
+              "url": "https://www.youtube.com/@jocbump",
+              "platform": "youtube",
+              "avatar": "wine-example/avatar/yt-jocbump.jpg"
+            },
+            "label": "traveler clip",
+            "handle": "@jocbump",
+            "credit": {
+              "site": "YouTube",
+              "creator": "Joc",
+              "title": "my favorite ski trip yet 🎿 #ski #friendgroup #skitrip #groupchat",
+              "pageUrl": "https://www.youtube.com/shorts/GOfGLeggd0A",
+              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+              "licenseUrl": "https://www.youtube.com/t/terms"
+            }
+          },
+          {
+            "yt": {
+              "id": "zPIomDhpprQ",
+              "channel": "NORA FOX"
+            },
+            "short": true,
+            "creator": {
+              "handle": "@norafox22",
+              "name": "NORA FOX",
+              "url": "https://www.youtube.com/@norafox22",
+              "platform": "youtube",
+              "avatar": "wine-example/avatar/yt-norafox22.jpg"
+            },
+            "label": "traveler clip",
+            "handle": "@norafox22",
+            "credit": {
+              "site": "YouTube",
+              "creator": "NORA FOX",
+              "title": "Ski trip made it out the gc 🤪❄️ #travel #skitrip #girlstrip #tiktok #friends #winter #skiing",
+              "pageUrl": "https://www.youtube.com/shorts/zPIomDhpprQ",
+              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+              "licenseUrl": "https://www.youtube.com/t/terms"
+            }
+          },
+          {
+            "yt": {
+              "id": "xKIN6hi-KU8",
+              "channel": "Elina Meng"
+            },
+            "short": true,
+            "creator": {
+              "handle": "@ElinaMeng",
+              "name": "Elina Meng",
+              "url": "https://www.youtube.com/@ElinaMeng",
+              "platform": "youtube",
+              "avatar": "wine-example/avatar/yt-elinameng.jpg"
+            },
+            "label": "traveler clip",
+            "handle": "@ElinaMeng",
+            "credit": {
+              "site": "YouTube",
+              "creator": "Elina Meng",
+              "title": "When the Ski Trip Makes It Out Of The Groupchat 😍⛷️❄️ Team #skiing OR #snowboarding? 🤔 #transition",
+              "pageUrl": "https://www.youtube.com/shorts/xKIN6hi-KU8",
+              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+              "licenseUrl": "https://www.youtube.com/t/terms"
+            }
+          },
+          {
+            "yt": {
+              "id": "NiQ32tlB8Ew",
+              "channel": "grace ham"
+            },
+            "short": true,
+            "creator": {
+              "handle": "@graceham",
+              "name": "grace ham",
+              "url": "https://www.youtube.com/@graceham",
+              "platform": "youtube",
+              "avatar": "wine-example/avatar/yt-graceham.jpg"
+            },
+            "label": "traveler clip",
+            "handle": "@graceham",
+            "credit": {
+              "site": "YouTube",
+              "creator": "grace ham",
+              "title": "your sign to plan that ski trip 🌨️ #friends #transition",
+              "pageUrl": "https://www.youtube.com/shorts/NiQ32tlB8Ew",
+              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+              "licenseUrl": "https://www.youtube.com/t/terms"
+            }
+          },
+          {
+            "yt": {
+              "id": "q2LBgwCN7fk",
+              "channel": "Allison Paige"
+            },
+            "short": true,
+            "creator": {
+              "handle": "@justanotheritgirl",
+              "name": "Allison Paige",
+              "url": "https://www.youtube.com/@justanotheritgirl",
+              "platform": "youtube",
+              "avatar": "wine-example/avatar/yt-justanotheritgirl.jpg"
+            },
+            "label": "traveler clip",
+            "handle": "@justanotheritgirl",
+            "credit": {
+              "site": "YouTube",
+              "creator": "Allison Paige",
+              "title": "Just a little ski trip vlog❄️🎀⭐️🎧 #ski #cleangirl #aesthetic #itgirl #fyp #tripvlog #vlog #skiing",
+              "pageUrl": "https://www.youtube.com/shorts/q2LBgwCN7fk",
+              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+              "licenseUrl": "https://www.youtube.com/t/terms"
+            }
+          },
+          {
+            "yt": {
+              "id": "SI6kcneOUGs",
+              "channel": "Nico Spicuzza"
+            },
+            "short": true,
+            "creator": {
+              "handle": "@Nicosbump",
+              "name": "Nico Spicuzza",
+              "url": "https://www.youtube.com/@Nicosbump",
+              "platform": "youtube",
+              "avatar": "wine-example/avatar/yt-nicosbump.jpg"
+            },
+            "label": "traveler clip",
+            "handle": "@Nicosbump",
+            "credit": {
+              "site": "YouTube",
+              "creator": "Nico Spicuzza",
+              "title": "Best ski trip ever.. ⛷️ #bump #friends #snap #winter #ski",
+              "pageUrl": "https://www.youtube.com/shorts/SI6kcneOUGs",
+              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+              "licenseUrl": "https://www.youtube.com/t/terms"
+            }
           }
         ]
       },
@@ -4411,8 +4543,7 @@
         "end": "2027-01-18",
         "estTotal": 900,
         "exampleDates": true,
-        "exampleTotal": true,
-        "note": "Mood image is generic."
+        "exampleTotal": true
       },
       "engagement": {
         "tapins": 111,
@@ -4422,8 +4553,17 @@
         "sends": 3,
         "example": true
       },
-      "avatar": "wine-example/avatar/av-trip-ski-mlk.jpg",
-      "avatarCredit": "cropped from this post's own image (Gustavo Fring, Pexels)"
+      "avatar": "wine-example/avatar/yt-jocbump.jpg",
+      "avatarCredit": "official YouTube channel thumbnail of @jocbump",
+      "theme": "Ski weekend · friends",
+      "railTheme": "ski",
+      "creator": {
+        "handle": "@jocbump",
+        "name": "Joc",
+        "url": "https://www.youtube.com/@jocbump",
+        "platform": "youtube",
+        "avatar": "wine-example/avatar/yt-jocbump.jpg"
+      }
     },
     {
       "kind": "recipe",
