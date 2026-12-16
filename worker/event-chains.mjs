@@ -129,6 +129,7 @@ async function eventEnd(env, h, eventId, postId) {
   }
   const ue = await env.DB.prepare("SELECT start_iso, end_iso FROM user_events WHERE id = ?1").bind(eventId).first();
   if (ue) end = ue.end_iso || ue.start_iso || end;
+  if (!end && !postId && h.eventEndHint) end = h.eventEndHint(eventId) || null; // Dine items: event id "dine:<item>"
   if (end && !Number.isFinite(Date.parse(end))) end = null;
   return { source, end: end ? new Date(Date.parse(end)).toISOString() : null };
 }

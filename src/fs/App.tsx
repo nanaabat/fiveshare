@@ -664,6 +664,7 @@ export default function App() {
     openEvent: (id: string) => { const e = feed?.events.find((x) => x.id === id); if (e) openEvent(e); },
     shrink: (f: File) => shrink(f, 720, 100000), onProfile: (h: string) => PROFILE(h),
   }), [token, user, feed, flash, requireSignIn, openEvent]);
+  const dineSignIn = useCallback((note?: string) => { if (note) setSigninNote(note); requireSignIn(); }, [requireSignIn]);
   ORDER_FOR = (e) => { if (!token) { requireSignIn(() => setCartScope(e)); return; } setCartScope(e); };
   OPEN_CHAIN = (id) => { setOpen(null); setChainOpen(id); setLineRoom("inbox"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); };
   START_SESSION = (k) => { if (!token) { requireSignIn(() => setSessionKind(k)); return; } setSessionKind(k); };
@@ -681,7 +682,7 @@ export default function App() {
     <div className="app">
       {(tab === "search" || (tab === "wine" && dineDir === "old")) && <TopBar brand={tab === "wine"} onShare={tab === "wine" ? () => sharePage("wine", SITE, user?.username) : undefined} overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
         onSearch={() => { setTab("search"); window.scrollTo(0, 0); }} onAccount={() => { setTab("mine"); window.scrollTo(0, 0); }} />}
-      {tab === "wine" && dineDir !== "old" && <DineScreen dir={dineDir} api={{ ctx: ctx as never, signedIn: Boolean(token), flash }} />}
+      {tab === "wine" && dineDir !== "old" && <DineScreen dir={dineDir} api={{ ctx: ctx as never, signedIn: Boolean(token), flash, token, lineEnv, signIn: dineSignIn }} />}
       {tab === "wine" && dineDir === "old" && (<>
         {wineView !== "for" && segEl}
         {wineView === "for" ? <Home lead={segEl} ctx={ctx} filter={filter} setFilter={setFilter} board={board} setBoard={setBoard} hsub={hsub} setHsub={setHsub} user={user} mySchool={mySchool} openSchools={() => setOverlay("schools")} toggleGoing={toggleGoing} onLocation={() => setOverlay("location")} />

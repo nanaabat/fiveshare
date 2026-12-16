@@ -7,13 +7,12 @@ import { Ic, Poster, type DineState } from "./parts";
 import { Trailer } from "./Trailer";
 import { useSound } from "./sound";
 import { PlanButtons, FacesRow, type SheetReq } from "./PlanSheet";
-import { usePlans } from "./plan";
+import { planMode } from "./plan";
 import { decode, ROW_LABEL, whenWord, kindLabel, type Pick } from "./curate";
 
 export function Viewer({ set, start, d, now, onClose, onSheet }: { set: Pick[]; start: number; d: DineState; now: number; onClose: () => void; onSheet?: (r: SheetReq) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(start);
-  const plans = usePlans();
   const [soundOn, toggleSound] = useSound();
   const muted = !soundOn;
   useEffect(() => {
@@ -69,7 +68,7 @@ export function Viewer({ set, start, d, now, onClose, onSheet }: { set: Pick[]; 
                     )}
                   </div>
                 )}
-                <FacesRow id={ev.id} plans={plans.plans} />
+                <FacesRow id={ev.id} mode={planMode(p)} />
                 <div className="ddv-ctas">
                   {onSheet ? <PlanButtons p={p} cls="ddv-cta" ghost="ddv-cta ghost" onSheet={onSheet} /> : null}
                 </div>

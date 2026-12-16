@@ -7,8 +7,9 @@ import { Ic, Poster } from "./parts";
 import { kindLabel, whenWord, ROW_LABEL, type DEv, type Kind, type Pick } from "./curate";
 import { Trailer, warmYouTube } from "./Trailer";
 import { useSound } from "./sound";
-import { PlanButtons, PlanSheet, type SheetReq } from "./PlanSheet";
-import { usePlans } from "./plan";
+import { InboxSheet, PlanButtons, PlanSheet, type SheetReq } from "./PlanSheet";
+import { DINE_SIGNIN_EVENT, usePlans } from "./plan";
+import type { LineEnv } from "../nana-line";
 import { Viewer } from "./Viewer";
 import type { DirProps } from "./DineScreen";
 import type { DineState } from "./parts";
@@ -59,7 +60,8 @@ function Primary({ p, d, cls }: { p: Pick; d: DineState; cls: string }) {
   return <button type="button" className={cls + (done ? " done" : "")} aria-pressed={done} onClick={(e) => { stop(e); if (done) d.unreserve(ev); else d.reserve(ev); }}>{done ? <>{Ic.check}<span>{"You\u2019re in"}</span></> : <span>Tap in</span>}</button>;
 }
 
-function Hero({ set, now, d, header, open, covered, onSheet }: { set: Pick[]; now: number; d: DineState; header: React.ReactNode; open: (i: number) => void; covered: boolean; onSheet: (r: SheetReq) => void }) {
+function Hero({ set, now, d, header, open, covered, onSheet, onInbox }: { set: Pick[]; now: number; d: DineState; header: React.ReactNode; open: (i: number) => void; covered: boolean; onSheet: (r: SheetReq) => void; onInbox: () => void }) {
+  const { unseen } = usePlans();
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const [soundOn, toggleSound] = useSound();
@@ -98,6 +100,7 @@ function Hero({ set, now, d, header, open, covered, onSheet }: { set: Pick[]; no
         })}
       </div>
       <div className="dh-bar">{header}</div>
+      <button type="button" className={"dh-inbox" + (cur.ev.video ? "" : " solo")} aria-label={unseen ? "Reminders, " + unseen + " new" : "Reminders"} onClick={onInbox}>{Ic.bell(false)}{unseen > 0 && <i className="dh-inbox-dot">{unseen}</i>}</button>
       {cur.ev.video && <button type="button" className="dh-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={toggleSound}>{muted ? Mute : Sound}</button>}
       <div className="dh-dots" aria-hidden>{set.map((p, n) => <i key={p.ev.id} className={n === i ? "on" : ""} />)}</div>
     </section>
@@ -215,7 +218,7 @@ function Strip({ title, set, open }: { title: string; set: Pick[]; open: (i: num
   );
 }
 
-export function DineD({ d, now, header, events }: Omit<DirProps, "picks"> & { events: DEv[] }) {
+export function DineD({ d, now, header, events, env }: Omit<DirProps, "picks"> & { events: DEv[]; env?: LineEnv | null }) {
   const all = useItems(events, now);
   const m = useMemo(() => {
     const byId = new Map(all.map((p) => [p.ev.id, p] as const));
@@ -229,14 +232,31 @@ export function DineD({ d, now, header, events }: Omit<DirProps, "picks"> & { ev
   const openSet = (set: Pick[]) => (i: number) => setView({ set, i });
   const close = useCallback(() => setView(null), []);
   const [sheet, setSheet] = useState<SheetReq | null>(null);
+  const [inbox, setInbox] = useState(false);
+  const byId = useMemo(() => new Map(all.map((p) => [p.ev.id, p] as const)), [all]);
+  const pick = useCallback((id: string) => byId.get(id) || null, [byId]);
+  // Deep link from a notification or an invite: /?dine=d&plan=<item> opens that plan (or its Pull up / Tap in sheet).
+  const linked = useRef(false);
+  useEffect(() => { const f = () => { setSheet(null); setInbox(false); }; window.addEventListener(DINE_SIGNIN_EVENT, f); return () => window.removeEventListener(DINE_SIGNIN_EVENT, f); }, []);
+  useEffect(() => {
+    if (linked.current || !all.length) return;
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get("plan"); const box = q.get("inbox");
+    if (box) { linked.current = true; setInbox(true); return; }
+    if (!id) return;
+    const p = byId.get(id); if (!p) return;
+    linked.current = true; setSheet({ p, kind: "follow" });
+  }, [all, byId]);
+  useEffect(() => { const f = (e: MessageEvent) => { const u = (e.data && e.data.type === "five-open" && typeof e.data.url === "string") ? new URL(e.data.url, location.href) : null; const id = u?.searchParams.get("plan"); const p = id ? byId.get(id) : null; if (p) setSheet({ p, kind: "follow" }); }; navigator.serviceWorker?.addEventListener("message", f); return () => navigator.serviceWorker?.removeEventListener("message", f); }, [byId]);
   useEffect(() => { if (view) { const y = window.scrollY; return () => window.scrollTo(0, y); } }, [view]);
   return (
     <main className="dd dd--net">
-      <Hero set={m.hero} now={now} d={d} header={header} open={openSet(m.hero)} covered={Boolean(view)} onSheet={setSheet} />
+      <Hero set={m.hero} now={now} d={d} header={header} open={openSet(m.hero)} covered={Boolean(view) || Boolean(sheet) || inbox} onSheet={setSheet} onInbox={() => setInbox(true)} />
       <TopTen set={m.top} open={openSet(m.top)} />
       {m.rows.map((r) => (r.row === "STRIP" ? <Strip key={r.row} title={r.title} set={r.set} open={openSet(r.set)} /> : <Row key={r.row} title={r.title} set={r.set} now={now} open={openSet(r.set)} covered={Boolean(view)} />))}
       {view && <Viewer set={view.set} start={view.i} d={d} now={now} onClose={close} onSheet={setSheet} />}
-      {sheet && <PlanSheet req={sheet} now={now} onClose={() => setSheet(null)} onOpenPlan={(p) => setSheet({ p, kind: "plan" })} />}
+      {sheet && <PlanSheet key={sheet.p.ev.id + sheet.kind} req={sheet} now={now} env={env ?? null} onClose={() => setSheet(null)} onInbox={() => { setSheet(null); setInbox(true); }} />}
+      {inbox && <InboxSheet pick={pick} onClose={() => setInbox(false)} onOpen={(p) => { setInbox(false); setSheet({ p, kind: "follow" }); }} />}
     </main>
   );
 }

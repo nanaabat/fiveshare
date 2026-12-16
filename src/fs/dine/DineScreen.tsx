@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FiveBar, BrandLink } from "../five-bar";
 import { curate, posterUrl, type Pick } from "./curate";
 import { useDine, type DineApi, type DineState } from "./parts";
+import { configurePlans } from "./plan";
 import { DineA } from "./DineA";
 import { DineB } from "./DineB";
 import { DineC } from "./DineC";
@@ -60,6 +61,8 @@ function usePosterCheck(cands: Pick[]) {
 export function DineScreen({ api, dir }: { api: DineApi; dir: Dir }) {
   const { ctx } = api;
   const d = useDine(api);
+  // Plans, chains and reminders talk to the API with this session (plan.ts). Signed out -> the sign-up prompt.
+  useEffect(() => { configurePlans({ api: api.lineEnv?.api, token: api.token ?? null, signIn: api.signIn, flash: api.flash }); }, [api.lineEnv, api.token, api.signIn, api.flash]);
   const hosts = useMemo(() => new Map(ctx.feed.schools.map((s) => [s.id, { short: s.short, city: s.city }])), [ctx.feed.schools]);
   const want = dir === "b" ? 6 : dir === "c" ? 12 : dir === "d" ? 1 : 9;
   const cands = useMemo(() => curate(ctx.feed.events, ctx.now, hosts, want + 14, dir === "d"), [ctx.feed.events, ctx.now, hosts, want]);
@@ -85,7 +88,7 @@ export function DineScreen({ api, dir }: { api: DineApi; dir: Dir }) {
     <div className={"dn dn-" + dir}>
       {dir === "a" && <DineA picks={picks} d={d} now={ctx.now} header={header} />}
       {dir === "b" && <DineB picks={picks} d={d} now={ctx.now} header={header} />}
-      {dir === "d" && <DineD events={ctx.feed.events} d={d} now={ctx.now} header={header} />}
+      {dir === "d" && <DineD events={ctx.feed.events} d={d} now={ctx.now} header={header} env={api.lineEnv ?? null} />}
       {dir === "c" && <DineC picks={picks} d={d} now={ctx.now} header={header} />}
     </div>
   );
