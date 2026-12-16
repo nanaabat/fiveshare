@@ -8,6 +8,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { WinePost } from "./wine-feed";
 import type { CartItem, CartTheme } from "./wine-cart";
 import type { MusicTrack, SharedPlaylist } from "./wine-music-services";
+import { API_BASE } from "./wine-data";
+import { CATALOG } from "./wine-music-catalog";
+import awardsJson from "./wine-playlists.json";
 
 export type UserListType = "songs" | "shows" | "books" | "places" | "trips";
 export const USER_LIST_TYPES: { id: UserListType; label: string; ph: string; search: string }[] = [
@@ -23,10 +26,31 @@ export function loadMe(): WineMe { try { const v = JSON.parse(localStorage.getIt
 export type ListItem = CartItem & { itunes?: number; artist?: string; preview?: string; explicit?: boolean; author?: string; url?: string };
 
 type ItunesHit = { trackId: number; trackName: string; artistName: string; artworkUrl100?: string; previewUrl?: string; trackExplicitness?: string; trackViewUrl?: string; collectionName?: string };
+/** Songs known to Wine (maker playlists + the music catalog), each with its iTunes track id: the fallback index when live search is unavailable. */
+type KnownSong = { title: string; artist: string; itunesId?: number; itunes?: number; cover?: string; art?: string; url?: string };
+let KNOWN: ListItem[] | null = null;
+const known = (): ListItem[] => KNOWN ??= (() => {
+  const seen = new Set<number>(); const out: ListItem[] = [];
+  const push = (t: KnownSong) => { const id = t.itunesId ?? t.itunes; if (!id || seen.has(id)) return; seen.add(id); out.push({ id: "song:" + id, type: "song", title: t.title, sub: t.artist, artist: t.artist, poster: (t.cover || t.art || ""), itunes: id, url: t.url }); };
+  for (const pl of awardsJson as unknown as { tracks: KnownSong[] }[]) pl.tracks.forEach(push);
+  Object.values(CATALOG).forEach((c) => push(c));
+  return out;
+})();
+const searchKnown = (q: string) => { const w = q.toLowerCase().split(/\s+/).filter(Boolean); return known().filter((k) => { const h = (k.title + " " + k.sub).toLowerCase(); return w.every((x) => h.includes(x)); }).slice(0, 12); };
+/** iPhones: itunes.apple.com/search answers 301 -> musics:// (the Music app), so fetch fails there (see wine-music-catalog.ts). Order: live iTunes search,
+    then Five's proxy (GET /api/wine/songs?q=, in v12/patches, not live yet), then songs Wine already knows (with iTunes ids; previews via /lookup, which does not redirect). */
 async function searchSongs(q: string): Promise<ListItem[]> {
+  try { const live = await searchItunes(q); if (live.length) return live; } catch { /* iPhone redirect / offline */ }
+  if (API_BASE) { try { const r = await fetch(API_BASE + "/api/wine/songs?q=" + encodeURIComponent(q)); if (r.ok) { const d = (await r.json()) as { results?: ItunesHit[] }; const l = mapHits(d.results); if (l.length) return l; } } catch { /* not deployed */ } }
+  return searchKnown(q);
+}
+async function searchItunes(q: string): Promise<ListItem[]> {
   const res = await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=12&term=" + encodeURIComponent(q));
   const d = (await res.json()) as { results?: ItunesHit[] };
-  return (d.results || []).filter((h) => h.previewUrl).map((h) => ({ id: "song:" + h.trackId, type: "song", title: h.trackName, sub: h.artistName + (h.collectionName ? " · " + h.collectionName : ""), poster: (h.artworkUrl100 || "").replace("100x100bb", "600x600bb"), itunes: h.trackId, artist: h.artistName, preview: h.previewUrl, explicit: h.trackExplicitness === "explicit", url: h.trackViewUrl }));
+  return mapHits(d.results);
+}
+function mapHits(r?: ItunesHit[]): ListItem[] {
+  return (r || []).filter((h) => h.previewUrl).map((h) => ({ id: "song:" + h.trackId, type: "song", title: h.trackName, sub: h.artistName + (h.collectionName ? " · " + h.collectionName : ""), poster: (h.artworkUrl100 || "").replace("100x100bb", "600x600bb"), itunes: h.trackId, artist: h.artistName, preview: h.previewUrl, explicit: h.trackExplicitness === "explicit", url: h.trackViewUrl }));
 }
 type OlDoc = { key: string; title: string; author_name?: string[]; cover_i?: number; first_publish_year?: number };
 async function searchBooks(q: string): Promise<ListItem[]> {
@@ -83,7 +107,7 @@ export function WineListBuilder({ theme = "light", cart, posts, today, onClose, 
   const has = (id: string) => items.some((i) => i.id === id);
   const add = (it: ListItem) => setItems((cur) => cur.some((i) => i.id === it.id) ? cur.filter((i) => i.id !== it.id) : [...cur, it]);
   const move = (n: number, d: number) => setItems((cur) => { const a = [...cur]; const m = n + d; if (m < 0 || m >= a.length) return cur; [a[n], a[m]] = [a[m], a[n]]; return a; });
-  const preview = (it: ListItem) => { if (!it.preview) return; if (playing === it.id) { audio.current?.pause(); setPlaying(null); return; } audio.current?.pause(); const a = new Audio(it.preview); audio.current = a; a.onended = () => setPlaying(null); void a.play().then(() => setPlaying(it.id)).catch(() => setPlaying(null)); };
+  const preview = async (it: ListItem) => { if (!it.preview && it.itunes) { try { const r = await fetch("https://itunes.apple.com/lookup?id=" + it.itunes); const d = (await r.json()) as { results?: ItunesHit[] }; const u = d.results?.[0]?.previewUrl; if (u) { it.preview = u; setItems((c) => c.map((x) => x.id === it.id ? { ...x, preview: u } : x)); } } catch { /* offline */ } } if (!it.preview) return; if (playing === it.id) { audio.current?.pause(); setPlaying(null); return; } audio.current?.pause(); const a = new Audio(it.preview); audio.current = a; a.onended = () => setPlaying(null); void a.play().then(() => setPlaying(it.id)).catch(() => setPlaying(null)); };
   const name = title.trim() || spec.ph;
   const post = () => {
     try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch { /* private mode */ }
@@ -99,7 +123,7 @@ export function WineListBuilder({ theme = "light", cart, posts, today, onClose, 
     <li className="wlb__row">
       <span className={"wlb__th" + (type === "books" ? " is-book" : "")}>{it.poster ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.poster} alt="" draggable={false} /> : <i>{it.title.slice(0, 1)}</i>}</span>
       <span className="wlb__t"><b>{it.title}</b><small>{it.sub}</small></span>
-      {it.preview && <button type="button" className="wlb__pv" aria-label={(playing === it.id ? "Stop preview of " : "Play preview of ") + it.title} onClick={() => preview(it)}>{playing === it.id ? "■" : "▶"}</button>}
+      {(it.preview || it.itunes) && <button type="button" className="wlb__pv" aria-label={(playing === it.id ? "Stop preview of " : "Play preview of ") + it.title} onClick={() => preview(it)}>{playing === it.id ? "■" : "▶"}</button>}
       <button type="button" className={"wlb__add" + (has(it.id) ? " is-on" : "")} aria-pressed={has(it.id)} onClick={() => add(it)}>{has(it.id) ? "Added" : "Add"}</button>
     </li>
   );
