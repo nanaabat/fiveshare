@@ -252,6 +252,12 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
   // v12: header = the featured entity of the item now showing (updates when the rail / viewer moves to another item).
   const otherPost = !!activeItem && activeItem.postId !== post.id;
   const headName = post.maker ? post.maker.name : hero && mTrack ? mTrack.artist : otherPost && activeItem?.head ? activeItem.head.name : featuredName(post);
+  // v12 polish: no "five.awards" prefix; the caption never repeats the header name. Restaurants show the dish/theme (the title's second part, e.g. "Pasta, West Village").
+  const capText = post.group === "restaurant" && !post.theme ? (post.title.split(" · ")[1] || caption) : caption;
+  const capWhoRaw = creator ? creator.handle : pl ? post.who : headName;
+  const normCap = (x: string) => x.replace(/^@/, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const capLead = post.maker || post.local || capWhoRaw === "five.awards" || normCap(capWhoRaw) === normCap(headName) || normCap(capWhoRaw) === normCap(capText) ? "" : capWhoRaw;
+  const capText2 = !post.theme && normCap(caption) === normCap(headName) && shownTitle.includes(" · ") ? shownTitle.split(" · ").slice(1).join(" · ") : capText; // events: the title repeats the header, show the rest (date / details)
   const headAvatar = post.maker ? post.maker.avatar : hero && mTrack?.mv ? heroStill(mTrack.mv) : otherPost && activeItem?.head ? activeItem.head.avatar : avatar;
   const headGroup = otherPost && activeItem?.head ? activeItem.head.group : post.group;
   const restaurantish = headGroup === "restaurant";
@@ -308,10 +314,10 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
         )}
       </div>
       <div className="wf-likes">{fmtCount(post.loves)} likes</div>
-      <p className="wf-caption"><span className="wf-title"><b className="wf-capwho">{creator ? creator.handle : post.maker ? "five.awards" : pl ? post.who : headName}</b> {caption}{post.maker && <> · <a className="wf-via" href={post.maker.url} target="_blank" rel="noopener noreferrer">{post.maker.via}</a></>}</span></p>
+      <p className="wf-caption"><span className="wf-title">{capLead && <><b className="wf-capwho">{capLead}</b> </>}{capText2}{post.maker && <> · <a className="wf-via" href={post.maker.url} target="_blank" rel="noopener noreferrer">{post.maker.via}</a></>}</span></p>
       {post.date && <p className="wf-when">{whenLabel(post.date)}</p>}
       {viewer !== undefined && items.length > 0 && <WineViewer items={items} startId={active.id} from={viewer} theme={(document.querySelector(".wf-feed") as HTMLElement | null)?.dataset.wineTheme || "light"} onChange={(id) => setActiveId(id)} onClose={() => setViewer(undefined)}
-        render={(it) => it.clip.yt ? <WineYt key={it.id} id={it.clip.yt.id} title={it.title} poster={it.poster} regId={"viewer:" + it.id} vertical={!!it.clip.short} /> : it.clip.video ? <WineVid key={it.id} src={it.clip.video} poster={it.poster} title={it.title} regId={"viewer:" + it.id} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="wf-media" src={it.poster} alt="" draggable={false} />} />}
+        render={(it, _active, onEnded) => it.clip.yt ? <WineYt key={it.id} id={it.clip.yt.id} title={it.title} poster={it.poster} regId={"viewer:" + it.id} vertical={!!it.clip.short} onEnded={onEnded} /> : it.clip.video ? <WineVid key={it.id} src={it.clip.video} poster={it.poster} title={it.title} regId={"viewer:" + it.id} onEnded={onEnded} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="wf-media" src={it.poster} alt="" draggable={false} />} />}
       {post.list && (!post.list.items.length || post.playlist) && <ol className="wf-list">{post.list.items.slice(0, 6).map((it) => <li key={it.id}>{it.title}<small>{it.sub}</small></li>)}{post.list.items.length > 6 && <li className="wf-list__more">+{post.list.items.length - 6} more</li>}</ol>}
       {pl && pl.playlistUrl && <div className="wf-joins">
         <button type="button" className="wf-join wf-join--pl" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the playlist " + pl.title + " in Spotify"}><ServiceGlyph service="spotify" size={16} /> Join playlist</button>

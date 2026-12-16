@@ -2226,6 +2226,23 @@
         "type": "photo",
         "clips": [
           {
+            "poster": "wine-example/rest-11.jpg",
+            "video": "wine-example/video/rest-11.mp4",
+            "label": "mood clip, not the restaurant's own",
+            "handle": "experience.reel",
+            "platform": "instagram",
+            "credit": {
+              "site": "Pexels",
+              "creator": "IslandHopper X",
+              "title": "Steamy Korean Kimchi Stew in Black Pot",
+              "pageUrl": "https://www.pexels.com/video/steamy-korean-kimchi-stew-in-black-pot-30729530/",
+              "license": "Pexels License",
+              "licenseUrl": "https://www.pexels.com/license/",
+              "mood": true
+            },
+            "moodImage": true
+          },
+          {
             "poster": "wine-example/official/rest-nyc-cho-dang-gol-1.jpg",
             "video": "",
             "label": "photo from chodanggolnyc.com",
@@ -4373,7 +4390,7 @@
         },
         {
           "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
-          "url": "https://www.youtube.com/shorts/GOfGLeggd0A",
+          "url": "https://www.youtube.com/shorts/zPIomDhpprQ",
           "checked": "2026-12-16"
         }
       ],
@@ -4385,35 +4402,11 @@
       "id": "trip-ski-mlk",
       "date": "2026-12-28",
       "group": "trip",
-      "who": "jocbump",
+      "who": "norafox22",
       "title": "MLK weekend ski trip · Jan 15 to 18, 2027",
       "media": {
         "type": "yt",
         "clips": [
-          {
-            "yt": {
-              "id": "GOfGLeggd0A",
-              "channel": "Joc"
-            },
-            "short": true,
-            "creator": {
-              "handle": "@jocbump",
-              "name": "Joc",
-              "url": "https://www.youtube.com/@jocbump",
-              "platform": "youtube",
-              "avatar": "wine-example/avatar/yt-jocbump.jpg"
-            },
-            "label": "traveler clip",
-            "handle": "@jocbump",
-            "credit": {
-              "site": "YouTube",
-              "creator": "Joc",
-              "title": "my favorite ski trip yet 🎿 #ski #friendgroup #skitrip #groupchat",
-              "pageUrl": "https://www.youtube.com/shorts/GOfGLeggd0A",
-              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
-              "licenseUrl": "https://www.youtube.com/t/terms"
-            }
-          },
           {
             "yt": {
               "id": "zPIomDhpprQ",
@@ -4512,24 +4505,48 @@
           },
           {
             "yt": {
-              "id": "SI6kcneOUGs",
-              "channel": "Nico Spicuzza"
+              "id": "j6lB7JoQPh4",
+              "channel": "Melanie Huerta"
             },
             "short": true,
             "creator": {
-              "handle": "@Nicosbump",
-              "name": "Nico Spicuzza",
-              "url": "https://www.youtube.com/@Nicosbump",
+              "handle": "@HuertaMelanie",
+              "name": "Melanie Huerta",
+              "url": "https://www.youtube.com/@HuertaMelanie",
               "platform": "youtube",
-              "avatar": "wine-example/avatar/yt-nicosbump.jpg"
+              "avatar": "wine-example/avatar/yt-huertamelanie.jpg"
             },
             "label": "traveler clip",
-            "handle": "@Nicosbump",
+            "handle": "@HuertaMelanie",
             "credit": {
               "site": "YouTube",
-              "creator": "Nico Spicuzza",
-              "title": "Best ski trip ever.. ⛷️ #bump #friends #snap #winter #ski",
-              "pageUrl": "https://www.youtube.com/shorts/SI6kcneOUGs",
+              "creator": "Melanie Huerta",
+              "title": "Ski trip with my school! 🏔️🏂⛷️ #studentlife #vlog #snow #trip",
+              "pageUrl": "https://www.youtube.com/shorts/j6lB7JoQPh4",
+              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+              "licenseUrl": "https://www.youtube.com/t/terms"
+            }
+          },
+          {
+            "yt": {
+              "id": "q1f62nNFdAE",
+              "channel": "Amy Dubeau"
+            },
+            "short": true,
+            "creator": {
+              "handle": "@amydubeau",
+              "name": "Amy Dubeau",
+              "url": "https://www.youtube.com/@amydubeau",
+              "platform": "youtube",
+              "avatar": "wine-example/avatar/yt-amydubeau.jpg"
+            },
+            "label": "traveler clip",
+            "handle": "@amydubeau",
+            "credit": {
+              "site": "YouTube",
+              "creator": "Amy Dubeau",
+              "title": "ski trip vlog #skitrip #thatgirl #aesthetic #shorts",
+              "pageUrl": "https://www.youtube.com/shorts/q1f62nNFdAE",
               "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
               "licenseUrl": "https://www.youtube.com/t/terms"
             }
@@ -4553,16 +4570,16 @@
         "sends": 3,
         "example": true
       },
-      "avatar": "wine-example/avatar/yt-jocbump.jpg",
-      "avatarCredit": "official YouTube channel thumbnail of @jocbump",
+      "avatar": "wine-example/avatar/yt-norafox22.jpg",
+      "avatarCredit": "official YouTube channel thumbnail of @norafox22",
       "theme": "Ski weekend · friends",
       "railTheme": "ski",
       "creator": {
-        "handle": "@jocbump",
-        "name": "Joc",
-        "url": "https://www.youtube.com/@jocbump",
+        "handle": "@norafox22",
+        "name": "NORA FOX",
+        "url": "https://www.youtube.com/@norafox22",
         "platform": "youtube",
-        "avatar": "wine-example/avatar/yt-jocbump.jpg"
+        "avatar": "wine-example/avatar/yt-norafox22.jpg"
       }
     },
     {

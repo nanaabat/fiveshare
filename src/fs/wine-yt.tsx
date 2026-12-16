@@ -42,13 +42,14 @@ export function YtPlayer({ id, title, poster, autoStart = false, className = "" 
     Feed behaviour: starts at 60% visible; one player at a time via the global controller; leaving view fades the audio (~200 ms) then pauses and remembers the position;
     scrolling back resumes; pauses while the page is hidden; the iframe loads well before the post arrives. */
 const REVEAL_MS = 3900; const REVEAL_S = 3.6; const BUFFER_HIDE_MS = 400;
-export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, loopTo, onOpen, silent = false }: { id: string; title: string; poster: string; regId: string; vertical?: boolean; loopFrom?: number; loopTo?: number; onOpen?: (el: HTMLElement) => void; silent?: boolean }) {
+export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, loopTo, onOpen, silent = false, onEnded }: { id: string; title: string; poster: string; regId: string; vertical?: boolean; loopFrom?: number; loopTo?: number; onOpen?: (el: HTMLElement) => void; silent?: boolean; onEnded?: () => void }) {
   const box = useRef<HTMLDivElement>(null); const frame = useRef<HTMLIFrameElement>(null);
   const [near, setNear] = useState(false); const [ready, setReady] = useState(false); const [shown, setShown] = useState(false);
   const [held, setHeld] = useState(false); const [flash, setFlash] = useState(0);
   const [prog, setProg] = useState(0);
   const inView = useRef(false); const holdPaused = useRef(false); const wasPlaying = useRef(false); const time = useRef(0); const restored = useRef(false);
   const fadeTimer = useRef<number | null>(null);
+  const endedRef = useRef(onEnded); endedRef.current = onEnded; const firedEnd = useRef(false);
   // reveal bookkeeping
   const state = useRef(-1); const playWall = useRef(0); const playCt = useRef<number | null>(null); const bufTimer = useRef<number | null>(null);
   const shownRef = useRef(false); const quietUntilShown = useRef(false); const dur = useRef(0);
@@ -108,7 +109,7 @@ export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, l
           if (st !== 3) clearBuf();
           if (st === 1) { if (prev !== 1) { cmd("unloadModule", ["captions"]); if (!shownRef.current || prev !== 3) { rearm(); playWall.current = performance.now(); } } }
           else if (st === 3) { clearBuf(); bufTimer.current = window.setTimeout(() => { bufTimer.current = null; if (state.current === 3) rearm(); }, BUFFER_HIDE_MS); }
-          else if (st === 0) { rearm(); cmd("seekTo", [from(), true]); if (inView.current && !holdPaused.current) cmd("playVideo"); }
+          else if (st === 0) { rearm(); if (endedRef.current) { if (!firedEnd.current) { firedEnd.current = true; endedRef.current(); } } else { cmd("seekTo", [from(), true]); if (inView.current && !holdPaused.current) cmd("playVideo"); } }
           else rearm(); // paused, unstarted, cued
           // a buffering blip that we covered needs a fresh clock when playing resumes
           if (st === 1 && !playWall.current) playWall.current = performance.now();
@@ -122,7 +123,7 @@ export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, l
           const f = from(); const end = loopTo ?? dur.current;
           if (end > f) setProg(Math.max(0, Math.min(1, (ct - f) / (end - f))));
           // loop before YouTube's end screen can appear
-          if (end > f && ct >= end - 0.35) { rearm(); cmd("seekTo", [f, true]); }
+          if (end > f && ct >= end - 0.35) { if (endedRef.current) { if (!firedEnd.current) { firedEnd.current = true; endedRef.current(); } } else { rearm(); cmd("seekTo", [f, true]); } }
           tryReveal(ct);
         }
       } catch { /* not json */ }
@@ -156,7 +157,7 @@ export function WineYt({ id, title, poster, regId, vertical = false, loopFrom, l
 
 /** v12 five-hosted clip, same Instagram-style behaviour as WineYt: 60% to start, one at a time, tap = mute (+ flash), hold = pause while held, fade out then pause on leaving,
     resume from where it left off, pause while hidden, preload early, seamless loop. */
-export function WineVid({ src, poster, title, regId, onOpen }: { src: string; poster: string; title: string; regId: string; onOpen?: (el: HTMLElement) => void }) {
+export function WineVid({ src, poster, title, regId, onOpen, onEnded }: { src: string; poster: string; title: string; regId: string; onOpen?: (el: HTMLElement) => void; onEnded?: () => void }) {
   const box = useRef<HTMLDivElement>(null); const vid = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false); const [held, setHeld] = useState(false); const [flash, setFlash] = useState(0); const [prog, setProg] = useState(0);
   const inView = useRef(false); const holdPaused = useRef(false); const wasPlaying = useRef(false); const cancelFade = useRef<(() => void) | null>(null);
@@ -178,7 +179,7 @@ export function WineVid({ src, poster, title, regId, onOpen }: { src: string; po
   const onTap = () => { if (held || longFired.current) return; if (onOpen && box.current) { onOpen(box.current); return; } toggleSound(); setFlash((n) => n + 1); };
   return (
     <div ref={box} className={"wvid wyt--clean" + (held ? " is-held" : "")}>
-      <video ref={vid} className="wf-media" src={near ? src : undefined} poster={poster} aria-label={title} muted loop playsInline preload={near ? "auto" : "metadata"} disablePictureInPicture
+      <video ref={vid} className="wf-media" src={near ? src : undefined} poster={poster} aria-label={title} muted loop={!onEnded} onEnded={onEnded} playsInline preload={near ? "auto" : "metadata"} disablePictureInPicture
         onLoadedMetadata={(e) => { const t = loadPosition(regId); if (t > 0 && t < e.currentTarget.duration) e.currentTarget.currentTime = t; }}
         onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setProg(v.currentTime / v.duration); }} />
       <button type="button" className="wyt__tap" aria-label={(on ? "Turn sound off" : "Turn sound on") + ". Hold to pause"} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onContextMenu={(e) => e.preventDefault()} onClick={onTap} />

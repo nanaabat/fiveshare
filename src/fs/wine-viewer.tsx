@@ -5,10 +5,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { RailItem } from "./wine-data";
+const PHOTO_MS = 5000;
 
 export function WineViewer({ items, startId, from, render, onChange, onClose, theme }: {
   items: RailItem[]; startId: string; from: DOMRect | null; theme: string;
-  render: (it: RailItem, active: boolean) => React.ReactNode;
+  render: (it: RailItem, active: boolean, onEnded: () => void) => React.ReactNode;
   onChange?: (id: string) => void; onClose: () => void;
 }) {
   const [i, setI] = useState(Math.max(0, items.findIndex((x) => x.id === startId)));
@@ -34,10 +35,15 @@ export function WineViewer({ items, startId, from, render, onChange, onClose, th
   const closed = phase !== "open";
   const tf = closed && from ? "translate(" + (from.left + from.width / 2 - vw / 2) + "px," + (from.top + from.height / 2 - vh / 2) + "px) scale(" + (from.width / vw).toFixed(3) + "," + (from.height / vh).toFixed(3) + ")" : "translate(0," + drag * 0.4 + "px)";
   const it = items[i];
+  // v12 polish: auto-advance when the clip ends (wraps to the first item); photos advance after PHOTO_MS.
+  const advance = () => { if (items.length < 2) return; const n = (i + 1) % items.length; setI(n); onChange?.(items[n].id); };
+  const advanceRef = useRef(advance); advanceRef.current = advance;
+  const isPhoto = !it.clip.yt && !it.clip.video;
+  useEffect(() => { if (!isPhoto || items.length < 2) return; const t = window.setTimeout(() => advanceRef.current(), PHOTO_MS); return () => window.clearTimeout(t); }, [i, isPhoto, items.length]);
   const node = (
     <div ref={root} className={"wfv" + (closed ? " is-closed" : "")} data-wine-theme={theme} role="dialog" aria-modal="true" aria-label="Full screen">
       <div className="wfv__stage" style={{ transform: tf, borderRadius: closed ? 14 : 0 }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <div className="wfv__media" key={it.id}>{render(it, true)}</div>
+        <div className="wfv__media" key={it.id}>{render(it, true, () => advanceRef.current())}</div>
       </div>
       <button type="button" className="wfv__back" aria-label="Back" onClick={close}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M15 5l-7 7 7 7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
       <ul className="wf-sides wfv__rail" aria-label="More like this">
