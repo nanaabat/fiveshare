@@ -153,7 +153,6 @@ const CtaIcon = ({ cta }: { cta: WineCta | "play" }) => {
   return <svg {...p}><path d="M3 13.5 21 4l-4.5 16-4.2-5.2L8 17v-4.2L3 13.5Z" {...st} /></svg>;
 };
 const CTA_LABEL: Record<WineCta, string> = { rsvp: "RSVP", tickets: "Get tickets", join: "Join", table: "Book a table", trip: "Plan trip", tapin: "Tap in", cook: "Cook", list: "List" };
-const PlusIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
 const PlayIcon = () => <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" /></svg>;
 
 /** Jesse's verified badge = nana's PaidPlanMarkGlyph ("beta" tier), copied verbatim into wine-seal.tsx (source: nanaabat/nana new/esi/components/projects/PaidPlanMark.tsx). */
@@ -218,7 +217,8 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
   const items: RailItem[] = pl ? [] : rail.length ? rail : post.clips.map((c) => ({ id: c.id, poster: c.poster, title: post.title, postId: post.id, clip: c }));
   const [activeId, setActiveId] = useState(items[0]?.id ?? post.clips[0].id);
   const [loved, setLoved] = useState(false);
-  const [viewer, setViewer] = useState<DOMRect | null | undefined>(undefined); // undefined = closed; rect = card position the viewer expands from
+  const [viewer, setViewer] = useState<DOMRect | null | undefined>(undefined);
+  const openFrom = (el: HTMLElement) => setViewer((el.parentElement as HTMLElement ?? el).getBoundingClientRect()); // undefined = closed; rect = card position the viewer expands from
   const [forked, setForked] = useState(false);
   const activeItem = items.find((i) => i.id === activeId) || items[0];
   const active: WineClip = activeItem ? activeItem.clip : post.clips[0];
@@ -270,9 +270,9 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
           <>
             <div className={"wf-face" + (active.yt && !active.short ? " wf-face--wide" : active.video || active.short ? "" : " wf-face--photo")}>
               {active.yt
-                ? <WineYt key={active.id} id={active.yt.id} title={post.theme ? caption : shortTitle(shownTitle)} poster={active.poster} regId={post.id + ":" + active.id} vertical={!!active.short} />
+                ? <WineYt key={active.id} id={active.yt.id} title={post.theme ? caption : shortTitle(shownTitle)} poster={active.poster} regId={post.id + ":" + active.id} vertical={!!active.short} onOpen={openFrom} />
                 : active.video
-                  ? <WineVid key={active.id} src={active.video} poster={active.poster} title={shortTitle(shownTitle)} regId={post.id + ":" + active.id} />
+                  ? <WineVid key={active.id} src={active.video} poster={active.poster} title={shortTitle(shownTitle)} regId={post.id + ":" + active.id} onOpen={openFrom} />
                   // eslint-disable-next-line @next/next/no-img-element
                   : <img key={active.id} className="wf-media" src={active.poster} alt={shortTitle(shownTitle)} draggable={false} onClick={(e) => setViewer((e.currentTarget.parentElement as HTMLElement).getBoundingClientRect())} />}
             </div>
@@ -464,7 +464,6 @@ export function WineFeed({ onMenu, onPlus, locationLabel, posts = WINE_EXAMPLE_P
       <header className="wf-igbar" data-scrolled={atTop ? "0" : "1"}>
         <BrandLink />
         <div className="wf-igbar__r">
-          <button type="button" className="wf-igbar__ic" aria-label="Open Cart" title="Cart" onClick={() => setOpen(true)}><PlusIcon /></button>
           <button type="button" className="wf-igbar__ic" aria-label={cartTheme === "light" ? "Switch Wine to the dark theme" : "Switch Wine to the light theme"} title={cartTheme === "light" ? "Dark theme" : "Light theme"} onClick={() => chooseCartTheme(cartTheme === "light" ? "dark" : "light")}><ThemeGlyph light={cartTheme === "light"} /></button>
         </div>
       </header>

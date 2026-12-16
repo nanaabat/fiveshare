@@ -25,7 +25,14 @@ export function toggleSound() { init(); unlocked = true; on = !on; try { localSt
 /* ---- autoplay registry: one playing video at a time ---- */
 let current: { id: string; pause: () => void } | null = null;
 export function claimPlayback(id: string, pause: () => void) { if (current && current.id !== id) current.pause(); current = { id, pause }; }
-export function releasePlayback(id: string) { if (current && current.id === id) current = null; }
+export function releasePlayback(id: string) { if (current && current.id === id) { current = null; freeSubs.forEach((f) => f()); } }
+/** True when nothing owns playback (e.g. the full-screen viewer just closed). */
+export const playbackFree = () => current === null;
+const freeSubs = new Set<() => void>();
+/** Calls cb (on the next frame) whenever playback is released, so a feed player that is still on screen can take it back. */
+export function useOnPlaybackFree(cb: () => void, deps: unknown[]) {
+  useEffect(() => { const f = () => requestAnimationFrame(() => { if (current === null) cb(); }); freeSubs.add(f); return () => { freeSubs.delete(f); }; }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+}
 /** Calls enter() when at least 60% of el is on screen and leave() when it is not. enter() should claimPlayback. */
 export function useInView60(ref: React.RefObject<HTMLElement | null>, enter: () => void, leave: () => void, deps: unknown[]) {
   useEffect(() => {
