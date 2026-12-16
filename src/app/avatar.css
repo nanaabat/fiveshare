@@ -37,3 +37,7 @@ img.ii1-line-dock__avatar.is-fallback { background: #EAEAEC !important; }
 /* The signed-in profile picture in the app-wide tab bar is a profile picture too: circle, not the 30% squircle. (The signed-out person glyph is a tab icon and stays as live.) */
 .ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback),
 .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { border-radius: 50% !important; object-fit: cover !important; aspect-ratio: 1 / 1; }
+
+/* Exception (Jesse, Dec 16 evening): Dine/Wine brand-account logos (primevideo and the other channel logos, wf-av--brand) keep the filleted
+   square they had before: border-radius 0.65rem on a 2.15rem square, exactly as .wf-av in wine-feed.css before the circle change. */
+.wf-av.wf-av--brand, .wf-av.wf-av--brand > img { border-radius: 0.65rem !important; }

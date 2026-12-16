@@ -7,6 +7,7 @@
    plain <video> (tap to play or pause, no link-out). Only the Instagram / Pinterest icon in the engagement row leaves five, to the creator's profile in a new tab.
    Real clips replace WINE_EXAMPLE_POSTS later, and only with source "instagram_api" or "pinterest_api" (streamed from the API media URL, never downloaded or re-hosted). No blur anywhere. */
 import { realFaces, type Face } from "./social-proof";
+import { isBrandAvatar, filledLogoUrl } from "./brand-avatar";
 import { lineFallbackAv } from "./avatar";
 import { useEffect, useLayoutEffect, useCallback, useMemo, useRef, useState } from "react";
 import "../app/wine-feed.css";
@@ -230,6 +231,19 @@ function postNotes(post: WinePost, active: WineClip): { text: string; url?: stri
   return n;
 }
 
+/** Brand logo avatar (Jesse, Dec 16 evening): filleted square like before, white padding painted with the logo's own background colour. */
+function BrandAvImg({ src }: { src: string }) {
+  const [fixed, setFixed] = useState<string | null>(null);
+  useEffect(() => { let on = true; setFixed(null); void filledLogoUrl(src).then((u) => { if (on) setFixed(u); }); return () => { on = false; }; }, [src]);
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={fixed || src} alt="" draggable={false} data-logo-filled={fixed ? "1" : undefined} />;
+}
+function AvImg({ src }: { src: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return isBrandAvatar(src) ? <BrandAvImg src={src} /> : <img src={src} alt="" draggable={false} />;
+}
+const avCls = (src: string | null | undefined) => "wf-av" + (isBrandAvatar(src) ? " wf-av--brand" : "");
+
 function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenPlayer, onProfile, onJoin, onAction, notify, x }: { x: PostX; post: WinePost; first: boolean; rail: RailItem[]; onPlus: () => void; inPlan: boolean; onTogglePlan: () => void; onOpenPlayer: (p: WinePost) => void; onProfile: (handle: string) => void; onJoin: (c: JoinCtx) => void; onAction: (c: ActionCtx) => void; notify: (m: string) => void }) {
   const pl = post.playlist;
   const [mTrack, setMTrack] = useState<HeroTrack | null>(null); // v12 music hero: the song on screen, so the header is its artist
@@ -295,12 +309,12 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
           </a>
         ) : pl && !hero ? (
           <button type="button" className="wf-author wf-author--btn" onClick={() => onProfile(pl.host.handle)} aria-label={"Open " + lcName(pl.host.name) + "'s music profile"}>
-            <span className="wf-av">{PROFILE_HANDLES.includes(pl.host.handle) ? <img src={profileFor(pl.host.handle).avatar} alt="" draggable={false} /> : avatar ? <img src={avatar} alt="" draggable={false} /> : <img src={lineFallbackAv()} alt="" draggable={false} />}</span>
+            <span className={PROFILE_HANDLES.includes(pl.host.handle) ? "wf-av" : avCls(avatar)}>{PROFILE_HANDLES.includes(pl.host.handle) ? <img src={profileFor(pl.host.handle).avatar} alt="" draggable={false} /> : avatar ? <AvImg src={avatar} /> : <img src={lineFallbackAv()} alt="" draggable={false} />}</span>
             <span className="wf-name">{lcName(post.who)}{post.verified && <WineSeal title="Verified" />}</span>
           </button>
         ) : (
           <span className="wf-author">
-            <span className="wf-av" aria-hidden>{headAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={headAvatar} alt="" draggable={false} /> : <img src={lineFallbackAv()} alt="" draggable={false} />}</span>
+            <span className={avCls(headAvatar)} aria-hidden>{headAvatar ? <AvImg src={headAvatar} /> : <img src={lineFallbackAv()} alt="" draggable={false} />}</span>
             <span className="wf-namecol"><span className="wf-name">{lcName(headName)}{post.verified && !otherPost && <WineSeal title="Verified" />}</span></span>
           </span>
         )}

@@ -34,3 +34,15 @@ test("Line never uses the old black-person placeholder", () => {
   for (const f of ["nana-line.tsx", "line-groupchain-ui.tsx", "wine-feed.tsx"]) assert.ok(!/liveLineFallbackAv\(/.test(readFileSync(new URL("./" + f, import.meta.url), "utf8")), f);
   assert.ok(readdirSync(new URL("../app/", import.meta.url)).includes("avatar.css"));
 });
+
+/* Exception (Jesse, Dec 16 evening): "Don't change it to circle for prime … Filleted square". Dine/Wine brand-account logos keep the
+   filleted square from before (0.65rem radius, 2.15rem size). Everything else stays a circle. */
+test("brand logos on Dine/Wine are the one explicit filleted-square exception", () => {
+  assert.match(css, /\.wf-av\.wf-av--brand, \.wf-av\.wf-av--brand > img \{ border-radius: 0\.65rem !important; \}/);
+  const wine = readFileSync(new URL("../app/wine-feed.css", import.meta.url), "utf8");
+  assert.match(wine, /\.wf-av \{ width: 2\.15rem; height: 2\.15rem; border-radius: 0\.65rem;/);
+  const others = css.replace(/\.wf-av\.wf-av--brand[^}]*\}/g, "");
+  assert.ok(!/border-radius:\s*(?!50%)/.test(others.replace(/border-radius:\s*50% !important/g, "")), "another non-circle radius in avatar.css");
+  const feed = readFileSync(new URL("./wine-feed.tsx", import.meta.url), "utf8");
+  assert.match(feed, /isBrandAvatar\(src\) \? " wf-av--brand" : ""/);
+});
