@@ -384,7 +384,7 @@ export function WineShareSheet({ onClose, onPost }: { onClose: () => void; onPos
   return (
     <>
       <button type="button" className="wf-sheet-scrim wf-sheet-scrim--top" aria-label="Close" onClick={onClose} />
-      <div className="wf-sheet wf-sheet--top" role="dialog" aria-label="Share a playlist to Wine">
+      <div className="wf-sheet wf-sheet--top wf-glass" role="dialog" aria-label="Share a playlist to Wine">
         <div className="wf-sheet__bar"><span className="wf-sheet__grab" aria-hidden /><b className="wf-sheet__bar-t">Share a playlist</b><button type="button" className="wf-sheet__icon" aria-label="Close" onClick={onClose}><CloseI /></button></div>
         <div className="wf-sheet__body">
           <div className="wf-share-h"><b>Paste a Spotify link</b><small>A collaborative playlist invite (in Spotify: Invite collaborators), a playlist link, or a Blend invite.</small></div>

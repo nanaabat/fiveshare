@@ -16,7 +16,9 @@ const XI = () => <svg width="18" height="18" viewBox="0 0 18 18" fill="none" ari
 export type SheetRow = { key: string; icon: React.ReactNode; title: string; sub: string; href?: string; on: boolean; pill?: string; act?: () => void; example?: boolean };
 type Row = SheetRow;
 /** A per-post action sheet (rows built by buildActions in wine-actions.tsx). Playlist posts pass a JoinCtx instead and get the Spotify rows. */
-export type ActionCtx = { type: "actions"; title: string; rows: SheetRow[] };
+export type ActionNote = { text: string; url?: string };
+export type ActionCtx = { type: "actions"; title: string; rows: SheetRow[]; notes?: ActionNote[] };
+export const NotesInfo = ({ notes }: { notes?: ActionNote[] }) => notes && notes.length ? <div className="wjs__info" role="note">{notes.map((n, i) => <p key={i}>{n.url ? <a href={n.url} target="_blank" rel="noopener noreferrer">{n.text}</a> : n.text}</p>)}</div> : null;
 
 export function WineJoinSheet({ ctx, onClose, onShare, top, onToast }: { ctx: JoinCtx | ActionCtx; onClose: () => void; onShare: () => void; top?: boolean; onToast?: (m: string) => void }) {
   const [pos, setPos] = useState<{ cx: number; cy: number; floor: number } | null>(null);
@@ -62,6 +64,7 @@ export function WineJoinSheet({ ctx, onClose, onShare, top, onToast }: { ctx: Jo
             );
           })}
         </ul>
+        {"type" in ctx && <NotesInfo notes={ctx.notes} />}
       </div>
       {pos && <button type="button" className="wjs__x" aria-label="Close" style={{ left: pos.cx - 20, top: pos.cy - 20 }} onClick={onClose}><XI /></button>}
     </div>

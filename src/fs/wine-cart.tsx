@@ -54,7 +54,7 @@ function Row({ it, on, onToggle, extra }: { it: CartItem; on: boolean; onToggle:
 }
 
 export type CartTheme = "dark" | "light";
-export const CART_THEME_KEY = "five.wine.carttheme";
+export const CART_THEME_KEY = "five.wine.theme";
 const ThemeI = ({ light }: { light: boolean }) => light
   ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>
   : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>;
@@ -77,7 +77,7 @@ export function WineCartPanel({ theme, onTheme, posts, query, setQuery, cart, in
   return (
     <>
       <button type="button" className="wf-search-scrim" aria-label="Close cart" onClick={onClose} />
-      <div className={"wf-search wf-search--cart" + (theme === "light" ? " wc-light" : "")} data-cart-theme={theme} role="dialog" aria-label="Cart">
+      <div className={"wf-search wf-search--cart wf-glass" + (theme === "light" ? " wf-glass--light wc-light" : "")} data-cart-theme={theme} role="dialog" aria-label="Cart">
         {view === "cities" ? (
           <>
             <div className="wf-search__row">
@@ -100,7 +100,7 @@ export function WineCartPanel({ theme, onTheme, posts, query, setQuery, cart, in
                 <input ref={inputRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }} placeholder="Search films, songs, food, trips" aria-label="Search Wine" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} />
                 {query && <button type="button" className="wf-search__clear" aria-label="Clear" onClick={() => { setQuery(""); inputRef.current?.focus(); }}>×</button>}
               </label>
-              <button type="button" className="wc-theme" aria-label={theme === "light" ? "Switch Cart to the dark theme" : "Switch Cart to the light theme"} title={theme === "light" ? "Dark theme" : "Light theme"} onClick={() => onTheme(theme === "light" ? "dark" : "light")}><ThemeI light={theme === "light"} /></button>
+              <button type="button" className="wc-theme" aria-label={theme === "light" ? "Switch Wine to the dark theme" : "Switch Wine to the light theme"} title={theme === "light" ? "Dark theme" : "Light theme"} onClick={() => onTheme(theme === "light" ? "dark" : "light")}><ThemeI light={theme === "light"} /></button>
               <button type="button" className="wf-search__done" onClick={onClose}>Done</button>
             </div>
             <button type="button" className="wf-search__loc" onClick={() => setView("cities")}>
@@ -144,7 +144,7 @@ export function WineCreateListSheet({ theme = "dark", cart, today, onClose, onPo
   return (
     <div className="wjs wjs--top">
       <button type="button" className="wjs__dim" aria-label="Close" onClick={onClose} />
-      <div className={"wjs__sheet wf-glass wcl" + (theme === "light" ? " wcl--light" : "")} data-cart-theme={theme} role="dialog" aria-label="Make a list" style={{ bottom: 26 }}>
+      <div className={"wjs__sheet wf-glass wcl" + (theme === "light" ? " wf-glass--light wcl--light" : "")} data-cart-theme={theme} role="dialog" aria-label="Make a list" style={{ bottom: 26 }}>
         <div className="wcl__head"><b>Make a list</b><button type="button" className="wcl__x" aria-label="Close" onClick={onClose}>×</button></div>
         <div className="wcl__chips" role="group" aria-label="List type">{LIST_TYPES.map((t) => <button key={t.id} type="button" aria-pressed={type === t.id} className={type === t.id ? "is-on" : ""} onClick={() => setType(t.id)}>{t.label}</button>)}</div>
         <input className="wcl__title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={spec.ph} maxLength={48} aria-label="List title" />

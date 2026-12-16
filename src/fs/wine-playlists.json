@@ -1,0 +1,746 @@
+[
+ {
+  "id": "grammys26",
+  "title": "Grammys 2026 winners",
+  "blurb": "Winners from the 68th Grammy Awards (Feb 1, 2026)",
+  "color": "#b8860b",
+  "src": {
+   "label": "Recording Academy: 2026 Grammys winners list",
+   "url": "https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/"
+  },
+  "tracks": [
+   {
+    "title": "luther",
+    "artist": "Kendrick Lamar",
+    "award": "Record of the Year, Best Melodic Rap Performance",
+    "itunesId": 1781270323,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/c2/cc/50c2cc95-3658-9417-0d4b-831abde44ba1/24UM1IM28978.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/luther/1781270319?i=1781270323&uo=4",
+    "album": "GNX",
+    "query": "luther | Kendrick Lamar SZA"
+   },
+   {
+    "title": "WILDFLOWER",
+    "artist": "Billie Eilish",
+    "award": "Song of the Year",
+    "itunesId": 1739659144,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/9f/69/929f69f1-9977-3a44-d674-11f70c852d1b/24UMGIM36186.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/wildflower/1739659134?i=1739659144&uo=4",
+    "album": "HIT ME HARD AND SOFT",
+    "query": "WILDFLOWER | Billie Eilish"
+   },
+   {
+    "title": "Messy",
+    "artist": "Lola Young",
+    "award": "Best Pop Solo Performance",
+    "itunesId": 1746042186,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5a/c6/b1/5ac6b183-8ff1-55e3-fa59-8cce5db3fc87/24UMGIM52751.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/messy/1746041954?i=1746042186&uo=4",
+    "album": "This Wasn't Meant For You Anyway",
+    "query": "Messy | Lola Young"
+   },
+   {
+    "title": "Defying Gravity",
+    "artist": "Cynthia Erivo",
+    "award": "Best Pop Duo/Group Performance",
+    "itunesId": 1772364795,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3b/c3/80/3bc38021-d755-d689-43d2-775c6071b226/24UM1IM07582.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/defying-gravity-feat-ariana-grande/1772364192?i=1772364795&uo=4",
+    "album": "Wicked: The Soundtrack",
+    "query": "Defying Gravity | Cynthia Erivo Ariana Grande"
+   },
+   {
+    "title": "Abracadabra",
+    "artist": "Lady Gaga",
+    "award": "Best Dance Pop Recording",
+    "itunesId": 1792667005,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/be/11/d1/be11d187-1aeb-99f3-01c5-597ed65cdb6a/25UMGIM07433.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/abracadabra/1792666546?i=1792667005&uo=4",
+    "album": "MAYHEM",
+    "query": "Abracadabra | Lady Gaga"
+   },
+   {
+    "title": "Folded",
+    "artist": "Kehlani",
+    "award": "Best R&B Performance, Best R&B Song",
+    "itunesId": 1885055409,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/da/ea/6c/daea6c92-0990-d691-3283-6f019c4c8529/075679584670.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/folded/1885055310?i=1885055409&uo=4",
+    "album": "Kehlani",
+    "query": "Folded | Kehlani"
+   },
+   {
+    "title": "VIBES DON'T LIE",
+    "artist": "Leon Thomas",
+    "award": "Best Traditional R&B Performance",
+    "itunesId": 1817502290,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/75/db/cd/75dbcd64-af3c-78ca-2a81-c0e03f20bf51/25UMGIM26790.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/vibes-dont-lie/1817502058?i=1817502290&uo=4",
+    "album": "MUTT Deluxe: HEEL",
+    "query": "VIBES DON'T LIE | Leon Thomas"
+   },
+   {
+    "title": "PUSH 2 START",
+    "artist": "Tyla",
+    "award": "Best African Music Performance",
+    "itunesId": 1772394889,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2a/cc/48/2acc48c7-e092-6b83-ce65-ff80ac6eb51c/196872520118.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/push-2-start/1772394609?i=1772394889&uo=4",
+    "album": "TYLA +",
+    "query": "PUSH 2 START | Tyla"
+   },
+   {
+    "title": "Chains & Whips",
+    "artist": "Clipse, Kendrick Lamar, Pusha T & Malice",
+    "award": "Best Rap Performance",
+    "itunesId": 1825917637,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3b/a4/97/3ba497f7-a590-6e1a-01ae-7f34169018ed/1625.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/chains-whips/1825917340?i=1825917637&uo=4",
+    "album": "Let God Sort Em Out",
+    "query": "Chains & Whips | Clipse Kendrick Lamar Pharrell"
+   },
+   {
+    "title": "tv off",
+    "artist": "Kendrick Lamar",
+    "award": "Best Rap Song",
+    "itunesId": 1781316952,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/54/28/14/54281424-eece-0935-299d-fdd2ab403f92/24UM1IM28978.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/tv-off-feat-lefty-gunplay/1781316864?i=1781316952&uo=4",
+    "album": "GNX",
+    "query": "tv off | Kendrick Lamar"
+   },
+   {
+    "title": "Golden",
+    "artist": "HUNTR/X, EJAE, AUDREY NUNA, REI AMI & KPop Demon Hunters Cast",
+    "award": "Best Song Written For Visual Media",
+    "itunesId": 1820264150,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e1/15/42/e1154273-8ecd-5702-e6e6-597f28001681/25UMGIM82363.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/golden/1820264137?i=1820264150&uo=4",
+    "album": "KPop Demon Hunters (Soundtrack from the Netflix Film)",
+    "query": "Golden | HUNTR/X EJAE"
+   },
+   {
+    "title": "Alone",
+    "artist": "The Cure",
+    "award": "Best Alternative Music Performance",
+    "itunesId": 1768728135,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5b/25/d9/5b25d98e-3734-a7fd-c198-69ffd088d10f/24UMGIM94240.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/alone/1768728131?i=1768728135&uo=4",
+    "album": "Songs Of A Lost World",
+    "query": "Alone | The Cure"
+   }
+  ]
+ },
+ {
+  "id": "afrobeats",
+  "title": "Afrobeats, awarded",
+  "blurb": "Songs that won or were nominated at the Headies, AFRIMA and the Grammys",
+  "color": "#0b7a4b",
+  "src": {
+   "label": "Billboard: 2025 Headies winners; Afromixx: AFRIMA 2025 winners; Grammy.com",
+   "url": "https://www.billboard.com/music/awards/headies-awards-2025-winners-list-1235957823/"
+  },
+  "tracks": [
+   {
+    "title": "Lonely At The Top",
+    "artist": "Asake",
+    "award": "Headies 2025: Song of the Year",
+    "itunesId": 1688642838,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/cc/23/83/cc2383d9-eecc-f974-5f5b-d445c583acdb/197342233958_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/lonely-at-the-top/1688641478?i=1688642838&uo=4",
+    "album": "Work Of Art",
+    "query": "Lonely at the Top | Asake"
+   },
+   {
+    "title": "Burning",
+    "artist": "Tems",
+    "award": "Headies 2025: Best Recording of the Year",
+    "itunesId": 1750361980,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/d4/91/11d4914d-4d97-91e8-e9db-690e0951f11c/196871994477.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/burning/1750361972?i=1750361980&uo=4",
+    "album": "Born in the Wild",
+    "query": "Burning | Tems"
+   },
+   {
+    "title": "Egwu",
+    "artist": "Chike & MohBad",
+    "award": "Headies 2025: Best Collaboration, Viewers' Choice",
+    "itunesId": 1749070433,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8d/45/c4/8d45c4fc-7ca5-955a-a9f4-12d30e133ab0/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/egwu/1749070431?i=1749070433&uo=4",
+    "album": "Son of Chike",
+    "query": "Egwu | Chike Mohbad"
+   },
+   {
+    "title": "OZEBA",
+    "artist": "Rema",
+    "award": "Headies 2025: Song of the Year nominee",
+    "itunesId": 1755408907,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/43/67/cd/4367cd08-da60-dbd5-783d-edf824fd5710/24UMGIM73107.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/ozeba/1755408609?i=1755408907&uo=4",
+    "album": "HEIS",
+    "query": "Ozeba | Rema"
+   },
+   {
+    "title": "Commas",
+    "artist": "Ayra Starr",
+    "award": "Headies 2025: Song of the Year nominee",
+    "itunesId": 1745016096,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fa/d4/c4/fad4c4ce-2b3f-0304-8965-3c618987824e/24UMGIM51453.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/commas/1745016086?i=1745016096&uo=4",
+    "album": "The Year I Turned 21",
+    "query": "Commas | Ayra Starr"
+   },
+   {
+    "title": "Showa",
+    "artist": "Kizz Daniel",
+    "award": "Headies 2025: Song of the Year nominee",
+    "itunesId": 1734308074,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/90/6a/00/906a00ed-e947-8a99-c5f5-b8ecf5cdb98c/197342533546_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/showa/1734308060?i=1734308074&uo=4",
+    "album": "TZA - EP",
+    "query": "Showa | Kizz Daniel"
+   },
+   {
+    "title": "Love Me JeJe",
+    "artist": "Tems",
+    "award": "Grammys 2025: Best African Music Performance",
+    "itunesId": 1750361983,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/d4/91/11d4914d-4d97-91e8-e9db-690e0951f11c/196871994477.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/love-me-jeje/1750361972?i=1750361983&uo=4",
+    "album": "Born in the Wild",
+    "query": "Love Me JeJe | Tems"
+   },
+   {
+    "title": "PUSH 2 START",
+    "artist": "Tyla",
+    "award": "Grammys 2026: Best African Music Performance",
+    "itunesId": 1772394889,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2a/cc/48/2acc48c7-e092-6b83-ce65-ff80ac6eb51c/196872520118.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/push-2-start/1772394609?i=1772394889&uo=4",
+    "album": "TYLA +",
+    "query": "PUSH 2 START | Tyla"
+   },
+   {
+    "title": "Big Baller",
+    "artist": "Flavour",
+    "award": "Headies 2025: Song of the Year nominee",
+    "itunesId": 1833343540,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/18/92/ae/1892aecc-ff18-6fe9-ffd6-30aa921a20e8/704260661819.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/big-baller/1833343538?i=1833343540&uo=4",
+    "album": "African Royalty",
+    "query": "Big Baller | Flavour"
+   },
+   {
+    "title": "You are",
+    "artist": "Yemi Alade",
+    "award": "AFRIMA 2025: Best Soundtrack",
+    "itunesId": 1801324259,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/4b/59/e9/4b59e9f0-0fdc-5e22-ab75-d30adc34cc48/cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/you-are/1801324005?i=1801324259&uo=4",
+    "album": "You are - Single",
+    "query": "You Are | Yemi Alade"
+   }
+  ]
+ },
+ {
+  "id": "ghana",
+  "title": "Ghana Music Awards",
+  "blurb": "Winners at the 26th Telecel Ghana Music Awards (May 10, 2025)",
+  "color": "#c8102e",
+  "src": {
+   "label": "MyJoyOnline: Full list of winners, 26th Telecel Ghana Music Awards",
+   "url": "https://www.myjoyonline.com/full-list-of-winners-for-26th-telecel-ghana-music-awards/"
+  },
+  "tracks": [
+   {
+    "title": "Aseda",
+    "artist": "King Paluta",
+    "award": "TGMA 2025: Most Popular Song, Highlife Song of the Year",
+    "itunesId": 1787051236,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/b5/17/8eb51759-7e90-4f7e-c3d0-be57874c9a14/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/aseda/1787051223?i=1787051236&uo=4",
+    "album": "Give Time Some Time",
+    "query": "Aseda | King Paluta"
+   },
+   {
+    "title": "Can I Live",
+    "artist": "Ayisi",
+    "award": "TGMA 2025: Record of the Year",
+    "itunesId": 1684483011,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/54/b7/d4/54b7d44d-0fe5-3f7d-72a7-d36892d90255/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/can-i-live/1684482872?i=1684483011&uo=4",
+    "album": "The Unbroken (Clean)",
+    "query": "Can I Live | Ayisi"
+   },
+   {
+    "title": "Lomo Lomo",
+    "artist": "KiDi & Black Sherif",
+    "award": "TGMA 2025: Collaboration of the Year",
+    "itunesId": 1756635356,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/12/98/b5/1298b59a-bd77-a90c-cdfd-ccf9ba2785bc/197342688000_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/lomo-lomo/1756635354?i=1756635356&uo=4",
+    "album": "Lomo Lomo - Single",
+    "query": "Lomo Lomo | KiDi Black Sherif"
+   },
+   {
+    "title": "Psalm 23",
+    "artist": "Stonebwoy",
+    "award": "TGMA 2025: Best Reggae/Dancehall Song",
+    "itunesId": 1849073757,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cb/73/50/cb7350f0-a818-823d-20db-245fca59828c/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/psalm-23/1849073752?i=1849073757&uo=4",
+    "album": "Up & Runnin6",
+    "query": "Psalm 23 | Stonebwoy"
+   },
+   {
+    "title": "Chooboi",
+    "artist": "Epixode",
+    "award": "TGMA 2025: Music for Development",
+    "itunesId": 1773471634,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c0/cd/ba/c0cdba3c-d4f9-4967-4ff7-f122078c2d26/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/chooboi/1773471633?i=1773471634&uo=4",
+    "album": "Chooboi - Single",
+    "query": "Chooboi | Epixode"
+   },
+   {
+    "title": "Terminator",
+    "artist": "King Promise",
+    "award": "TGMA 2025: Best Album/EP of the Year (True to Self, King Promise)",
+    "itunesId": 1780900333,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/37/a2/71/37a27196-479c-cbf8-ad82-ab041f1d56ab/196872675269.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/terminator/1780899824?i=1780900333&uo=4",
+    "album": "True To Self (Deluxe)",
+    "query": "Terminator | King Promise"
+   },
+   {
+    "title": "Mad Oh",
+    "artist": "King Promise",
+    "award": "TGMA 2025: Best Album/EP of the Year (True to Self, King Promise)",
+    "itunesId": 1746784084,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7e/ec/e9/7eece967-e84f-5550-03e0-787eff34cb1b/196872118834.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/mad-oh/1746783643?i=1746784084&uo=4",
+    "album": "True To Self",
+    "query": "id 1746784084"
+   },
+   {
+    "title": "Paris",
+    "artist": "King Promise",
+    "award": "TGMA 2025: Best Album/EP of the Year (True to Self, King Promise)",
+    "itunesId": 1746784073,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7e/ec/e9/7eece967-e84f-5550-03e0-787eff34cb1b/196872118834.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/paris/1746783643?i=1746784073&uo=4",
+    "album": "True To Self",
+    "query": "id 1746784073"
+   },
+   {
+    "title": "Own It",
+    "artist": "King Promise",
+    "award": "TGMA 2025: Best Album/EP of the Year (True to Self, King Promise)",
+    "itunesId": 1746784087,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7e/ec/e9/7eece967-e84f-5550-03e0-787eff34cb1b/196872118834.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/own-it/1746783643?i=1746784087&uo=4",
+    "album": "True To Self",
+    "query": "id 1746784087"
+   }
+  ]
+ },
+ {
+  "id": "highlife",
+  "title": "Highlife, old and new",
+  "blurb": "Ghana's highlife canon next to the newest awarded highlife",
+  "color": "#d97706",
+  "src": {
+   "label": "MyJoyOnline TGMA 2025 (Highlife Song of the Year); classics: editor pick",
+   "url": "https://www.myjoyonline.com/full-list-of-winners-for-26th-telecel-ghana-music-awards/"
+  },
+  "tracks": [
+   {
+    "title": "Aseda",
+    "artist": "King Paluta",
+    "award": "TGMA 2025: Highlife Song of the Year",
+    "itunesId": 1787051236,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/b5/17/8eb51759-7e90-4f7e-c3d0-be57874c9a14/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/aseda/1787051223?i=1787051236&uo=4",
+    "album": "Give Time Some Time",
+    "query": "Aseda | King Paluta"
+   },
+   {
+    "title": "Moses",
+    "artist": "A.B. Crentsil",
+    "award": "Highlife classic (editor pick)",
+    "itunesId": 1577215913,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5e/4c/dd/5e4cddd9-a108-553e-234b-c26599068550/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/moses/1577215898?i=1577215913&uo=4",
+    "album": "Sweet Talks",
+    "query": "Moses | A.B. Crentsil"
+   },
+   {
+    "title": "Love and Death",
+    "artist": "Ebo Taylor & Uhuru-Yenzu",
+    "award": "Highlife classic (editor pick)",
+    "itunesId": 1612452358,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c4/27/88/c42788d8-4839-c7d9-401c-6625da0bae07/4062548044546.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/love-and-death/1612452349?i=1612452358&uo=4",
+    "album": "Life Stories",
+    "query": "Love and Death | Ebo Taylor"
+   },
+   {
+    "title": "Things Fall Apart",
+    "artist": "Kofi Kinaata",
+    "award": "Modern highlife (editor pick)",
+    "itunesId": 1483302938,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/4b/c9/0b/4bc90b90-b6e1-5544-6b9a-5cc8d9986d1c/859735132957_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/things-fall-apart/1483302936?i=1483302938&uo=4",
+    "album": "Things Fall Apart - Single",
+    "query": "Things Fall Apart | Kofi Kinaata"
+   },
+   {
+    "title": "Angela",
+    "artist": "Kuami Eugene",
+    "award": "Modern highlife (editor pick)",
+    "itunesId": 1724113955,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/71/55/69/71556943-b348-3fef-777e-3703c98f72e4/206656.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/angela/1724113629?i=1724113955&uo=4",
+    "album": "Rockstar",
+    "query": "Angela | Kuami Eugene"
+   },
+   {
+    "title": "Odo",
+    "artist": "Kwabena Kwabena",
+    "award": "Highlife classic (editor pick)",
+    "itunesId": 1652403853,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ef/82/69/ef8269a7-1399-1ec4-ff6a-8cc5bf17b9ae/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/odo-feat-kidi/1652403850?i=1652403853&uo=4",
+    "album": "Fa Me Saa",
+    "query": "Odo | Kwabena Kwabena"
+   },
+   {
+    "title": "Aben Wo Aha",
+    "artist": "Daddy Lumba",
+    "award": "Highlife classic (editor pick)",
+    "itunesId": 1553298395,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a4/59/de/a459de5a-33c0-8b11-2cff-072270552d54/cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/aben-wo-aha/1553298005?i=1553298395&uo=4",
+    "album": "Aben Wo Aha",
+    "query": "Aben Wo Aha | Daddy Lumba"
+   },
+   {
+    "title": "Iron Boy",
+    "artist": "Amakye Dede",
+    "award": "Highlife classic (editor pick)",
+    "itunesId": 1639142752,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/41/04/df/4104dffc-b292-b2d8-efda-b7d161bc4ed8/760921862759.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/iron-boy/1639142748?i=1639142752&uo=4",
+    "album": "Iron Boy",
+    "query": "Iron Boy | Amakye Dede"
+   },
+   {
+    "title": "Obra",
+    "artist": "Ebo Taylor",
+    "award": "Highlife classic (editor pick)",
+    "itunesId": 391505275,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ab/ea/1a/abea1a76-9879-0904-b955-e8bafcbd3790/mzi.mkvstabo.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/obra/391504410?i=391505275&uo=4",
+    "album": "Love & Death",
+    "query": "Obra | Ebo Taylor"
+   }
+  ]
+ },
+ {
+  "id": "mobo",
+  "title": "MOBO 2025",
+  "blurb": "Winners at the 27th MOBO Awards (Newcastle, Feb 18, 2025)",
+  "color": "#6d28d9",
+  "src": {
+   "label": "NME: all the winners from the MOBO Awards 2025",
+   "url": "https://www.nme.com/news/music/here-are-all-the-winners-from-the-mobo-awards-2025-3839156"
+  },
+  "tracks": [
+   {
+    "title": "Favourite Girl",
+    "artist": "Darkoo & Dess Dior",
+    "award": "MOBO 2025: Song of the Year",
+    "itunesId": 1741057932,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c4/89/45/c4894530-59a8-117c-72dc-2d05cd5913ae/5063483370959_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/favourite-girl/1741057928?i=1741057932&uo=4",
+    "album": "Favourite Girl - Single",
+    "query": "Favourite Girl | Darkoo Dess Dior"
+   },
+   {
+    "title": "Commas",
+    "artist": "Ayra Starr",
+    "award": "MOBO 2025: Best African Music Act, Best International Act (Ayra Starr)",
+    "itunesId": 1745016096,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fa/d4/c4/fad4c4ce-2b3f-0304-8965-3c618987824e/24UMGIM51453.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/commas/1745016086?i=1745016096&uo=4",
+    "album": "The Year I Turned 21",
+    "query": "Commas | Ayra Starr"
+   },
+   {
+    "title": "BAND4BAND",
+    "artist": "Central Cee & Lil Baby",
+    "award": "MOBO 2025: Best Male Act (Central Cee)",
+    "itunesId": 1792329114,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c9/e6/b7/c9e6b723-aaeb-56e8-3a09-47e3cf9e1ad3/196872835496.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/band4band/1792328688?i=1792329114&uo=4",
+    "album": "CAN'T RUSH GREATNESS",
+    "query": "Band4Band | Central Cee Lil Baby"
+   },
+   {
+    "title": "Being Poor is Expensive",
+    "artist": "Bashy",
+    "award": "MOBO 2025: Album of the Year (title track)",
+    "itunesId": 1738053866,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/99/ba/ff/99baff4e-f357-dad6-f14b-ecea739a2ffd/5051083204088_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/being-poor-is-expensive/1738053344?i=1738053866&uo=4",
+    "album": "Being Poor is Expensive",
+    "query": "Being Poor Is Expensive | Bashy"
+   },
+   {
+    "title": "God Gave Me Feet For Dancing",
+    "artist": "Ezra Collective",
+    "award": "MOBO 2025: Best Jazz Act (Ezra Collective)",
+    "itunesId": 1783201933,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/86/fd/10/86fd10b2-6f73-3c7a-9b9c-0c761a337541/0720841304906_Cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/god-gave-me-feet-for-dancing-feat-yazmin-lacey/1783201685?i=1783201933&uo=4",
+    "album": "Dance, No One's Watching",
+    "query": "God Gave Me Feet for Dancing | Ezra Collective Yazmin Lacey"
+   },
+   {
+    "title": "Rush",
+    "artist": "Ayra Starr",
+    "award": "MOBO 2025: Best African Music Act (Ayra Starr)",
+    "itunesId": 1642898573,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/93/c1/9293c1af-2881-bcb7-439f-99a516e5d715/5059449090122.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/rush/1642898371?i=1642898573&uo=4",
+    "album": "19 & Dangerous (Deluxe)",
+    "query": "Rush | Ayra Starr"
+   },
+   {
+    "title": "Nights In The Sun",
+    "artist": "Odeal & Wizkid",
+    "award": "MOBO 2025: Best Newcomer and Best R&B/Soul Act (Odeal)",
+    "itunesId": 1852308611,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/75/99/43/75994342-124a-7f4a-8e45-70fdc0ea6967/199806425541.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/nights-in-the-sun/1852308438?i=1852308611&uo=4",
+    "album": "The Fall That Saved Us",
+    "query": "Nights In The Sun | Odeal"
+   },
+   {
+    "title": "After The Club",
+    "artist": "Odeal",
+    "award": "MOBO 2025: Best Newcomer and Best R&B/Soul Act (Odeal)",
+    "itunesId": 6792506857,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ac/06/60/ac0660ad-b8ee-3cf7-be14-7e6a3befa8b9/885288060829.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/after-the-club/6792506836?i=6792506857&uo=4",
+    "album": "For A Good Time...",
+    "query": "id 6792506857"
+   }
+  ]
+ },
+ {
+  "id": "amapiano",
+  "title": "Amapiano, awarded",
+  "blurb": "Log-drum anthems that won at the Grammys and AFRIMA",
+  "color": "#0e7490",
+  "src": {
+   "label": "Grammy.com (Best African Music Performance); the rest are editor picks",
+   "url": "https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/"
+  },
+  "tracks": [
+   {
+    "title": "Water",
+    "artist": "Tyla",
+    "award": "Grammys 2024: Best African Music Performance",
+    "itunesId": 1717680248,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6f/e3/09/6fe30938-89fb-e4ae-d67a-648746c26db1/196871668248.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/water/1717680174?i=1717680248&uo=4",
+    "album": "TYLA",
+    "query": "Water | Tyla"
+   },
+   {
+    "title": "PUSH 2 START",
+    "artist": "Tyla",
+    "award": "Grammys 2026: Best African Music Performance",
+    "itunesId": 1772394889,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2a/cc/48/2acc48c7-e092-6b83-ce65-ff80ac6eb51c/196872520118.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/push-2-start/1772394609?i=1772394889&uo=4",
+    "album": "TYLA +",
+    "query": "PUSH 2 START | Tyla"
+   },
+   {
+    "title": "Tshwala Bam",
+    "artist": "TitoM & Yuppe",
+    "award": "Amapiano hit (editor pick)",
+    "itunesId": 1817717855,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1a/57/43/1a57439a-4e22-27f0-420c-6c803f6ed538/766214668183.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/tshwala-bam-feat-s-n-e-eeque/1817717845?i=1817717855&uo=4",
+    "album": "Tshwala Bam",
+    "query": "Tshwala Bam | TitoM Yuppe"
+   },
+   {
+    "title": "Mnike",
+    "artist": "Tyler ICU & Tumelo.za",
+    "award": "Amapiano hit (editor pick)",
+    "itunesId": 1773783726,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1d/f6/cc/1df6cc17-1bbd-8d17-d7fa-fb181b311c45/196872544961.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/mnike-feat-dj-maphorisa-nandipha808-ceeka-rsa-tyrone-dee/1773783616?i=1773783726&uo=4",
+    "album": "Lucent",
+    "query": "Mnike | Tyler ICU Tumelo_za"
+   },
+   {
+    "title": "Asibe Happy",
+    "artist": "Kabza De Small, DJ Maphorisa & Ami Faku",
+    "award": "Amapiano hit (editor pick)",
+    "itunesId": 1594850581,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/1a/17/fd/1a17fdbf-88f7-b589-216b-cde14d9bf331/886449740277.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/asibe-happy/1594850578?i=1594850581&uo=4",
+    "album": "Asibe Happy",
+    "query": "Asibe Happy | Kabza De Small DJ Maphorisa"
+   },
+   {
+    "title": "Tanzania",
+    "artist": "Uncle Waffles & Tony Duardo",
+    "award": "Amapiano hit (editor pick)",
+    "itunesId": 1639130924,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/df/fe/54/dffe545f-716a-2b46-8ee8-c5aeaeb68db7/757572933495.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/tanzania-feat-sino-msolo-and-boibizza/1639130921?i=1639130924&uo=4",
+    "album": "Red Dragon - EP",
+    "query": "Tanzania | Uncle Waffles"
+   },
+   {
+    "title": "Adiwele",
+    "artist": "Young Stunna",
+    "award": "Amapiano hit (editor pick)",
+    "itunesId": 1590848587,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/08/08/9b/08089b68-24d4-de9d-4bc4-2b87c2c09a61/886449668403.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/adiwele-feat-kabza-de-small-dj-maphorisa/1590848404?i=1590848587&uo=4",
+    "album": "Notumato",
+    "query": "Adiwele | Young Stunna Kabza De Small"
+   },
+   {
+    "title": "Sponono",
+    "artist": "Kabza De Small",
+    "award": "Amapiano hit (editor pick)",
+    "itunesId": 1680728759,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/43/eb/91/43eb9197-656f-3127-6096-ddc70798d74b/6009710464274.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/sponono-feat-wizkid-burna-boy-cassper-nyovest-madumane/1680728473?i=1680728759&uo=4",
+    "album": "I Am The King Of Amapiano: Sweet & Dust",
+    "query": "id 1680728759"
+   },
+   {
+    "title": "Abalele",
+    "artist": "Kabza De Small, DJ Maphorisa & Ami Faku",
+    "award": "Amapiano hit (editor pick)",
+    "itunesId": 1585843153,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/26/2f/75/262f759f-fe6a-99e4-ef24-52cce061bd58/886449574612.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/abalele/1585843147?i=1585843153&uo=4",
+    "album": "Abalele - Single",
+    "query": "id 1585843153"
+   }
+  ]
+ },
+ {
+  "id": "rising",
+  "title": "Hidden gems: new artist winners",
+  "blurb": "Best-newcomer and rising-artist winners worth a first listen",
+  "color": "#be185d",
+  "src": {
+   "label": "Grammy.com 2026 list, NME MOBO 2025, MyJoyOnline TGMA 2025",
+   "url": "https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/"
+  },
+  "tracks": [
+   {
+    "title": "Man I Need",
+    "artist": "Olivia Dean",
+    "award": "Grammys 2026: Best New Artist (Olivia Dean)",
+    "itunesId": 1817609509,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/e2/21/08e22164-7c0b-1522-818f-e0e74f62dc49/25UMGIM69703.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/man-i-need/1817609404?i=1817609509&uo=4",
+    "album": "The Art of Loving",
+    "query": "Man I Need | Olivia Dean"
+   },
+   {
+    "title": "back to friends",
+    "artist": "sombr",
+    "award": "Grammys 2026: Best New Artist nominee (sombr)",
+    "itunesId": 1832087996,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/79/87/33/798733c3-e926-b1ef-435b-6a2dd7993171/093624827795.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/back-to-friends/1832087626?i=1832087996&uo=4",
+    "album": "I Barely Know Her",
+    "query": "Back to Friends | sombr"
+   },
+   {
+    "title": "Messy",
+    "artist": "Lola Young",
+    "award": "Grammys 2026: Best Pop Solo Performance",
+    "itunesId": 1746042186,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5a/c6/b1/5ac6b183-8ff1-55e3-fa59-8cce5db3fc87/24UMGIM52751.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/messy/1746041954?i=1746042186&uo=4",
+    "album": "This Wasn't Meant For You Anyway",
+    "query": "Messy | Lola Young"
+   },
+   {
+    "title": "MUTT",
+    "artist": "Leon Thomas",
+    "award": "Grammys 2026: Best R&B Album (Leon Thomas)",
+    "itunesId": 1770205275,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/ca/fb/fecafba2-eadc-75df-2758-28baa11b9f59/24UMGIM84760.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/mutt/1770204463?i=1770205275&uo=4",
+    "album": "MUTT",
+    "query": "Mutt | Leon Thomas"
+   },
+   {
+    "title": "Aseda",
+    "artist": "King Paluta",
+    "award": "TGMA 2025: Most Popular Song",
+    "itunesId": 1787051236,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/b5/17/8eb51759-7e90-4f7e-c3d0-be57874c9a14/0.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/aseda/1787051223?i=1787051236&uo=4",
+    "album": "Give Time Some Time",
+    "query": "Aseda | King Paluta"
+   },
+   {
+    "title": "So Easy (To Fall In Love)",
+    "artist": "Olivia Dean",
+    "award": "Grammys 2026: Best New Artist (Olivia Dean)",
+    "itunesId": 1817609507,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/e2/21/08e22164-7c0b-1522-818f-e0e74f62dc49/25UMGIM69703.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/so-easy-to-fall-in-love/1817609404?i=1817609507&uo=4",
+    "album": "The Art of Loving",
+    "query": "id 1817609507"
+   },
+   {
+    "title": "Peace Of Mind",
+    "artist": "Beeztrap Kotm",
+    "award": "TGMA 2025: Best New Artiste (Beeztrap KOTM)",
+    "itunesId": 6764575231,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/12/8d/86/128d86c0-da08-e78d-fc7d-f7ca51ab4cce/441016.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/peace-of-mind-feat-sarkodie/1895837165?i=6764575231&uo=4",
+    "album": "Peace Of Mind (feat. Sarkodie) - Single",
+    "query": "id 6764575231"
+   },
+   {
+    "title": "BANG BANG BANG",
+    "artist": "Beeztrap Kotm, Kwesi Arthur & Sarkodie",
+    "award": "TGMA 2025: Best New Artiste (Beeztrap KOTM)",
+    "itunesId": 1802917456,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5c/68/73/5c68735f-576f-ab8a-cc3c-4ccbbe9ac4d1/9361713243148.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/bang-bang-bang/1802917440?i=1802917456&uo=4",
+    "album": "BANG BANG BANG - Single",
+    "query": "id 1802917456"
+   },
+   {
+    "title": "After The Club",
+    "artist": "Odeal",
+    "award": "MOBO 2025: Best Newcomer (Odeal)",
+    "itunesId": 6792506857,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ac/06/60/ac0660ad-b8ee-3cf7-be14-7e6a3befa8b9/885288060829.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/after-the-club/6792506836?i=6792506857&uo=4",
+    "album": "For A Good Time...",
+    "query": "id 6792506857"
+   }
+  ]
+ }
+]

@@ -13,7 +13,7 @@ const ExtI = () => <svg width="11" height="11" viewBox="0 0 12 12" fill="none" a
 let current: HTMLAudioElement | null = null; // only one card plays at a time
 
 export function WineMusicCard({ pl, title, who, onOpenPlayer }: { pl: SharedPlaylist; title: string; who: string; onOpenPlayer: () => void }) {
-  const tracks = pl.tracks.slice(0, 5);
+  const tracks = pl.tracks;
   const [i, setI] = useState(0);
   const t = tracks[i];
   const art = t.art ?? pl.cover;
@@ -44,8 +44,8 @@ export function WineMusicCard({ pl, title, who, onOpenPlayer }: { pl: SharedPlay
     <>
       <div className="wf-face wf-mcard" style={{ ["--mc" as string]: "rgb(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + ")" }}>
         <div className="wf-mcard__top">
-          <span className="wf-mcard__sp"><SpotifyGlyph size={20} /><b>Playlist</b></span>
-          <a className="wf-mcard__open" href={spotifyTrackUrl(t)} target="_blank" rel="noopener noreferrer" aria-label={"Open " + t.title + " in Spotify"}>Open in Spotify <ExtI /></a>
+          <span className="wf-mcard__sp">{t.spotifyId ? <SpotifyGlyph size={20} /> : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9 18V6l10-2v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="6.5" cy="18" r="2.5" fill="currentColor" /><circle cx="16.5" cy="16" r="2.5" fill="currentColor" /></svg>}<b>Playlist</b></span>
+          <a className="wf-mcard__open" href={t.spotifyId || !t.am ? spotifyTrackUrl(t) : t.am} target="_blank" rel="noopener noreferrer" aria-label={"Open " + t.title + (t.spotifyId || !t.am ? " in Spotify" : " in Apple Music")}>{t.spotifyId || !t.am ? "Open in Spotify" : "Open in Apple Music"} <ExtI /></a>
         </div>
         <button type="button" className="wf-mcard__art" onClick={onOpenPlayer} aria-label={title + ", tap in"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -59,6 +59,7 @@ export function WineMusicCard({ pl, title, who, onOpenPlayer }: { pl: SharedPlay
           <button type="button" className="wf-mcard__play" onClick={toggle} aria-label={(playing ? "Pause " : "Play a preview of ") + t.title}>{playing ? <PauseBlack /> : <PlayBlack />}</button>
         </div>
         <div className="wf-mcard__bar" aria-hidden><i style={{ width: Math.min(100, (pos / 30) * 100) + "%" }} /></div>
+        {t.note && <p className="wf-mcard__aw">{t.note}</p>}
         <p className="wf-mcard__c">{credit}</p>
         <audio ref={audio} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)} onEnded={next} />
       </div>
