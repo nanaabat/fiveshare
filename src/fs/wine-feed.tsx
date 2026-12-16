@@ -244,7 +244,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
   const headGroup = otherPost && activeItem?.head ? activeItem.head.group : post.group;
   const restaurantish = headGroup === "restaurant";
   // small muted credit when the media comes from someone other than the featured entity
-  const mediaCredit = !creator && active.credit?.creator && (post.group === "restaurant" || post.group === "event" || post.group === "recipe") ? (active.video ? "video" : "photo") + " · " + active.credit.creator + " on " + active.credit.site : null;
+  const mediaCredit = !creator && active.credit?.creator && !(active.credit as { official?: boolean }).official && (post.group === "restaurant" || post.group === "event" || post.group === "recipe") ? (active.video ? "video" : "photo") + " · " + active.credit.creator + " on " + active.credit.site : null;
   return (
     <article id={"wine-" + post.id} className={"wf-post wf-post--" + post.kind + (post.group ? " wf-post--g-" + post.group : "") + (post.theme ? " wf-post--xp" : "")} data-example={post.local ? undefined : "true"}>
       <header className="wf-people">
