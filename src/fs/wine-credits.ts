@@ -1,0 +1,11 @@
+/* Source credits for the Wine example media (mirrors public/wine-example/CREDITS.md; edit both together). All Pexels, Pexels License. */
+export type WineCredit = { site: "Pexels"; mood?: boolean; creator: string; title: string; pageUrl: string; license: string; licenseUrl: string };
+export const WINE_CREDITS: Record<string, WineCredit> = {
+  "party-2": { site: "Pexels", creator: "Ravi Kant", title: "Nighttime Rooftop Fireworks Sparkle in the Sky", pageUrl: "https://www.pexels.com/video/nighttime-rooftop-fireworks-sparkle-in-the-sky-34736749/", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/" },
+  "dinner-2": { site: "Pexels", creator: "cottonbro studio", title: "People Having a Toast Over Dinner", pageUrl: "https://www.pexels.com/video/people-having-a-toast-over-dinner-6289664/", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/" },
+  "dinner-3": { site: "Pexels", creator: "cottonbro studio", title: "Couple Friends Hagging Out In Dining Table", pageUrl: "https://www.pexels.com/video/couple-friends-hagging-out-in-dining-table-6289662/", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/" },
+  "dinner-4": { site: "Pexels", creator: "cottonbro studio", title: "Feast on the Table", pageUrl: "https://www.pexels.com/video/feast-on-the-table-6289660/", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/" },
+  "rest-1": { site: "Pexels", creator: "ArtHouse Studio", title: "Pouring a Cocktail Drink on a Crystal Glass", pageUrl: "https://www.pexels.com/video/pouring-a-cocktail-drink-on-a-crystal-glass-7219888/", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/" },
+  "rest-2": { site: "Pexels", creator: "David Lomax", title: "Delicious Stir Fry in a Wok on Gas Stove", pageUrl: "https://www.pexels.com/video/delicious-stir-fry-in-a-wok-on-gas-stove-37327476/", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/" },
+  "plate-2": { site: "Pexels", creator: "Susan Flores", title: "Authentic Mexican Tacos on Colorful Table", pageUrl: "https://www.pexels.com/photo/authentic-mexican-tacos-on-colorful-table-37331926/", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/" },
+};

@@ -15,6 +15,7 @@ import { wrappedSeason, wrappedAvailable, type EventInfo, type WrappedApi } from
 import { InviteLanding, type InviteSpec } from "./invite-landing";
 import { passwordChecks, passwordProblem, validateBirthday, SEX_LABELS } from "../../worker/auth-rules.mjs";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
+import { WineFeed } from "./wine-feed";
 
 /* ------------------------------------------------------------------ types */
 type School = { id: string; name: string; short: string; region: string; town: string; color: string; ivy: boolean; city: boolean; count: number; pool: string[] };
@@ -3792,8 +3793,7 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
   const anchorLabel = anchorEv ? "near " + decode(anchorEv.title).slice(0, 30) + (anchorLL?.approx ? " (campus area)" : "") : "near you";
   return (
     <section className="five-dine ii1-line-surface">
-      <FiveBar className="fs-bar--ig" center={<BrandLink />} right={<><ShareIconButton label="Share Wine" onClick={() => sharePage("dine", SITE, user?.username)} /><button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button></>} />
-      <VerseWine ctx={ctx} cart={cart} eat={(eat.data?.items ?? [])} shop={(shop.data?.items ?? [])} trips={trips} sessions={sessions} plans={plans} loved={loved} userMetro={userMetro} onLocation={onLocation} flash={flash} openCart={openCart} />
+      <WineFeed onMenu={onLocation} onPlus={() => openCart(null)} locationLabel={myLL ? "Using GPS" : ctx.locShort || "Set location"} onLocation={() => (baseLL ? locate() : onLocation())} />
       {(plans.length > 0 || !user) && <section id="dine-plans" className="five-sec">
         <h2 className="five-h">Your plans<small>Tickets and going</small></h2>
         {!user && <div className="five-empty slim"><p>Sign in to keep plans, a cart and Tap Ins.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div>}
@@ -3833,7 +3833,6 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
           <p className="fine">Split the bill with Venmo or Cash App: pick who and how much, five opens the app with the note filled in. No payments happen in five.</p>
         </div> : <p className="empty">Tap in to an event to get rides and split costs.</p>}
       </section>
-      <FloatDock items={items} active="" onSelect={jump} pill={"Cart" + (cartN ? " · " + cartN : "")} onPill={() => (token ? openCart(null) : onSignIn())} ariaLabel="Wine navigation" />
     </section>
   );
 }
