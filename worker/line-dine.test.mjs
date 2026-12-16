@@ -147,7 +147,8 @@ test("served like seeds: ranked (not pinned), text posts have no card, lines ope
   setExtraSeeds(r.posts);
   try {
     const lines = seedLines({ now: NOW });
-    const dine = lines.filter((l) => l.id.startsWith(DINE_PREFIX));
+    const mine = new Set(r.posts.map((p) => p.id)); // the Dine pool (config/line-pool.json) also serves seed-dine-* posts; check only these
+    const dine = lines.filter((l) => mine.has(l.id));
     assert.equal(dine.length, r.posts.length);
     for (const l of dine) { assert.equal(l.featured, null); assert.equal(l.seeded, true); }
     const text = dine.find((l) => l.id === DINE_PREFIX + "news-n1");
@@ -168,7 +169,8 @@ test("served like seeds: ranked (not pinned), text posts have no card, lines ope
     const covered = coveredSourceRowIds(r.posts);
     assert.ok(covered.has("src-umass-aaa111") && covered.has("src-news-n1"));
   } finally { setExtraSeeds([]); }
-  assert.equal(seedLines({ now: NOW }).some((l) => l.id.startsWith(DINE_PREFIX)), false);
+  const ids = new Set(r.posts.map((p) => p.id));
+  assert.equal(seedLines({ now: NOW }).some((l) => ids.has(l.id) && !l.id.startsWith(DINE_PREFIX + "boston-city")), false);
 });
 
 test("expired Dine posts drop off on their own", () => {
@@ -176,7 +178,8 @@ test("expired Dine posts drop off on their own", () => {
   setExtraSeeds(r.posts);
   try {
     const later = NOW + 40 * 864e5;
-    assert.equal(seedLines({ now: later }).filter((l) => l.id.startsWith(DINE_PREFIX) && !l.id.includes("boston-city")).length, 0);
+    const ids = new Set(r.posts.map((p) => p.id));
+    assert.equal(seedLines({ now: later }).filter((l) => ids.has(l.id) && !l.id.includes("boston-city")).length, 0);
   } finally { setExtraSeeds([]); }
 });
 

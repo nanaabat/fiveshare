@@ -8,5 +8,50 @@
     }
   },
   "filmDays": 14,
-  "defaultDays": 30
+  "defaultDays": 30,
+  "windowDays": 10,
+  "widenDays": 21,
+  "minUpcoming": 12,
+  "recapDays": 4,
+  "newsDays": 6,
+  "maxRunDays": 3,
+  "caps": {
+    "events": 16,
+    "recaps": 3,
+    "specials": 4,
+    "news": 5,
+    "perSchool": 2,
+    "perCity": 3,
+    "games": 3,
+    "lines": 2,
+    "newsPerSource": 1
+  },
+  "publishers": {
+    "thebostoncalendar.com": {
+      "id": "thebostoncalendar",
+      "name": "the boston calendar"
+    },
+    "nycgovparks.org": {
+      "id": "nycparks",
+      "name": "nyc parks"
+    },
+    "washington.org": {
+      "id": "washington-org",
+      "name": "washington.org"
+    },
+    "goprovidence.com": {
+      "id": "goprovidence",
+      "name": "goprovidence"
+    }
+  },
+  "avatars": {
+    "amherstcollege": "/media/ig/amherstcollege.jpg",
+    "bostonu": "/media/ig/bostonu.jpg",
+    "harvard": "/media/ig/harvard.jpg",
+    "mit": "/media/ig/mit.jpg",
+    "mtholyoke": "/media/ig/mtholyoke.jpg",
+    "northeastern": "/media/ig/northeastern.jpg",
+    "smithcollege": "/media/ig/smithcollege.jpg",
+    "umass": "/media/ig/umass.jpg"
+  }
 }
