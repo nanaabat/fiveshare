@@ -13,15 +13,26 @@ function rng(seed) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/** items: [{ line: { id, featured? } }]. No seed = the ranked order as is. */
+/** Windowed Fisher-Yates: items only move inside their window, so the ranking roughly holds. */
+function shuffleWindows(list, size, rnd) {
+  for (let w = 0; w < list.length; w += size) {
+    for (let i = Math.min(list.length, w + size) - 1; i > w; i -= 1) { const j = w + Math.floor(rnd() * (i - w + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  }
+  return list;
+}
+
+export const PINNED_FIXED = 3;
+/**
+ * items: [{ line: { id, featured? } }]. No seed = the ranked order as is.
+ * With a seed: the first 3 pinned Ladder posts stay put, the other pinned posts mix in windows of 6 (still above everything else),
+ * and the ranked rest mixes in windows of 12. So every refresh opens on the same top of the Ladder but a different first screen below it.
+ */
 export function mixWithSeed(items, seed, windowSize = 12) {
   if (!seed) return items;
   const rnd = rng(seed);
   const pinned = items.filter((it) => it.line.featured), rest = items.filter((it) => !it.line.featured);
-  for (let w = 0; w < rest.length; w += windowSize) {
-    for (let i = Math.min(rest.length, w + windowSize) - 1; i > w; i -= 1) { const j = w + Math.floor(rnd() * (i - w + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  }
-  return [...pinned, ...rest];
+  const top = pinned.slice(0, PINNED_FIXED), more = shuffleWindows(pinned.slice(PINNED_FIXED), 6, rnd);
+  return [...top, ...more, ...shuffleWindows(rest, windowSize, rnd)];
 }
 
 /** Read cursor / limit / seed from the query, clamped. */

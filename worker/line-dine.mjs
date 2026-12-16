@@ -299,7 +299,7 @@ export function dinePostsFrom(feed, news, opts = {}) {
       const tk = norm(title), venue = norm(e.location || "") + "|" + e.school;
       const dup = dupOfExisting(title, e.url);
       if (dup) { skip(e.id, title, "duplicate of the Line card " + dup.id); continue; }
-      if (seenTitle.has(tk) || (seenImg.get(e.img) || 0) >= (opts.pool ? 3 : 1)) { skip(e.id, title, "duplicate (same title or same photo as another Dine pick)"); continue; }
+      if (seenTitle.has(tk) || (seenImg.get(e.img) || 0) >= (opts.pool ? (opts.photoReuse ?? 3) : 1)) { skip(e.id, title, "duplicate (same title or same photo as another Dine pick)"); continue; }
       if (!opts.pool && mode === "event" && e.location && seenVenue.has(venue)) { skip(e.id, title, "same venue as another pick"); continue; }
       const n = perSchool.get(e.school) || 0;
       if (!opts.pool && n >= (city ? cfg.caps.perCity : cfg.caps.perSchool)) { skip(e.id, title, "cap of " + (city ? cfg.caps.perCity : cfg.caps.perSchool) + " per " + (city ? "city calendar" : "school") + " reached"); continue; }

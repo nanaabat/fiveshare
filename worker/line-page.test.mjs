@@ -27,12 +27,14 @@ test("duplicate ids in the ranked list are served once", () => {
 });
 
 test("same seed = same order (page 2 continues page 1); new seed = new mix; pinned stay first", () => {
-  const list = items(200, 2);
+  const list = items(200, 28);
   const a = walk(list, 99).ids, b = walk(list, 99).ids, c = walk(list, 100).ids;
   assert.deepEqual(a, b);
   assert.notDeepEqual(a, c);
-  assert.deepEqual(a.slice(0, 2), ["p0", "p1"]);
-  assert.deepEqual(c.slice(0, 2), ["p0", "p1"]);
+  assert.deepEqual(a.slice(0, 3), ["p0", "p1", "p2"]);
+  assert.deepEqual(c.slice(0, 3), ["p0", "p1", "p2"]);
+  assert.notDeepEqual(a.slice(0, 20), c.slice(0, 20), "a refresh changes the first screen below the top 3");
+  for (const ids of [a, c]) assert.deepEqual(new Set(ids.slice(0, 28)), new Set(list.slice(0, 28).map((x) => x.line.id)), "pinned posts stay above the rest");
   // shuffles stay inside windows of 12, so ranking quality holds
   const mixed = mixWithSeed(items(48), 5).map((x) => Number(x.line.id.slice(1)));
   mixed.forEach((v, i) => assert.equal(Math.floor(v / 12), Math.floor(i / 12)));

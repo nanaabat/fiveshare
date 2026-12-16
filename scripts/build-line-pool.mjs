@@ -33,7 +33,7 @@ top.posts.forEach((p, i) => { p.featured = 100 + i; });
 const poolCfg = { enabled: true, windowDays: 90, widenDays: 90, minUpcoming: 0, recapDays: 4, newsDays: 14, maxRunDays: 3,
   caps: { events: 100000, recaps: 200, specials: 200, news: 200, perSchool: 1e9, perCity: 1e9, games: 1e9, lines: 1, newsPerSource: 3 },
   publishers: JSON.parse(fs.readFileSync(path.join(root, "config/line-dine.json"), "utf8")).publishers || {}, avatars: JSON.parse(fs.readFileSync(path.join(root, "config/line-dine.json"), "utf8")).avatars || {} };
-const cat = dinePostsFrom(feed, news, { now, config: poolCfg, pool: true, imageExists: (h) => photos.has(h),
+const cat = dinePostsFrom(feed, news, { now, config: poolCfg, pool: true, photoReuse: Number(arg("photo-reuse", "3")), imageExists: (h) => photos.has(h),
   existing: [...existing, ...top.posts.map((p) => ({ id: p.id, title: p.cardExtra.title, url: p.sourceUrl }))] });
 
 const prune = (o) => { if (Array.isArray(o)) return o.map(prune); if (!o || typeof o !== "object") return o; const x = {}; for (const [k, v] of Object.entries(o)) { if (v === null || v === false || (Array.isArray(v) && !v.length && k !== "actions" && k !== "thread")) continue; x[k] = prune(v); } return x; };
