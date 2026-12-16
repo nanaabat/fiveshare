@@ -75,3 +75,10 @@ One-time label pill per row kind; localStorage fs_eng_hint_<kind>; dismiss on ta
 - Pages 8e37162c-239f-4423-a131-1d2b93d1db7c (upload dir /workspace/five-ship/deploy-dec16; first try cf1c0c33 lacked /media, superseded). Worker fiveshare-api version 39c72bf3-b710-4d79-b7e9-3a6e6cb76237 (deployment 6242978a). D1: users.birthday/sex/sex_other added (migration 0005).
 - Rollback: Pages 446abd6b-4cbd-4d82-9f42-aeb4627c275b (or 9a0a6608 = release-dec15b); Worker cf40eaaa-d71b-4247-8cbd-25ceb504a93a. Columns are additive, so leave them in place.
 - Deploy dir MUST include /media and /data from /workspace/five-ship/deploy-splash (out/ only has 9 media files).
+## line-dine-feed (Dec 15, 2026, in progress, NOT deployed) — Five Line Feed
+Goal: Line feed runs on Dine's data. Pool of 1,000+ real posts, 20 per page, infinite scroll + pull-to-refresh.
+- Source of truth for Dine: NEW Dine feed in /workspace/fiveshare-dine (dine-feed, local only) public/dine/d/items.json (21 items), built by /workspace/dine-content/build_d.py; its catalog is /workspace/dine-curation/live-feed.json (= live data/v1/feed.json, 3,826 events, 1,744 photos).
+- scripts/sync-line-dine.mjs: copies Dine items + photos into a Line-owned snapshot (config/line-dine-items.json, public/line/dine/). Never writes to Dine.
+- worker/line-dine.mjs: dineItemPosts (new Dine items -> seed-dn-* posts, ranked first under the pinned Ladder; Line's own cards that Dine echoes are skipped) and dinePostsFrom (catalog -> seed-dine-* posts; opts.pool relaxes go-out caps to build the 1,000+ pool, drops broken images, past events except real-photo recaps, admin/academic, near-duplicates, anything Line curation would hide).
+- worker/line-seed.mjs: seedRow() + author fallback (sourceOf). Old request-time feed.json fetch in index.js was removed (index.js back to 8ab2cac).
+Next: scripts/build-line-pool.mjs -> config/line-pool.json; line-seed serves pool; /api/line cursor+seed pagination (engagement only for the page); nana-line infinite scroll (IntersectionObserver sentinel) + pull-to-refresh; tests; previews in /workspace/five-line-preview/line-dine-feed/.

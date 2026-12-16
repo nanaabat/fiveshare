@@ -191,6 +191,9 @@ test("Ladder: chain rides on its post, or is resolved and inserted; invite only 
   assert.equal(out.length, 3); assert.equal(out[1].chain.name, "pub"); assert.equal(out[1].chain.isMember, false);
   out = await attachEventChains(env, [{ id: "a" }, { id: "b" }], { id: "id-esi" }, { avatar: () => null, resolve: async (ids) => ids.map((id) => ({ id })) });
   assert.equal(out.length, 3); assert.equal(out[1].id, "post-1"); assert.equal(out[1].chainRepost, true);
+  // later Ladder pages (cursor > 0) never repeat the repost
+  out = await attachEventChains(env, [{ id: "a" }, { id: "b" }], { id: "id-esi" }, { avatar: () => null, resolve: async (ids) => ids.map((id) => ({ id })), inject: false });
+  assert.equal(out.length, 2); assert.equal(out.some((x) => x.chainRepost), false);
   // tables missing (not migrated): feed unchanged
   const bare = { DB: { prepare: () => ({ bind: () => ({ all: async () => { throw new Error("no such table"); } }) }) } };
   assert.deepEqual(await attachEventChains(bare, rows, null, { avatar: () => null, resolve: async () => [] }), rows);
