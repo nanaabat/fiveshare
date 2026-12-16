@@ -69,6 +69,12 @@ One-time label pill per row kind; localStorage fs_eng_hint_<kind>; dismiss on ta
 - Default event-chain name now ends on a whole phrase (defaultChainName in src/fs/line-groupchain.ts; title first, then first line of post text; dangling words dropped; ellipsis only if cut mid-phrase; max 60). "going to a 3-step dezemba at" -> "going to a 3-step dezemba at future club". Worker unchanged (no server default beyond "going together").
 - Pages 055e7497-5a6a-4cfa-b355-1b0291af5da9 (Worker stays cf40eaaa-d71b-4247-8cbd-25ceb504a93a). Rollback: Pages 657dbffa-e596-4574-ad2a-e9eeb26b0c37. Upload dir: /workspace/five-line-ship-deploy/pages-chainname. Shots: /workspace/five-line-preview/chain-name/.
 
+## release-dec16 live (Dec 16, 3:24 PM ET)
+- Branch release-dec16 (1d4d30e) = release-dec15c (505f624: line-ship + red splash + auth-v2) + wine-feed f90963d + no-blur.css. NOT dine-feed (waiting on Jesse).
+- Root cause of "old profile/dock": an unlabeled production deploy 446abd6b (Dec 15, 10:10 AM ET, no commit message, build not on this box) replaced release-dec15b 9a0a6608; it had no splash, no Wrapped, old Mine/dock.
+- Pages 8e37162c-239f-4423-a131-1d2b93d1db7c (upload dir /workspace/five-ship/deploy-dec16; first try cf1c0c33 lacked /media, superseded). Worker fiveshare-api version 39c72bf3-b710-4d79-b7e9-3a6e6cb76237 (deployment 6242978a). D1: users.birthday/sex/sex_other added (migration 0005).
+- Rollback: Pages 446abd6b-4cbd-4d82-9f42-aeb4627c275b (or 9a0a6608 = release-dec15b); Worker cf40eaaa-d71b-4247-8cbd-25ceb504a93a. Columns are additive, so leave them in place.
+- Deploy dir MUST include /media and /data from /workspace/five-ship/deploy-splash (out/ only has 9 media files).
 ## line-dine-feed (Dec 15, 2026, in progress, NOT deployed) — Five Line Feed
 Goal: Line feed runs on Dine's data. Pool of 1,000+ real posts, 20 per page, infinite scroll + pull-to-refresh.
 - Source of truth for Dine: NEW Dine feed in /workspace/fiveshare-dine (dine-feed, local only) public/dine/d/items.json (21 items), built by /workspace/dine-content/build_d.py; its catalog is /workspace/dine-curation/live-feed.json (= live data/v1/feed.json, 3,826 events, 1,744 photos).

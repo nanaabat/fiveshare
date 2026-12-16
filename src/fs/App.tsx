@@ -16,6 +16,7 @@ import { InviteLanding, type InviteSpec } from "./invite-landing";
 import { passwordChecks, passwordProblem, validateBirthday, SEX_LABELS } from "../../worker/auth-rules.mjs";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
 import { WineFeed } from "./wine-feed";
+import { DineScreen, useDineDir } from "./dine/DineScreen";
 
 /* ------------------------------------------------------------------ types */
 type School = { id: string; name: string; short: string; region: string; town: string; color: string; ivy: boolean; city: boolean; count: number; pool: string[] };
@@ -461,6 +462,7 @@ export default function App() {
   const [theme, setThemeRaw] = useState<Theme>("dark");
   const [guestLoc, setGuestLoc] = useState<string | null>(null);
   const [news, setNews] = useState<News[]>([]);
+  const dineDir = useDineDir();
   const [tap, setTap] = useState<{ ev: Ev; from: string | null } | null>(null);
   const [shareEv, setShareEv] = useState<Ev | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
@@ -677,9 +679,10 @@ export default function App() {
   const segEl = (<div className="five-wine-seg" role="tablist" aria-label="Dine views"><button role="tab" aria-selected={wineView === "for"} className={wineView === "for" ? "on" : ""} onClick={() => setWineView("for")}>For you</button><button role="tab" aria-selected={wineView === "top10"} className={wineView === "top10" ? "on" : ""} onClick={() => setWineView("top10")}>Top 10</button></div>);
   return (
     <div className="app">
-      {(tab === "wine" || tab === "search") && <TopBar brand={tab === "wine"} onShare={tab === "wine" ? () => sharePage("wine", SITE, user?.username) : undefined} overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
+      {(tab === "search" || (tab === "wine" && dineDir === "old")) && <TopBar brand={tab === "wine"} onShare={tab === "wine" ? () => sharePage("wine", SITE, user?.username) : undefined} overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
         onSearch={() => { setTab("search"); window.scrollTo(0, 0); }} onAccount={() => { setTab("mine"); window.scrollTo(0, 0); }} />}
-      {tab === "wine" && (<>
+      {tab === "wine" && dineDir !== "old" && <DineScreen dir={dineDir} api={{ ctx: ctx as never, signedIn: Boolean(token), flash }} />}
+      {tab === "wine" && dineDir === "old" && (<>
         {wineView !== "for" && segEl}
         {wineView === "for" ? <Home lead={segEl} ctx={ctx} filter={filter} setFilter={setFilter} board={board} setBoard={setBoard} hsub={hsub} setHsub={setHsub} user={user} mySchool={mySchool} openSchools={() => setOverlay("schools")} toggleGoing={toggleGoing} onLocation={() => setOverlay("location")} />
           : <Top10View ctx={ctx} onLocation={() => setOverlay("location")} />}
