@@ -4,7 +4,7 @@
  * List (pinned circles, Primary / General / Requests, open chains to ask into), an iMessage-style direct chat,
  * a group layout for crews and group chains (names + small avatars on received bubbles), and show mode for private
  * chains (cast, season, one episode per calendar day in America/New_York, Previously on…, reactions) with a one-tap
- * toggle to plain chat. Sent bubbles stay black; #FF5A00 is only unread and accents.
+ * toggle to plain chat. Sent bubbles stay black; the UI is black, white and grey only.
  *
  * Real data when signed in: /api/chains, /api/chains/discover, /api/chains/:id (+ messages, episodes, recap, react),
  * /api/event-chains/:id/request, /api/event-chains/:id/keep. Sample data with &chainsample=1 (or chainview/chainempty
@@ -35,6 +35,21 @@ const M = 60000, H = 60 * M, D = 24 * H;
 const NOW = Date.now();
 const REACTIONS = ["❤️", "😂", "🔥", "😍", "🪩", "😭", "👀"];
 
+
+/* monochrome outline reaction icons (no colored emoji in the UI) */
+const RX_ICON: Record<string, React.ReactNode> = {
+  "❤️": <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20s-7-4.4-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.7C19 15.6 12 20 12 20z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>,
+  "😂": <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" /><path d="M8 14c1 1.8 2.3 2.6 4 2.6s3-.8 4-2.6M8.5 9.5h1.5M14 9.5h1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
+  "🔥": <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 3.5c.6 3 3.8 4.2 3.8 8.2A3.8 3.8 0 0 1 12 15.5a3.8 3.8 0 0 1-3.8-3.8c0-1.6.7-2.6 1.5-3.6.3 1 .9 1.6 1.6 1.8C11 7.6 11.3 5.4 12 3.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M6.5 14.5A6 6 0 0 0 12 20.5a6 6 0 0 0 5.5-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
+  "😍": <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" /><path d="M8 14.5c1 1.3 2.3 2 4 2s3-.7 4-2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M9.3 8.6c-.8-.6-1.8.2-1.3 1l1 1.2 1-1.2c.5-.8-.5-1.6-1.3-1zM15.3 8.6c-.8-.6-1.8.2-1.3 1l1 1.2 1-1.2c.5-.8-.5-1.6-1.3-1z" fill="currentColor" /></svg>,
+  "🪩": <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" /><path d="M5 11h14M12 4v14M8 5.6c2 3.4 2 7.4 0 10.8M16 5.6c-2 3.4-2 7.4 0 10.8M12 18v3" stroke="currentColor" strokeWidth="1.3" /></svg>,
+  "😭": <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" /><path d="M8.5 16c1-1 2.2-1.5 3.5-1.5s2.5.5 3.5 1.5M8 9.5h2M14 9.5h2M9 11.5v3M15 11.5v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
+  "👀": <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.8" /></svg>,
+};
+const rxIcon = (e: string) => RX_ICON[e] || RX_ICON["❤️"];
+const icoShow = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3" y="5" width="18" height="12" rx="2" stroke="currentColor" strokeWidth="1.8" /><path d="M8 20h8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+const icoChat = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
+
 /* ------------------------------------------------------------ people registry (sample + real) */
 const reg = new Map<string, Person>();
 let ME = "me";
@@ -51,11 +66,11 @@ const isMine = (m: Msg) => m.from === ME;
 
 /* ------------------------------------------------------------ sample data */
 const sampleRows: Row[] = [
-  { id: "detty", kind: "private", name: "detty december diaries", people: [me, amara, theo, lina], count: 4, limit: 8, last: "ep 6 · the afterparty 🪩", lastBy: "amara", at: NOW - 4 * M, unread: 3, fresh: true, poster: "/line/seed/seed-ev-detty-dec-boston.jpg", episode: "ep 6", pinned: true, folder: "primary" },
+  { id: "detty", kind: "private", name: "detty december diaries", people: [me, amara, theo, lina], count: 4, limit: 8, last: "ep 6 · the afterparty", lastBy: "amara", at: NOW - 4 * M, unread: 3, fresh: true, poster: "/line/seed/seed-ev-detty-dec-boston.jpg", episode: "ep 6", pinned: true, folder: "primary" },
   { id: "jazz", kind: "crew", event: "jazzwrld · sat dec 20", closesAt: NOW + 4 * D, name: "jazzwrld crew", people: [theo, lina, kofi], count: 3, limit: 8, last: "doors at 8, meet by the side entrance", lastBy: "theo", at: NOW - 18 * M, unread: 1, poster: "/line/seed/featured-afrofuture.jpg", folder: "primary" },
   { id: "aba", kind: "direct", name: "nana aba", handle: "aba", people: [aba], last: "Hi", at: NOW - 1 * M, unread: 0, folder: "primary" },
   { id: "fits", kind: "private", name: "fits of the week", people: [me, zoe, kofi], count: 3, limit: 4, last: "ep 3 · the coat debate", lastBy: "zoe", at: NOW - 5 * H, unread: 0, poster: "/line/seed/seed-kith-kithmas-mms.jpg", episode: "ep 3", typing: true, folder: "primary" },
-  { id: "nye", kind: "crew", event: "nye at fabric · ended", closesAt: NOW + 15 * H, name: "nye at fabric", people: [amara, zoe, theo, kofi, lina], count: 6, limit: 12, last: "same people again? 👀", lastBy: "lina", at: NOW - 9 * H, unread: 0, poster: "/line/seed/seed-ev-fabric-nye.jpg", folder: "primary" },
+  { id: "nye", kind: "crew", event: "nye at fabric · ended", closesAt: NOW + 15 * H, name: "nye at fabric", people: [amara, zoe, theo, kofi, lina], count: 6, limit: 12, last: "same people again?", lastBy: "lina", at: NOW - 9 * H, unread: 0, poster: "/line/seed/seed-ev-fabric-nye.jpg", folder: "primary" },
   { id: "kofi", kind: "direct", name: "kofi", handle: "kofi", people: [kofi], last: "you: sent the pics", at: NOW - 26 * H, unread: 0, folder: "primary" },
   { id: "seal1", kind: "line", name: "the set from last time", people: [theo], last: "3 seals · wait for the drop", at: NOW - 2 * D, unread: 0, folder: "general" },
   { id: "req1", kind: "direct", name: "zoe", handle: "zoe", people: [zoe], last: "wants to start a chain", at: NOW - 3 * H, unread: 1, folder: "requests" },
@@ -71,7 +86,7 @@ const openChains: Open[] = [
 const convo: Msg[] = [
   { id: "c1", from: "aba", body: "Hi", at: NOW - 3 * D - 2 * H },
   { id: "c2", from: "me", body: "hey!! you going to jazzwrld on the 20th?", at: NOW - 3 * D - 2 * H + 2 * M },
-  { id: "c3", from: "aba", body: "yes 😭 been waiting all year", at: NOW - 3 * D - 2 * H + 3 * M },
+  { id: "c3", from: "aba", body: "yes been waiting all year", at: NOW - 3 * D - 2 * H + 3 * M },
   { id: "c4", from: "aba", body: "should we start a crew?", at: NOW - 3 * D - 2 * H + 3 * M + 20000 },
   { id: "c5", from: "me", body: "yes. 8 people max, I'll ask theo and lina", at: NOW - D - 5 * H },
   { id: "c6", from: "me", img: "/line/seed/featured-afrofuture.jpg", at: NOW - D - 5 * H + M },
@@ -93,7 +108,7 @@ const crewConvo: Msg[] = [
 const sampleLines: Msg[] = [
   { id: "s1", from: "theo", body: "the set from last time", at: NOW - 3 * D },
   { id: "s2", from: "lina", body: "wait for the drop", at: NOW - 2 * D - 2 * H },
-  { id: "s3", from: "me", body: "sealed this one 🔒", at: NOW - 2 * D },
+  { id: "s3", from: "me", body: "sealed this one", at: NOW - 2 * D },
 ];
 const cast: Person[] = [me, amara, theo, lina];
 const sampleShow: Msg[] = [
@@ -103,19 +118,20 @@ const sampleShow: Msg[] = [
     { id: "e5a", from: "lina", video: true, img: "/line/seed/seed-landbar-tanaka-open.jpg", at: NOW - 4 * D - 3 * H, reactions: { "😂": 4 } },
     { id: "e5b", from: "theo", body: "we took the wrong train twice", at: NOW - 4 * D - 3 * H + 9 * M },
     { id: "e5c", from: "amara", body: "worth it", at: NOW - 4 * D - 2 * H },
-    { id: "e6a", from: "amara", img: "/line/seed/seed-ev-detty-dec-boston.jpg", at: NOW - 40 * M, reactions: { "🔥": 5, "🪩": 3 } },
-    { id: "e6b", from: "lina", body: "ep 6 is already better than ep 5", at: NOW - 36 * M },
-    { id: "e6c", from: "theo", img: "/line/seed/featured-thedettyrave.jpg", at: NOW - 12 * M, reactions: { "😍": 2 } },
-    { id: "e6d", from: "amara", body: "the afterparty 🪩", at: NOW - 4 * M },
+    { id: "e6a", from: "amara", img: "/line/seed/seed-ev-detty-dec-boston.jpg", at: NOW - D - 6 * H, reactions: { "🔥": 5, "🪩": 3 } },
+    { id: "e6b", from: "lina", body: "ep 6 is already better than ep 5", at: NOW - D - 5 * H, },
+    { id: "e6c", from: "theo", img: "/line/seed/featured-thedettyrave.jpg", at: NOW - D - 1 * H, reactions: { "😍": 2 } },
+    { id: "e6d", from: "amara", body: "the afterparty", at: NOW - D + 2 * H, },
 ];
-const sampleMarkers = (): Marker[] => [{ at: NOW - 5 * D - 7 * H, title: "the pregame" }, { at: NOW - 4 * D - 4 * H, title: "lost in boston" }, { at: NOW - 41 * M, title: "detty december boston" }];
-const sampleRecap: Recap = { title: "previously on…", text: "since you left thu: ep 3 · lost in boston. theo took the wrong train twice, lina filmed all of it. 3 new drops, 4 new lines.", photos: ["/line/seed/featured-kaicollective.jpg", "/line/seed/seed-landbar-tanaka-open.jpg", "/line/seed/seed-ev-detty-dec-boston.jpg"] };
+const sampleMarkers = (): Marker[] => [{ at: NOW - 5 * D - 7 * H, title: "the pregame" }, { at: NOW - 4 * D - 4 * H, title: "lost in boston" }, { at: NOW - D - 6 * H - M, title: "detty december boston" }];
+const sampleRecap: Recap = { title: "previously on…", text: "since you left thu: ep 2 · lost in boston. theo took the wrong train twice, lina filmed all of it. 3 new drops, 4 new lines.", photos: ["/line/seed/featured-kaicollective.jpg", "/line/seed/seed-landbar-tanaka-open.jpg", "/line/seed/seed-ev-detty-dec-boston.jpg"] };
 
 type Episode = { n: number; title: string; day: string; dateLabel: string; items: Msg[]; cover?: string; id?: string | null };
 type StoryDrop = { id: string; img: string; video?: boolean; body?: string; at: number };
 type Story = { p: Person; drops: StoryDrop[]; unseen: number };
 
 /* ------------------------------------------------------------ episodes = life events (show mode only) */
+const nyDay = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
 const GAP = 6 * H;
 const nyPart = (t: number, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", ...o }).format(new Date(t)).toLowerCase().replace(",", "");
 const nyWeekday = (t: number) => nyPart(t, { weekday: "short" });
@@ -134,12 +150,12 @@ function eventEpisodes(msgs: Msg[], markers: Marker[], first = 1): Episode[] {
   const sorted = [...msgs].sort((x, y) => x.at - y.at);
   const marks = [...markers].sort((x, y) => x.at - y.at);
   const eps: Episode[] = []; let mi = 0; let prev: Msg | undefined;
-  const open = (mk?: Marker) => { const ep: Episode = { n: first + eps.length, title: mk?.title || "", day: "", dateLabel: "", items: [], id: mk?.id }; eps.push(ep); return ep; };
+  const open = (mk?: Marker) => { const ep: Episode & { at?: number; marked?: boolean } = { n: first + eps.length, title: mk?.title || "", day: "", dateLabel: "", items: [], id: mk?.id, at: mk?.at, marked: Boolean(mk) }; eps.push(ep); return ep; };
   for (const m of sorted) {
     let ep: Episode | undefined = eps[eps.length - 1];
     while (mi < marks.length && marks[mi].at <= m.at) { const mk = marks[mi++]; if (!ep || !ep.items.length || mk.at > ep.items[0].at) ep = open(mk); else if (!ep.title && mk.title) ep.title = mk.title; }
     if (!ep) ep = open();
-    else if (prev && m.at - prev.at >= GAP) ep = open();
+    else if (prev && m.at - prev.at >= GAP && !((ep as Episode & { marked?: boolean; at?: number }).marked && ((ep as Episode & { at?: number }).at ?? 0) > prev.at)) ep = open(); // a marker after the previous line already began this episode
     ep.items.push(m); if (m.img && !ep.cover) ep.cover = m.img;
     prev = m;
   }
@@ -194,6 +210,7 @@ const api = <T,>(d: Data, path: string, init?: RequestInit) => d.env!.api<T>(pat
 /* ------------------------------------------------------------ list */
 function ChainsList({ data, rows, open, empty, onOpen, onAsk, onNew, tab0 = "primary" }: { data: Data; rows: Row[]; open: Open[]; empty: boolean; onOpen: (r: Row) => void; onAsk: (id: string) => void; onNew: () => void; tab0?: Folder }) {
   const [tab, setTab] = useState<Folder>(tab0);
+  useEffect(() => { setTab(tab0); }, [tab0]);
   const [q, setQ] = useState("");
   const all = empty ? [] : rows;
   const list = all.filter((r) => (r.folder || "primary") === tab && (!q || (r.name + " " + (r.last || "")).toLowerCase().includes(q.toLowerCase())));
@@ -230,8 +247,8 @@ function ChainsList({ data, rows, open, empty, onOpen, onAsk, onNew, tab0 = "pri
         <div className="cp-empty">
           <div className="cp-empty__bubbles" aria-hidden>
             <span className="cp-empty__b cp-empty__b--them">who's going saturday?</span>
-            <span className="cp-empty__b cp-empty__b--me">start a chain 🔗</span>
-            <span className="cp-empty__b cp-empty__b--them">only if I get to approve 😌</span>
+            <span className="cp-empty__b cp-empty__b--me">start a chain</span>
+            <span className="cp-empty__b cp-empty__b--them">only if I get to approve</span>
           </div>
           <h2>{tab === "requests" ? "no requests" : tab === "general" ? "nothing here yet" : "no chains yet"}</h2>
           <p>{tab === "requests" ? "when someone wants to start a chain with you, it waits here." : "start one, pick who can ask, set the limit. your people tap in."}</p>
@@ -350,9 +367,9 @@ function Bubble({ m, group, prevSame, nextSame, onReact }: { m: Msg; group: bool
         <div className={"cp-bubble" + (mine ? " is-mine" : "") + (m.img ? " is-media" : "")} onDoubleClick={() => onReact?.(m.id, "❤️")} onClick={() => onReact && setPick((v) => !v)}>
           {m.img && <span className="cp-media"><img src={m.img} alt="" />{m.video && <span className="cp-media__play">{play}</span>}</span>}
           {m.body}
-          {rx.length > 0 && <span className="cp-rx">{rx.map(([e, n]) => <span key={e} className={"cp-rx__chip" + (m.mine?.[e] ? " is-mine" : "")}>{e}{group && n > 1 ? <b>{n}</b> : null}</span>)}</span>}
+          {rx.length > 0 && <span className="cp-rx">{rx.map(([e, n]) => <span key={e} className={"cp-rx__chip" + (m.mine?.[e] ? " is-mine" : "")} aria-label={"reaction " + n}>{rxIcon(e)}{n > 1 ? <b>{n}</b> : null}</span>)}</span>}
         </div>
-        {pick && onReact && <span className={"cp-react" + (mine ? " is-mine" : "")}>{REACTIONS.slice(0, 5).map((e) => <button key={e} type="button" aria-label={"React " + e} onClick={(ev) => { ev.stopPropagation(); onReact(m.id, e); setPick(false); }}>{e}</button>)}</span>}
+        {pick && onReact && <span className={"cp-react" + (mine ? " is-mine" : "")}>{REACTIONS.slice(0, 5).map((e) => <button key={e} type="button" aria-label={"React " + e} onClick={(ev) => { ev.stopPropagation(); onReact(m.id, e); setPick(false); }}>{rxIcon(e)}</button>)}</span>}
       </div>
     </div>
   );
@@ -416,18 +433,18 @@ function useMessages(data: Data, row: Row, seed: Msg[]) {
     if (!row.real) return;
     try { const x = await api<{ mine: boolean; count: number }>(data, "/api/chains/" + row.id + "/messages/" + id + "/react", { method: "POST", body: JSON.stringify({ emoji: e }) }); setMsgs((m) => reactLocal(m, id, e, x)); } catch { /* keep the optimistic tap */ }
   };
-  return { msgs, send, react, err };
+  return { msgs, send, react, err, setMsgs };
 }
 
 /* ------------------------------------------------------------ direct chat (iMessage) */
-function Conversation({ data, row, onBack, orange }: { data: Data; row: Row; onBack: () => void; orange: boolean }) {
+function Conversation({ data, row, onBack }: { data: Data; row: Row; onBack: () => void }) {
   const { msgs, send, err } = useMessages(data, row, convo);
   const log = useAutoScroll(msgs.length);
   const root = useRef<HTMLDivElement>(null);
   useKeyboardInset(root);
   const peer = row.people[0] || aba;
   return (
-    <div className={"cp cp-chat" + (orange ? " is-orange" : "")} ref={root}>
+    <div className="cp cp-chat" ref={root}>
       <header className="cp-chat__head">
         <button type="button" className="cp-chat__back" aria-label="Back to chains" onClick={onBack}>{back}</button>
         <button type="button" className="cp-chat__peer"><Av p={peer} cls="cp-chat__av" /><span className="cp-chat__name">{row.name}</span><span className="cp-chat__handle">{row.handle ? "@" + row.handle : ""} ›</span></button>
@@ -476,7 +493,7 @@ function GroupChat({ data, row, onBack, seed }: { data: Data; row: Row; onBack: 
           <div className="cp-again">
             <strong>same people again?</strong>
             <span>keep this crew as a chain. whoever taps is in.</span>
-            <button type="button" className={"cp-again__btn" + (kept === "done" ? " is-on" : "")} disabled={kept !== ""} onClick={keep}>{kept === "done" ? "you're in 🔗" : kept === "busy" ? "…" : "keep the chain"}</button>
+            <button type="button" className={"cp-again__btn" + (kept === "done" ? " is-on" : "")} disabled={kept !== ""} onClick={keep}>{kept === "done" ? "you're in" : kept === "busy" ? "…" : "keep the chain"}</button>
           </div>
         )}
         {err && <div className="cp-err">{err}</div>}
@@ -484,6 +501,93 @@ function GroupChat({ data, row, onBack, seed }: { data: Data; row: Row; onBack: 
       <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} />
     </div>
   );
+}
+
+/* ------------------------------------------------------------ add a ring: Instagram-stories style camera, then edit + share (monochrome, no blur) */
+const ROLL = ["/line/seed/featured-kaicollective.jpg", "/line/seed/seed-landbar-tanaka-open.jpg", "/line/seed/seed-ev-detty-dec-boston.jpg", "/line/seed/featured-thedettyrave.jpg", "/line/seed/featured-afrofuture.jpg", "/line/seed/seed-kith-kithmas-mms.jpg"];
+const icoX = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
+const icoFlip = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 9a8 8 0 0 1 13.5-3.5L20 8M20 4v4h-4M20 15a8 8 0 0 1-13.5 3.5L4 16M4 20v-4h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const icoFlash = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
+
+function AddRing({ data, chainName, episodes, onClose, onPost, startEdit }: { data: Data; chainName: string; episodes: Episode[]; onClose: () => void; onPost: (img: string, video: boolean, text: string, episode: Episode | null) => void; startEdit?: boolean }) {
+  const [step, setStep] = useState<"camera" | "edit">(startEdit ? "edit" : "camera");
+  const [media, setMedia] = useState<{ url: string; video: boolean } | null>(startEdit ? { url: ROLL[2], video: false } : null);
+  const [text, setText] = useState("");
+  const [typing, setTyping] = useState(false);
+  const current = episodes[episodes.length - 1] || null;
+  const [epN, setEpN] = useState<number | null>(current ? current.n : null);
+  const [pickEp, setPickEp] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const [facing, setFacing] = useState<"environment" | "user">("environment");
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (step !== "camera") return;
+    let dead = false;
+    (async () => {
+      try {
+        stream.current?.getTracks().forEach((t) => t.stop());
+        const s = await navigator.mediaDevices?.getUserMedia({ video: { facingMode: facing }, audio: false });
+        if (!s || dead) { s?.getTracks().forEach((t) => t.stop()); return; }
+        stream.current = s; if (video.current) { video.current.srcObject = s; await video.current.play().catch(() => {}); } setLive(true);
+      } catch { setLive(false); }
+    })();
+    return () => { dead = true; stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
+  }, [step, facing]);
+  const choose = (url: string, isVideo = false) => { setMedia({ url, video: isVideo }); setStep("edit"); };
+  const shutter = () => {
+    const v = video.current;
+    if (live && v && v.videoWidth) { const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d")!.drawImage(v, 0, 0); choose(c.toDataURL("image/jpeg", 0.85)); }
+    else choose(ROLL[0]);
+  };
+  const pickFile = async (f?: File) => { if (!f) return; if (f.type.startsWith("video/")) { choose(URL.createObjectURL(f), true); return; } try { choose(data.env?.shrink ? await data.env.shrink(f) : await shrinkLocal(f)); } catch { /* ignore */ } };
+  const ep = episodes.find((e) => e.n === epN) || null;
+  if (step === "camera") return (
+    <div className="cp-cam" role="dialog" aria-label="Add a ring">
+      <div className="cp-cam__view">
+        <video ref={video} className={"cp-cam__video" + (live ? " is-live" : "")} playsInline muted />
+        {!live && <div className="cp-cam__idle"><span>camera preview</span><small>tap the shutter or pick from your camera roll</small></div>}
+        <div className="cp-cam__top"><button type="button" aria-label="Close" onClick={onClose}>{icoX}</button><button type="button" aria-label="Flash">{icoFlash}</button></div>
+      </div>
+      <div className="cp-cam__controls">
+        <button type="button" className="cp-cam__thumb" aria-label="Camera roll" onClick={() => file.current?.click()}><img src={ROLL[1]} alt="" /></button>
+        <button type="button" className="cp-cam__shutter" aria-label="Take photo" onClick={shutter}><i /></button>
+        <button type="button" className="cp-cam__flip" aria-label="Flip camera" onClick={() => setFacing((f) => (f === "environment" ? "user" : "environment"))}>{icoFlip}</button>
+      </div>
+      <div className="cp-cam__roll" aria-label="Camera roll">
+        {ROLL.map((s) => <button key={s} type="button" onClick={() => choose(s)}><img src={s} alt="" /></button>)}
+      </div>
+      <input ref={file} type="file" accept="image/*,video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pickFile(f); }} />
+    </div>
+  );
+  return (
+    <div className="cp-cam cp-edit" role="dialog" aria-label="Edit your ring">
+      <div className="cp-cam__view cp-edit__view">
+        {media && (media.video ? <video className="cp-cam__video is-live" src={media.url} playsInline muted autoPlay loop /> : <img className="cp-edit__img" src={media.url} alt="" />)}
+        <div className="cp-cam__top">
+          <button type="button" aria-label="Back to camera" onClick={() => { setStep("camera"); setTyping(false); }}>{back}</button>
+          <button type="button" className={"cp-edit__aa" + (typing ? " is-on" : "")} aria-label="Add text" onClick={() => setTyping((v) => !v)}>Aa</button>
+        </div>
+        {typing ? (
+          <textarea className="cp-edit__text" value={text} onChange={(e) => setText(e.target.value.slice(0, 120))} placeholder="type something" aria-label="Text overlay" autoFocus />
+        ) : text ? <p className="cp-edit__text is-set" onClick={() => setTyping(true)}>{text}</p> : null}
+      </div>
+      {pickEp && (
+        <div className="cp-edit__eps" role="listbox" aria-label="Tag to episode">
+          {episodes.map((e) => <button key={e.n} type="button" className={e.n === epN ? "is-on" : ""} onClick={() => { setEpN(e.n); setPickEp(false); }}>ep {e.n} · {e.title}</button>)}
+        </div>
+      )}
+      <div className="cp-edit__bar">
+        <button type="button" className="cp-edit__tag" onClick={() => setPickEp((v) => !v)}>{ep ? "ep " + ep.n + " · " + ep.title : "tag to episode"}</button>
+        <button type="button" className="cp-edit__share" onClick={() => media && onPost(media.url, media.video, text.trim(), ep)}><Av p={byId(ME)} cls="cp-edit__av" /><span>your ring in {chainName}</span></button>
+      </div>
+    </div>
+  );
+}
+
+function AddRingStart({ startEdit, ...rest }: Parameters<typeof AddRing>[0] & { startEdit: boolean }) {
+  return <AddRing {...rest} startEdit={startEdit} />;
 }
 
 /* ------------------------------------------------------------ show mode (private chains) with a toggle to chat */
@@ -506,8 +610,10 @@ function CastStory({ story, onClose, onSeen }: { story: Story; onClose: () => vo
   );
 }
 
-function Show({ data, row, onBack, start }: { data: Data; row: Row; onBack: () => void; start: { mode: "show" | "chat"; top: boolean; story?: string; newEp?: boolean } }) {
-  const { msgs, send, react, err } = useMessages(data, row, sampleShow);
+function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edit"; data: Data; row: Row; onBack: () => void; start: { mode: "show" | "chat"; top: boolean; story?: string; newEp?: boolean; add?: "camera" | "edit" } }) {
+  const { msgs, send, react, err, setMsgs } = useMessages(data, row, sampleShow);
+  const [adding, setAdding] = useState(Boolean(addView));
+  const [posted, setPosted] = useState(false);
   const [mode, setMode] = useState<"show" | "chat">(start.mode);
   const [markers, setMarkers] = useState<Marker[]>(row.real ? [] : sampleMarkers());
   const [serverEps, setServerEps] = useState<{ number: number; title: string; dateLabel: string; lines: { id: string }[] }[] | null>(null);
@@ -527,7 +633,7 @@ function Show({ data, row, onBack, start }: { data: Data; row: Row; onBack: () =
     return () => { live = false; };
   }, [data, row]);
   useEffect(() => { if (row.real) setPeople([...new Set(msgs.map((m) => m.from))].map(byId).concat(row.people).filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i).slice(0, 8)); }, [msgs, row]);
-  const first = row.real ? 1 : 1;
+  const first = 1;
   let eps = eventEpisodes(msgs, markers, first);
   if (serverEps) { // titles, numbering and date ranges from the Worker
     const byMsg = new Map<string, { number: number; title: string; dateLabel: string }>();
@@ -545,6 +651,13 @@ function Show({ data, row, onBack, start }: { data: Data; row: Row; onBack: () =
     setMarkers((m) => [...m, { at: Date.now(), title: t || null }]); setEpForm(false); setEpTitle("");
     if (row.real) { try { await api(data, "/api/chains/" + row.id + "/episodes", { method: "POST", body: JSON.stringify({ title: t || undefined }) }); } catch { /* stays local */ } }
   };
+  // rings: one per member per episode/event (a member can have several), plus members with no drops yet
+  const rings: (Story & { key: string; ep?: number; multi?: boolean; latest?: boolean })[] = [];
+  for (const st of stories) {
+    const epsOf = eps.filter((e) => e.items.some((m) => m.img && m.from === st.p.id));
+    if (!epsOf.length) { rings.push({ ...st, key: st.p.id }); continue; }
+    epsOf.forEach((e, k) => { const ids = new Set(e.items.map((m) => m.id)); const drops = st.drops.filter((d) => ids.has(d.id)); rings.push({ p: st.p, drops, unseen: st.p.id === ME || seen[st.p.id + ":" + e.n] ? 0 : drops.filter((d) => since == null || d.at > since).length, key: st.p.id + ":" + e.n, ep: e.n, multi: epsOf.length > 1, latest: k === epsOf.length - 1 }); });
+  }
   const log = useAutoScroll(mode + msgs.length + eps.length, start.top && mode === "show");
   const root = useRef<HTMLDivElement>(null);
   useKeyboardInset(root);
@@ -558,16 +671,17 @@ function Show({ data, row, onBack, start }: { data: Data; row: Row; onBack: () =
         {row.poster ? <span className="cp-show__poster"><img src={row.poster} alt="" /></span> : <span className="cp-chat__spacer" />}
       </header>
       <div className="cp-toggle" role="tablist" aria-label="View">
-        <button type="button" role="tab" aria-selected={mode === "show"} className={mode === "show" ? "is-on" : ""} onClick={() => setMode("show")}>📺 show</button>
-        <button type="button" role="tab" aria-selected={mode === "chat"} className={mode === "chat" ? "is-on" : ""} onClick={() => setMode("chat")}>💬 chat</button>
+        <button type="button" role="tab" aria-selected={mode === "show"} className={mode === "show" ? "is-on" : ""} onClick={() => setMode("show")}>{icoShow} show</button>
+        <button type="button" role="tab" aria-selected={mode === "chat"} className={mode === "chat" ? "is-on" : ""} onClick={() => setMode("chat")}>{icoChat} chat</button>
       </div>
       {mode === "show" && (
         <div className="cp-cast" aria-label="Cast stories">
           <span className="cp-cast__label">cast</span>
-          {stories.map((st) => (
-            <button key={st.p.id} type="button" className="cp-cast__p" disabled={!st.drops.length} onClick={() => setStory(st)} aria-label={(st.p.id === ME ? "your" : st.p.name + "'s") + " story" + (st.unseen ? ", " + st.unseen + " new" : "")}>
-              <span className={"cp-cast__ring" + (st.unseen ? " is-unseen" : st.drops.length ? " is-seen" : " is-none")}><Av p={st.p} cls="cp-cast__av" /></span>
-              <small>{st.p.id === ME ? "you" : st.p.name}</small>
+          <button type="button" className="cp-cast__p cp-cast__p--new" onClick={() => setAdding(true)} aria-label="Add a ring"><span className="cp-cast__ring is-add"><span className="cp-cast__av cp-cast__add">{plus}</span></span><small>add</small></button>
+          {rings.map((rg) => (
+            <button key={rg.key} type="button" className="cp-cast__p" disabled={!rg.drops.length} onClick={() => setStory(rg)} aria-label={(rg.p.id === ME ? "your" : rg.p.name + "'s") + " ring" + (rg.ep ? ", ep " + rg.ep : "") + (rg.unseen ? ", new" : "")}>
+              <span className={"cp-cast__ring" + ((rg.unseen || (posted && rg.p.id === ME && rg.latest)) ? " is-unseen" : rg.drops.length ? " is-seen" : " is-none")}><Av p={rg.p} cls="cp-cast__av" /></span>
+              <small>{rg.p.id === ME ? "you" : rg.p.name}</small>
             </button>
           ))}
           <span className="cp-cast__p cp-cast__p--add"><span className="cp-cast__ring is-none"><span className="cp-cast__av cp-cast__plus">{plus}</span></span><small>invite</small></span>
@@ -596,7 +710,7 @@ function Show({ data, row, onBack, start }: { data: Data; row: Row; onBack: () =
           {epForm ? (
             <form className="cp-newep" onSubmit={(e) => { e.preventDefault(); void startEpisode(); }}>
               <strong>new episode</strong>
-              <input value={epTitle} maxLength={40} onChange={(e) => setEpTitle(e.target.value)} placeholder={last ? "name it, or leave it for a smart title" : "name this episode"} aria-label="Episode title" autoFocus />
+              <input value={epTitle} maxLength={40} onChange={(e) => setEpTitle(e.target.value)} placeholder={last ? "name it (optional)" : "name this episode"} aria-label="Episode title" autoFocus />
               <div className="cp-newep__btns"><button type="button" onClick={() => setEpForm(false)}>cancel</button><button type="submit" className="is-go">start episode</button></div>
             </form>
           ) : (
@@ -608,7 +722,12 @@ function Show({ data, row, onBack, start }: { data: Data; row: Row; onBack: () =
         {err && <div className="cp-err">{err}</div>}
       </div>
       <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} />
-      {story && <CastStory story={story} onClose={() => setStory(null)} onSeen={() => setSeen((s) => ({ ...s, [story.p.id]: true }))} />}
+      {adding && <AddRingStart data={data} chainName={row.name} episodes={eps} startEdit={addView === "edit"} onClose={() => setAdding(false)} onPost={(img, video, text) => {
+        setMsgs((m) => [...m, { id: "ring" + Date.now(), from: ME, img, video, body: text || undefined, at: Date.now() }]);
+        setPosted(true); setAdding(false);
+        if (row.real) void api(data, "/api/chains/" + row.id + "/messages", { method: "POST", body: JSON.stringify({ body: text, mediaUrl: img, mediaKind: video ? "video" : "image" }) }).catch(() => {});
+      }} />}
+      {story && <CastStory story={story} onClose={() => setStory(null)} onSeen={() => setSeen((s) => ({ ...s, [story.p.id]: true, [(story as Story & { key?: string }).key || story.p.id]: true }))} />}
     </div>
   );
 }
@@ -680,16 +799,16 @@ export function ChainsProto({ env }: { env?: ChainsEnv }) {
   const [open, setOpen] = useState<Open[]>(openChains);
   const [active, setActive] = useState<Row | null>(null);
   const [start, setStart] = useState<{ mode: "show" | "chat"; top: boolean }>({ mode: "show", top: false });
-  const [orange, setOrange] = useState(false);
   const [empty, setEmpty] = useState(false);
   const [creating, setCreating] = useState(false);
   const [tab0, setTab0] = useState<Folder>("primary");
   const [storyView, setStoryView] = useState<string | undefined>();
   const [newEp, setNewEp] = useState(false);
+  const [addView, setAddView] = useState<"camera" | "edit" | undefined>();
   useEffect(() => {
     let q = new URLSearchParams(); try { q = new URLSearchParams(location.search); } catch {}
     const view = q.get("chainview") || "";
-    setOrange(q.get("bubble") === "orange"); setEmpty(q.get("chainempty") === "1");
+    setEmpty(q.get("chainempty") === "1");
     const forceSample = q.get("chainsample") === "1" || Boolean(view) || q.get("chainempty") === "1";
     if (view === "chat") setActive(sampleRows.find((r) => r.id === "aba") || null);
     if (view === "crew") setActive(sampleRows.find((r) => r.id === "jazz") || null);
@@ -697,6 +816,8 @@ export function ChainsProto({ env }: { env?: ChainsEnv }) {
     if (view === "story") { setStart({ mode: "show", top: false }); setStoryView(q.get("cast") || "amara"); setActive(sampleRows.find((r) => r.id === "detty") || null); }
     if (view === "newep") { setStart({ mode: "show", top: false }); setNewEp(true); setActive(sampleRows.find((r) => r.id === "detty") || null); }
     if (view === "new") setCreating(true);
+    if (view === "addcam" || view === "addedit") setAddView(view === "addedit" ? "edit" : "camera");
+    if (view === "cast" || view === "addcam" || view === "addedit") setActive(sampleRows.find((r) => r.id === "detty") || null);
     if (view === "general") setTab0("general");
     if (forceSample || !env?.token || !env.me) return;
     const d: Data = { sample: false, env };
@@ -709,9 +830,9 @@ export function ChainsProto({ env }: { env?: ChainsEnv }) {
       .catch(() => { ME = "me"; /* signed-in API failed: keep the sample so the screen still reads */ });
   }, [env]);
   useEffect(() => {
-    const b = document.body; if (active) b.classList.add("cp-chat-open"); else b.classList.remove("cp-chat-open");
+    const b = document.body; if (active || creating) b.classList.add("cp-chat-open"); else b.classList.remove("cp-chat-open");
     return () => b.classList.remove("cp-chat-open");
-  }, [active]);
+  }, [active, creating]);
   const ask = async (id: string) => {
     if (data.sample) { setOpen((o) => o.map((c) => (c.id === id ? { ...c, asked: !c.asked } : c))); return; }
     try { const x = await api<{ chain: { myRequest: string; isMember: boolean; count: number } }>(data, "/api/event-chains/" + id + "/request", { method: "POST" }); setOpen((o) => o.map((c) => (c.id === id ? { ...c, asked: x.chain.myRequest === "requested", member: x.chain.isMember, count: x.chain.count } : c))); } catch { /* full or closed: leave the card */ }
@@ -719,8 +840,8 @@ export function ChainsProto({ env }: { env?: ChainsEnv }) {
   const close = () => { setActive(null); setStart({ mode: "show", top: false }); };
   if (creating) return <NewChainForm data={data} onClose={() => setCreating(false)} onCreated={(r) => { setCreating(false); setRows((x) => [r, ...x]); setActive(r); }} />;
   if (!active) return <ChainsList data={data} rows={rows} open={open} empty={empty} onOpen={setActive} onAsk={ask} onNew={() => setCreating(true)} tab0={tab0} />;
-  if (active.kind === "private") return <Show data={data} row={active} onBack={close} start={{ ...start, story: storyView, newEp }} />;
+  if (active.kind === "private") return <Show data={data} row={active} onBack={close} start={{ ...start, story: storyView, newEp }} addView={addView} />;
   if (active.kind === "line") return <GroupChat data={data} row={active} onBack={close} seed={sampleLines} />;
-  if (active.kind === "direct") return <Conversation data={data} row={active} onBack={close} orange={orange} />;
+  if (active.kind === "direct") return <Conversation data={data} row={active} onBack={close} />;
   return <GroupChat data={data} row={active} onBack={close} seed={active.real ? [] : crewConvo} />;
 }

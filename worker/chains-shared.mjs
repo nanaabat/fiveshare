@@ -121,7 +121,9 @@ const md = (iso, tz) => { const p = parts(iso, tz, { month: "short", day: "numer
 
 /** Smart default title: "fri night", "sat morning", "boston trip" (multi-day with a place), "fri – sun" (multi-day). */
 export function defaultEpisodeTitle(startIso, endIso, place, tz = EPISODE_TZ) {
-  const multi = episodeDay(startIso, tz) !== episodeDay(endIso || startIso, tz);
+  // A night that runs past midnight is still one night: it only counts as multi-day once it ends after 6am the next day.
+  const end = endIso || startIso;
+  const multi = episodeDay(startIso, tz) !== episodeDay(end, tz) && !(episodeDay(new Date(ms(startIso) + 864e5).toISOString(), tz) === episodeDay(end, tz) && hourNY(end, tz) < 6);
   if (multi) return place ? String(place).toLowerCase() + " trip" : weekday(startIso, tz) + " – " + weekday(endIso, tz);
   const h = hourNY(startIso, tz);
   const when = h >= 17 || h < 4 ? "night" : h < 12 ? "morning" : "afternoon";
@@ -152,7 +154,9 @@ export function buildEventEpisodes(lines, markers = [], linked = null, tz = EPIS
     }
     if (!ep) ep = open(l.createdAt, null, "first");
     else if (prev) {
-      const gap = t - ms(prev.createdAt) >= EPISODE_GAP_MS;
+      // a "new episode" marker (or linked-event start) after the previous line already began this episode, so the gap doesn't split again
+      const beganHere = ms(ep.startedAt) > ms(prev.createdAt) && (Boolean(ep.marker) || ep.reason === "event");
+      const gap = !beganHere && t - ms(prev.createdAt) >= EPISODE_GAP_MS;
       const sameEvent = inWin(t) && inWin(ms(prev.createdAt));
       const enteredEvent = Boolean(win) && t >= ms(linked.start) && ms(prev.createdAt) < ms(linked.start) && !(ep.marker && ep.marker.event_id === linked.id);
       if ((gap && !sameEvent) || enteredEvent) ep = open(l.createdAt, null, enteredEvent ? "event" : "gap");
@@ -419,7 +423,7 @@ export async function handleSharedChains(req, env, p, url, h) {
   if (m[2] === "episodes" && req.method === "POST") {
     const b = (await body(req)) || {};
     const title = cleanEpisodeTitle(b.title);
-    if (showOn) {
+    if (showOn && !(typeof b.day === "string" && b.day)) { // a { day, title } body keeps the older per-day titling
       // "new episode": a member starts one now, optionally named or linked to a five event. Or rename one: { episodeId, title }.
       const { v3 } = await loadMarkers(env, row.id);
       if (!v3) return fail(req, 409, "Event episodes need migration 0009 first");
