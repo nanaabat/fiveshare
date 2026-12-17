@@ -189,7 +189,11 @@ body.cp-chat-open .ii1-phone-tabs, body.cp-chat-open .ii1-dock, body.cp-chat-ope
 .cp-open { scroll-margin-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
 .cp-tl.is-turn { margin-top: 0.45rem; }
 .cp-chat__stack { display: inline-flex; margin-bottom: 0.1rem; }
-.cp-chat__stack .cp-stack { transform: scale(0.9); }
+.cp-chat__stack { padding-top: 0.15rem; }
+.cp-chat__stack .cp-stack { transform: scale(0.82); transform-origin: center bottom; }
+.cp-show .cp-cast, .cp-toggle, .cp-crewbar { flex: 0 0 auto; }
+.cp-rows.is-long { position: relative; }
+.cp-rows.is-long::after { content: "you're all caught up ✨"; position: absolute; left: 0; right: 0; bottom: 1.6rem; text-align: center; font-size: 0.78rem; color: var(--cp-mute); }
 .cp-intro--group .cp-stack { transform: scale(1.5); margin: 0.6rem 0 0.9rem; }
 .cp-crewbar { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.9rem; font-size: 0.78rem; font-weight: 600; border-bottom: 1px solid var(--cp-line); background: #fff; }
 .cp-crewbar__dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--cp-orange); flex: 0 0 auto; }

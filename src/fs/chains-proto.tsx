@@ -483,7 +483,7 @@ function Show({ data, row, onBack, start }: { data: Data; row: Row; onBack: () =
               <div className="cp-ep__card">
                 <span className="cp-ep__n">episode {ep.n}</span>
                 <strong className="cp-ep__t">{ep.title}</strong>
-                <span className="cp-ep__d">{dayLabel(ep.day)} · {ep.items.filter((m) => m.img).length} drops</span>
+                <span className="cp-ep__d">{dayLabel(ep.day)} · {((n) => n + (n === 1 ? " drop" : " drops"))(ep.items.filter((m) => m.img).length)}</span>
               </div>
               <Timeline msgs={ep.items} group onReact={react} />
             </section>
