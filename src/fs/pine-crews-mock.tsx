@@ -14,7 +14,7 @@ const SCREENS = ["home", "crew", "community", "again", "feed"] as const;
 type Screen = (typeof SCREENS)[number];
 
 /** Profile tap: opens that person's profile the way the app does today (their profile sheet). */
-const openProfile = (handle: string) => { window.location.href = "/?pinepreview=1&screen=profile&tab=mine&who=" + encodeURIComponent(handle.replace(/^@/, "")); };
+const openProfile = (handle: string) => { const h = handle.replace(/^@/, "").toLowerCase(); let me = ""; try { me = (localStorage.getItem("fs_preview_me") || "").toLowerCase(); } catch {} window.location.href = me && me === h ? "/?pinepreview=1&screen=profile&tab=mine" : "/?profile=" + encodeURIComponent(h); };
 const img = (e?: Ev) => (e ? e.imageUrl || (e.img ? "/media/fs/p/" + e.img + ".jpg" : "") : "");
 const dec = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'");
 const TZ = "America/New_York";
