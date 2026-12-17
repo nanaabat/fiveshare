@@ -299,7 +299,7 @@
   "feed": false,
   "row": "premieres",
   "kind": "film",
-  "title": "Harry Potter and the Philosopher’s Stone",
+  "title": "Harry Potter and the Philosopher\u2019s Stone",
   "start": "2026-12-25T05:00:00Z",
   "place": "HBO Max",
   "host": "HBO",
@@ -444,7 +444,7 @@
  {
   "video": null,
   "tix": null,
-  "when": "Dec 28 – Jan 1",
+  "when": "Dec 28 \u2013 Jan 1",
   "pick": null,
   "cta": null,
   "dateonly": true,
@@ -472,7 +472,7 @@
  {
   "video": null,
   "tix": "https://rhythmandvines.co.nz/",
-  "when": "Dec 28 – 31",
+  "when": "Dec 28 \u2013 31",
   "pick": null,
   "cta": null,
   "dateonly": true,
@@ -486,7 +486,7 @@
   "host": "Rhythm & Vines",
   "school": "line",
   "city": true,
-  "snippet": "Three main days under the NZ sun, New Year’s Eve on the vines.",
+  "snippet": "Three main days under the NZ sun, New Year\u2019s Eve on the vines.",
   "url": null,
   "tier": "photo",
   "src": "https://cdn.prod.website-files.com/6af146d36f0b2c6ba722817c/6af3d827967da95ac3585685_95e2b6fdbd5dd1dd1a298ccf401bc099_legends-1.jpg",
@@ -528,7 +528,7 @@
  {
   "video": null,
   "tix": null,
-  "when": "Dec 5 – Jan 2",
+  "when": "Dec 5 \u2013 Jan 2",
   "pick": null,
   "cta": "Visit",
   "dateonly": false,
@@ -873,5 +873,1137 @@
   "vstart": null,
   "mode": "watch",
   "airs": "HBO Max"
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "No. 4 vs. the Zags in the Acrisure Series.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.acrisurearena.com/events/detail/gonzaga-vs-michigan-st",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 15,
+  "id": "vs-msu-gonzaga",
+  "title": "Michigan State vs. Gonzaga",
+  "start": "2026-12-19T22:00:00Z",
+  "place": "Acrisure Arena, Coachella Valley",
+  "host": "Men's college hoops",
+  "airs": "CBS",
+  "vs": {
+   "a": {
+    "name": "Michigan State",
+    "vid": "c-rIAnuY_yo",
+    "rank": 4,
+    "ig": null,
+    "credit": "Big Ten Men's Basketball"
+   },
+   "b": {
+    "name": "Gonzaga",
+    "vid": "GSWKxwQroj8",
+    "rank": null,
+    "ig": null,
+    "credit": "Big Ten Men's Basketball"
+   }
+  },
+  "row": "matchups",
+  "kind": "game",
+  "mode": "watch",
+  "vids": [
+   "c-rIAnuY_yo",
+   "GSWKxwQroj8"
+  ],
+  "video": "c-rIAnuY_yo",
+  "credits": [
+   {
+    "vid": "c-rIAnuY_yo",
+    "ch": "Big Ten Men's Basketball",
+    "title": "Merrimack at Michigan State | Highlights | Big Ten Basketball | 12/12/2026"
+   },
+   {
+    "vid": "GSWKxwQroj8",
+    "ch": "NBC Sports",
+    "title": "Gonzaga Bulldogs vs. Creighton Bluejays | COLLEGE BASKETBALL HIGHLIGHTS | 12/12/2026"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "First meeting in over a decade.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://espnpressroom.com/press-release/espn-reveals-abc-lineup-for-womens-and-mens-college-basketball-seasons/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 15,
+  "id": "vs-uconn-lsu-w",
+  "title": "UConn vs. LSU",
+  "start": "2026-12-20T18:00:00Z",
+  "place": "Bridgestone Arena, Nashville",
+  "host": "Women's college hoops",
+  "airs": "ABC",
+  "vs": {
+   "a": {
+    "name": "UConn",
+    "vid": "OUA94CRtQB8",
+    "rank": 11,
+    "ig": null,
+    "credit": "UConn Huskies"
+   },
+   "b": {
+    "name": "LSU",
+    "vid": "cIz5a-BIa1M",
+    "rank": 7,
+    "ig": null,
+    "credit": "ESPN"
+   }
+  },
+  "row": "matchups",
+  "kind": "game",
+  "mode": "watch",
+  "vids": [
+   "OUA94CRtQB8",
+   "cIz5a-BIa1M"
+  ],
+  "video": "OUA94CRtQB8",
+  "credits": [
+   {
+    "vid": "OUA94CRtQB8",
+    "ch": "UConn Huskies",
+    "title": "HIGHLIGHTS | #2 UConn Women's Basketball Opens 2026-27 Season with Victory over Cornell"
+   },
+   {
+    "vid": "cIz5a-BIa1M",
+    "ch": "ESPN",
+    "title": "Houston Hoopfest \ud83c\udfc0 LSU Lady Tigers vs. Houston Cougars | Full Game Highlights | ESPN CBB"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Top-20 showdown at the Garden.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://espnpressroom.com/press-release/tobacco-road-rivalry-marquee-non-conference-showdowns-headline-espn-mens-college-basketball-coverage-dec-15-20/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 15,
+  "id": "vs-uconn-virginia",
+  "title": "UConn vs. Virginia",
+  "start": "2026-12-20T20:00:00Z",
+  "place": "Madison Square Garden, New York",
+  "host": "Men's college hoops",
+  "airs": "ESPN",
+  "vs": {
+   "a": {
+    "name": "UConn",
+    "vid": "vQ4o29-5j9I",
+    "rank": 16,
+    "ig": "https://www.instagram.com/uconnmbb/",
+    "credit": "UConn Huskies"
+   },
+   "b": {
+    "name": "Virginia",
+    "vid": "wFMg5Vm_yAM",
+    "rank": 10,
+    "ig": null,
+    "credit": "Virginia Sports TV"
+   }
+  },
+  "row": "matchups",
+  "kind": "game",
+  "mode": "watch",
+  "vids": [
+   "vQ4o29-5j9I",
+   "wFMg5Vm_yAM"
+  ],
+  "video": "vQ4o29-5j9I",
+  "credits": [
+   {
+    "vid": "vQ4o29-5j9I",
+    "ch": "UConn Huskies",
+    "title": "HIGHLIGHTS | Mullins Leads UConn Men\u2019s Basketball Past Delaware State"
+   },
+   {
+    "vid": "wFMg5Vm_yAM",
+    "ch": "Virginia Sports TV",
+    "title": "MEN'S BASKETBALL: Western Carolina - Highlights"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "No. 1 at No. 3. SEC title game rematch.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://espnpressroom.com/press-release/espn-reveals-abc-lineup-for-womens-and-mens-college-basketball-seasons/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 15,
+  "id": "vs-sc-texas-w",
+  "title": "South Carolina at Texas",
+  "start": "2027-01-03T20:00:00Z",
+  "place": "Moody Center, Austin",
+  "host": "Women's college hoops",
+  "airs": "ABC",
+  "vs": {
+   "a": {
+    "name": "South Carolina",
+    "vid": "ICa93GQuKFY",
+    "rank": 1,
+    "ig": null,
+    "credit": "ESPN"
+   },
+   "b": {
+    "name": "Texas",
+    "vid": "AtxyIkBXe0E",
+    "rank": 3,
+    "ig": "https://www.instagram.com/texaswbb/",
+    "credit": "ESPN"
+   }
+  },
+  "row": "matchups",
+  "kind": "game",
+  "mode": "watch",
+  "vids": [
+   "ICa93GQuKFY",
+   "AtxyIkBXe0E"
+  ],
+  "video": "ICa93GQuKFY",
+  "credits": [
+   {
+    "vid": "ICa93GQuKFY",
+    "ch": "ESPN",
+    "title": "USC Trojans vs. South Carolina Gamecocks | Full Game Highlights | ESPN College Basketball"
+   },
+   {
+    "vid": "AtxyIkBXe0E",
+    "ch": "ESPN",
+    "title": "TCU Horned Frogs vs. Texas Longhorns | Full Game Highlights | ESPN College Basketball"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Hidalgo vs. Fournier.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://espnpressroom.com/press-release/espn-reveals-abc-lineup-for-womens-and-mens-college-basketball-seasons/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 15,
+  "id": "vs-duke-nd-w",
+  "title": "Duke at Notre Dame",
+  "start": "2027-01-10T17:00:00Z",
+  "place": "Notre Dame, Indiana",
+  "host": "Women's college hoops",
+  "airs": "ABC",
+  "vs": {
+   "a": {
+    "name": "Duke",
+    "vid": "25HJ3IQVxLw",
+    "rank": 16,
+    "ig": null,
+    "credit": "ACC Digital Network"
+   },
+   "b": {
+    "name": "Notre Dame",
+    "vid": "rHH0CQDDXts",
+    "rank": 5,
+    "ig": "https://www.instagram.com/ndwbb/",
+    "credit": "Notre Dame Fighting Irish"
+   }
+  },
+  "row": "matchups",
+  "kind": "game",
+  "mode": "watch",
+  "vids": [
+   "25HJ3IQVxLw",
+   "rHH0CQDDXts"
+  ],
+  "video": "25HJ3IQVxLw",
+  "credits": [
+   {
+    "vid": "25HJ3IQVxLw",
+    "ch": "ACC Digital Network",
+    "title": "Duke vs. UConn Game Highlights | 2026-27 ACC Women's Basketball"
+   },
+   {
+    "vid": "rHH0CQDDXts",
+    "ch": "Notre Dame Fighting Irish",
+    "title": "Highlights vs Bowling Green (12.13.26) | Notre Dame Women's Basketball"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Nikki Glaser hosts for a third time. No trailer, so here's the official show.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.paramountpressexpress.com/cbs-entertainment/shows/84th-annual-golden-globes/releases/?view=112523-nikki-glaser-returns-to-host-the-84th-annual-golden-globes-airing-sunday-jan-10-2027-on-cbs-and-paramount",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 20,
+  "id": "award-golden-globes-2027",
+  "row": "bignights",
+  "kind": "film",
+  "title": "84th Golden Globes",
+  "start": "2027-01-10T05:00:00Z",
+  "dateonly": true,
+  "place": "CBS and Paramount+",
+  "host": "Golden Globes",
+  "vids": [
+   "9hpHj5wNYDw",
+   "C-fQFuaWcpA"
+  ],
+  "mode": "watch",
+  "airs": "CBS and Paramount+",
+  "video": "9hpHj5wNYDw",
+  "credits": [
+   {
+    "vid": "9hpHj5wNYDw",
+    "ch": "Golden Globes",
+    "title": "Nikki Glaser Opening Monologue | 83rd Annual Golden Globes"
+   },
+   {
+    "vid": "C-fQFuaWcpA",
+    "ch": "CBS News",
+    "title": "2027 Golden Globes nominations | full video"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "First Grammys on ABC since 1972. Clips from last year's stage.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.grammy.com/news/2027-grammys-show-air-date-nominations-announced/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 15,
+  "id": "award-grammys-2027",
+  "row": "bignights",
+  "kind": "music",
+  "title": "The 2027 Grammys",
+  "start": "2027-02-07T05:00:00Z",
+  "dateonly": true,
+  "place": "Crypto.com Arena, Los Angeles",
+  "host": "Recording Academy",
+  "vids": [
+   "chPxArhDSXM",
+   "TKlJqOgJg0I"
+  ],
+  "mode": "watch",
+  "airs": "ABC, Disney+ and Hulu",
+  "video": "chPxArhDSXM",
+  "credits": [
+   {
+    "vid": "chPxArhDSXM",
+    "ch": "GRAMMYS",
+    "title": "Alex Warren Performs \u201cOrdinary\u201d LIVE at the 2026 GRAMMYs"
+   },
+   {
+    "vid": "TKlJqOgJg0I",
+    "ch": "GRAMMYS",
+    "title": "sombr Lights Up The Stage Performing \u201c12 to 12\u201d LIVE at the 2026 GRAMMYs"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": "Jan 16\u201318",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Six games, three days. Last year's Wild Card recaps from the NFL.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://en.wikipedia.org/wiki/2026%E2%80%9327_NFL_playoffs",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "nfl-wildcard-2027",
+  "row": "bignights",
+  "kind": "game",
+  "title": "NFL Wild Card Weekend",
+  "start": "2027-01-16T05:00:00Z",
+  "dateonly": true,
+  "place": "NFL playoffs",
+  "host": "NFL",
+  "vids": [
+   "nyOXU3KfSMA"
+  ],
+  "mode": "watch",
+  "airs": "NFL playoffs on TV",
+  "video": "nyOXU3KfSMA",
+  "credits": [
+   {
+    "vid": "nyOXU3KfSMA",
+    "ch": "NFL",
+    "title": "Every Recap from Wild Card Weekend | 2025 NFL Season Playoffs"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Wemby plays at home in Paris. Clip: last Paris Game.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.nba.com/pelicans/game/0022600075",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 20,
+  "id": "world-nba-paris-2027",
+  "row": "world",
+  "kind": "game",
+  "title": "NBA Paris Game: Spurs vs. Pelicans",
+  "start": "2027-01-14T19:00:00Z",
+  "place": "Accor Arena, Paris",
+  "host": "NBA",
+  "vids": [
+   "1-PVUogqmCI"
+  ],
+  "mode": "go",
+  "video": "1-PVUogqmCI",
+  "credits": [
+   {
+    "vid": "1-PVUogqmCI",
+    "ch": "NBA",
+    "title": "SPURS vs. PACERS | NBA PARIS GAMES | FULL GAME HIGHLIGHTS | January 25, 2025"
+   }
+  ]
+ },
+ {
+  "tix": "https://www.livenation.co.uk/event/aespa-live-tour-synk-compl%C3%A6xity-in-manchester-manchester-tickets-edp1668989",
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "European leg opener. Doors 6:30 PM local.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.livenation.co.uk/event/aespa-live-tour-synk-compl%C3%A6xity-in-manchester-manchester-tickets-edp1668989",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 5,
+  "id": "world-aespa-manchester",
+  "row": "world",
+  "kind": "music",
+  "title": "aespa: SYNK : COMPL\u00c6XITY in Manchester",
+  "start": "2027-01-14T05:00:00Z",
+  "dateonly": true,
+  "place": "AO Arena, Manchester",
+  "host": "aespa",
+  "vids": [
+   "sVwYpHqdt3o"
+  ],
+  "mode": "go",
+  "video": "sVwYpHqdt3o",
+  "credits": [
+   {
+    "vid": "sVwYpHqdt3o",
+    "ch": "aespa",
+    "title": "aespa \uc5d0\uc2a4\ud30c 'Switchblade (Feat. Ty Dolla $ign)' @2026-27 aespa LIVE TOUR - SYNK : COMPL\u00e6XITY -"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": "Jan 9\u201310",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "K-pop's big award show goes to Vietnam for the first time.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://biz.chosun.com/en/en-entertainment/2026/09/04/UQ5YQ4DSLNCGJHOOJHQQVVGNEU/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 0,
+  "id": "world-golden-disc-2027",
+  "row": "world",
+  "kind": "music",
+  "title": "41st Golden Disc Awards",
+  "start": "2027-01-09T05:00:00Z",
+  "dateonly": true,
+  "place": "Vietnam Exposition Center, Hanoi",
+  "host": "Golden Disc Awards",
+  "vids": [
+   "ZXssdxu9Lv4",
+   "lsHQ5rONrZY"
+  ],
+  "mode": "go",
+  "video": "ZXssdxu9Lv4",
+  "credits": [
+   {
+    "vid": "ZXssdxu9Lv4",
+    "ch": "Golden Disc",
+    "title": "[\uc81c41\ud68c \uace8\ub4e0\ub514\uc2a4\ud06c\uc5b4\uc6cc\uc988 with MBBank] \uac1c\ucd5c \uace0\uc9c0\ud83d\udce3 2027.01.09-01.10 HANOI"
+   },
+   {
+    "vid": "lsHQ5rONrZY",
+    "ch": "Golden Disc",
+    "title": "[\uc81c40\ud68c \uace8\ub4e0\ub514\uc2a4\ud06c] Stray Kids (\uc2a4\ud2b8\ub808\uc774 \ud0a4\uc988) - '\uc2e0\uc120\ub180\uc74c + Do It (Turbo Version) + CEREMONY (KARMA Version)' \u266a"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": "Jan 17\u201331",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Main draw starts Sunday Jan 17. Alcaraz and Rybakina defend.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://ausopen.com/articles/news/australian-open-2027-dates-announced",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 20,
+  "id": "world-ao-2027",
+  "row": "world",
+  "kind": "game",
+  "title": "Australian Open 2027",
+  "start": "2027-01-17T05:00:00Z",
+  "dateonly": true,
+  "place": "Melbourne Park, Melbourne",
+  "host": "Australian Open",
+  "vids": [
+   "Z99RntcbEtY",
+   "69CCqjPNc6o"
+  ],
+  "mode": "go",
+  "video": "Z99RntcbEtY",
+  "credits": [
+   {
+    "vid": "Z99RntcbEtY",
+    "ch": "Australian Open",
+    "title": "Carlos Alcaraz v Novak Djokovic Extended Highlights | Australian Open 2026 Final"
+   },
+   {
+    "vid": "69CCqjPNc6o",
+    "ch": "Australian Open",
+    "title": "Aryna Sabalenka v Elena Rybakina Extended Highlights | Australian Open 2026 Final"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Last season's final, again, to open season five.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.cricinfo.com/story/sa20-2027-starts-january-17-final-in-cape-town-on-february-21-1547158",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "world-sa20-opener",
+  "row": "world",
+  "kind": "game",
+  "title": "SA20 opener: Sunrisers Eastern Cape vs. Pretoria Capitals",
+  "start": "2027-01-17T05:00:00Z",
+  "dateonly": true,
+  "place": "St George's Park, Gqeberha",
+  "host": "Betway SA20",
+  "vids": [
+   "yBkeKiiQkBA"
+  ],
+  "mode": "go",
+  "video": "yBkeKiiQkBA",
+  "credits": [
+   {
+    "vid": "yBkeKiiQkBA",
+    "ch": "Betway SA20",
+    "title": "Full Highlights | Pretoria Capitals vs Sunrisers Eastern Cape  | Betway SA20 | Match 34 - Final"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Matchday 7. Clip: their last UCL meeting.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://fcbayern.com/en/matches/profis/champions-league/2026-2027/manchester-united-fc-bayern-muenchen-20-01-2027/matchday",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "world-ucl-mun-bay",
+  "row": "world",
+  "kind": "game",
+  "title": "Champions League: Man United vs. Bayern",
+  "start": "2027-01-20T20:00:00Z",
+  "place": "Old Trafford, Manchester",
+  "host": "UEFA Champions League",
+  "vids": [
+   "Ccc7-g9ReO8"
+  ],
+  "mode": "go",
+  "video": "Ccc7-g9ReO8",
+  "credits": [
+   {
+    "vid": "Ccc7-g9ReO8",
+    "ch": "CBS Sports Golazo",
+    "title": "Manchester United vs. Bayern: Extended Highlights | UCL Group Stage MD 6 | CBS Sports Golazo"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": "Jan 21\u201331",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "First year in Boulder.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.sundance.org/blogs/2027-sundance-film-festival-to-take-place-january-21-31-in-boulder-colorado/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 5,
+  "id": "world-sundance-2027",
+  "row": "world",
+  "kind": "film",
+  "title": "Sundance Film Festival",
+  "start": "2027-01-21T05:00:00Z",
+  "dateonly": true,
+  "place": "Boulder, Colorado",
+  "host": "Sundance Institute",
+  "vids": [
+   "qEg0aCtKN4k"
+  ],
+  "mode": "go",
+  "video": "qEg0aCtKN4k",
+  "credits": [
+   {
+    "vid": "qEg0aCtKN4k",
+    "ch": "Sundance Institute",
+    "title": "Meet the Artist 2027: Carlos L\u00f3pez Estrada on \u201cDED\u201d"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Rescheduled to Sunday Jan 24, 4:30 PM UK.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.liverpoolfc.com/news/liverpool-premier-league-fixture-updates-january-manchester-united-everton",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "world-pl-mun-liv",
+  "row": "world",
+  "kind": "game",
+  "title": "Man United vs. Liverpool",
+  "start": "2027-01-24T16:30:00Z",
+  "place": "Old Trafford, Manchester",
+  "host": "Premier League",
+  "vids": [
+   "6CIjNO6da0w",
+   "zqJA4BS8zkg"
+  ],
+  "mode": "go",
+  "video": "6CIjNO6da0w",
+  "credits": [
+   {
+    "vid": "6CIjNO6da0w",
+    "ch": "NBC Sports",
+    "title": "Manchester United v. Liverpool | PREMIER LEAGUE HIGHLIGHTS | 5/3/2026 | NBC Sports"
+   },
+   {
+    "vid": "zqJA4BS8zkg",
+    "ch": "Premier League",
+    "title": "A Match That Left Everyone Speechless | Liverpool v Manchester United 2022/23"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Friday night opener of the 2027 Six Nations.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.bbc.com/sport/rugby-union/articles/czd8e461v93o",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "world-six-nations-ire-eng",
+  "row": "world",
+  "kind": "game",
+  "title": "Six Nations: Ireland vs. England",
+  "start": "2027-02-05T20:10:00Z",
+  "place": "Dublin",
+  "host": "Guinness Six Nations",
+  "vids": [
+   "RW6GQAtGKJ0",
+   "DGc6Fe7-zp0"
+  ],
+  "mode": "go",
+  "video": "RW6GQAtGKJ0",
+  "credits": [
+   {
+    "vid": "RW6GQAtGKJ0",
+    "ch": "Guinness Men's Six Nations",
+    "title": "HIGHLIGHTS | England v Ireland | A record winning margin in London!"
+   },
+   {
+    "vid": "DGc6Fe7-zp0",
+    "ch": "Guinness Men's Six Nations",
+    "title": "IRELAND v ENGLAND | 2025 GUINNESS MEN'S SIX NATIONS | RUGBY HIGHLIGHTS"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": "Feb 7\u20139",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "12 samba schools over three nights.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://relevos.com.br/carnaval/ordem-dos-desfiles/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 5,
+  "id": "world-rio-carnival-2027",
+  "row": "world",
+  "kind": "fest",
+  "title": "Rio Carnival: Special Group parades",
+  "start": "2027-02-07T05:00:00Z",
+  "dateonly": true,
+  "place": "Marqu\u00eas de Sapuca\u00ed Sambadrome, Rio",
+  "host": "LIESA",
+  "vids": [
+   "HzZzkuE6J4s"
+  ],
+  "mode": "go",
+  "video": "HzZzkuE6J4s",
+  "credits": [
+   {
+    "vid": "HzZzkuE6J4s",
+    "ch": "Associated Press",
+    "title": "Six top samba schools shine in Rio de Janeiro Carnival parade"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "On the Lagos State December calendar.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://punchng.com/full-list-dates-venues-for-over-30-lagos-december-events-featuring-wizkid-asake-others/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "detty-wizkid-ddfest",
+  "row": "detty",
+  "kind": "music",
+  "title": "Wizkid at Detty December Fest",
+  "start": "2026-12-18T05:00:00Z",
+  "dateonly": true,
+  "place": "Detty December Village, Lagos",
+  "host": "Wizkid",
+  "vids": [
+   "yO6DYZLzwC8"
+  ],
+  "mode": "go",
+  "video": "yO6DYZLzwC8",
+  "credits": [
+   {
+    "vid": "yO6DYZLzwC8",
+    "ch": "Apple Music",
+    "title": "Wizkid \u2014 Essence (Apple Music Live 2022)"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "",
+  "url": null,
+  "tier": "photo",
+  "src": "https://punchng.com/full-list-dates-venues-for-over-30-lagos-december-events-featuring-wizkid-asake-others/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 20,
+  "id": "detty-asake-money-lagos",
+  "row": "detty",
+  "kind": "music",
+  "title": "Asake: M$NEY in Lagos",
+  "start": "2026-12-20T05:00:00Z",
+  "dateonly": true,
+  "place": "The Oasis Ground, Lagos",
+  "host": "Asake",
+  "vids": [
+   "_ohaBIzOalQ"
+  ],
+  "mode": "go",
+  "video": "_ohaBIzOalQ",
+  "credits": [
+   {
+    "vid": "_ohaBIzOalQ",
+    "ch": "AsakeVEVO",
+    "title": "Asake - M$NEY (Live In London) | Spotify Live Full Show"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Opens Flytime's six-night run.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://punchng.com/full-list-dates-venues-for-over-30-lagos-december-events-featuring-wizkid-asake-others/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "detty-flytime-house-rnb",
+  "row": "detty",
+  "kind": "music",
+  "title": "Flytime House of R&B with Brandy",
+  "start": "2026-12-20T05:00:00Z",
+  "dateonly": true,
+  "place": "Eko Convention Centre, Lagos",
+  "host": "Flytime",
+  "vids": [
+   "NAO7t0NDmoI"
+  ],
+  "mode": "go",
+  "video": "NAO7t0NDmoI",
+  "credits": [
+   {
+    "vid": "NAO7t0NDmoI",
+    "ch": "ESSENCE",
+    "title": "Essence Fest 2026 | Brandy - When You Touch Me"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Lagos' long-running December concert. Clip: a past edition.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://punchng.com/full-list-dates-venues-for-over-30-lagos-december-events-featuring-wizkid-asake-others/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "detty-rhythm-unplugged",
+  "row": "detty",
+  "kind": "music",
+  "title": "Rhythm Unplugged",
+  "start": "2026-12-21T05:00:00Z",
+  "dateonly": true,
+  "place": "Eko Convention Centre, Lagos",
+  "host": "Flytime",
+  "vids": [
+   "vbaOJDNIOEU"
+  ],
+  "mode": "go",
+  "video": "vbaOJDNIOEU",
+  "credits": [
+   {
+    "vid": "vbaOJDNIOEU",
+    "ch": "Flytime Fest",
+    "title": "Rhythm Unplugged Comedy Concert 2011 featuring Bovi"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "",
+  "url": null,
+  "tier": "photo",
+  "src": "https://punchng.com/full-list-dates-venues-for-over-30-lagos-december-events-featuring-wizkid-asake-others/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "detty-lauryn-hill",
+  "row": "detty",
+  "kind": "music",
+  "title": "Lauryn Hill Live",
+  "start": "2026-12-21T05:00:00Z",
+  "dateonly": true,
+  "place": "Detty December Village, Lagos",
+  "host": "Ms. Lauryn Hill",
+  "vids": [
+   "ahLYHf3pnlc"
+  ],
+  "mode": "go",
+  "video": "ahLYHf3pnlc",
+  "credits": [
+   {
+    "vid": "ahLYHf3pnlc",
+    "ch": "BETNetworks",
+    "title": "Lauryn Hill Performs \"Ex-Factor\" in an Unforgettable Living Legend Moment | BET Awards '26"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": "Dec 22\u201324",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Three nights. Clip: a past Flytime Fest.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.modezone.com/brandy-to-headline-a-landmark-r-and-b-concert-in-lagos",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "detty-flytime-fest",
+  "row": "detty",
+  "kind": "fest",
+  "title": "Flytime Fest",
+  "start": "2026-12-22T05:00:00Z",
+  "dateonly": true,
+  "place": "Eko Convention Centre, Lagos",
+  "host": "Flytime",
+  "vids": [
+   "mFMIiOzK-W0"
+  ],
+  "mode": "go",
+  "video": "mFMIiOzK-W0",
+  "credits": [
+   {
+    "vid": "mFMIiOzK-W0",
+    "ch": "Flytime Fest",
+    "title": "Flytime Music Festival 2021 - Day 3 Highlights - PEPSI RYHTHM UNPLUGGED"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "11th edition, Christmas Eve.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://3news.com/news/diaspora/december-in-ghana-2026-events-calendar",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 30,
+  "id": "detty-bhim-fest",
+  "row": "detty",
+  "kind": "fest",
+  "title": "Stonebwoy's BHIM Festival",
+  "start": "2026-12-24T17:00:00Z",
+  "place": "University of Ghana Sports Stadium, Accra",
+  "host": "Stonebwoy",
+  "vids": [
+   "kTsBn5D8DJA"
+  ],
+  "mode": "go",
+  "video": "kTsBn5D8DJA",
+  "credits": [
+   {
+    "vid": "kTsBn5D8DJA",
+    "ch": "Stonebwoy",
+    "title": "Stonebwoy - BHIMFest 2025 - Part 1 [Live from Accra Sports Stadium] (The Torcher - Reggae Session)"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": null,
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "AfroFuture moved its December into Future Club this year.",
+  "url": null,
+  "tier": "photo",
+  "src": "https://www.afrofuture.com/article/afrofuture-announces-future-club-membership-experience-for-detty-december-2026",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 5,
+  "id": "detty-afrofuture-victony",
+  "row": "detty",
+  "kind": "music",
+  "title": "AfroFuture Residency: Victony",
+  "start": "2026-12-28T05:00:00Z",
+  "dateonly": true,
+  "place": "Future Club, 1 Shiashie, Accra",
+  "host": "AfroFuture",
+  "vids": [
+   "-10oqmDzh6Q"
+  ],
+  "mode": "go",
+  "video": "-10oqmDzh6Q",
+  "credits": [
+   {
+    "vid": "-10oqmDzh6Q",
+    "ch": "AfroFuture Festival",
+    "title": "AfroFuture Detroit 2026 | Official Recap"
+   }
+  ]
  }
 ]
