@@ -9,7 +9,7 @@ import { CITIES, GROUP_LABEL, type WineCity } from "./wine-data";
 import { CATALOG } from "./wine-music-catalog";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-export type CartType = "watch" | "game" | "theater" | "song" | "restaurant" | "trip" | "event" | "recipe" | "ingredient";
+export type CartType = "watch" | "game" | "theater" | "song" | "restaurant" | "trip" | "event" | "recipe" | "ingredient" | "book";
 export type CartItem = { id: string; type: CartType; title: string; sub: string; poster: string; postId?: string };
 export const CART_KEY = "five.wine.cart";
 export const LISTS_KEY = "five.wine.lists";
@@ -113,13 +113,14 @@ export function WineCartPanel({ theme, onTheme, posts, query, setQuery, cart, in
                   <ul className="wc-list">{results.map((it) => <Row key={it.id} it={it} on={inCart(it.id)} onToggle={() => toggle(it)} />)}</ul>
                 </>
               ) : cart.length === 0 ? (
-                <p className="wc-empty">Your cart is empty. Search above, or tap Add on any post, then turn what you collect into a list.</p>
+                <><p className="wc-empty">Your cart is empty. Search above, or tap Add on any post, then turn what you collect into a list.</p>
+                <button type="button" className="wc-make" onClick={onMakeList}>Create a playlist or list</button></>
               ) : (
                 <>
                   {CART_GROUPS.map((g) => { const its = cart.filter((i) => i.type === g.type); return its.length ? (
                     <section key={g.type} className="wc-group"><h3>{g.label} <small>{its.length}</small></h3><ul className="wc-list">{its.map((it) => <Row key={it.id} it={it} on onToggle={() => remove(it.id)} />)}</ul></section>
                   ) : null; })}
-                  <button type="button" className="wc-make" onClick={onMakeList}>Make a list from your cart</button>
+                  <button type="button" className="wc-make" onClick={onMakeList}>Create a playlist or list</button>
                 </>
               )}
               <button type="button" className="wf-search__loc" onClick={onShareList}><span className="wf-search__ic"><SearchSm /></span><span className="wf-search__loc-t"><b>Share a playlist</b><small>Paste a Spotify playlist, Blend or Jam link</small></span><i aria-hidden>›</i></button>

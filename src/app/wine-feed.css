@@ -830,3 +830,288 @@ body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opac
 
 .wf-mcard__aw { flex: none; margin: 0; font-size: 11px; line-height: 14px; font-weight: 600; color: rgba(255,255,255,.92); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wf-mcard__c { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- v12: vertical traveler clips (YouTube Shorts in YouTube's own embed). ---- */
+.wyt--vert { background: #000; }
+.wf-author--link { text-decoration: none; color: inherit; }
+.wf-author--link:focus-visible { outline: 2px solid var(--wf-text); outline-offset: 2px; border-radius: 0.65rem; }
+
+/* ---- v12: selected side-rail thumbnail, after ref-light-theme.png: one thin crisp edge (1.75px) drawn right on the image edge, same corner radius, a hair larger, soft shadow. No heavy frame, no grey halo. ---- */
+.wf-side { overflow: hidden; transition: transform 180ms cubic-bezier(0.32,0.72,0,1), box-shadow 180ms ease; }
+.wf-side .wf-side-media { border-radius: calc(0.65rem - 1px); }
+.wf-side.is-on { border-color: #1c1b1f; box-shadow: inset 0 0 0 0.75px #1c1b1f, 0 2px 6px rgba(28,27,31,.18); transform: scale(1.03); z-index: 1; }
+.wf-feed[data-wine-theme="dark"] .wf-side.is-on { border-color: #ffffff; box-shadow: inset 0 0 0 0.75px #ffffff, 0 2px 8px rgba(0,0,0,.45); }
+@media (prefers-reduced-motion: reduce) { .wf-side { transition: none; } }
+
+/* ---- v12 clean video (Instagram / TikTok style): iframe scaled up inside the clipped box so YouTube's title strip, logo and bars are cropped; the still covers it until PLAYING and returns on pause / end. ---- */
+.wyt--clean { overflow: hidden; }
+.wyt--clean .wyt__frame { opacity: 1; pointer-events: none; transition: none; inset: 0; width: 100%; height: 100%; transform: scale(1.3); transform-origin: 50% 50%; }
+.wyt--clean .wyt__still { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 1; transition: opacity 260ms ease; pointer-events: none; }
+.wyt--clean.is-playing .wyt__still { opacity: 0; }
+.wyt--clean .wyt__tap { z-index: 2; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.wyt--clean .wf-snd { z-index: 3; }
+.wyt__prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 3; background: rgba(255,255,255,.22); pointer-events: none; }
+.wyt__prog i { display: block; height: 100%; background: #fff; transition: width 240ms linear; }
+/* vertical Shorts in a 4:5 card */
+.wyt--clean.wyt--vert .wyt__frame { inset: auto; left: 50%; top: 50%; width: 100%; height: 142.3%; transform: translate(-50%, -50%) scale(1.02); }
+/* v12 IG-style mute flash in the centre on tap; during press-and-hold the overlay UI (progress, mute icon) hides */
+.wyt__flash { position: absolute; left: 50%; top: 50%; z-index: 4; width: 3.6rem; height: 3.6rem; margin: -1.8rem 0 0 -1.8rem; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; pointer-events: none; animation: wytFlash 800ms ease forwards; }
+.wyt__flash svg { width: 22px; height: 22px; }
+@keyframes wytFlash { 0% { opacity: 0; transform: scale(.8); } 15% { opacity: 1; transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+.wyt--clean.is-held .wyt__prog, .wyt--clean.is-held .wf-snd { opacity: 0; transition: opacity 120ms ease; }
+.wvid.wyt--clean { position: relative; overflow: hidden; }
+.wvid .wyt__tap { z-index: 2; }
+
+/* ================= v12 Instagram-style feed layout ================= */
+.wf-feed { gap: 0; padding-bottom: 7rem; }
+.wf-post { gap: 0; padding-bottom: 0.9rem; }
+
+/* slim sticky top bar: wordmark left at IG-logo scale, plain line icons right */
+.wf-igbar { position: sticky; top: 0; z-index: 40; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: var(--wf-bg); color: var(--wf-text); }
+.wf-igbar[data-scrolled="1"] { background: color-mix(in srgb, var(--wf-bg) 82%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+.wf-igbar .five-wm { height: 29px; width: auto; color: var(--wf-text); display: block; }
+.wf-igbar .brand { display: inline-flex; align-items: center; }
+.wf-igbar__r { display: flex; align-items: center; gap: 14px; }
+.wf-igbar__ic { width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--wf-text); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wf-igbar__ic svg { width: 24px; height: 24px; }
+
+/* post header: 54px row, 32px avatar filling its rounded-square frame, name, ... menu right */
+.wf-people { height: 54px; padding: 0 12px 0 12px; gap: 10px; justify-content: flex-start; }
+.wf-people .wf-author { gap: 10px; }
+.wf-av, .wf-author--btn .wf-av { width: 32px; height: 32px; border-radius: 9px; }
+.wf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wf-namecol { display: flex; flex-direction: column; min-width: 0; }
+.wf-name { font-size: 14px; font-weight: 600; line-height: 18px; }
+.wf-sub { font-size: 12px; line-height: 15px; color: var(--wf-muted); font-weight: 400; }
+.wf-more { margin-left: auto; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--wf-text); display: grid; place-items: center; cursor: pointer; }
+.wf-people .wf-worth { margin-left: 0; }
+
+/* media edge to edge, full width, no radius */
+.wf-stage { display: block; padding-inline: 0; position: relative; }
+.wf-stage > .wf-sides { display: none; } /* v12: the side rail lives in the full-screen viewer */
+.wf-face { border-radius: 0; width: 100%; }
+.wf-mcredit { position: absolute; left: 12px; bottom: 10px; z-index: 3; font-size: 11px; line-height: 14px; color: rgba(255,255,255,.82); text-shadow: 0 1px 2px rgba(0,0,0,.45); pointer-events: none; }
+
+/* action row, likes, caption, date: IG order and sizes */
+.wf-post > .wf-rail { order: 3; padding: 6px 12px 0; }
+.wf-post > .wf-likes { order: 4; }
+.wf-post > .wf-caption { order: 5; }
+.wf-post > .wf-when { order: 6; }
+.wf-post > .wf-list, .wf-post > .wf-joins { order: 7; }
+.wf-post { display: flex; flex-direction: column; }
+.wf-rail { padding-inline: 12px; }
+.wf-actions { min-height: 40px; }
+.wf-likes { padding: 2px 16px 0; font-size: 14px; font-weight: 600; line-height: 18px; }
+.wf-caption { padding: 2px 16px 0; font-size: 14px; line-height: 18px; }
+.wf-capwho { font-weight: 600; margin-right: 4px; }
+.wf-when { margin: 4px 0 0; padding: 0 16px; font-size: 12px; line-height: 16px; color: var(--wf-muted); text-transform: uppercase; letter-spacing: 0; }
+
+/* Wine dock: same position as Line's row, floating just above the main tab bar */
+body:has(.wf-feed) .ii1-phone-tabs { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+body:has(.wf-feed) .ii1-line-surface .ii1-line-dock.wf-dock, body:has(.wjs) .ii1-line-surface .ii1-line-dock.wf-dock { bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)) !important; }
+body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opacity: 1; visibility: visible; pointer-events: auto; }
+/* v12: Wine row matches Line's FloatDock exactly: undo the v11 frosted-pill restyle */
+.wf-feed .wf-dock { border-radius: 999px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.wf-feed[data-wine-theme="light"] .wf-dock, .wf-feed[data-wine-theme="dark"] .wf-dock { background: color-mix(in srgb, var(--esi-surface) 92%, transparent); border-color: var(--esi-border-subtle, var(--ii1-border)); box-shadow: 0 8px 28px color-mix(in srgb, var(--esi-text) 18%, transparent); color: var(--esi-text, var(--ii1-text)); }
+.wf-feed .wf-dock .ii1-line-dock__icon-btn, .wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on { color: var(--esi-text-muted, var(--ii1-muted)); }
+.wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on, .wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { color: var(--esi-text); }
+.wf-feed .wf-dock .ii1-line-dock__label { font-size: 0.58rem; font-weight: 650; }
+.wf-feed .wf-dock .ii1-line-dock__drop { background: color-mix(in srgb, var(--esi-bg) 55%, var(--esi-surface)); color: var(--esi-text-muted, var(--ii1-muted)); }
+.wf-dock__ind { display: none; }
+.wf-feed .wf-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__icon { background: var(--esi-accent, var(--ii1-accent)); color: var(--esi-on-accent, #fff); }
+
+/* v12 full-screen viewer */
+.wfv { position: fixed; inset: 0; z-index: 120; background: #000; color: #fff; }
+.wfv__stage { position: absolute; inset: 0; overflow: hidden; background: #000; transition: transform 300ms cubic-bezier(0.32,0.72,0,1), border-radius 300ms ease; touch-action: none; }
+.wfv.is-closed { background: transparent; }
+.wfv.is-closed .wfv__back, .wfv.is-closed .wfv__rail, .wfv.is-closed .wfv__cap { opacity: 0; }
+.wfv__media { position: absolute; inset: 0; display: grid; place-items: center; }
+.wfv__media .wyt, .wfv__media .wvid, .wfv__media .wf-media { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+.wfv__media .wyt--clean .wyt__frame { transform: scale(1.18); }
+.wfv__back { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 8px; z-index: 3; width: 40px; height: 40px; border: 0; background: none; display: grid; place-items: center; transition: opacity 160ms ease; }
+.wfv__rail { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 3; width: 48px; max-height: 60vh; overflow-y: auto; transition: opacity 160ms ease; }
+.wfv .wf-side { border-color: rgba(255,255,255,.35); }
+.wfv__cap { position: absolute; left: 16px; right: 76px; bottom: calc(28px + env(safe-area-inset-bottom)); z-index: 3; font-size: 14px; line-height: 18px; color: #fff; transition: opacity 160ms ease; }
+/* v12 pull to refresh */
+.ptr { position: fixed; top: 0; left: 50%; z-index: 45; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--wf-bg, #fff); color: var(--wf-text, #111); box-shadow: 0 1px 6px rgba(0,0,0,.18); transition: opacity 120ms ease; pointer-events: none; }
+.ptr.is-refreshing svg { animation: ptrSpin 800ms linear infinite; }
+@keyframes ptrSpin { to { transform: rotate(360deg); } }
+.wf-feed[data-fresh]:not([data-fresh="0"]) .wf-post { animation: ptrFade 420ms ease both; }
+@keyframes ptrFade { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* v12 dock = Line's dock values exactly, per Wine theme (globals.css light/dark --esi-* tokens), so dark mode no longer inherits the app's light tokens */
+.wf-feed[data-wine-theme="light"] .wf-dock { --esi-bg: #f5f5f7; --esi-surface: #ffffff; --esi-border-subtle: rgba(0, 0, 0, 0.1); --esi-text: #1d1d1f; --esi-text-muted: #48484a; --esi-accent: #1d1d1f; --esi-on-accent: #ffffff; }
+.wf-feed[data-wine-theme="dark"] .wf-dock { --esi-bg: #121212; --esi-surface: #1c1c1e; --esi-border-subtle: rgba(255, 255, 255, 0.1); --esi-text: #f5f5f7; --esi-text-muted: rgba(245, 245, 247, 0.62); --esi-accent: #f5f5f7; --esi-on-accent: #121212; }
+/* v12 music hero (Ca$ino reference) */
+.wmh { position: relative; overflow: hidden; background: var(--g2); color: #fff; aspect-ratio: 4 / 5; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif; }
+.wmh__media { position: absolute; inset: 0; }
+.wmh__media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; }
+.wmh__media .wyt { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+.wmh__media .wyt--clean .wyt__frame { left: 50%; top: 50%; inset: auto; width: 222%; height: 100%; transform: translate(-50%, -50%) scale(1.12); }
+.wmh__grade { position: absolute; inset: 0; pointer-events: none; background:
+  radial-gradient(ellipse 62% 48% at 50% 40%, color-mix(in srgb, var(--g1) 30%, transparent) 0%, transparent 70%),
+  radial-gradient(ellipse 85% 70% at 50% 42%, transparent 35%, color-mix(in srgb, var(--g2) 78%, transparent) 100%),
+  linear-gradient(to bottom, color-mix(in srgb, var(--g2) 55%, transparent) 0%, transparent 26%, transparent 62%, color-mix(in srgb, var(--g2) 92%, transparent) 100%); mix-blend-mode: normal; }
+.wmh__tap { position: absolute; inset: 0; z-index: 2; background: transparent; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wmh__mini { position: absolute; z-index: 3; left: 50%; top: 22px; transform: translateX(-50%); width: 50%; min-width: 186px; text-align: center; pointer-events: none; }
+.wmh__mini button { pointer-events: auto; }
+.wmh__t { margin: 0; font-size: 15px; line-height: 19px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
+.wmh__t b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.wmh__e { flex: none; display: inline-grid; place-items: center; width: 13px; height: 13px; border-radius: 2.5px; background: rgba(255,255,255,.62); color: #1c1c1e; font-size: 9px; line-height: 1; font-weight: 800; }
+.wmh__a { margin: 1px 0 0; font-size: 15px; line-height: 19px; color: rgba(255,255,255,.58); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wmh__scrub { margin-top: 6px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 7px; font-size: 9.5px; line-height: 12px; color: rgba(255,255,255,.58); font-variant-numeric: tabular-nums; }
+.wmh__scrub i { position: relative; display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+.wmh__scrub em { position: absolute; left: 0; top: 0; bottom: 0; min-width: 4px; border-radius: 2px; background: rgba(255,255,255,.92); }
+.wmh__ctl { margin-top: 10px; display: flex; justify-content: center; gap: 92px; }
+.wmh__ctl button { background: transparent; border: 0; padding: 4px; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.wmh__big { position: absolute; z-index: 3; left: 3%; right: 3%; bottom: 3.5%; width: 94%; height: 16%; pointer-events: none; overflow: visible; }
+.wmh__big text { font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 900; font-size: 100px; letter-spacing: 0; }
+.wmh__big.is-dot text { font-family: "Arial Black", Arial, sans-serif; }
+.wmh__credit { position: absolute; z-index: 3; left: 10px; bottom: 6px; max-width: 70%; background: transparent; border: 0; padding: 0; font-size: 9.5px; line-height: 12px; color: rgba(255,255,255,.55); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.wmh__media > img.is-hq { transform: scale(1.34); }
+
+/* v12 music hero, sized against the reference side by side */
+.wmh__tint { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 58% 46% at 50% 40%, var(--g1) 0%, transparent 78%); mix-blend-mode: color; opacity: .6; }
+.wmh__mini { top: 18px; width: 46%; min-width: 172px; }
+.wmh__t { font-size: 13px; line-height: 16px; gap: 4px; }
+.wmh__e { width: 11px; height: 11px; font-size: 8px; border-radius: 2px; }
+.wmh__a { font-size: 13px; line-height: 16px; }
+.wmh__scrub { margin-top: 5px; font-size: 8px; line-height: 10px; gap: 6px; }
+.wmh__scrub i { height: 3px; }
+.wmh__ctl { margin-top: 8px; gap: 64px; }
+.wmh__ctl svg { width: 24px; height: 16px; }
+.wmh__big { bottom: 4%; height: 15%; }
+.wmh__big text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 900; font-stretch: condensed; }
+
+/* v12 maker playlists: the artist pops up while their song plays */
+.wmh__pop { position: absolute; z-index: 4; left: 12px; top: 50%; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 12px; background: rgba(20,20,22,.78); color: #fff; animation: wmhPop 3.2s ease forwards; pointer-events: none; }
+.wmh__pop img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; display: block; }
+.wmh__pop small { display: block; font-size: 10px; line-height: 12px; color: rgba(255,255,255,.6); }
+.wmh__pop b { display: block; font-size: 13px; line-height: 16px; font-weight: 600; }
+@keyframes wmhPop { 0% { opacity: 0; transform: translateY(8px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+.wf-via { color: inherit; opacity: .7; text-decoration: underline; text-underline-offset: 2px; }
+/* v12 selected thumbnail in the full-screen rail (vs v11/ref-rail-selected-current.jpg): no grey frame. Thin crisp 1.75px white edge with a 1.5px gap,
+   following the thumbnail's own radius (box-shadow rings track border-radius), a soft drop shadow and a slight lift; the others sit back a little. */
+.wfv .wf-side { border: 0; opacity: .78; transition: transform 180ms cubic-bezier(0.32,0.72,0,1), box-shadow 180ms ease, opacity 180ms ease; }
+.wfv .wf-side.is-on { opacity: 1; border: 0; box-shadow: 0 0 0 1.5px #000, 0 0 0 3.25px #fff, 0 6px 14px rgba(0,0,0,.5); transform: scale(1.04); }
+/* v12 user list builder (Cart → Create a playlist or list) */
+.wlb { max-height: calc(100dvh - 40px); display: flex; flex-direction: column; overflow: hidden; bottom: 20px; }
+.wlb__q, .wlb__name { width: 100%; box-sizing: border-box; border: 1px solid var(--wf-line); border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 14px; background: var(--wf-tile); color: var(--wf-text); outline: none; }
+.wlb__scroll { flex: 1 1 auto; min-height: 90px; overflow: auto; margin-top: 6px; }
+.wlb__list, .wlb__order { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.wlb__row { display: flex; align-items: center; gap: 10px; }
+.wlb__th { flex: none; width: 42px; height: 42px; border-radius: 8px; overflow: hidden; background: var(--wf-tile); display: grid; place-items: center; }
+.wlb__th.is-book { width: 32px; height: 46px; border-radius: 4px; }
+.wlb__th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wlb__th i, .wlb__cover i { font-style: normal; font-weight: 700; color: var(--wf-muted); }
+.wlb__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.wlb__t b { font-size: 13.5px; line-height: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wlb__t small { font-size: 12px; line-height: 15px; color: var(--wf-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wlb__pv { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--wf-line); background: transparent; color: var(--wf-text); font-size: 10px; cursor: pointer; }
+.wlb__add { flex: none; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 650; background: var(--wf-text); color: var(--wf-bg); cursor: pointer; }
+.wlb__add.is-on { background: var(--wf-tile); color: var(--wf-text); }
+.wlb__picked { display: flex; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--wf-line); max-height: 150px; }
+.wlb__cover { flex: none; width: 76px; display: flex; flex-direction: column; gap: 4px; }
+.wlb__cover img, .wlb__cover i { width: 76px; height: 76px; border-radius: 10px; object-fit: cover; display: grid; place-items: center; background: var(--wf-tile); }
+.wlb__cover small { font-size: 10.5px; color: var(--wf-muted); text-align: center; }
+.wlb__order { flex: 1; overflow: auto; }
+.wlb__order li { display: flex; align-items: center; gap: 6px; }
+.wlb__order button { flex: none; width: 26px; height: 26px; border: 0; border-radius: 7px; background: var(--wf-tile); color: var(--wf-text); display: grid; place-items: center; cursor: pointer; font-size: 15px; }
+.wlb__order button:disabled { opacity: .35; }
+.wlb__n { flex: none; width: 16px; font-size: 12px; color: var(--wf-muted); text-align: right; }
+.wlb__me { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; }
+.wlb__av { position: relative; flex: none; width: 36px; height: 36px; border-radius: 9px; overflow: hidden; background: var(--wf-tile); display: grid; place-items: center; cursor: pointer; }
+.wlb__av img { width: 100%; height: 100%; object-fit: cover; }
+.wlb__av i { font-style: normal; font-weight: 700; color: var(--wf-muted); }
+.wlb__av input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.wlb__hint { opacity: .8; }
+/* list card in the feed (user lists, maker book lists) */
+.wlc { background: var(--wf-tile); display: flex; flex-direction: column; padding: 0; }
+.wlc__stage { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #111; }
+.wlc__big { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.wlc--books .wlc__stage { background: var(--wf-avbg); display: grid; place-items: center; }
+.wlc--books .wlc__big { position: static; width: auto; height: 72%; max-width: 70%; object-fit: contain; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.35); margin-top: -8%; }
+.wlc__type { width: 58%; aspect-ratio: 2 / 3; border-radius: 4px; background: #1d1d1f; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 16px; box-sizing: border-box; gap: 8px; margin-top: -8%; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.wlc__type b { font-size: 20px; line-height: 24px; font-weight: 800; }
+.wlc__type small { font-size: 13px; opacity: .7; }
+.wlc__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; background: linear-gradient(to top, rgba(0,0,0,.72), transparent); color: #fff; display: flex; flex-direction: column; }
+.wlc--books .wlc__cap { background: none; color: var(--wf-text); text-align: center; padding-bottom: 14px; }
+.wlc__cap b { font-size: 16px; line-height: 20px; font-weight: 700; }
+.wlc__cap small { font-size: 13px; line-height: 17px; opacity: .75; }
+.wlc__count { position: absolute; top: 10px; right: 10px; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; }
+.wlc__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.wlc__nav--l { left: 8px; } .wlc__nav--r { right: 8px; }
+.wlc__rail { list-style: none; margin: 0; padding: 8px 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.wlc__rail button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--wf-avbg); opacity: .7; cursor: pointer; display: grid; place-items: center; }
+.wlc--books .wlc__rail button { width: 34px; height: 50px; border-radius: 3px; }
+.wlc__rail button.is-on { opacity: 1; box-shadow: 0 0 0 1.5px var(--wf-bg), 0 0 0 3px var(--wf-text); }
+.wlc__rail img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wlc__rail i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--wf-muted); }
+.wlb__order { min-width: 0; }
+.wlb__order li { min-width: 0; gap: 4px; }
+.wlb__order button { width: 24px; height: 24px; }
+.wlb > * { flex-shrink: 0; }
+.wlb > .wlb__scroll { flex: 1 1 auto; min-height: 96px; overflow-x: hidden; }
+.wlb__list, .wlb__order { grid-template-columns: minmax(0, 1fr); }
+.wlb__row { min-width: 0; }
+.wlb__picked { max-height: 136px; }
+.wf-face.wf-mcard { background: var(--mc, #3a3a3a); } /* v12: the later .wf-face tile rule was painting user playlist cards light grey under white text */
+
+/* ================= final3: nana/Line card layout (ref1, ref3, ref4, t82u refs) ================= */
+.wf-feed, body:has(.wf-feed[data-wine-theme="light"]) { --wf-bg: #F5F4F7; }
+.wf-feed[data-wine-theme="light"] { background: #F5F4F7; }
+body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
+.wf-feed { padding-top: max(8px, env(safe-area-inset-top, 0px)); }
+.wf-post { padding-bottom: 26px; }
+/* header row: 34px rounded-square avatar, bold name, tick, optional thumb at far right */
+.wf-people { height: 50px; padding: 0 12px; gap: 8px; }
+.wf-people .wf-author { gap: 9px; min-width: 0; }
+.wf-av, .wf-author--btn .wf-av { width: 34px; height: 34px; border-radius: 10px; }
+.wf-name { font-size: 15px; font-weight: 700; line-height: 19px; }
+.wf-name .wf-seal, .wf-name .esi-paid-mark { width: 16px; height: 16px; }
+.wf-hcredit { margin-left: auto; flex: 0 1 auto; min-width: 0; max-width: 46%; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--wf-muted); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-hthumb { margin-left: auto; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: var(--wf-tile); cursor: pointer; }
+.wf-hcredit + .wf-hthumb { margin-left: 8px; }
+.wf-hthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wf-people .wf-worth { font-size: 11px; }
+/* card + side rail */
+.wf-stage { display: grid; grid-template-columns: minmax(0, 1fr) 57px; gap: 6px; align-items: start; padding: 0 12px; box-sizing: border-box; }
+.wf-stage > .wf-sides { display: flex; align-self: stretch; height: 0; min-height: 100%; overflow-y: auto; gap: 6px; scrollbar-width: none; }
+.wf-face, .wf-stage .wlc, .wf-stage .wf-mcard, .wf-stage .wmh { border-radius: 16px; overflow: hidden; }
+.wf-stage > .wlc, .wf-stage .wlc { border-radius: 16px; }
+.wf-side { border: 0; border-radius: 11px; background: var(--wf-tile); padding: 0; box-sizing: border-box; overflow: hidden; transition: padding 150ms ease, background-color 150ms ease; }
+.wf-side .wf-side-media { border-radius: 11px; transition: border-radius 150ms ease; }
+/* selected thumbnail: ref6 ring as a rounded square. outer ring 5.5% (#1D1D1F), gap 7.5% (page bg), image inset, concentric radii */
+.wf-stage .wf-side.is-on { border: 0; padding: 7px; background: #1D1D1F; box-shadow: none; }
+.wf-stage .wf-side.is-on .wf-side-media { border-radius: 5px; box-shadow: 0 0 0 4px #F5F4F7; }
+.wf-feed[data-wine-theme="dark"] .wf-stage .wf-side.is-on { background: #F5F4F7; }
+.wf-feed[data-wine-theme="dark"] .wf-stage .wf-side.is-on .wf-side-media { box-shadow: 0 0 0 4px var(--wf-bg); }
+.wf-side-kind { position: absolute; left: 5px; bottom: 5px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 4px; background: rgba(255,255,255,.92); color: #1d1d1f; font-size: 9.5px; line-height: 15px; font-weight: 700; text-align: center; pointer-events: none; }
+.wf-stage .wf-side.is-on .wf-side-kind { left: 11px; bottom: 11px; }
+/* one bold title line, then the engagement row */
+.wf-post > .wf-caption { order: 5; margin: 0; padding: 13px 12px 0 13px; }
+.wf-caption .wf-title { display: block; font-size: 17px; line-height: 22px; font-weight: 700; color: var(--wf-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-post > .wf-rail, .wf-post > .wf-rail--eng { order: 6; padding: 14px 0 0 12px; }
+.wf-rail--nana .wf-actions { gap: 22px; min-height: 26px; }
+.wf-rail--nana .wf-btn { width: 24px; height: 26px; }
+.wf-rail--nana .wf-btn svg { width: 23px; height: 23px; }
+.wf-rail--nana .wf-pair { gap: 5px; }
+.wf-rail--nana .wf-count { font-size: 13px; color: var(--wf-muted); }
+/* final3: header name stays one line (long event names were wrapping beside the "Worth the trip" chip) */
+.wf-people .wf-author { flex: 0 1 auto; overflow: hidden; }
+.wf-people .wf-namecol { min-width: 0; }
+.wf-people .wf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; display: inline-flex; }
+.wf-people .wf-worth, .wf-people .wf-example { flex: none; white-space: nowrap; }
+/* final3: photo/video credit sits in the card's bottom-left corner (small, solid translucent pill, no blur) so the header name keeps its space */
+.wf-stage .wf-mcredit { position: absolute; left: 22px; bottom: 10px; z-index: 3; max-width: 60%; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.55); font-size: 10.5px; line-height: 14px; font-weight: 500; color: #fff; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+/* ================= final4 (t84u): refined selected rail thumbnail =================
+   fine 2px ring (#1D1D1F), even 2px gap (page bg), concentric radii: outer 11 = inner 7 + 2 + 2.
+   padding keeps the outer size identical to unselected thumbnails, so nothing shifts. */
+.wf-stage .wf-side.is-on { padding: 4px; background: #1D1D1F; border-radius: 11px; }
+.wf-stage .wf-side.is-on .wf-side-media { border-radius: 7px; box-shadow: 0 0 0 2px #F5F4F7; }
+.wf-feed[data-wine-theme="dark"] .wf-stage .wf-side.is-on { background: #F5F4F7; }
+.wf-feed[data-wine-theme="dark"] .wf-stage .wf-side.is-on .wf-side-media { box-shadow: 0 0 0 2px var(--wf-bg); }
+/* chip on the selected thumbnail: smaller, tucked into the image corner, radius matching the image corner (7px) */
+.wf-stage .wf-side.is-on .wf-side-kind { left: 7px; bottom: 7px; min-width: 12px; height: 12px; padding: 0 2px; border-radius: 3px 3px 3px 6px; font-size: 8px; line-height: 12px; }
+/* final4: the older .wf-side.is-on rule still scaled the selected thumbnail up 3%; keep it the same size as the others */
+.wf-stage .wf-side.is-on { transform: none; }
