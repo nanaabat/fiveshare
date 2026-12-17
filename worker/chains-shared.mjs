@@ -137,7 +137,12 @@ export function dateRangeLabel(startIso, endIso, tz = EPISODE_TZ) {
 }
 
 export function buildEventEpisodes(lines, markers = [], linked = null, tz = EPISODE_TZ) {
-  const sorted = [...lines].sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+  // A ring tagged to an episode (line_chain_msgs.episode_id = a chain_episodes id) joins that episode whatever its time,
+  // and stays out of the gap walk so a late ring doesn't start a new episode.
+  const markIds = new Set(markers.map((m) => m.id).filter(Boolean));
+  const isTagged = (l) => Boolean(l.episodeId) && markIds.has(l.episodeId);
+  const tagged = lines.filter(isTagged);
+  const sorted = lines.filter((l) => !isTagged(l)).sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
   const marks = markers.filter((m) => m.started_at).map((m) => ({ ...m, t: ms(m.started_at) })).sort((a, b) => a.t - b.t);
   const win = linked && linked.start ? { a: ms(linked.start) - EPISODE_GAP_MS, b: ms(linked.end || linked.start) + EPISODE_GAP_MS } : null;
   const inWin = (t) => Boolean(win) && t >= win.a && t <= win.b;
@@ -165,6 +170,13 @@ export function buildEventEpisodes(lines, markers = [], linked = null, tz = EPIS
     prev = l;
   }
   while (mi < marks.length) { const mk = marks[mi++]; if (!eps.length || mk.t > ms(eps[eps.length - 1].startedAt)) open(mk.started_at, mk, mk.start_reason || "member"); }
+  for (const l of tagged) {
+    let ep = eps.find((e) => e.id === l.episodeId || (e.marker && e.marker.id === l.episodeId));
+    if (!ep) { const t = ms(l.createdAt); ep = [...eps].reverse().find((e) => ms(e.startedAt) <= t) || eps[0]; }
+    if (!ep) ep = open(l.createdAt, null, "first");
+    ep.lines.push(l);
+  }
+  if (tagged.length) for (const ep of eps) ep.lines.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
   return eps.map((ep, i) => {
     const first = ep.lines[0], last = ep.lines[ep.lines.length - 1];
     const startAt = ep.startedAt || (first && first.createdAt);
@@ -180,7 +192,7 @@ export function buildEventEpisodes(lines, markers = [], linked = null, tz = EPIS
     const ds = isLinked && linked.start ? linked.start : startAt;
     const de = isLinked && linked.end && ms(linked.end) > ms(endAt) ? linked.end : endAt;
     return {
-      id: ep.id, number: i + 1, title, titleSource: source, reason: ep.reason,
+      id: ep.id || (mk && mk.id) || null, number: i + 1, title, titleSource: source, reason: ep.reason,
       eventId: (mk && mk.event_id) || (isLinked ? linked.id : null), startedBy: (mk && mk.started_by) || null,
       startAt, endAt, endedAt: (mk && mk.ended_at) || (next ? next.startedAt : null),
       dateLabel: dateRangeLabel(ds, de, tz),
@@ -214,7 +226,7 @@ export function buildPersonalRecap(msgs, lastReadAt, me, opts = {}) {
 /** Cast stories: each member's drops, unseen = dropped after this viewer last opened (their own are never unseen). */
 export function castStories(lines, people, sinceAt, me) {
   return people.map((p) => {
-    const drops = lines.filter((l) => l.mediaUrl && l.userId === p.id).map((l) => ({ id: l.id, mediaUrl: l.mediaUrl, mediaKind: l.mediaKind || "image", body: l.body || "", createdAt: l.createdAt, unseen: p.id !== me && (!sinceAt || l.createdAt > sinceAt) }));
+    const drops = lines.filter((l) => l.mediaUrl && l.userId === p.id).map((l) => ({ id: l.id, mediaUrl: l.mediaUrl, mediaKind: l.mediaKind || "image", body: l.body || "", createdAt: l.createdAt, episodeId: l.episodeId || null, unseen: p.id !== me && (!sinceAt || l.createdAt > sinceAt) }));
     return { ...p, drops, unseen: drops.filter((d) => d.unseen).length };
   });
 }
@@ -279,7 +291,7 @@ async function memberRow(env, id, me) { return env.DB.prepare(ROW + "WHERE ec.id
 async function loadLines(env, chainId) {
   let r;
   try {
-    r = await env.DB.prepare("SELECT m.id, m.user_id AS userId, m.body, m.created_at AS createdAt, m.media_url AS mediaUrl, m.media_kind AS mediaKind FROM line_chain_msgs m WHERE m.chain_id = ?1 ORDER BY m.created_at ASC LIMIT 1000").bind(chainId).all();
+    r = await env.DB.prepare("SELECT m.id, m.user_id AS userId, m.body, m.created_at AS createdAt, m.media_url AS mediaUrl, m.media_kind AS mediaKind, m.episode_id AS episodeId FROM line_chain_msgs m WHERE m.chain_id = ?1 ORDER BY m.created_at ASC LIMIT 1000").bind(chainId).all();
   } catch {
     r = await env.DB.prepare("SELECT m.id, m.user_id AS userId, m.body, m.created_at AS createdAt FROM line_chain_msgs m WHERE m.chain_id = ?1 ORDER BY m.created_at ASC LIMIT 1000").bind(chainId).all();
   }

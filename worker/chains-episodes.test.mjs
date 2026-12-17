@@ -115,3 +115,28 @@ test("show mode routes stay off for chat-first chains, and event episodes say wh
   r = await call("aba", "POST", "/api/chains/groups", { name: "fits", privacy: "invite", limit: 4 });
   r = await call("aba", "POST", "/api/chains/" + r.data.chain.id + "/episodes", { title: "x" }); assert.equal(r.status, 409);
 });
+
+test("ring episode tag: a tagged ring joins its episode and doesn't start a new one", () => {
+  const lines = [L("a", "u1", "2026-12-12T01:00:00Z", "/m/a.jpg"), L("b", "u2", "2026-12-14T01:00:00Z", "/m/b.jpg"), { ...L("r", "u3", "2026-12-16T20:00:00Z", "/m/r.mp4"), episodeId: "m1" }];
+  const eps = buildEventEpisodes(lines, [{ id: "m1", started_at: "2026-12-12T01:00:00Z", title: "the pregame", start_reason: "gap" }]);
+  assert.equal(eps.length, 2, "the late ring adds no third episode");
+  assert.deepEqual(eps[0].lines.map((l) => l.id), ["a", "r"]); assert.equal(eps[0].id, "m1"); assert.equal(eps[0].drops, 2);
+  const cast = castStories(lines, [{ id: "u3" }], null, "u1"); assert.equal(cast[0].drops[0].episodeId, "m1");
+});
+
+test("routes: a ring tagged with episodeStart saves the episode and keeps the tag", async () => {
+  const { env, call } = harness();
+  let r = await call("aba", "POST", "/api/chains/groups", { name: "trip", privacy: "invite", limit: 4 });
+  const id = r.data.chain.id;
+  const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+  const first = ago(100); put(env, id, "aba", first, "/m/1.jpg"); put(env, id, "aba", ago(50), "/m/2.jpg");
+  r = await call("aba", "GET", "/api/chains/" + id + "/episodes"); assert.equal(r.data.episodes.length, 2); assert.equal(r.data.episodes[0].id, null);
+  r = await call("aba", "POST", "/api/chains/" + id + "/messages", { body: "late ring", mediaUrl: "https://x/api/chains/media/00000000-0000-4000-8000-000000000000", mediaKind: "video", episodeStart: r.data.episodes[0].startAt });
+  assert.equal(r.status, 201, JSON.stringify(r.data)); assert.ok(r.data.message.episodeId); assert.equal(r.data.message.mediaKind, "video");
+  const tag = r.data.message.episodeId;
+  r = await call("aba", "GET", "/api/chains/" + id + "/episodes");
+  assert.equal(r.data.episodes.length, 2); assert.equal(r.data.episodes[0].id, tag); assert.equal(r.data.episodes[0].lines.length, 2, "ring sits in episode 1");
+  r = await call("aba", "POST", "/api/chains/" + id + "/messages", { body: "", mediaUrl: "/media/3.jpg", episodeId: tag }); assert.equal(r.data.message.episodeId, tag);
+  r = await call("aba", "POST", "/api/chains/" + id + "/messages", { body: "", mediaUrl: "/media/4.jpg", episodeStart: ago(3) }); assert.equal(r.data.message.episodeId, null, "a start that isn't a line is ignored");
+});
+

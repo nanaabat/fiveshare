@@ -1,20 +1,24 @@
 "use client";
 /**
- * Chains, the real feature behind ?chainproto=1 (branch chains-proto-imessage, local only, never deployed).
+ * Chains: the chains tab for everyone (the old Line chains view stays reachable with ?chainproto=0).
  * List (pinned circles, Primary / General / Requests, open chains to ask into), an iMessage-style direct chat,
  * a group layout for crews and group chains (names + small avatars on received bubbles), and show mode for private
  * chains (cast, season, one episode per calendar day in America/New_York, Previously on…, reactions) with a one-tap
  * toggle to plain chat. Sent bubbles stay black; the UI is black, white and grey only.
  *
  * Real data when signed in: /api/chains, /api/chains/discover, /api/chains/:id (+ messages, episodes, recap, react),
- * /api/event-chains/:id/request, /api/event-chains/:id/keep. Sample data with &chainsample=1 (or chainview/chainempty
- * for screenshots), or when signed out or the API fails.
+ * /api/event-chains/:id/request, /api/event-chains/:id/keep, /api/chains/media (photo/video uploads to KV).
+ * Sample data only on localhost (&chainsample=1, chainview, chainempty) for screenshots; production shows real data and real empty states.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { lineFallbackAv } from "./avatar";
 
 export function chainProtoOn(): boolean {
-  try { return /[?&]chainproto=1/.test(location.search); } catch { return false; }
+  try { return !/[?&]chainproto=0/.test(location.search); } catch { return true; }
+}
+/** Sample data is for local screenshots only, never in production. */
+function sampleOk(): boolean {
+  try { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname); } catch { return false; }
 }
 /** The parts of the Line env this needs (kept structural so nana-line can pass its env without an import cycle). */
 export type ChainsEnv = { api: <T>(path: string, init?: RequestInit & { token?: string | null }) => Promise<T>; shrink?: (f: File) => Promise<string>; token: string | null; me: { id: string; username: string | null; name: string; avatarUrl: string | null } | null };
@@ -27,7 +31,9 @@ type Row = {
   last: string; lastBy?: string; at: number; unread: number; fresh?: boolean; typing?: boolean; poster?: string; episode?: string; pinned?: boolean; folder?: Folder;
   event?: string; closesAt?: number; readOnly?: boolean; real?: boolean; season?: number;
 };
-type Msg = { id: string; from: string; body?: string; img?: string; video?: boolean; at: number; reactions?: Record<string, number>; mine?: Record<string, boolean> };
+type Msg = { id: string; from: string; body?: string; img?: string; video?: boolean; at: number; reactions?: Record<string, number>; mine?: Record<string, boolean>; ep?: string | null };
+/** A real video file (uploaded or local blob); sample "videos" are posters with a play badge. */
+const isVid = (m: { img?: string; video?: boolean }) => Boolean(m.video && m.img && !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(m.img) && !m.img.startsWith("data:image"));
 type Open = { id: string; name: string; by: string; img: string; count: number; limit: number | null; privacy: string; when: string; asked?: boolean; member?: boolean };
 type Recap = { title: string; text: string; photos: string[] } | null;
 
@@ -126,7 +132,7 @@ const sampleShow: Msg[] = [
 const sampleMarkers = (): Marker[] => [{ at: NOW - 5 * D - 7 * H, title: "the pregame" }, { at: NOW - 4 * D - 4 * H, title: "lost in boston" }, { at: NOW - D - 6 * H - M, title: "detty december boston" }];
 const sampleRecap: Recap = { title: "previously on…", text: "since you left thu: ep 2 · lost in boston. theo took the wrong train twice, lina filmed all of it. 3 new drops, 4 new lines.", photos: ["/line/seed/featured-kaicollective.jpg", "/line/seed/seed-landbar-tanaka-open.jpg", "/line/seed/seed-ev-detty-dec-boston.jpg"] };
 
-type Episode = { n: number; title: string; day: string; dateLabel: string; items: Msg[]; cover?: string; id?: string | null };
+type Episode = { n: number; title: string; day: string; dateLabel: string; items: Msg[]; cover?: string; id?: string | null; startAt?: string };
 type StoryDrop = { id: string; img: string; video?: boolean; body?: string; at: number };
 type Story = { p: Person; drops: StoryDrop[]; unseen: number };
 
@@ -191,8 +197,8 @@ const link = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hi
 /* ------------------------------------------------------------ data: real API with a sample fallback */
 type ApiChain = { id: string; group?: boolean; folder: "primary" | "requests"; peerUserId?: string; peerHandle: string; peerDisplayName: string; peerAvatarUrl: string | null; lastBody: string; lastAt: string; lastSenderId: string | null; unread: boolean; readOnly?: boolean; chainKind?: string; count?: number; limit?: number | null; showMode?: boolean; posterUrl?: string | null; season?: number; faces?: { id: string; name: string; username?: string | null; avatarUrl: string | null }[] };
 type ApiCard = { id: string; kind: string; name: string; privacy: string; limit: number | null; count: number; posterUrl: string | null; eventId: string | null; by: { name: string; username: string | null }; isMember: boolean; myRequest: string };
-type ApiMsg = { id: string; userId: string; body: string; createdAt: string; mediaUrl?: string | null; mediaKind?: string | null; name?: string; username?: string | null };
-const fromApi = (m: ApiMsg): Msg => ({ id: m.id, from: m.userId, body: m.body || undefined, img: m.mediaUrl || undefined, video: m.mediaKind === "video", at: Date.parse(m.createdAt) });
+type ApiMsg = { id: string; userId: string; body: string; createdAt: string; mediaUrl?: string | null; mediaKind?: string | null; episodeId?: string | null; name?: string; username?: string | null };
+const fromApi = (m: ApiMsg): Msg => ({ id: m.id, from: m.userId, body: m.body || undefined, img: m.mediaUrl || undefined, video: m.mediaKind === "video", at: Date.parse(m.createdAt), ep: m.episodeId || null });
 function chainRow(c: ApiChain): Row {
   const faces = (c.faces || []).map((f) => addP({ id: (reg.get(f.id)?.id) || f.id, name: f.name, handle: f.username || "", av: f.avatarUrl }));
   const peer = addP({ id: c.peerUserId || c.id, name: c.peerDisplayName || c.peerHandle, handle: c.peerHandle, av: c.peerAvatarUrl });
@@ -206,6 +212,13 @@ const cardOpen = (c: ApiCard): Open => ({ id: c.id, name: c.name, by: c.by.name 
 
 type Data = { sample: boolean; env?: ChainsEnv };
 const api = <T,>(d: Data, path: string, init?: RequestInit) => d.env!.api<T>(path, { ...(init || {}), token: d.env!.token });
+/** Upload a photo or video file to the Worker (KV). Returns its https URL. Videos up to 25 MB. */
+async function uploadMedia(d: Data, f: Blob): Promise<string> {
+  const type = (f.type || "").toLowerCase() || "video/mp4";
+  if (type.startsWith("video/") && f.size > 25 * 1024 * 1024 - 65536) throw new Error("videos can be up to 25 MB. try a shorter clip");
+  const x = await api<{ url: string }>(d, "/api/chains/media?type=" + encodeURIComponent(type === "video/x-m4v" ? "video/mp4" : type), { method: "POST", body: f });
+  return x.url;
+}
 
 /* ------------------------------------------------------------ list */
 function ChainsList({ data, rows, open, empty, onOpen, onAsk, onNew, tab0 = "primary" }: { data: Data; rows: Row[]; open: Open[]; empty: boolean; onOpen: (r: Row) => void; onAsk: (id: string) => void; onNew: () => void; tab0?: Folder }) {
@@ -302,8 +315,8 @@ function ChainsList({ data, rows, open, empty, onOpen, onAsk, onNew, tab0 = "pri
 
 /* ------------------------------------------------------------ composer + conversation bits */
 /* ------------------------------------------------------------ composer + conversation bits */
-type Attach = { url: string; kind: "image" | "video" } | null;
-function Composer({ onSend, disabled, shrink }: { onSend: (t: string, media?: Attach) => void; disabled?: boolean; shrink?: (f: File) => Promise<string> }) {
+type Attach = { url: string; kind: "image" | "video"; busy?: boolean } | null;
+function Composer({ onSend, disabled, shrink, upload }: { onSend: (t: string, media?: Attach) => void; disabled?: boolean; shrink?: (f: File) => Promise<string>; upload?: (f: File) => Promise<string> }) {
   const [t, setT] = useState("");
   const [att, setAtt] = useState<Attach>(null);
   const [note, setNote] = useState("");
@@ -314,22 +327,26 @@ function Composer({ onSend, disabled, shrink }: { onSend: (t: string, media?: At
     if (!f) return;
     setNote("");
     if (f.type.startsWith("video/")) {
-      // No video upload path exists in five yet (Line photos are shrunk images). Preview locally only; not sent.
-      setAtt({ url: URL.createObjectURL(f), kind: "video" }); setNote("video upload isn't available yet · preview only");
+      const local = URL.createObjectURL(f);
+      if (!upload) { setAtt({ url: local, kind: "video" }); return; } // sample: local preview
+      setAtt({ url: local, kind: "video", busy: true }); setNote("uploading…");
+      try { const url = await upload(f); setAtt({ url, kind: "video" }); setNote(""); } catch (e) { setAtt(null); setNote((e as Error).message || "couldn't upload that video"); }
       return;
     }
     try { const url = shrink ? await shrink(f) : await shrinkLocal(f); setAtt({ url, kind: "image" }); } catch { setNote("couldn't read that photo"); }
   };
-  const submit = (e?: React.FormEvent) => { e?.preventDefault(); const media = att && att.kind === "image" ? att : null; if (!t.trim() && !media) return; onSend(t.trim(), media); setT(""); setAtt(null); setNote(""); };
+  const ready = Boolean(att && !att.busy);
+  const submit = (e?: React.FormEvent) => { e?.preventDefault(); if (att && att.busy) return; const media = ready ? att : null; if (!t.trim() && !media) return; onSend(t.trim(), media); setT(""); setAtt(null); setNote(""); };
   return (
     <form className="cp-compose" onSubmit={submit}>
-      {att && <div className="cp-attach"><span className="cp-attach__img"><img src={att.url} alt="" />{att.kind === "video" && <span className="cp-media__play">{play}</span>}</span>{note && <small>{note}</small>}<button type="button" aria-label="Remove attachment" onClick={() => { setAtt(null); setNote(""); }}>×</button></div>}
+      {!att && note && <div className="cp-attach"><small>{note}</small></div>}
+      {att && <div className="cp-attach"><span className="cp-attach__img">{att.kind === "video" ? <video src={att.url} playsInline muted autoPlay loop /> : <img src={att.url} alt="" />}</span>{note && <small>{note}</small>}<button type="button" aria-label="Remove attachment" onClick={() => { setAtt(null); setNote(""); }}>×</button></div>}
       <div className="cp-compose__row">
         <button type="button" className="cp-compose__plus" aria-label="Add a photo or video" onClick={() => file.current?.click()}>{plus}</button>
         <input ref={file} type="file" accept="image/*,video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pick(f); }} />
         <div className="cp-compose__field">
           <textarea ref={ref} rows={1} value={t} placeholder="Continue the chain…" aria-label="Continue the chain" onChange={(e) => setT(e.target.value.slice(0, 1000))} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }} />
-          <button type="submit" className={"cp-compose__send" + (t.trim() || (att && att.kind === "image") ? " is-ready" : "")} disabled={(!t.trim() && !(att && att.kind === "image")) || disabled} aria-label="Drop">{dropUp}</button>
+          <button type="submit" className={"cp-compose__send" + (t.trim() || ready ? " is-ready" : "")} disabled={(!t.trim() && !ready) || disabled} aria-label="Drop">{dropUp}</button>
         </div>
       </div>
     </form>
@@ -365,7 +382,7 @@ function Bubble({ m, group, prevSame, nextSame, onReact }: { m: Msg; group: bool
       <div className="cp-msg__col">
         {group && !mine && !prevSame && <span className="cp-msg__name">{who.name}</span>}
         <div className={"cp-bubble" + (mine ? " is-mine" : "") + (m.img ? " is-media" : "")} onDoubleClick={() => onReact?.(m.id, "❤️")} onClick={() => onReact && setPick((v) => !v)}>
-          {m.img && <span className="cp-media"><img src={m.img} alt="" />{m.video && <span className="cp-media__play">{play}</span>}</span>}
+          {m.img && <span className="cp-media">{isVid(m) ? <video src={m.img} playsInline muted autoPlay loop preload="metadata" /> : <img src={m.img} alt="" />}{m.video && !isVid(m) && <span className="cp-media__play">{play}</span>}</span>}
           {m.body}
           {rx.length > 0 && <span className="cp-rx">{rx.map(([e, n]) => <span key={e} className={"cp-rx__chip" + (m.mine?.[e] ? " is-mine" : "")} aria-label={"reaction " + n}>{rxIcon(e)}{n > 1 ? <b>{n}</b> : null}</span>)}</span>}
         </div>
@@ -417,7 +434,7 @@ function useMessages(data: Data, row: Row, seed: Msg[]) {
     return () => { live = false; };
   }, [data, row]);
   const send = async (t: string, media?: Attach) => {
-    const tmp: Msg = { id: "n" + Date.now(), from: ME, body: t || undefined, img: media?.url, at: Date.now() };
+    const tmp: Msg = { id: "n" + Date.now(), from: ME, body: t || undefined, img: media?.url, video: media?.kind === "video", at: Date.now() };
     setMsgs((m) => [...m, tmp]);
     if (!row.real) return;
     if (isLine) {
@@ -456,7 +473,7 @@ function Conversation({ data, row, onBack }: { data: Data; row: Row; onBack: () 
         {msgs.length > 0 && isMine(msgs[msgs.length - 1]) && <div className="cp-delivered">delivered</div>}
         {err && <div className="cp-err">{err}</div>}
       </div>
-      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} />
+      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real ? (f) => uploadMedia(data, f) : undefined} />
     </div>
   );
 }
@@ -498,7 +515,7 @@ function GroupChat({ data, row, onBack, seed }: { data: Data; row: Row; onBack: 
         )}
         {err && <div className="cp-err">{err}</div>}
       </div>
-      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} />
+      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real ? (f) => uploadMedia(data, f) : undefined} />
     </div>
   );
 }
@@ -507,11 +524,15 @@ function GroupChat({ data, row, onBack, seed }: { data: Data; row: Row; onBack: 
 const ROLL = ["/line/seed/featured-kaicollective.jpg", "/line/seed/seed-landbar-tanaka-open.jpg", "/line/seed/seed-ev-detty-dec-boston.jpg", "/line/seed/featured-thedettyrave.jpg", "/line/seed/featured-afrofuture.jpg", "/line/seed/seed-kith-kithmas-mms.jpg"];
 const icoX = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
 const icoFlip = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 9a8 8 0 0 1 13.5-3.5L20 8M20 4v4h-4M20 15a8 8 0 0 1-13.5 3.5L4 16M4 20v-4h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const icoRoll = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.8" /><path d="M3.5 16l5-5 4 4 3-3 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="15.5" cy="9" r="1.4" fill="currentColor" /></svg>;
 const icoFlash = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
 
-function AddRing({ data, chainName, episodes, onClose, onPost, startEdit }: { data: Data; chainName: string; episodes: Episode[]; onClose: () => void; onPost: (img: string, video: boolean, text: string, episode: Episode | null) => void; startEdit?: boolean }) {
+function AddRing({ data, chainName, episodes, onClose, onPost, startEdit, real }: { data: Data; chainName: string; episodes: Episode[]; onClose: () => void; onPost: (img: string, video: boolean, text: string, episode: Episode | null) => void; startEdit?: boolean; real?: boolean }) {
   const [step, setStep] = useState<"camera" | "edit">(startEdit ? "edit" : "camera");
-  const [media, setMedia] = useState<{ url: string; video: boolean } | null>(startEdit ? { url: ROLL[2], video: false } : null);
+  const [media, setMedia] = useState<{ url: string; video: boolean; file?: File } | null>(startEdit ? { url: ROLL[2], video: false } : null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const snap = useRef<HTMLInputElement>(null); // iOS Safari fallback: the system camera (photo or video)
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
   const current = episodes[episodes.length - 1] || null;
@@ -535,29 +556,52 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit }: { da
     })();
     return () => { dead = true; stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
   }, [step, facing]);
-  const choose = (url: string, isVideo = false) => { setMedia({ url, video: isVideo }); setStep("edit"); };
+  const choose = (url: string, isVideo = false, f?: File) => { setMedia({ url, video: isVideo, file: f }); setNote(""); setStep("edit"); };
+  const toImage = async (f: File) => (data.env?.shrink ? await data.env.shrink(f) : await shrinkLocal(f));
   const shutter = () => {
     const v = video.current;
-    if (live && v && v.videoWidth) { const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d")!.drawImage(v, 0, 0); choose(c.toDataURL("image/jpeg", 0.85)); }
-    else choose(ROLL[0]);
+    if (live && v && v.videoWidth) {
+      const c = document.createElement("canvas"); const k = Math.min(1, 1440 / Math.max(v.videoWidth, v.videoHeight));
+      c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
+      c.toBlob((b) => { if (!b) return; void toImage(new File([b], "ring.jpg", { type: "image/jpeg" })).then((u) => choose(u)).catch(() => setNote("couldn't take that photo")); }, "image/jpeg", 0.9);
+      return;
+    }
+    if (real) { snap.current?.click(); return; } // no live preview (iOS Safari, no permission): open the system camera
+    choose(ROLL[0]);
   };
-  const pickFile = async (f?: File) => { if (!f) return; if (f.type.startsWith("video/")) { choose(URL.createObjectURL(f), true); return; } try { choose(data.env?.shrink ? await data.env.shrink(f) : await shrinkLocal(f)); } catch { /* ignore */ } };
+  const pickFile = async (f?: File) => {
+    if (!f) return;
+    if (f.type.startsWith("video/")) { if (f.size > 25 * 1024 * 1024 - 65536) { setNote("videos can be up to 25 MB. try a shorter clip"); return; } choose(URL.createObjectURL(f), true, f); return; }
+    try { choose(await toImage(f)); } catch { setNote("couldn't read that photo"); }
+  };
+  const share = async () => {
+    if (!media || busy) return;
+    if (!media.file || !real) { onPost(media.url, media.video, text.trim(), ep); return; }
+    setBusy(true); setNote("");
+    try { const url = await uploadMedia(data, media.file); onPost(url, true, text.trim(), ep); }
+    catch (e) { setNote((e as Error).message || "couldn't post that video"); setBusy(false); }
+  };
   const ep = episodes.find((e) => e.n === epN) || null;
   if (step === "camera") return (
     <div className="cp-cam" role="dialog" aria-label="Add a ring">
       <div className="cp-cam__view">
         <video ref={video} className={"cp-cam__video" + (live ? " is-live" : "")} playsInline muted />
-        {!live && <div className="cp-cam__idle"><span>camera preview</span><small>tap the shutter or pick from your camera roll</small></div>}
+        {!live && <div className="cp-cam__idle"><span>{real ? "camera" : "camera preview"}</span><small>{real ? "tap the shutter to take a photo or video, or pick one from your camera roll" : "tap the shutter or pick from your camera roll"}</small>{note && <small>{note}</small>}</div>}
         <div className="cp-cam__top"><button type="button" aria-label="Close" onClick={onClose}>{icoX}</button><button type="button" aria-label="Flash">{icoFlash}</button></div>
       </div>
       <div className="cp-cam__controls">
-        <button type="button" className="cp-cam__thumb" aria-label="Camera roll" onClick={() => file.current?.click()}><img src={ROLL[1]} alt="" /></button>
+        <button type="button" className={"cp-cam__thumb" + (real ? " is-roll" : "")} aria-label="Camera roll" onClick={() => file.current?.click()}>{real ? icoRoll : <img src={ROLL[1]} alt="" />}</button>
         <button type="button" className="cp-cam__shutter" aria-label="Take photo" onClick={shutter}><i /></button>
         <button type="button" className="cp-cam__flip" aria-label="Flip camera" onClick={() => setFacing((f) => (f === "environment" ? "user" : "environment"))}>{icoFlip}</button>
       </div>
-      <div className="cp-cam__roll" aria-label="Camera roll">
-        {ROLL.map((s) => <button key={s} type="button" onClick={() => choose(s)}><img src={s} alt="" /></button>)}
-      </div>
+      {real ? (
+        <div className="cp-cam__roll cp-cam__roll--real" aria-label="Camera roll"><button type="button" className="cp-cam__rollbtn" onClick={() => file.current?.click()}>{icoRoll}<span>camera roll</span></button></div>
+      ) : (
+        <div className="cp-cam__roll" aria-label="Camera roll">
+          {ROLL.map((s) => <button key={s} type="button" onClick={() => choose(s)}><img src={s} alt="" /></button>)}
+        </div>
+      )}
+      <input ref={snap} type="file" accept="image/*,video/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pickFile(f); }} />
       <input ref={file} type="file" accept="image/*,video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pickFile(f); }} />
     </div>
   );
@@ -580,7 +624,8 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit }: { da
       )}
       <div className="cp-edit__bar">
         <button type="button" className="cp-edit__tag" onClick={() => setPickEp((v) => !v)}>{ep ? "ep " + ep.n + " · " + ep.title : "tag to episode"}</button>
-        <button type="button" className="cp-edit__share" onClick={() => media && onPost(media.url, media.video, text.trim(), ep)}><Av p={byId(ME)} cls="cp-edit__av" /><span>your ring in {chainName}</span></button>
+        {note && <small className="cp-edit__note">{note}</small>}
+        <button type="button" className="cp-edit__share" disabled={busy} onClick={() => void share()}><Av p={byId(ME)} cls="cp-edit__av" /><span>{busy ? "posting your ring…" : "your ring in " + chainName}</span></button>
       </div>
     </div>
   );
@@ -595,14 +640,16 @@ function CastStory({ story, onClose, onSeen }: { story: Story; onClose: () => vo
   const [i, setI] = useState(0);
   const d = story.drops[i];
   useEffect(() => { onSeen(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!d) return; const id = window.setTimeout(() => { if (i < story.drops.length - 1) setI(i + 1); else onClose(); }, 5000); return () => window.clearTimeout(id); }, [i, d, story.drops.length, onClose]);
+  const next = () => { if (i < story.drops.length - 1) setI(i + 1); else onClose(); };
+  const vid = Boolean(d && isVid(d));
+  useEffect(() => { if (!d || vid) return; const id = window.setTimeout(next, 5000); return () => window.clearTimeout(id); }, [i, d, vid, story.drops.length, onClose]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!d) return null;
   return (
     <div className="cp-story" role="dialog" aria-label={story.p.name + "'s story"}>
       <div className="cp-story__bars">{story.drops.map((x, k) => <span key={x.id} className={k < i ? "is-done" : k === i ? "is-now" : ""}><i /></span>)}</div>
       <div className="cp-story__head"><Av p={story.p} cls="cp-story__av" /><strong>{story.p.id === ME ? "you" : story.p.name}</strong><time>{ago(d.at)}</time><button type="button" aria-label="Close story" onClick={onClose}>×</button></div>
-      <img className="cp-story__img" src={d.img} alt="" />
-      {d.video && <span className="cp-story__play">{play}</span>}
+      {vid ? <video key={d.id} className="cp-story__img" src={d.img} playsInline muted autoPlay onEnded={next} /> : <img className="cp-story__img" src={d.img} alt="" />}
+      {d.video && !vid && <span className="cp-story__play">{play}</span>}
       {d.body && <p className="cp-story__cap">{d.body}</p>}
       <button type="button" className="cp-story__tap cp-story__tap--prev" aria-label="Previous drop" onClick={() => (i > 0 ? setI(i - 1) : onClose())} />
       <button type="button" className="cp-story__tap cp-story__tap--next" aria-label="Next drop" onClick={() => (i < story.drops.length - 1 ? setI(i + 1) : onClose())} />
@@ -612,33 +659,54 @@ function CastStory({ story, onClose, onSeen }: { story: Story; onClose: () => vo
 
 function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edit"; data: Data; row: Row; onBack: () => void; start: { mode: "show" | "chat"; top: boolean; story?: string; newEp?: boolean; add?: "camera" | "edit" } }) {
   const { msgs, send, react, err, setMsgs } = useMessages(data, row, sampleShow);
+  const [ringErr, alertErr] = useState("");
   const [adding, setAdding] = useState(Boolean(addView));
   const [posted, setPosted] = useState(false);
   const [mode, setMode] = useState<"show" | "chat">(start.mode);
   const [markers, setMarkers] = useState<Marker[]>(row.real ? [] : sampleMarkers());
-  const [serverEps, setServerEps] = useState<{ number: number; title: string; dateLabel: string; lines: { id: string }[] }[] | null>(null);
+  type ServerEp = { id: string | null; number: number; title: string; dateLabel: string; startAt: string; lines: { id: string }[] };
+  const [serverEps, setServerEps] = useState<ServerEp[] | null>(null);
+  const [epTick, setEpTick] = useState(0);
+  const [sinceReal, setSinceReal] = useState<number | null>(null);
+  const [inviting, setInviting] = useState(false);
+  const [handle, setHandle] = useState("");
+  const [inviteNote, setInviteNote] = useState("");
   const [recap, setRecap] = useState<Recap>(row.real ? null : sampleRecap);
   const [people, setPeople] = useState<Person[]>(row.real ? row.people : cast);
   const [seen, setSeen] = useState<Record<string, boolean>>({});
   const [story, setStory] = useState<Story | null>(null);
   const [epForm, setEpForm] = useState(Boolean(start.newEp));
   const [epTitle, setEpTitle] = useState("");
-  const since = row.real ? null : NOW - 2 * D - 3 * H; // sample: last opened thu
+  const since = row.real ? sinceReal : NOW - 2 * D - 3 * H; // real: where this viewer was before this visit; sample: last opened thu
   useEffect(() => {
     if (!row.real) return;
     let live = true;
     // recap first: it reads where this viewer was before this visit
-    api<{ recap: { text: string; photos: string[] } | null }>(data, "/api/chains/" + row.id + "/recap").then((x) => { if (live && x.recap) setRecap({ title: "previously on…", text: x.recap.text, photos: x.recap.photos }); }).catch(() => {});
-    api<{ episodes: { id: string | null; number: number; title: string; dateLabel: string; lines: { id: string }[] }[]; eventBased?: boolean }>(data, "/api/chains/" + row.id + "/episodes").then((x) => { if (live && x.eventBased) setServerEps(x.episodes); }).catch(() => {});
+    api<{ recap: { text: string; photos: string[]; since?: string | null } | null }>(data, "/api/chains/" + row.id + "/recap").then((x) => {
+      if (!live) return;
+      if (x.recap) { setRecap({ title: "previously on…", text: x.recap.text, photos: x.recap.photos }); setSinceReal(x.recap.since ? Date.parse(x.recap.since) : 0); }
+      else setSinceReal(Date.now()); // nothing missed: every ring starts seen (light grey)
+    }).catch(() => setSinceReal(Date.now()));
     return () => { live = false; };
   }, [data, row]);
+  useEffect(() => {
+    if (!row.real) return;
+    let live = true;
+    api<{ episodes: ServerEp[]; eventBased?: boolean }>(data, "/api/chains/" + row.id + "/episodes").then((x) => { if (live && x.eventBased) setServerEps(x.episodes); }).catch(() => {});
+    return () => { live = false; };
+  }, [data, row, epTick]);
   useEffect(() => { if (row.real) setPeople([...new Set(msgs.map((m) => m.from))].map(byId).concat(row.people).filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i).slice(0, 8)); }, [msgs, row]);
   const first = 1;
   let eps = eventEpisodes(msgs, markers, first);
-  if (serverEps) { // titles, numbering and date ranges from the Worker
-    const byMsg = new Map<string, { number: number; title: string; dateLabel: string }>();
-    serverEps.forEach((e) => e.lines.forEach((l) => byMsg.set(l.id, e)));
-    eps = eps.map((ep) => { const e = ep.items.map((m) => byMsg.get(m.id)).find(Boolean); return e ? { ...ep, n: e.number, title: e.title, dateLabel: e.dateLabel } : ep; });
+  if (serverEps && serverEps.length) { // grouping, titles, numbering and dates from the Worker (tagged rings sit in their episode)
+    const out: Episode[] = serverEps.map((e) => ({ n: e.number, title: e.title, day: "", dateLabel: e.dateLabel, items: [], id: e.id, startAt: e.startAt }));
+    const byMsg = new Map<string, Episode>();
+    serverEps.forEach((e, k) => e.lines.forEach((l) => byMsg.set(l.id, out[k])));
+    for (const m of [...msgs].sort((x, y) => x.at - y.at)) {
+      const ep = byMsg.get(m.id) || (m.ep ? out.find((o) => o.id === m.ep || o.startAt === m.ep) : undefined) || out[out.length - 1];
+      ep.items.push(m); if (m.img && !ep.cover) ep.cover = m.img;
+    }
+    eps = out.filter((e) => e.items.length);
   }
   const stories: Story[] = people.map((p) => {
     const drops = msgs.filter((m) => m.img && m.from === p.id).map((m) => ({ id: m.id, img: m.img as string, video: m.video, body: m.body, at: m.at }));
@@ -646,10 +714,17 @@ function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edi
     return { p, drops, unseen };
   });
   useEffect(() => { if (start.story && !story) { const st = stories.find((x) => x.p.id === start.story && x.drops.length); if (st) setStory(st); } }, [msgs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const invite = async () => {
+    const h = handle.trim().replace(/^@/, "");
+    if (!h) return;
+    if (!row.real) { setInviteNote("invited @" + h); setHandle(""); return; }
+    try { await api(data, "/api/event-chains/" + row.id + "/suggest", { method: "POST", body: JSON.stringify({ handle: h }) }); setInviteNote("asked @" + h + " to join"); setHandle(""); }
+    catch (e) { setInviteNote((e as Error).message); }
+  };
   const startEpisode = async () => {
     const t = epTitle.trim();
     setMarkers((m) => [...m, { at: Date.now(), title: t || null }]); setEpForm(false); setEpTitle("");
-    if (row.real) { try { await api(data, "/api/chains/" + row.id + "/episodes", { method: "POST", body: JSON.stringify({ title: t || undefined }) }); } catch { /* stays local */ } }
+    if (row.real) { try { await api(data, "/api/chains/" + row.id + "/episodes", { method: "POST", body: JSON.stringify({ title: t || undefined }) }); setEpTick((n) => n + 1); } catch { /* stays local */ } }
   };
   // rings: one per member per episode/event (a member can have several), plus members with no drops yet
   const rings: (Story & { key: string; ep?: number; multi?: boolean; latest?: boolean })[] = [];
@@ -684,8 +759,16 @@ function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edi
               <small>{rg.p.id === ME ? "you" : rg.p.name}</small>
             </button>
           ))}
-          <span className="cp-cast__p cp-cast__p--add"><span className="cp-cast__ring is-none"><span className="cp-cast__av cp-cast__plus">{plus}</span></span><small>invite</small></span>
+          <button type="button" className="cp-cast__p cp-cast__p--add" onClick={() => { setInviting((v) => !v); setInviteNote(""); }} aria-label="Invite someone"><span className="cp-cast__ring is-none"><span className="cp-cast__av cp-cast__plus">{plus}</span></span><small>invite</small></button>
         </div>
+      )}
+      {mode === "show" && inviting && (
+        <form className="cp-newep cp-invite" onSubmit={(e) => { e.preventDefault(); void invite(); }}>
+          <strong>invite to {row.name}</strong>
+          <input value={handle} maxLength={31} onChange={(e) => setHandle(e.target.value)} placeholder="@username" aria-label="Username to invite" autoFocus autoCapitalize="none" autoCorrect="off" />
+          {inviteNote && <small>{inviteNote}</small>}
+          <div className="cp-newep__btns"><button type="button" onClick={() => setInviting(false)}>done</button><button type="submit" className="is-go">invite</button></div>
+        </form>
       )}
       <div className="cp-chat__log" ref={log} role="log">
         {mode === "show" ? (<>
@@ -719,13 +802,19 @@ function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edi
         </>) : (
           <Timeline msgs={msgs} group onReact={react} />
         )}
-        {err && <div className="cp-err">{err}</div>}
+        {(err || ringErr) && <div className="cp-err">{err || ringErr}</div>}
       </div>
-      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} />
-      {adding && <AddRingStart data={data} chainName={row.name} episodes={eps} startEdit={addView === "edit"} onClose={() => setAdding(false)} onPost={(img, video, text) => {
-        setMsgs((m) => [...m, { id: "ring" + Date.now(), from: ME, img, video, body: text || undefined, at: Date.now() }]);
+      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real ? (f) => uploadMedia(data, f) : undefined} />
+      {adding && <AddRingStart data={data} real={row.real} chainName={row.name} episodes={eps} startEdit={addView === "edit"} onClose={() => setAdding(false)} onPost={(img, video, text, ep) => {
+        const tmp: Msg = { id: "ring" + Date.now(), from: ME, img, video, body: text || undefined, at: Date.now(), ep: ep ? ep.id || ep.startAt || null : null };
+        setMsgs((m) => [...m, tmp]);
         setPosted(true); setAdding(false);
-        if (row.real) void api(data, "/api/chains/" + row.id + "/messages", { method: "POST", body: JSON.stringify({ body: text, mediaUrl: img, mediaKind: video ? "video" : "image" }) }).catch(() => {});
+        if (row.real) {
+          const tag = ep ? (ep.id ? { episodeId: ep.id } : ep.startAt ? { episodeStart: ep.startAt } : {}) : {};
+          void api<{ message: ApiMsg }>(data, "/api/chains/" + row.id + "/messages", { method: "POST", body: JSON.stringify({ body: text, mediaUrl: img, mediaKind: video ? "video" : "image", ...tag }) })
+            .then((x) => { setMsgs((m) => m.map((y) => (y.id === tmp.id ? fromApi(x.message) : y))); setEpTick((n) => n + 1); })
+            .catch((e) => { setMsgs((m) => m.filter((y) => y.id !== tmp.id)); setPosted(false); alertErr((e as Error).message); });
+        }
       }} />}
       {story && <CastStory story={story} onClose={() => setStory(null)} onSeen={() => setSeen((s) => ({ ...s, [story.p.id]: true, [(story as Story & { key?: string }).key || story.p.id]: true }))} />}
     </div>
@@ -793,10 +882,10 @@ function NewChainForm({ data, onClose, onCreated }: { data: Data; onClose: () =>
 }
 
 /* ------------------------------------------------------------ root */
-export function ChainsProto({ env }: { env?: ChainsEnv }) {
-  const [data, setData] = useState<Data>({ sample: true });
-  const [rows, setRows] = useState<Row[]>(sampleRows);
-  const [open, setOpen] = useState<Open[]>(openChains);
+export function ChainsProto({ env, openId = null }: { env?: ChainsEnv; openId?: string | null }) {
+  const [data, setData] = useState<Data>({ sample: false, env });
+  const [rows, setRows] = useState<Row[]>([]);
+  const [open, setOpen] = useState<Open[]>([]);
   const [active, setActive] = useState<Row | null>(null);
   const [start, setStart] = useState<{ mode: "show" | "chat"; top: boolean }>({ mode: "show", top: false });
   const [empty, setEmpty] = useState(false);
@@ -807,9 +896,10 @@ export function ChainsProto({ env }: { env?: ChainsEnv }) {
   const [addView, setAddView] = useState<"camera" | "edit" | undefined>();
   useEffect(() => {
     let q = new URLSearchParams(); try { q = new URLSearchParams(location.search); } catch {}
-    const view = q.get("chainview") || "";
-    setEmpty(q.get("chainempty") === "1");
-    const forceSample = q.get("chainsample") === "1" || Boolean(view) || q.get("chainempty") === "1";
+    const local = sampleOk();
+    const view = local ? q.get("chainview") || "" : "";
+    const forceSample = local && (q.get("chainsample") === "1" || Boolean(view) || q.get("chainempty") === "1");
+    if (forceSample) { setData({ sample: true }); setRows(sampleRows); setOpen(openChains); setEmpty(q.get("chainempty") === "1"); }
     if (view === "chat") setActive(sampleRows.find((r) => r.id === "aba") || null);
     if (view === "crew") setActive(sampleRows.find((r) => r.id === "jazz") || null);
     if (view === "show" || view === "showtop" || view === "showchat") { setStart({ mode: view === "showchat" ? "chat" : "show", top: view === "showtop" }); setActive(sampleRows.find((r) => r.id === "detty") || null); }
@@ -826,8 +916,10 @@ export function ChainsProto({ env }: { env?: ChainsEnv }) {
         api<{ lines: { id: string; userId: string; name: string; username: string | null; avatarUrl: string | null; body: string; lastBody?: string; createdAt: string; lastAt?: string; seals?: number }[] }>(d, "/api/line?view=chains&limit=60").catch(() => ({ lines: [] }))])
       .then(([c, o, l]) => { setData(d);
         const sealed: Row[] = l.lines.map((t) => { const p = addP({ id: t.userId, name: t.name, handle: t.username || "", av: t.avatarUrl }); return { id: t.id, real: true, kind: "line", name: (t.body || "sealed line").slice(0, 48), people: [p], last: (t.seals ? t.seals + (t.seals === 1 ? " seal · " : " seals · ") : "") + (t.lastBody || t.body || ""), at: Date.parse(t.lastAt || t.createdAt) || 0, unread: 0, folder: "general" }; });
-        setRows([...c.chains.map(chainRow), ...sealed].sort((x, y) => y.at - x.at)); setOpen(o.chains.filter((x) => !x.isMember).map(cardOpen)); })
-      .catch(() => { ME = "me"; /* signed-in API failed: keep the sample so the screen still reads */ });
+        const all = [...c.chains.map(chainRow), ...sealed].sort((x, y) => y.at - x.at);
+        setRows(all); setOpen(o.chains.filter((x) => !x.isMember).map(cardOpen));
+        if (openId) { const hit = all.find((x) => x.id === openId); if (hit) setActive(hit); } })
+      .catch(() => { setData(d); /* real empty state; never sample data in production */ });
   }, [env]);
   useEffect(() => {
     const b = document.body; if (active || creating) b.classList.add("cp-chat-open"); else b.classList.remove("cp-chat-open");

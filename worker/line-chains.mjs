@@ -132,7 +132,7 @@ async function eventChainRoute(req, env, ec, action, me, h) {
   if (!action && req.method === "GET") {
     if (!ec.canRead) return fail(req, 403, "Accept the invite to see the chain");
     let msgs;
-    try { msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt, media_url AS mediaUrl, media_kind AS mediaKind FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(x.id).all(); }
+    try { msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt, media_url AS mediaUrl, media_kind AS mediaKind, episode_id AS episodeId FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(x.id).all(); }
     catch { msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(x.id).all(); } // before migration 0007
     // Group chat layout: names and small avatars for received lines.
     const ppl = await env.DB.prepare("SELECT u.id, u.name, u.username, u.avatar_url FROM event_chain_members m JOIN users u ON u.id = m.user_id WHERE m.chain_id = ?1 AND m.status = 'joined' ORDER BY (m.role = 'creator') DESC, m.created_at ASC LIMIT 400").bind(x.id).all();
@@ -155,9 +155,28 @@ async function eventChainRoute(req, env, ec, action, me, h) {
     if (text.length > CHAIN_MSG_MAX) return fail(req, 400, "Keep it under " + CHAIN_MSG_MAX + " characters");
     const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_chain_msgs WHERE user_id = ?1 AND created_at > ?2").bind(me, new Date(Date.now() - 60000).toISOString()).first();
     if ((recent && recent.n) >= 30) return fail(req, 429, "Slow down a little");
-    const message = { id: crypto.randomUUID(), userId: me, body: text, createdAt: now(), mediaUrl, mediaKind };
+    const message = { id: crypto.randomUUID(), userId: me, body: text, createdAt: now(), mediaUrl, mediaKind, episodeId: null };
+    // A ring tagged to an episode: { episodeId } of a chain_episodes row, or { episodeStart } = the first line of an
+    // automatic (gap) episode, which gets saved as a chain_episodes row so the tag sticks. Needs migration 0010.
+    if (mediaUrl && (b.episodeId || b.episodeStart)) {
+      try {
+        if (typeof b.episodeId === "string" && /^[A-Za-z0-9:-]{8,90}$/.test(b.episodeId)) {
+          const e = await env.DB.prepare("SELECT id FROM chain_episodes WHERE chain_id = ?1 AND id = ?2 AND started_at IS NOT NULL").bind(x.id, b.episodeId).first();
+          if (e) message.episodeId = e.id;
+        }
+        const st = typeof b.episodeStart === "string" && Number.isFinite(Date.parse(b.episodeStart)) ? new Date(b.episodeStart).toISOString() : null;
+        if (!message.episodeId && st) {
+          const e = await env.DB.prepare("SELECT id FROM chain_episodes WHERE chain_id = ?1 AND started_at = ?2").bind(x.id, st).first();
+          if (e) message.episodeId = e.id;
+          else if (await env.DB.prepare("SELECT 1 AS ok FROM line_chain_msgs WHERE chain_id = ?1 AND created_at = ?2").bind(x.id, st).first()) {
+            message.episodeId = crypto.randomUUID();
+            await env.DB.prepare("INSERT INTO chain_episodes (id, chain_id, season, day, title, titled_by, created_at, updated_at, title_source, started_by, started_at, start_reason) VALUES (?1, ?2, ?3, ?4, NULL, NULL, ?5, ?5, 'default', NULL, ?6, 'gap')").bind(message.episodeId, x.id, Number(x.season || 1), episodeDay(st), message.createdAt, st).run();
+          }
+        }
+      } catch { message.episodeId = null; } // before migration 0010: the ring goes by time
+    }
     const ins = mediaUrl
-      ? env.DB.prepare("INSERT INTO line_chain_msgs (id, chain_id, user_id, body, created_at, media_url, media_kind, episode_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").bind(message.id, x.id, me, text, message.createdAt, mediaUrl, mediaKind, x.id + ":" + episodeDay(message.createdAt))
+      ? env.DB.prepare("INSERT INTO line_chain_msgs (id, chain_id, user_id, body, created_at, media_url, media_kind, episode_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").bind(message.id, x.id, me, text, message.createdAt, mediaUrl, mediaKind, message.episodeId)
       : env.DB.prepare("INSERT INTO line_chain_msgs (id, chain_id, user_id, body, created_at) VALUES (?1, ?2, ?3, ?4, ?5)").bind(message.id, x.id, me, text, message.createdAt);
     await env.DB.batch([
       ins,

@@ -10,6 +10,7 @@ import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 import { handleChains } from "./line-chains.mjs";
 import { handleEventChains, attachEventChains, onTapOut } from "./event-chains.mjs";
+import { handleChainMedia } from "./chains-media.mjs";
 import { handleSharedChains } from "./chains-shared.mjs";
 import { ensureMembers, inviteGate, chainRootOf, UNAVAILABLE } from "./line-invite.mjs";
 import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, placeMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
@@ -1410,6 +1411,11 @@ async function handle(req, env, ctx) {
   }
   if (p.startsWith("/api/dine/") || p.startsWith("/api/push/")) {
     const r = await handleDine(req, env, p, url, { currentUser, json, fail, body, limited, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw) });
+    if (r) return r;
+  }
+  // Chain media (rings, cast stories, bubbles): photos/videos in KV (worker/chains-media.mjs). Before /api/chains/:id routes.
+  if (p === "/api/chains/media" || p.startsWith("/api/chains/media/")) {
+    const r = await handleChainMedia(req, env, p, url, { currentUser, json, fail, limited });
     if (r) return r;
   }
   // Shared chains / crews / community pines + show mode (worker/chains-shared.mjs). Before event-chains and chains so its paths win.
