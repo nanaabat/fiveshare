@@ -28,21 +28,31 @@ function placeholderFor() {
 
 /* ?tab=search is the app's existing Search view (SearchView in App.tsx). It doesn't read ?q=, so after it mounts we
    type the query into its own input through React's value setter. No new route, no change to App.tsx. */
+const PENDING_Q = "five_desk_search_q";
+/* Setting location.href unloads this page, so the query is parked in sessionStorage and DeskChrome types it into the
+   Search view's input once that view mounts on the next load. */
 function goSearch(q: string) {
+  try { if (q) sessionStorage.setItem(PENDING_Q, q); else sessionStorage.removeItem(PENDING_Q); } catch {}
   location.href = (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/?tab=search";
-  if (!q) return;
+}
+function fillPendingSearch(): () => void {
+  let q = "";
+  try { q = sessionStorage.getItem(PENDING_Q) || ""; if (q) sessionStorage.removeItem(PENDING_Q); } catch {}
+  if (!q || new URLSearchParams(location.search).get("tab") !== "search") return () => {};
   const started = Date.now();
+  let timer = 0;
   const tick = () => {
-    const input = document.querySelector<HTMLInputElement>("main.page .searchbox input");
+    const input = document.querySelector<HTMLInputElement>(".searchbox input");
     if (input) {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
       set?.call(input, q);
       input.dispatchEvent(new Event("input", { bubbles: true }));
       return;
     }
-    if (Date.now() - started < 8000) window.setTimeout(tick, 120);
+    if (Date.now() - started < 10000) timer = window.setTimeout(tick, 120);
   };
-  window.setTimeout(tick, 120);
+  timer = window.setTimeout(tick, 60);
+  return () => window.clearTimeout(timer);
 }
 
 function SearchIcon() {
@@ -56,6 +66,7 @@ export function DeskChrome() {
   const desk = useDesktop();
   const [ph, setPh] = useState("Search five");
   const [more, setMore] = useState(false);
+  useEffect(() => fillPendingSearch(), []);
 
   useEffect(() => {
     const root = document.documentElement;

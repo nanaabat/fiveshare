@@ -15,8 +15,8 @@ Status: prepared only. Nothing has been pushed or deployed. Deploy only after Je
 - Local repo: /workspace/five-desktop/release (git init; base commit = cdbdca9 source). Branch: **desktop-ipn**.
 
 ## Files changed (vs cdbdca9)
-- src/app/desktop-ipn.css (new): desktop layout. Every rule is inside @media (min-width: 1024px). Includes the fix for the Line All/Following chips.
-- src/fs/desk-chrome.tsx (new): client component. At >=1024px it renders the search bar, the sidebar brand link and "More", appends /desktop-ipn.css as the last <link> in <head>, and adds the Dine row arrows and keyboard handling. Below 1024px it renders nothing and removes its link, classes and listeners.
+- src/app/desktop-ipn.css (new): desktop layout; Mine signed-out Sign in button capped at 320px, centred. Every rule is inside @media (min-width: 1024px). Includes the fix for the Line All/Following chips.
+- src/fs/desk-chrome.tsx (new; search fix: the query is passed to ?tab=search via sessionStorage, because location.href unloads the page): client component. At >=1024px it renders the search bar, the sidebar brand link and "More", appends /desktop-ipn.css as the last <link> in <head>, and adds the Dine row arrows and keyboard handling. Below 1024px it renders nothing and removes its link, classes and listeners.
 - src/app/layout.tsx: imports and renders <DeskChrome />.
 - scripts/copy-desktop-css.mjs (new): copies src/app/desktop-ipn.css to public/desktop-ipn.css.
 - scripts/export-static.mjs, package.json: run the copy before the build.
@@ -41,3 +41,14 @@ Status: prepared only. Nothing has been pushed or deployed. Deploy only after Je
 - [ ] Phone diff at 393x852 is 0 on Dine, Line and Pine, and Wine is at the live-vs-live noise floor (NOT yet verified for this release build).
 - [ ] Jesse has seen the desktop screenshots at 1280, 1440 and 1920 (only 1440 exists so far).
 - [ ] Live is still 39ae648e / cdbdca9.
+
+## Verification (2026-12-16, ~21:30-21:50 ET, branch desktop-ipn)
+- Phone 393x852 DPR 3, release vs live cdbdca9 base, videos hidden + animations paused:
+  - run 1 (before search fix): 0 on all 7 tabs; base-vs-base noise 0 on all 7.
+  - run 2 (final build): Dine, Worlds, Pine, Mine, Chains 0 (noise 0). Line 26 vs noise 0; Wine 19 vs noise 39.
+  - run 3 (Line + Wine only): Line 0 vs noise 59; Wine 59 vs noise 59.
+  - The nonzero diffs move between runs and appear in base-vs-base too (Line verified-badge edge, Wine side-thumbnail edges), so they are capture noise, not desktop CSS.
+- Desktop shots + sheets: release-shots/sheet-{1280x800,1440x900,1920x1080}.png. Wine stray wordmark gone. Mine button cap visible.
+- Keyboard at 1440: sidebar items, search pill and Dine "Top 10 this week" row show visible focus rings. ArrowRight on the focused row scrolled it 0 -> 1000.
+- Search: Enter with "party" -> /?tab=search, input "party", "41 results".
+- Re-check the live deployment id before deploying.
