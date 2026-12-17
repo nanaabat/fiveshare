@@ -55,3 +55,23 @@ CREATE TABLE IF NOT EXISTS tapin_meta (event_id TEXT PRIMARY KEY, kind TEXT NOT 
 
 -- five: case-insensitive unique handles (applied additively; usernames were already stored lowercase)
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lc ON users(lower(username));
+
+-- five: Chains (private 1:1 chains, copied from nana direct Chains). Additive; same as worker/migrations/0001_line_chains.sql
+CREATE TABLE IF NOT EXISTS line_chains (id TEXT PRIMARY KEY, a_id TEXT NOT NULL, b_id TEXT NOT NULL, created_by TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE (a_id, b_id));
+CREATE INDEX IF NOT EXISTS idx_line_chains_a ON line_chains (a_id, updated_at);
+CREATE INDEX IF NOT EXISTS idx_line_chains_b ON line_chains (b_id, updated_at);
+CREATE TABLE IF NOT EXISTS line_chain_msgs (id TEXT PRIMARY KEY, chain_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_line_chain_msgs ON line_chain_msgs (chain_id, created_at);
+CREATE TABLE IF NOT EXISTS line_chain_reads (user_id TEXT NOT NULL, chain_id TEXT NOT NULL, last_read_at TEXT NOT NULL, PRIMARY KEY (user_id, chain_id));
+
+-- five: join the chain from a share link (same as worker/migrations/0002_line_chain_members.sql)
+CREATE TABLE IF NOT EXISTS line_chain_members (root_id TEXT NOT NULL, user_id TEXT NOT NULL, invited_by TEXT, joined_at TEXT NOT NULL, PRIMARY KEY (root_id, user_id));
+CREATE INDEX IF NOT EXISTS idx_line_chain_members_user ON line_chain_members (user_id, joined_at);
+
+-- five Wrapped: optional index for loves given (same as worker/migrations/0003_wrapped_indexes.sql)
+CREATE INDEX IF NOT EXISTS idx_line_likes_user ON line_likes (user_id, created_at);
+
+-- sign-up: birthday (13+ gate) and sex, owner-only (same as worker/migrations/0005_auth_profile.sql)
+ALTER TABLE users ADD COLUMN birthday TEXT; -- run once
+ALTER TABLE users ADD COLUMN sex TEXT; -- run once
+ALTER TABLE users ADD COLUMN sex_other TEXT; -- run once

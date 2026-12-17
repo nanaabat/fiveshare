@@ -1,0 +1,449 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "wine-post.schema.json",
+  "title": "WinePost",
+  "description": "One dated Wine post. The catalog (src/fs/wine-catalog.json) is { version, generated, posts: WinePost[] }; GET /api/wine/feed returns { posts: WinePost[] } of the same shape. date = the day the post shows (event date for events, 'shows on' date for trips and recipes); past days drop off in the app.",
+  "type": "object",
+  "required": [
+    "id",
+    "date",
+    "group",
+    "kind",
+    "category",
+    "cta",
+    "city",
+    "who",
+    "title",
+    "media",
+    "sources",
+    "engagement"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.:-]{2,80}$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "group": {
+      "enum": [
+        "prime",
+        "kdrama",
+        "game",
+        "theater",
+        "restaurant",
+        "event",
+        "trip",
+        "recipe",
+        "music",
+        "list"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "recipe",
+        "party",
+        "trip",
+        "film",
+        "game",
+        "dinner",
+        "books",
+        "music",
+        "list"
+      ]
+    },
+    "category": {
+      "enum": [
+        "savor",
+        "watch",
+        "vibe",
+        "roam",
+        "unwind"
+      ]
+    },
+    "cta": {
+      "enum": [
+        "rsvp",
+        "tickets",
+        "join",
+        "table",
+        "trip",
+        "tapin",
+        "cook",
+        "list"
+      ]
+    },
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "null = global; otherwise a built-in city id (nyc, boston, hartford, philly, dc, atlanta, miami, chicago, austin, houston, la, sf, seattle, nashville, nola, accra, lagos). Restaurants and events are filtered by it."
+    },
+    "who": {
+      "type": "string",
+      "minLength": 2
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "address": {
+      "type": "string"
+    },
+    "local": {
+      "type": "boolean",
+      "description": "true = a list posted from a device, not yet on the server"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "media": {
+      "type": "object",
+      "required": [
+        "type",
+        "clips"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "yt",
+            "video",
+            "photo"
+          ]
+        },
+        "clips": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "yt": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "channel"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{11}$"
+                  },
+                  "channel": {
+                    "type": "string"
+                  }
+                },
+                "description": "official YouTube upload, verified through youtube.com/oembed"
+              },
+              "poster": {
+                "type": "string"
+              },
+              "video": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "handle": {
+                "type": "string"
+              },
+              "platform": {
+                "enum": [
+                  "instagram",
+                  "pinterest"
+                ]
+              },
+              "moodImage": {
+                "type": "boolean"
+              },
+              "credit": {
+                "type": "object",
+                "required": [
+                  "site",
+                  "creator",
+                  "title",
+                  "pageUrl",
+                  "license",
+                  "licenseUrl"
+                ],
+                "properties": {
+                  "site": {
+                    "type": "string"
+                  },
+                  "creator": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "pageUrl": {
+                    "type": "string",
+                    "pattern": "^https?://"
+                  },
+                  "license": {
+                    "type": "string"
+                  },
+                  "licenseUrl": {
+                    "type": "string",
+                    "pattern": "^https?://"
+                  },
+                  "mood": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "object",
+      "description": "Only VERIFIED urls (checked when added). watchOn shows 'Watch on' in the sheet only when present.",
+      "properties": {
+        "watchOn": {
+          "type": "object",
+          "required": [
+            "label",
+            "url"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?://"
+            }
+          }
+        },
+        "reserve": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "menu": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "tickets": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "site": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https?://"
+        }
+      }
+    },
+    "rating": {
+      "type": "object",
+      "required": [
+        "score",
+        "scale",
+        "source",
+        "url",
+        "asOf"
+      ],
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 1
+        },
+        "count": {
+          "type": "number",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "asOf": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "url",
+          "checked"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "checked": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      }
+    },
+    "trip": {
+      "type": "object",
+      "required": [
+        "destination",
+        "iata",
+        "start",
+        "end",
+        "estTotal"
+      ],
+      "properties": {
+        "destination": {
+          "type": "string"
+        },
+        "iata": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "estTotal": {
+          "type": "number",
+          "minimum": 1
+        },
+        "exampleDates": {
+          "type": "boolean"
+        },
+        "exampleTotal": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "required": [
+        "author",
+        "url",
+        "ingredients"
+      ],
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "servings": {
+          "type": "string"
+        },
+        "ingredients": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list": {
+      "type": "object",
+      "description": "user list posts (group 'list', local: true)",
+      "required": [
+        "type",
+        "items",
+        "audience"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "movie",
+            "playlist",
+            "crawl",
+            "trip",
+            "wine"
+          ]
+        },
+        "audience": {
+          "enum": [
+            "everyone",
+            "followers"
+          ]
+        },
+        "cover": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array"
+        }
+      }
+    },
+    "engagement": {
+      "type": "object",
+      "required": [
+        "tapins",
+        "going",
+        "chain",
+        "loves",
+        "sends",
+        "example"
+      ],
+      "properties": {
+        "tapins": {
+          "type": "number",
+          "minimum": 0
+        },
+        "going": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chain": {
+          "type": "number",
+          "minimum": 0
+        },
+        "loves": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sends": {
+          "type": "number",
+          "minimum": 0
+        },
+        "example": {
+          "type": "boolean",
+          "description": "true = placeholder counts, labelled 'Example counts' in the app"
+        }
+      }
+    }
+  }
+}

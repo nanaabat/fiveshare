@@ -1,0 +1,14 @@
+/* No blur anywhere (Jesse's rule). Loaded last so it wins over every earlier sheet.
+   Every backdrop-filter is switched off; surfaces that relied on it get a solid fill instead.
+   Only exception: Wine's two glass sheets (.wf-glass / .wp-glass), which the Wine feed reports Jesse asked for by name. */
+*:not(.wf-glass):not(.wp-glass), *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* shared bottom tab bar (dock): solid surface, no blur, no see-through */
+.ii1-phone-tabs, html .ii1-app .ii1-phone-tabs { background: var(--esi-surface, #fff) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Wine's own dock: same colours as before, fully opaque */
+.wf-feed .wf-dock { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.wf-feed[data-wine-theme="light"] .wf-dock { background: rgb(245,244,247) !important; }
+.wf-feed[data-wine-theme="dark"] .wf-dock { background: rgb(44,44,46) !important; }
+/* sticky top bars that blurred: solid page colour */
+.top.solid, .top.ov.solid { background: var(--esi-bg) !important; }
+/* Dine hero's blurred backdrop glow is a blur too: removed */
+.nfh-bg { display: none !important; }

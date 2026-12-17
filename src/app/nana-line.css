@@ -2864,7 +2864,7 @@ a.ii1-profile__btn--square.ii1-profile__btn--primary[aria-label="New post"] {
   border-radius: 999px;
   border: 1px solid var(--esi-border-subtle, var(--ii1-border));
   background: color-mix(in srgb, var(--esi-surface) 92%, transparent);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   box-shadow: 0 8px 28px color-mix(in srgb, var(--esi-text) 18%, transparent);
   touch-action: none;
   color: var(--esi-text, var(--ii1-text));}
@@ -5380,3 +5380,558 @@ html[data-esi-theme="dark"] .ii1-tm-mark__check {
 .ii1-post-sheet .ii1-post__caption,
 .ii1-post-sheet .ii1-post__with {
   flex: 0 0 auto;}
+
+/* Line: continuation lines under a Line (X / Threads connector) and the composer's length note. Copied from line-editorial-feed v7. */
+.ii1-line-compose__limit { margin: 0.2rem 0.1rem 0; font-size: 0.74rem; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-compose__limit.is-over { color: #c62828; }
+.ii1-line-compose__count { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* ---------------------------------------------------------------- Line: editorial cards (seeded + attached) */
+.ii1-line-rail__origin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--esi-text-muted, var(--ii1-muted));
+  text-decoration: none;}
+.ii1-line-rail__origin:hover { color: var(--esi-text, var(--ii1-text)); }
+.ii1-line-card__hero {
+  position: relative;
+  display: block;
+  width: calc(100% + 0.2rem);
+  margin: 0.55rem -0.1rem 0.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.95rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--esi-text, #111) 6%, var(--esi-surface, #fff));
+  aspect-ratio: 4 / 5;
+  cursor: default;}
+.ii1-line-card__hero.is-poster { cursor: pointer; aspect-ratio: 4 / 5; }
+.ii1-line-card__hero.is-video { aspect-ratio: 4 / 5; background: #000; display: grid; align-items: center; }
+.ii1-line-card__hero.is-video iframe { height: auto; aspect-ratio: 16 / 9; }
+.ii1-line-card__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ii1-line-card__hero iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ii1-line-card__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  padding-left: 0.2rem;
+  font-size: 1.05rem;
+  color: #111;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);}
+.ii1-line-card__hero-tag {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: rgba(17, 17, 17, 0.42);
+  backdrop-filter: blur(6px);}
+.ii1-line-card__video-link { display: block; margin: 0.5rem 0; font-size: 0.85rem; color: inherit; }
+.ii1-line-card__cta { margin: 0.15rem 0.1rem 0.45rem; }
+.ii1-line-card__when {
+  margin: 0 0 0.45rem;
+  font-size: 0.76rem;
+  color: var(--esi-text-muted, var(--ii1-muted));}
+.ii1-line-card__cta-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ii1-line-card__cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.1rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--esi-border-subtle, var(--ii1-border));
+  background: var(--esi-surface, #fff);
+  color: var(--esi-text, #111);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;}
+.ii1-line-card__cta-btn.is-primary { background: var(--esi-text, #111); color: var(--esi-surface, #fff); border-color: transparent; }
+.ii1-line-card__cta-btn.is-primary.is-on { background: var(--esi-surface, #fff); color: var(--esi-text, #111); border-color: var(--esi-text, #111); }
+.ii1-line-card__cta-count { font-size: 0.72rem; font-weight: 600; opacity: 0.7; }
+.ii1-line-card__days { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.ii1-line-card__alt { margin: 0.4rem 0 0; font-size: 0.74rem; }
+.ii1-line-card__alt a { color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-card__credits { margin: 0 0.1rem 0.25rem; }
+.ii1-line-card__seed-note { display: block; font-size: 0.68rem; color: var(--esi-text-muted, var(--ii1-muted)); opacity: 0.8; }
+.ii1-line-card__seed-note .ii1-line-card__mention { font-size: inherit; color: inherit; text-decoration: underline; }
+.ii1-line-compose__attach { display: grid; gap: 0.4rem; margin: 0.4rem 0; }
+.ii1-line-compose__attach input {
+  font: inherit;
+  font-size: 16px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--esi-border-subtle, var(--ii1-border));
+  background: var(--esi-surface, #fff);
+  color: inherit;}
+.ii1-watch__screen { border-radius: 0.95rem; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+.ii1-watch__screen iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ii1-watch__wait { position: relative; display: grid; place-items: center; width: 100%; height: 100%; color: #fff; text-decoration: none; }
+.ii1-watch__wait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.ii1-watch__wait span { position: relative; font-weight: 650; font-size: 0.92rem; }
+.ii1-watch__meta { font-size: 0.76rem; color: var(--esi-text-muted, var(--ii1-muted)); margin: 0.55rem 0.1rem; }
+.ii1-watch__chat { display: grid; gap: 0.35rem; max-height: 40vh; overflow: auto; padding: 0.2rem 0.1rem; }
+.ii1-watch__msg { margin: 0; font-size: 0.88rem; }
+.ii1-watch__form { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
+.ii1-watch__form input { flex: 1; font: inherit; font-size: 16px; padding: 0.5rem 0.7rem; border-radius: 999px; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, #fff); color: inherit; }
+.ii1-watch__form button, .ii1-watch__chain { font: inherit; font-size: 0.82rem; font-weight: 650; border-radius: 999px; padding: 0 0.95rem; height: 2.3rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-text, #111); color: var(--esi-surface, #fff); }
+.ii1-watch__chain { margin-top: 0.7rem; background: var(--esi-surface, #fff); color: var(--esi-text, #111); }
+
+.ii1-line-card.is-seed-thread .ii1-line-card__brand { display: none; }
+.ii1-line-card.is-seed-thread .ii1-line-card__body { margin-bottom: 0.1rem; }
+
+/* v2: reference card. Caption first, then a 4:5 image (the II.i portrait frame, II1_ASPECT_RATIO.portrait), then one icon row. */
+/* v4: seeded cards use the app's own card, caption and media look (ref: live Line card); only the frame is 4:5. */
+.ii1-line-card__hero { width: 100%; margin: 0.35rem 0 0.15rem; border-radius: 0.75rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: color-mix(in srgb, var(--esi-bg, var(--ii1-bg)) 65%, var(--esi-surface)); }
+.ii1-line-rail__plan { display: inline-flex; align-items: center; position: relative; gap: inherit; }
+.ii1-line-rail__plan > * { flex: 0 0 auto; }
+.ii1-line-plan-pop {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 7.5rem; z-index: 60;
+  min-width: 13.5rem; max-width: min(19rem, 86vw); padding: 0.6rem;
+  border-radius: 0.95rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border));
+  background: var(--esi-surface, #fff); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  display: grid; gap: 0.25rem;}
+.ii1-line-plan-pop__title { margin: 0 0 0.2rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-plan-pop__days { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ii1-line-compose__limit { margin: 0.2rem 0.1rem 0; font-size: 0.74rem; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-compose__limit.is-over { color: #c62828; }
+.ii1-line-compose__count { font-variant-numeric: tabular-nums; font-weight: 600; }
+/* Seeded rows use the live row exactly (same gaps and tap widths); extra plan icons wrap onto the next row the way Fork does on the live card. */
+/* Plan icons share the row's even spacing; their popover anchors to the row. */
+.ii1-line-rail__plan { display: contents; }
+
+/* Seeded card overflow: a quiet "…" beside the LIVE pill; Request removal is its only item. */
+.ii1-line-card__more { position: relative; display: inline-flex; align-items: center; }
+.ii1-line-card__more .ii1-profile-more__btn { min-width: 1.2rem; height: 1.2rem; padding: 0; border: 0; background: none; font-size: 1rem; line-height: 1; color: var(--esi-text-muted, var(--ii1-muted)); }
+.ii1-line-card__more .ii1-profile-more__menu { right: 0; left: auto; top: calc(100% + 0.3rem); z-index: 40; }
+.ii1-line-card__more-form { position: absolute; right: 0; top: calc(100% + 0.3rem); z-index: 40; width: min(17rem, 80vw); padding: 0.6rem; border-radius: 0.9rem; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, #fff); box-shadow: 0 12px 32px rgba(0,0,0,.14); }
+.ii1-line-card__more .ii1-profile-more__menu button { white-space: nowrap; }
+
+/* Captions on photo/video cards are one line: a user caption that is still too wide clips with an ellipsis instead of wrapping. */
+.ii1-line-card__body.is-one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ii1-line-card__body.is-one-line * { white-space: nowrap; }
+
+/* Lines: a Line's continuation (the author's next lines in the chain), laid out like an X thread / Threads:
+   avatar column on the left, a 2px connector running from the Line above into each avatar and on to the next. */
+.ii1-line-cont { list-style: none; margin: 0.45rem 0 0; padding: 0; }
+.ii1-line-cont__item { position: relative; display: grid; grid-template-columns: 2.55rem minmax(0, 1fr); column-gap: 0.55rem; padding: 0.6rem 0 0.1rem; }
+.ii1-line-cont__item::before { content: ""; position: absolute; left: calc(1.275rem - 1px); top: -0.45rem; height: 0.95rem; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 16%, transparent); }
+.ii1-line-cont__item:not(.is-last)::after { content: ""; position: absolute; left: calc(1.275rem - 1px); top: calc(0.6rem + 2.55rem + 0.2rem); bottom: -0.6rem; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 16%, transparent); }
+.ii1-line-cont__gutter { display: flex; justify-content: center; position: relative; z-index: 1; }
+.ii1-line-cont__main { min-width: 0; }
+.ii1-line-cont__head { display: flex; align-items: center; gap: 0.28rem; min-width: 0; }
+.ii1-line-cont__head .ii1-tm-mark { width: 18px; height: 18px; flex: 0 0 auto; }
+.ii1-line-cont__head .ii1-line-card__time { margin-left: 0.2rem; }
+.ii1-line-cont__body { margin: 0.15rem 0 0; font-size: 0.98rem; line-height: 1.45; color: var(--esi-text, var(--ii1-text)); white-space: pre-wrap; word-break: break-word; }
+.ii1-line-cont__item--more { align-items: center; padding-top: 0.5rem; }
+.ii1-line-cont__dots { width: 0.55rem; height: 0.55rem; margin-top: 0.1rem; border-radius: 999px; background: color-mix(in srgb, var(--esi-text, var(--ii1-text)) 22%, transparent); }
+.ii1-line-cont__more { justify-self: start; border: 0; background: none; padding: 0; font: inherit; font-size: 0.86rem; font-weight: 650; color: var(--esi-accent, var(--ii1-accent)); cursor: pointer; }
+/* Chains on a phone: the inbox fills the room; the chain pane only shows once a chain is open (nana's sheet behaviour). */
+@media (max-width: 767px) {
+  .ii1-line-surface.is-chains-room .ii1-msgs__layout:not(.is-chat-open) .ii1-msgs__pane { display: none; }
+}
+
+/* ===== Drop composer (Yours, Ladder, seal/fork/quote) = a speech bubble (as in the old build): soft grey, rounded, tail pointing up at the pen ===== */
+.ii1-line-feed { position: relative; }
+.ii1-drop-bubble.is-morphing .ii1-line-compose { transform-origin: var(--tail-x, 50%) 50%; }
+.ii1-line-yours__compose.ii1-drop-bubble { grid-column: 1 / -1; }
+.ii1-drop-bubble { position: relative; margin: 14px 0 4px; padding: 0; --bubble-bg: #ececec; --bubble-line: #d9d9d9; }
+:root[data-esi-theme="dark"] .ii1-drop-bubble { --bubble-bg: #262628; --bubble-line: #3a3a3c; }
+.ii1-drop-bubble::before { content: ""; position: absolute; z-index: 2; top: -8px; left: calc(var(--tail-x, 4.1rem) - 8px); width: 16px; height: 16px; background: var(--bubble-bg); border-top: 1px solid var(--bubble-line); border-left: 1px solid var(--bubble-line); border-radius: 4px 0 0 0; transform: rotate(45deg); }
+.ii1-drop-bubble .ii1-line-compose { position: relative; gap: 12px; padding: 16px 16px 14px; background: var(--bubble-bg); border: 1px solid var(--bubble-line); border-radius: 24px; box-shadow: 0 6px 20px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .04); overflow: visible; }
+.ii1-drop-bubble .ii1-line-compose__field textarea { min-height: 4.6rem; background: transparent; font-size: 1.05rem; padding: 2px 0; }
+.ii1-drop-bubble .ii1-line-compose__media { gap: 10px; }
+.ii1-drop-bubble .ii1-line-compose__media-item { width: 4.1rem; height: 4.1rem; border-radius: 12px; }
+.ii1-drop-bubble .ii1-line-compose__chip { background: color-mix(in srgb, var(--bubble-bg) 55%, #fff); border-color: var(--bubble-line); color: var(--esi-text-muted, var(--ii1-muted)); font-size: .76rem; padding: .34rem .7rem; }
+.ii1-drop-bubble .ii1-line-compose__chip.is-on { background: var(--esi-accent, var(--ii1-accent)); border-color: var(--esi-accent, var(--ii1-accent)); color: var(--esi-on-accent, var(--ii1-on-accent)); }
+/* drop: the bubble shrinks into a drop at the tail and its space closes up */
+.ii1-drop-bubble.is-morphing { pointer-events: none; }
+.ii1-drop-bubble.is-collapsing { animation: ii1-yb-collapse .32s cubic-bezier(.4, 0, .2, 1) both; overflow: hidden; }
+.ii1-drop-bubble.is-morphing::before { animation: ii1-yb-fade .15s ease-out both; }
+.ii1-drop-bubble.is-morphing .ii1-line-compose { transform-origin: var(--tail-x, 50%) 50%; animation: ii1-yb-shrink .3s cubic-bezier(.45, 0, .55, 1) both; }
+@keyframes ii1-yb-shrink { 0% { transform: scale(1); border-radius: 24px; opacity: 1; } 70% { transform: scale(.16, .2); border-radius: 50%; opacity: 1; } 100% { transform: scale(.05, .07); border-radius: 50%; opacity: 0; } }
+@keyframes ii1-yb-collapse { from { height: var(--bh); margin-top: 14px; } to { height: 0; margin-top: 0; margin-bottom: 0; } }
+@keyframes ii1-yb-fade { to { opacity: 0; } }
+.ii1-drop-fall { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+.ii1-drop-fall__drop { position: absolute; left: calc(var(--x) - 15px); top: calc(var(--y0) - 15px); width: 30px; height: 30px; color: var(--esi-text, #111); opacity: 0; transform-origin: 50% 100%; animation: ii1-yd-fall .52s cubic-bezier(.55, 0, .9, .4) .16s forwards; }
+.ii1-drop-fall__drop svg { width: 100%; height: 100%; display: block; }
+@keyframes ii1-yd-fall { 0% { opacity: 0; transform: translateY(0) scale(.35); } 18% { opacity: 1; transform: translateY(0) scale(1); } 82% { opacity: 1; transform: translateY(calc(var(--dy) * .9)) scale(.82, 1.3); } 100% { opacity: 0; transform: translateY(var(--dy)) scale(1.35, .55); } }
+.ii1-drop-fall__ripple { position: absolute; left: calc(var(--x) - 32px); top: calc(var(--y0) + var(--dy) + 6px); width: 64px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--esi-text, #111) 60%, transparent); opacity: 0; animation: ii1-yd-ripple .36s ease-out .64s forwards; }
+.ii1-drop-fall__ripple.is-2 { animation-delay: .72s; border-width: 1.5px; }
+@keyframes ii1-yd-ripple { 0% { opacity: .9; transform: scale(.15); } 100% { opacity: 0; transform: scale(2.4); } }
+/* the new post expands in at the top of the list */
+.ii1-line-feed--ladder-yours .ii1-line-feed__item.is-fresh-drop { animation: ii1-yd-expand .5s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 0; }
+@keyframes ii1-yd-expand { 0% { opacity: 0; transform: translateY(-6px) scale(.9); max-height: 0; } 60% { opacity: 1; max-height: 1400px; } 100% { opacity: 1; transform: none; max-height: 2000px; } }
+@media (prefers-reduced-motion: reduce) {
+  .ii1-drop-fall { display: none; }
+  .ii1-drop-bubble.is-morphing, .ii1-drop-bubble.is-morphing .ii1-line-compose { animation: ii1-yb-fade .2s ease-out both; }
+  .ii1-line-feed--ladder-yours .ii1-line-feed__item.is-fresh-drop { animation: ii1-yd-fade-in .25s ease-out both; }
+}
+@keyframes ii1-yd-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Ladder: Drop a Line (double tap) brings the bubble up from the bottom, just above the Line dock, its tail on the pill.
+   No blur, no tint: the clear layer behind only catches a tap to close. */
+.ii1-drop-bubble__close { position: absolute; z-index: 3; top: 8px; right: 10px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--esi-text-muted, #666); font-size: 1.25rem; line-height: 1; display: grid; place-items: center; }
+.ii1-drop-bubble:has(.ii1-drop-bubble__close) .ii1-line-compose__field textarea { padding-right: 30px; }
+/* cards: seal / fork / quote bubbles sit inside the card */
+.ii1-line-card__reply-compose .ii1-drop-bubble { margin: 12px 0 6px; }
+
+/* Drop a Line sheet (five): nana's white bottom sheet (Drop a Line + Close, rounded box with the pills inside, counter and
+   round black drop), tightened: one 16px gutter, 16px text (no iOS zoom), 32px pills, photo thumbs with ×, safe area and
+   keyboard aware, no blur. */
+.ii1-ship-line--five { z-index: 95; }
+.ii1-ship-line--five .ii1-ship-line__backdrop { background: color-mix(in srgb, #000 3%, transparent); animation: ii1-sheet-dim .2s ease-out both; }
+.ii1-ship-line--five .ii1-ship-line__panel {
+  width: min(520px, 100%); max-height: calc(100dvh - var(--kb, 0px) - 56px); overflow: auto; overscroll-behavior: contain;
+  margin-bottom: var(--kb, 0px); box-sizing: border-box;
+  border-radius: 22px 22px 0 0; background: #fff; color: #1d1d1f;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, .05), 0 -10px 30px rgba(0, 0, 0, .07);
+  animation: ii1-sheet-up .28s cubic-bezier(.2, .8, .2, 1) both;
+}
+.ii1-ship-line--five.has-kb .ii1-ship-line__panel { padding-bottom: 10px; border-radius: 22px 22px 0 0; }
+.ii1-ship-line--five .ii1-ship-line__panel::before { content: ""; display: block; width: 36px; height: 5px; border-radius: 3px; background: #d8d8dc; margin: 0 auto 6px; }
+.ii1-ship-line--five .ii1-ship-line__head { height: 40px; margin: 0 0 8px; }
+.ii1-ship-line--five .ii1-ship-line__head h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 22px; color: #1d1d1f; }
+.ii1-ship-line--five .ii1-ship-line__close { height: 40px; padding: 0 2px 0 12px; font-size: 15px; font-weight: 500; color: #8a8a8e; }
+.ii1-ship-line--five .ii1-line-compose--teardrop {
+  margin: 0; gap: 10px; padding: 14px 12px 12px 14px; border: 1px solid #e3e3e6; border-radius: 22px;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .05); overflow: visible;
+  transform-origin: calc(100% - 34px) calc(100% - 30px);
+}
+.ii1-ship-line--five .ii1-line-compose__field textarea {
+  font-size: 16px; line-height: 22px; min-height: 66px; max-height: 40dvh; padding: 0; color: #1d1d1f; resize: none; overflow-wrap: anywhere;
+}
+.ii1-ship-line--five .ii1-line-compose__field textarea::placeholder { color: #a1a1a6; }
+.ii1-ship-line--five .ii1-line-compose__media { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ii1-ship-line--five .ii1-line-compose__media-item { position: relative; width: 72px; height: 72px; border-radius: 14px; overflow: visible; flex: none; }
+.ii1-ship-line--five .ii1-line-compose__media-item img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; display: block; border: 1px solid rgba(0, 0, 0, .06); box-sizing: border-box; }
+.ii1-ship-line--five .ii1-line-compose__media-remove {
+  position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid #fff;
+  background: #1d1d1f; color: #fff; font-size: 15px; line-height: 1; display: grid; place-items: center; cursor: pointer;
+}
+.ii1-ship-line--five .ii1-line-compose__limit { margin: 0; font-size: 12.5px; line-height: 16px; color: #8a8a8e; }
+.ii1-ship-line--five .ii1-line-compose__limit.is-over { color: #d70015; }
+.ii1-ship-line--five .ii1-line-compose__bar { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; width: 100%; }
+.ii1-ship-line--five .ii1-line-compose--teardrop:has(.ii1-line-compose__media) .ii1-line-compose__field textarea { min-height: 44px; }
+.ii1-ship-line--five .ii1-line-compose__chips { display: flex; flex-wrap: nowrap; gap: 5px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px; }
+.ii1-ship-line--five .ii1-line-compose__chips::-webkit-scrollbar { display: none; }
+.ii1-ship-line--five .ii1-line-compose__chip {
+  flex: none; height: 32px; padding: 0 9px; border-radius: 999px; border: 1px solid #dcdce0; background: #fff; color: #3a3a3c;
+  font-size: 12.5px; font-weight: 500; line-height: 30px; letter-spacing: -.005em;
+}
+.ii1-ship-line--five .ii1-line-compose__chip.is-on { background: #1d1d1f; border-color: #1d1d1f; color: #fff; }
+.ii1-ship-line--five .ii1-line-compose__chip:nth-child(2), .ii1-ship-line--five .ii1-line-compose__chip:nth-child(4) { margin-left: 3px; }
+.ii1-ship-line--five .ii1-line-compose__chip:disabled { opacity: .45; }
+.ii1-ship-line--five .ii1-line-compose__actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 44px; margin: 0 -4px -4px 0; width: auto; }
+.ii1-ship-line--five .ii1-line-compose__count { font-size: 13px; color: #8a8a8e; font-variant-numeric: tabular-nums; }
+.ii1-ship-line--five .ii1-line-compose__submit {
+  width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 50%; background: #1d1d1f; color: #fff;
+  display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); transition: transform .12s ease, opacity .15s ease;
+}
+.ii1-ship-line--five .ii1-line-compose__submit svg { width: 20px; height: 20px; }
+.ii1-ship-line--five .ii1-line-compose__submit:active:not(:disabled) { transform: scale(.92); }
+.ii1-ship-line--five .ii1-line-compose__submit:disabled { opacity: .28; box-shadow: none; }
+.ii1-ship-line--five .ii1-line-compose__error { margin: 0; font-size: 13px; color: #d70015; }
+.ii1-ship-line--five.is-leaving .ii1-line-compose--teardrop { animation: ii1-sheet-fold .22s cubic-bezier(.5, 0, .9, .5) both; }
+@keyframes ii1-sheet-fold { from { transform: none; opacity: 1; } to { transform: scale(.08); opacity: 0; } }
+.ii1-ship-line--five.is-leaving .ii1-ship-line__panel { animation: ii1-sheet-down .28s cubic-bezier(.4, 0, 1, 1) .18s both; }
+.ii1-ship-line--five.is-leaving .ii1-ship-line__backdrop { animation: ii1-sheet-undim .28s ease-in .18s both; pointer-events: none; }
+@keyframes ii1-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ii1-sheet-down { from { transform: none; } to { transform: translateY(105%); } }
+@keyframes ii1-sheet-dim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ii1-sheet-undim { from { opacity: 1; } to { opacity: 0; } }
+/* the drop rises from the send button to the top of the feed, stretched like a drop in flight, then splashes */
+.ii1-drop-fall.is-rise .ii1-drop-fall__drop { transform-origin: 50% 0; animation: ii1-yd-rise .56s cubic-bezier(.45, 0, .85, .45) .1s forwards; }
+@keyframes ii1-yd-rise { 0% { opacity: 0; transform: translateY(0) scale(.4); } 16% { opacity: 1; transform: translateY(-6px) scale(1); } 84% { opacity: 1; transform: translateY(calc(var(--dy) * .92)) scale(.8, 1.32); } 100% { opacity: 0; transform: translateY(var(--dy)) scale(1.4, .5); } }
+.ii1-line-feed--public .ii1-line-feed__item.is-fresh-drop { animation: ii1-yd-expand .5s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ii1-ship-line--five .ii1-ship-line__panel, .ii1-ship-line--five .ii1-ship-line__backdrop { animation: ii1-yd-fade-in .18s ease-out both; }
+  .ii1-ship-line--five.is-leaving .ii1-ship-line__panel { animation: ii1-sheet-undim .18s ease-in both; }
+  .ii1-ship-line--five.is-leaving .ii1-line-compose--teardrop { animation: ii1-sheet-undim .18s ease-in both; }
+  .ii1-line-feed--public .ii1-line-feed__item.is-fresh-drop { animation: ii1-yd-fade-in .25s ease-out both; }
+}
+[data-esi-theme="dark"] .ii1-ship-line--five .ii1-ship-line__panel, [data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose--teardrop { background: #1c1c1e; color: #f2f2f7; border-color: #3a3a3c; }
+[data-esi-theme="dark"] .ii1-ship-line--five .ii1-ship-line__head h2, [data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose__field textarea { color: #f2f2f7; }
+[data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose__chip { background: transparent; border-color: #48484a; color: #e5e5ea; }
+[data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose__chip.is-on, [data-esi-theme="dark"] .ii1-ship-line--five .ii1-line-compose__submit { background: #f2f2f7; border-color: #f2f2f7; color: #1c1c1e; }
+
+/* Drop bar (Ladder, double tap Drop a Line): a slim white pill just above the Line dock, a row of small option pills over it,
+   the field grows upward (capped), photos as small thumbs inside, counter only near the limit. Tap outside or swipe down
+   closes. Rides on the iPhone keyboard. No blur. */
+.ii1-drop-bar-layer { position: fixed; inset: 0; z-index: 95; pointer-events: none; }
+.ii1-drop-bar-layer__away { position: absolute; inset: 0; border: 0; padding: 0; background: transparent; pointer-events: auto; cursor: default; }
+.ii1-drop-bar {
+  position: absolute; left: 12px; right: 12px; bottom: var(--dock-gap, 150px); pointer-events: auto;
+  display: flex; flex-direction: column; gap: 8px; transition: transform .18s ease;
+  animation: ii1-bar-in .24s cubic-bezier(.2, .8, .2, 1) both;
+}
+.ii1-drop-bar-layer.has-kb .ii1-drop-bar { bottom: calc(var(--kb, 0px) + 8px); }
+.ii1-drop-bar__opts { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: -2px -2px -4px; }
+.ii1-drop-bar__opts::-webkit-scrollbar { display: none; }
+.ii1-drop-bar__pair { display: inline-flex; gap: 0; padding: 2px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 4px 14px rgba(0, 0, 0, .08); flex: none; }
+.ii1-drop-bar__chip {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border: 0; border-radius: 999px;
+  background: transparent; color: #3a3a3c; font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: -.005em; line-height: 26px; cursor: pointer;
+}
+.ii1-drop-bar__chip.is-on { background: #1d1d1f; color: #fff; }
+.ii1-drop-bar__chip--attach { height: 30px; padding: 0 12px 0 10px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 4px 14px rgba(0, 0, 0, .08); }
+.ii1-drop-bar__chip:disabled { opacity: .45; }
+.ii1-drop-bar__note { align-self: flex-start; margin: 0 2px; padding: 3px 10px; border-radius: 999px; background: #fff; color: #6e6e73; font-size: 12px; line-height: 18px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .06); }
+.ii1-drop-bar__note.is-over { color: #d70015; }
+.ii1-drop-bar__pill {
+  background: #fff; border-radius: 23px; padding: 4px 4px 4px 16px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 2px 6px rgba(0, 0, 0, .06), 0 12px 30px rgba(0, 0, 0, .12);
+}
+.ii1-drop-bar__media { display: flex; gap: 8px; margin: 8px 0 4px; padding: 0; list-style: none; }
+.ii1-drop-bar__thumb { position: relative; width: 48px; height: 48px; flex: none; }
+.ii1-drop-bar__thumb img { width: 48px; height: 48px; border-radius: 11px; object-fit: cover; display: block; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); }
+.ii1-drop-bar__thumb-x { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: #1d1d1f; color: #fff; font-size: 13px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.ii1-drop-bar__row { display: flex; align-items: flex-end; gap: 8px; }
+.ii1-drop-bar__field { flex: 1; min-width: 0; display: block; }
+.ii1-drop-bar__input {
+  display: block; width: 100%; box-sizing: border-box; margin: 0; border: 0; outline: 0; resize: none; background: transparent;
+  border-radius: 0; box-shadow: none; -webkit-appearance: none; appearance: none; font: inherit; font-size: 16px; line-height: 22px; padding: 7px 0; min-height: 36px; max-height: min(154px, 26dvh); overflow-y: auto; color: #1d1d1f;
+}
+.ii1-drop-bar__input::placeholder { color: #a1a1a6; }
+.ii1-drop-bar__count { flex: none; padding-bottom: 10px; font-size: 12px; color: #8a8a8e; font-variant-numeric: tabular-nums; }
+.ii1-drop-bar__count.is-over { color: #d70015; }
+.ii1-drop-bar__send {
+  flex: none; width: 36px; height: 36px; min-width: 36px; padding: 0; border: 0; border-radius: 50%; background: #1d1d1f; color: #fff;
+  display: grid; place-items: center; cursor: pointer; transition: transform .12s ease, opacity .15s ease;
+}
+.ii1-drop-bar__send svg { width: 18px; height: 18px; }
+.ii1-drop-bar__send:active:not(:disabled) { transform: scale(.9); }
+.ii1-drop-bar__send:disabled { opacity: .22; }
+@keyframes ii1-bar-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+/* send: the text condenses into the drop button, the button lets go of the drop, then everything clears */
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar { animation: none; }
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar__opts, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__note { animation: ii1-bar-fade .14s ease-in both; }
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar__pill { animation: ii1-bar-condense .26s cubic-bezier(.55, 0, .85, .4) both; }
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar__field, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__media, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__count { transform-origin: 100% 100%; animation: ii1-bar-squeeze .2s ease-in both; }
+.ii1-drop-bar-layer.is-leaving .ii1-drop-bar__send { animation: ii1-bar-release .2s ease-in .22s both; }
+@keyframes ii1-bar-fade { to { opacity: 0; transform: translateY(6px); } }
+@keyframes ii1-bar-condense { from { clip-path: inset(0 0 0 0 round 23px); } to { clip-path: inset(calc(100% - 44px) 0 0 calc(100% - 44px) round 22px); } }
+@keyframes ii1-bar-squeeze { to { opacity: 0; transform: scale(.2, .5); } }
+@keyframes ii1-bar-release { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.12, .9); } 100% { transform: scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ii1-drop-bar { animation: ii1-yd-fade-in .18s ease-out both; transition: none; }
+  .ii1-drop-bar-layer.is-leaving .ii1-drop-bar { animation: ii1-sheet-undim .18s ease-in both; }
+  .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__pill, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__field, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__media, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__send, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__count, .ii1-drop-bar-layer.is-leaving .ii1-drop-bar__opts { animation: none; }
+}
+[data-esi-theme="dark"] .ii1-drop-bar__pill, [data-esi-theme="dark"] .ii1-drop-bar__pair, [data-esi-theme="dark"] .ii1-drop-bar__chip--attach, [data-esi-theme="dark"] .ii1-drop-bar__note { background: #1c1c1e; box-shadow: 0 0 0 1px #3a3a3c, 0 10px 28px rgba(0, 0, 0, .5); }
+[data-esi-theme="dark"] .ii1-drop-bar__input, [data-esi-theme="dark"] .ii1-drop-bar__chip { color: #f2f2f7; }
+[data-esi-theme="dark"] .ii1-drop-bar__chip.is-on, [data-esi-theme="dark"] .ii1-drop-bar__send { background: #f2f2f7; color: #1c1c1e; }
+
+
+/* ===== Ladder v2 polish (kicker removed, one-row actions, no blur on cards). App-wide no-blur / dock / top-bar overrides from the Ladder branch are NOT carried: live wins there. ===== */
+.ii1-line-card, .ii1-line-card *, .ii1-line-detail, .ii1-line-detail * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.ii1-line-card__play { background: #fff; }
+.ii1-line-card__hero-tag { background: rgba(17, 17, 17, 0.72); }
+
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) { padding: 0.9rem 0.85rem 0.3rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-card__body { margin-top: 0.5rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-card__hero { margin: 0.6rem 0 0.1rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-embed { margin-top: 0.6rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-cont { margin-top: 0.4rem; }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-rail { margin-top: 0.1rem; padding-top: 0; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions { flex-wrap: nowrap; gap: 0; justify-content: flex-start; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__action { min-width: 1.9rem; min-height: 2.5rem; flex: 0 1 2.4rem; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-line-rail__pair { flex: 0 1 auto; min-width: 0; gap: 0 !important; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__count { font-size: 0.72rem; }
+
+
+/* ===== Ladder card: media first, flush, media tile rounded on all four corners (Jesse picked C4 flush). No blur, no tints. ===== */
+.ii1-line-card.is-seed { display: flex; flex-direction: column; }
+.ii1-line-card.is-seed > * { order: 5; }
+.ii1-line-card.is-seed > .ii1-line-card__head { order: 1; }
+.ii1-line-card.is-seed > .ii1-line-card__body { order: 3; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { order: 2; }
+.ii1-line-card.is-seed > .ii1-line-card__omg-pop,
+.ii1-line-card.is-seed > .ii1-line-card__love-pop { position: absolute; }
+.ii1-line-card.is-seed { padding: 0 0 0.2rem; overflow: hidden; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { order: 0; margin: 0; width: 100%; border: 0; border-radius: 12.75px 12.75px 0 0; }
+.ii1-line-card.is-seed > .ii1-line-card__head { padding: 0.65rem 0.85rem 0; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-msgs__avatar { width: 1.75rem; height: 1.75rem; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__name { font-size: 0.84rem; }
+.ii1-line-card.is-seed > .ii1-line-card__head .ii1-line-card__time { font-size: 0.7rem; }
+.ii1-line-card.is-seed > .ii1-line-card__body { margin: 0.35rem 0.85rem 0; font-size: 0.88rem; line-height: 1.35; }
+.ii1-line-card.is-seed .ii1-line-rail { margin: 0 0.4rem; }
+.ii1-line-card.is-seed .ii1-line-embed,
+.ii1-line-card.is-seed .ii1-line-cont { margin-left: 0.85rem; margin-right: 0.85rem; }
+.ii1-line-card.is-seed .ii1-line-cont { margin-bottom: 0.7rem; }
+.ii1-line-card.is-seed > .ii1-line-card__hero { border-radius: 12.75px; margin-bottom: 0.1rem; }
+
+
+/* ===== Verified mark on the Ladder: nana's dial (ink disc, thin white gap, outer ring, 12 rays, white check). Ported from nanaabat/nana TimeMachineMark; first brought into five in 89d0712. ===== */
+/* Scoped to Ladder cards and their lines so Mine's own dial mark (nana-profile.css) stays exactly as live. */
+.ii1-line-card svg.ii1-tm-mark--dial, .ii1-line-cont svg.ii1-tm-mark--dial { filter: none; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__fill, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__fill { fill: #111111; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__tick, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__ring, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__tick { stroke: #111111; fill: none; }
+.ii1-line-card .ii1-tm-mark--dial .ii1-tm-mark__check, .ii1-line-cont .ii1-tm-mark--dial .ii1-tm-mark__check { stroke: #ffffff; fill: none; stroke-width: 2.35; }
+/* dial extent = 2.07x the name x-height, measured on Jesse's reference (143px dial / 69px x-height) */
+.ii1-line-card__name-row svg.ii1-tm-mark--dial { width: 15px; height: 15px; }
+.ii1-line-cont__head svg.ii1-tm-mark--dial { width: 16px; height: 16px; }
+
+
+
+/* ===== Text-only Ladder card = Jesse's text-card-ref.jpg (measured at 2.306 px/pt on a 402pt viewport). Same markup/CSS as the live text card minus the LINE kicker;
+   these are the only sizes where the ref differs from the base rules: avatar 40, LIVE pill 11px type, 44pt action boxes on a 49pt pitch. ===== */
+.ii1-line-card.is-text .ii1-line-card__head .ii1-msgs__avatar { width: 40px; height: 40px; }
+.ii1-line-card.is-text .ii1-line-card__live { font-size: 0.7rem; letter-spacing: 0.05em; }
+.ii1-line-card.is-text .ii1-line-rail__views { margin-right: 2px; }
+.ii1-line-card.is-text .ii1-line-rail__actions { gap: 3px 5px; }
+.ii1-line-card.is-text .ii1-line-rail { margin-bottom: -1px; }
+.ii1-line-card.is-text .ii1-line-rail__actions .ii1-post__action { min-width: 44px; min-height: 44px; }
+
+
+/* ===== Lines open from the lines icon only; the card ends after the action row. Spacing on photo/video cards = the live v7 text card (Jesse's live CSS, ladder-assets/live/v7.css):
+   .ii1-line-rail { margin-top: 0.45rem; padding-top: 0.15rem }  (caption to action row = 9px)
+   .ii1-line-card { padding: 0.85rem 0.85rem 0.75rem }            (action row to card bottom = 0.75rem)
+   action boxes 44px tall (2.75rem, .ii1-post__action min-height); list gap 0.65rem between cards (.ii1-line-feed--public .ii1-line-feed__list)
+   -1px rail bottom margin is the measured delta on text-card-ref.jpg. ===== */
+/* Space under the engagement row = the live card's, where the lines icon wraps to a second row: measured on text-card-ref.jpg (2.306 px/pt) the heart icon sits 163px = 70.7pt above the card edge
+   and the wrapped row is one 46pt pitch lower, so every card keeps one 46pt row of empty space under its row. */
+.ii1-line-card { --ii1-rail-tail: 46px; }
+.ii1-line-card.is-text { padding-bottom: calc(0.75rem + var(--ii1-rail-tail)); }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) { padding-bottom: calc(0.75rem + var(--ii1-rail-tail)); }
+.ii1-line-card.ii1-line-card:where(:not(.is-text)) .ii1-line-rail { margin-top: 0.45rem; padding-top: 0.15rem; margin-bottom: -1px; }
+.ii1-line-card.is-seed { padding: 0 0 calc(0.75rem + var(--ii1-rail-tail)); }
+.ii1-line-card.is-seed .ii1-line-rail { margin: 0.45rem 0.4rem -1px; padding-top: 0.15rem; }
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail__actions .ii1-post__action { min-height: 44px; }
+.ii1-line-detail__fork { margin-left: auto; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: transparent; color: var(--esi-text, var(--ii1-text)); font: inherit; font-size: 0.82rem; font-weight: 650; border-radius: 999px; padding: 0.25rem 0.75rem; cursor: pointer; }
+/* Text cards keep every action on ONE row (Jesse's live card wraps the lines icon to a second row; ours does not). Same 44px boxes and 5px gap, they only give up width when the row is full. */
+.ii1-line-card.is-text .ii1-line-rail__actions { flex-wrap: nowrap; gap: 0; }
+.ii1-line-card.is-text .ii1-line-rail__actions > * { flex: 1 1 0; min-width: 0; max-width: 49px; justify-content: flex-start; }
+.ii1-line-card.is-text .ii1-line-rail__actions .ii1-post__action { min-width: 26px; flex: 0 1 auto; }
+.ii1-line-card.is-text .ii1-line-rail__actions .ii1-line-rail__views { margin-right: 0; }
+
+/* Lines view sits above the live docks (Line dock z 85, tab dock z 80) so it covers the whole screen; Fork bubble scrolls inside it. */
+.ii1-line-detail { z-index: 120; }
+
+/* ===== Ladder cards = the approved ladder-lines-open look (white rounded card, v7 spacing, bottom space calc(.75rem + 46px)). Scoped to the Ladder feed only:
+   live5's flat Instagram treatment (ig-edge.css) stays on Worlds, Yours, Chains and every other tab. Delete this block to take the flat live5 look on the Ladder too. ===== */
+body .ii1-line-feed--public .ii1-line-feed__list { gap: 0.65rem; padding: 0.65rem 0.75rem 1rem; }
+body .ii1-line-feed--public .ii1-line-feed__item { border-bottom: none; }
+body .ii1-line-feed--public .ii1-line-card:not(.is-compact) { padding: 0.85rem 0.85rem calc(0.75rem + var(--ii1-rail-tail)); background: var(--esi-surface, var(--ii1-surface)); border: 1px solid var(--esi-border-subtle, var(--ii1-border)); border-radius: 0.85rem; box-shadow: 0 1px 0 color-mix(in srgb, var(--esi-text) 4%, transparent); }
+body .ii1-line-feed--public .ii1-line-card.is-seed:not(.is-compact) { padding: 0 0 calc(0.75rem + var(--ii1-rail-tail)); }
+body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }
+
+/* ===== Videos in the Line play in view like Instagram (autoplay stage in nana-line.tsx). No play button anywhere; the still stays under the clip until it plays.
+   The sound pill is the swipe tile's pill from ladder-multimedia, copied as is (.ii1-media-tile__sound). ===== */
+.ii1-line-card__hero.is-clip { cursor: pointer; }
+.ii1-line-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #000; opacity: 0; }
+.ii1-line-vid.is-on { opacity: 1; }
+.ii1-line-card__hero iframe.ii1-line-vid__yt { position: absolute; top: 0; left: 50%; width: 222.23%; height: 100%; transform: translateX(-50%); border: 0; pointer-events: none; opacity: 0; }
+.ii1-line-card__hero iframe.ii1-line-vid__yt.is-on { opacity: 1; }
+.ii1-line-vid__sound { position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 2; margin: 0; border: 0; border-radius: 999px; padding: 0.15rem 0.5rem; font: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; color: #fff; background: #1D1D1F; cursor: pointer; }
+/* ===== Engagement rows per kind of post (event, recap, outing, video, photo, text). Same 44px boxes, 26px icons, 1.55 stroke and spacing as every other row;
+   only which actions show changes. Nothing here touches the card padding or the 46px tail under the row. ===== */
+.ii1-eng-wide { flex: 0 0 auto; }
+.ii1-line-card.is-text .ii1-line-rail__actions > .ii1-eng-wide { flex: 0 0 auto; max-width: none; }
+/* Who's going: three overlapped circles, the same circle avatars as the card head. */
+.ii1-eng-faces { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.3rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ii1-eng-faces__av { display: inline-flex; width: 22px; height: 22px; border-radius: 999px; overflow: hidden; border: 2px solid var(--esi-surface, #fff); box-sizing: content-box; background: #EAEAEC; }
+.ii1-eng-faces__av + .ii1-eng-faces__av { margin-left: -9px; }
+.ii1-eng-faces__av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ii1-eng-faces__more { margin-left: 0.3rem !important; }
+/* Bring a friend / who's going sheet */
+.ii1-eng-people { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; max-height: 17rem; overflow: auto; }
+.ii1-eng-people__row { display: flex; align-items: center; gap: 0.65rem; padding: 0.4rem 0; }
+.ii1-eng-people__row .ii1-msgs__avatar { width: 2.25rem; height: 2.25rem; }
+.ii1-eng-people__name { flex: 1 1 auto; min-width: 0; font-size: 0.9rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ii1-eng-people__empty { font-size: 0.82rem; color: var(--esi-text-muted, var(--ii1-muted)); padding: 0.4rem 0; }
+.ii1-eng-people__send, .ii1-eng-people__signin { border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; font: inherit; font-size: 0.8rem; font-weight: 650; cursor: pointer; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); }
+.ii1-eng-people__send.is-sent { background: transparent; color: var(--esi-text-muted, var(--ii1-muted)); box-shadow: inset 0 0 0 1px var(--esi-border-subtle, var(--ii1-border)); }
+.ii1-eng-people__signin { margin-bottom: 0.75rem; }
+/* Counts of three digits would touch the next icon; give a pair that carries a count a little air (rows without counts are unchanged). */
+.ii1-line-card:where(:not(.is-text)) .ii1-line-rail[data-eng-kind] .ii1-line-rail__pair:has(> .ii1-post__count) { margin-right: 0.3rem; }
+.ii1-eng-sheet.ii1-line-share { z-index: 130; }
+
+/* ===== Instagram numbers: followers beside the time, and the Instagram glyph's like count on rows without a love slot ===== */
+.ii1-line-card__ig-followers { margin-left: 0.4rem; font-size: 0.72rem; font-weight: 600; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; }
+.ii1-line-card__ig-followers::before { content: "\00b7"; margin-right: 0.4rem; }
+.ii1-line-rail__origin { display: inline-flex; align-items: center; gap: 0.2rem; }
+.ii1-line-rail__origin-n { color: var(--esi-text-muted, var(--ii1-muted)); }
+/* ===== One-time nudge naming the icons (once per kind of row, fs_eng_hint_<kind>). Same ink pill as the LIVE tag, lowercase, sits in the empty tail under the row. ===== */
+.ii1-line-rail[data-eng-kind] { position: relative; }
+.ii1-eng-hint { position: absolute; left: 0.25rem; top: calc(100% + 7px); z-index: 3; max-width: calc(100% - 0.5rem); margin: 0; padding: 0.34rem 0.75rem; border: 0; border-radius: 0.95rem; font: inherit; font-size: 0.72rem; font-weight: 650; line-height: 1.3; text-align: left; color: var(--esi-on-accent, #fff); background: var(--esi-accent, var(--ii1-accent)); cursor: pointer; }
+.ii1-eng-hint::before { content: ""; position: absolute; top: -5px; left: 1.15rem; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--esi-accent, var(--ii1-accent)); }
+
+/* Ladder paging (line-dine-feed): pull-to-refresh at the top, a quiet ring while the next page loads. */
+.ii1-line-feed__ptr { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; padding-bottom: 6px; box-sizing: border-box; transition: height .18s ease; }
+.ii1-line-feed__ptr-ring { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #EAEAEC; border-top-color: #828186; box-sizing: border-box; display: block; }
+.ii1-line-feed__ptr.is-refreshing .ii1-line-feed__ptr-ring, .ii1-line-feed__ptr-ring.is-spinning { animation: ii1-line-ptr-spin .7s linear infinite; opacity: 1 !important; }
+.ii1-line-feed__more { list-style: none; display: flex; justify-content: center; align-items: center; min-height: 48px; }
+@keyframes ii1-line-ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ii1-line-feed__ptr { transition: none; } .ii1-line-feed__ptr-ring.is-spinning, .ii1-line-feed__ptr.is-refreshing .ii1-line-feed__ptr-ring { animation-duration: 2s; } }
+
+
+/* ------------------------------------------------ Line Worlds (Dec 17): pills that each open a real world.
+   One scrolling row of pills (IG-style), live score tiles, round player heads, story Lines with their continuing lines. */
+.ii1-line-worlds__modes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 calc(var(--ig-pad, 12px) * -1); padding: 0 var(--ig-pad, 12px) 2px; scroll-padding: 0 var(--ig-pad, 12px); }
+.ii1-line-worlds__modes::-webkit-scrollbar { display: none; }
+.ii1-line-worlds__mode { flex: 0 0 auto; white-space: nowrap; }
+.ii1-worlds { padding: 0 0 1rem; }
+.ii1-worlds__source { display: flex; align-items: center; gap: 6px; margin: 0 var(--ig-pad, 12px) 10px; font-size: 0.7rem; color: var(--esi-text-muted, var(--ii1-muted)); line-height: 1.3; }
+.ii1-worlds__live-dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: #20b15a; box-shadow: 0 0 0 3px color-mix(in srgb, #20b15a 18%, transparent); }
+.ii1-worlds__label { margin: 4px var(--ig-pad, 12px) 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; color: var(--esi-text, var(--ii1-text)); }
+.ii1-worlds__label.is-list { margin-top: 14px; }
+.ii1-worlds__scores { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 var(--ig-pad, 12px) 12px; scroll-snap-type: x proximity; }
+.ii1-worlds__scores::-webkit-scrollbar { display: none; }
+.ii1-worlds-score { flex: 0 0 auto; width: 9.4rem; display: grid; gap: 5px; padding: 9px 10px 10px; border-radius: 12.75px; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, var(--ii1-card)); color: var(--esi-text, var(--ii1-text)); text-decoration: none; scroll-snap-align: start; }
+.ii1-worlds-score__top { display: flex; justify-content: space-between; gap: 6px; font-size: 0.62rem; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; }
+.ii1-worlds-score__league { overflow: hidden; text-overflow: ellipsis; }
+.ii1-worlds-score__state { flex: 0 0 auto; font-weight: 650; }
+.ii1-worlds-score__state.is-live { color: #d4342c; }
+.ii1-worlds-score__team { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 650; }
+.ii1-worlds-score__team.is-loss { color: var(--esi-text-muted, var(--ii1-muted)); font-weight: 550; }
+.ii1-worlds-score__logo { width: 20px; height: 20px; display: grid; place-items: center; }
+.ii1-worlds-score__logo img { width: 20px; height: 20px; object-fit: contain; display: block; }
+.ii1-worlds-score__abbr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ii1-worlds-score__pts { font-variant-numeric: tabular-nums; font-weight: 750; }
+.ii1-worlds-score__note { font-size: 0.6rem; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ii1-worlds__players-wrap { margin: 2px 0 6px; }
+.ii1-worlds__players { display: flex; gap: 14px; list-style: none; margin: 0; padding: 0 var(--ig-pad, 12px) 10px; overflow-x: auto; scrollbar-width: none; }
+.ii1-worlds__players::-webkit-scrollbar { display: none; }
+.ii1-worlds-player { flex: 0 0 auto; width: 4.6rem; }
+.ii1-worlds-player > a, .ii1-worlds-player > span { display: grid; justify-items: center; gap: 2px; text-align: center; color: var(--esi-text, var(--ii1-text)); text-decoration: none; }
+.ii1-msgs__avatar.ii1-worlds-player__av { width: 3.6rem; height: 3.6rem; border-radius: 50%; overflow: hidden; background: #EAEAEC; margin-bottom: 4px; }
+.ii1-msgs__avatar.ii1-worlds-player__av img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; border-radius: 50%; }
+.ii1-worlds-player__name { width: 100%; font-size: 0.7rem; font-weight: 650; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ii1-worlds-player__stat { width: 100%; font-size: 0.64rem; line-height: 1.2; color: var(--esi-text, var(--ii1-text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ii1-worlds-player__game { width: 100%; font-size: 0.6rem; line-height: 1.2; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Line Worlds > Business (Dec 17 2026): jobs and startup programs ride the score strip's tile (12.75px corners, hairline border). */
+.ii1-worlds__jobs-wrap { margin: 2px 0 4px; }
+.ii1-worlds__jobs, .ii1-worlds__opps { align-items: stretch; }
+.ii1-worlds-job { flex: 0 0 auto; width: 11.6rem; display: flex; flex-direction: column; gap: 4px; padding: 9px 10px 10px; border-radius: 12.75px; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, var(--ii1-card)); color: var(--esi-text, var(--ii1-text)); text-decoration: none; scroll-snap-align: start; }
+.ii1-worlds-job__title { font-size: 0.84rem; font-weight: 650; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
+.ii1-worlds-job__co { font-size: 0.72rem; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: auto; }
+.ii1-worlds-job__place { font-size: 0.66rem; line-height: 1.25; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ii1-worlds-job__when { font-size: 0.7rem; font-weight: 650; line-height: 1.2; color: var(--esi-accent, var(--ii1-text)); margin-top: auto; }
+.ii1-worlds-job.is-opp { width: 12.4rem; }
+.ii1-worlds__chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 var(--ig-pad, 12px) 10px; }
+.ii1-worlds__chips::-webkit-scrollbar { display: none; }
+.ii1-worlds__chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, var(--ii1-card)); color: var(--esi-text, var(--ii1-text)); border-radius: 999px; font: inherit; font-size: 0.68rem; font-weight: 650; padding: 0.22rem 0.6rem; cursor: pointer; white-space: nowrap; }
+.ii1-worlds__chip.is-on { background: var(--esi-text, var(--ii1-text)); color: var(--esi-surface, var(--ii1-card)); border-color: transparent; }
+.ii1-worlds__chip-n { font-size: 0.6rem; font-weight: 600; opacity: 0.6; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,50 @@
+/* five: ONE avatar shape (Jesse, Dec 16 2026). Every profile picture renders as a perfect circle whatever the source image:
+   square school logos, wide photos, transparent PNGs, SVGs, or no image (the grey placeholder: #EAEAEC disc, #828186 person).
+   Each place sets one size (equal width and height); this file owns the shape. Loaded last so nothing can square it off.
+   The list of classes is checked by src/fs/avatar-shape.test.ts: a new avatar class must be added here. */
+.ii1-msgs__avatar, .ii1-msgs__avatar.is-fallback,
+.ii1-eng-faces__av,
+.ii1-line-yours__avatar, .ii1-line-yours__avatar.is-fallback,
+.ii1-line-share__avatar, .ii1-line-share__avatar.is-fallback,
+.wf-av, .wf-stack img, .wp__av, .wpf__av, .wq__by-av, .wsp__av, .verse-who__av,
+.inv-av, .ii1-worlds-player__av,
+.ii1-profile__avatar,
+img.ii1-line-dock__avatar, img.ii1-line-dock__avatar.is-fallback {
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+.ii1-msgs__avatar > img,
+.ii1-eng-faces__av > img,
+.ii1-line-yours__avatar > img,
+.ii1-line-share__avatar > img,
+.wf-av > img, .wp__av > img, .wpf__av > img, .wq__by-av > img, .wsp__av > img, .verse-who__av > img,
+.inv-av > img,
+.ii1-profile__avatar > img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block;
+}
+.wf-stack img, img.ii1-line-dock__avatar { object-fit: cover !important; }
+/* No picture: the grey disc behind the grey person, clipped round. */
+.ii1-msgs__avatar.is-fallback,
+.ii1-line-yours__avatar.is-fallback,
+.ii1-line-share__avatar.is-fallback,
+img.ii1-line-dock__avatar.is-fallback { background: #EAEAEC !important; }
+/* Mine on the dock (Jesse, Dec 17 7:54 AM): back to the filleted square it had before cdbdca9. The shape comes from five.css
+   (.ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback): border-radius var(--dock-squircle) = 30%, with the dock ring). */
+.ii1-phone-tabs__item .ii1-phone-tabs__avatar:not(.is-fallback),
+.ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar:not(.is-fallback) { object-fit: cover !important; aspect-ratio: 1 / 1; }
+
+/* Exception (Jesse, Dec 16 evening): Dine/Wine brand-account logos (primevideo and the other channel logos, wf-av--brand) keep the filleted
+   square they had before: border-radius 0.65rem on a 2.15rem square, exactly as .wf-av in wine-feed.css before the circle change. */
+.wf-av.wf-av--brand, .wf-av.wf-av--brand > img { border-radius: 0.65rem !important; }
+
+/* Mine profile (Jesse, Dec 17 7:54 AM): the big avatar on Mine goes back to the rounded square it had before the circle change (8b628da):
+   nana-profile.css .five-mine .ii1-profile--tight .ii1-profile__avatar border-radius 16px, img border-radius 0. Only Mine; other profiles keep the circle. */
+.five-mine .ii1-profile__avatar,
+.five-mine .ii1-profile__avatar > img { border-radius: 16px !important; }
+

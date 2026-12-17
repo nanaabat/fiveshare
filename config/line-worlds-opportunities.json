@@ -1,0 +1,214 @@
+{
+ "note": "Startup programs for Line Worlds > Business (Jesse, Dec 17 2026). Every fact shown is in 'proof': scripts/sync-line-worlds.mjs fetches 'url' and keeps an item only if every proof phrase is on the official page right now (case and spacing ignored). deadline (ISO) or closesBy hides it once passed. Add programs here; never type a fact that isn't on the page.",
+ "items": [
+  {
+   "id": "yc-spring-2027",
+   "org": "Y Combinator",
+   "program": "Spring 2027 batch",
+   "kind": "accelerator",
+   "place": "San Francisco",
+   "region": "us",
+   "deadline": "2027-02-16T04:00:00Z",
+   "when": "apply by feb 15, 8 pm pt",
+   "detail": "batch runs march to june",
+   "url": "https://www.ycombinator.com/apply",
+   "proof": [
+    "accepting applications for the Spring 2027 Batch",
+    "deadline to apply on time is February 15 at 8pm PT",
+    "from March to June in San Francisco"
+   ]
+  },
+  {
+   "id": "a16z-speedrun-sr008",
+   "org": "a16z speedrun",
+   "program": "SR008",
+   "kind": "accelerator",
+   "place": "San Francisco",
+   "region": "us",
+   "closesBy": "2027-02-01T08:00:00Z",
+   "when": "reviewed year-round",
+   "detail": "up to $1m · feb 1 to apr 16, 2027",
+   "url": "https://speedrun.a16z.com/apply",
+   "proof": [
+    "We invest up to $1M in your new startup",
+    "SR008 runs February 1 to April 16, 2027, in San Francisco",
+    "We review applications year-round"
+   ]
+  },
+  {
+   "id": "ef-bangalore-summer-2027",
+   "org": "Entrepreneurs First",
+   "program": "Bangalore, summer 2027",
+   "kind": "talent investor",
+   "place": "Bangalore",
+   "region": "asia",
+   "deadline": "2027-01-11T18:29:00Z",
+   "when": "apply by jan 11, 2027",
+   "detail": "cohort starts may 2027",
+   "url": "https://apply.joinef.com/app/summer-27-bangalore/",
+   "proof": [
+    "Apply by 11 January 2027",
+    "This cohort starts in May 2027",
+    "Bangalore - Summer"
+   ]
+  },
+  {
+   "id": "google-sovereign-ai-accelerator",
+   "org": "Google Cloud",
+   "program": "Sovereign AI startup accelerator",
+   "kind": "accelerator",
+   "place": "Europe and Israel",
+   "region": "europe",
+   "deadline": "2027-01-15T23:59:00Z",
+   "when": "apply by jan 15, 2027",
+   "detail": "late seed to series a",
+   "url": "https://cloud.google.com/blog/topics/startups/sovereign-ai-on-your-terms-our-new-startup-accelerator-is-open",
+   "proof": [
+    "The deadline for applications is January 15th, 2027",
+    "late-seed to post Series A startups headquartered across Europe and Israel"
+   ]
+  },
+  {
+   "id": "accelerating-asia-cohort-15",
+   "org": "Accelerating Asia",
+   "program": "Cohort 15",
+   "kind": "accelerator",
+   "place": "Asia",
+   "region": "asia",
+   "closesBy": "2027-04-01T00:00:00Z",
+   "when": "applications open",
+   "detail": "interviews jan 2027 · starts apr 2027",
+   "url": "https://www.acceleratingasia.com/getfunded",
+   "proof": [
+    "Applications are now open for Cohort 15",
+    "JANUARY 2027 Selection Interviews for Cohort 15",
+    "APRIL 2027 Start of Program"
+   ]
+  },
+  {
+   "id": "antler-lagos-2027",
+   "org": "Antler",
+   "program": "Residency, Lagos",
+   "kind": "residency",
+   "place": "Lagos",
+   "region": "africa",
+   "closesBy": "2027-03-01T00:00:00Z",
+   "when": "cohort starts march 2027",
+   "detail": "day-zero residency",
+   "url": "https://www.antler.co/cohort-start-dates",
+   "proof": [
+    "Nigeria March 2027 Lagos"
+   ]
+  },
+  {
+   "id": "antler-nairobi-2027",
+   "org": "Antler",
+   "program": "Residency, Nairobi",
+   "kind": "residency",
+   "place": "Nairobi",
+   "region": "africa",
+   "closesBy": "2027-03-01T00:00:00Z",
+   "when": "cohort starts march 2027",
+   "detail": "day-zero residency",
+   "url": "https://www.antler.co/cohort-start-dates",
+   "proof": [
+    "Kenya March 2027 Nairobi"
+   ]
+  },
+  {
+   "id": "antler-seoul-2027",
+   "org": "Antler",
+   "program": "Residency, Seoul",
+   "kind": "residency",
+   "place": "Seoul",
+   "region": "asia",
+   "closesBy": "2027-03-01T00:00:00Z",
+   "when": "cohort starts march 2027",
+   "detail": "day-zero residency",
+   "url": "https://www.antler.co/cohort-start-dates",
+   "proof": [
+    "Korea March 2027 Seoul"
+   ]
+  },
+  {
+   "id": "antler-australia-2027",
+   "org": "Antler",
+   "program": "Residency, Australia",
+   "kind": "residency",
+   "place": "Brisbane, Melbourne, Sydney",
+   "region": "australia",
+   "closesBy": "2027-02-08T00:00:00Z",
+   "when": "cohort starts feb 8, 2027",
+   "detail": "day-zero residency",
+   "url": "https://www.antler.co/cohort-start-dates",
+   "proof": [
+    "Australia February 8, 2027 Brisbane Melbourne Sydney"
+   ]
+  },
+  {
+   "id": "antler-amsterdam-berlin-2027",
+   "org": "Antler",
+   "program": "Residency, Amsterdam and Berlin",
+   "kind": "residency",
+   "place": "Amsterdam, Berlin",
+   "region": "europe",
+   "closesBy": "2027-03-01T00:00:00Z",
+   "when": "cohort starts march 2027",
+   "detail": "day-zero residency",
+   "url": "https://www.antler.co/cohort-start-dates",
+   "proof": [
+    "Germany Netherlands March 2027 Amsterdam Berlin"
+   ]
+  },
+  {
+   "id": "founder-institute-2027",
+   "org": "Founder Institute",
+   "program": "Pre-seed accelerator",
+   "kind": "accelerator",
+   "place": "Lagos, Jakarta, Riyadh, Chile +more",
+   "region": "world",
+   "closesBy": "2027-06-01T00:00:00Z",
+   "when": "enrolling now",
+   "detail": "lagos, jakarta, riyadh, chile and more",
+   "url": "https://fi.co/enrolling",
+   "proof": [
+    "Lagos 2027",
+    "Jakarta 2027",
+    "Riyadh Spring 2027",
+    "Chile Summer 2027"
+   ]
+  },
+  {
+   "id": "startupbootcamp-energy-climate-3",
+   "org": "Startupbootcamp",
+   "program": "Energy & Climate III",
+   "kind": "accelerator",
+   "place": "Amsterdam (hybrid)",
+   "region": "europe",
+   "closesBy": "2027-06-01T00:00:00Z",
+   "when": "applications open",
+   "detail": "renewable energy transition",
+   "url": "https://www.startupbootcamp.org/",
+   "proof": [
+    "Energy & Climate III Applications Open Hybrid | Amsterdam",
+    "accelerator designed to drive the transition to renewable energy"
+   ]
+  },
+  {
+   "id": "z-fellows",
+   "org": "Z Fellows",
+   "program": "Fellowship",
+   "kind": "fellowship",
+   "place": "Virtual, then SF or NYC",
+   "region": "us",
+   "when": "rolling, no deadline",
+   "detail": "cohorts every year",
+   "url": "https://www.zfellows.com/",
+   "proof": [
+    "no deadline to submit an application",
+    "Cohorts are mostly virtual, with the last day of the program in-person in SF or NYC",
+    "We run multiple cohorts every year"
+   ]
+  }
+ ]
+}

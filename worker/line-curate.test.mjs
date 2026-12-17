@@ -3,7 +3,7 @@ import test from "node:test";
 import { canSee21, curateLadder } from "./line-curate.mjs";
 
 const img = "https://fiveshare.pages.dev/media/fs/h/abc.jpg";
-const line = (body, extra = {}) => ({ id: body.slice(0, 12), body, school: "bu", world: "bu", createdAt: "2026-12-14T12:00:00.000Z", eventId: "bu-1", image_url: img, ...extra });
+const line = (body, extra = {}) => ({ id: body.slice(0, 12), userId: "src-feed", body, school: "bu", world: "bu", createdAt: "2026-12-14T12:00:00.000Z", eventId: "bu-1", image_url: img, ...extra });
 
 test("sports and arts stay; a dry panel is hidden, with no school boost", () => {
   const rows = [
@@ -73,4 +73,10 @@ test("a company source ranks with the same rules as a school", () => {
 test("a post with no date and no link is hidden", () => {
   const { hidden } = curateLadder([line("Should we talk to chatbots?", { eventId: null, id: "chat", school: "harvard", world: "harvard" })]);
   assert.equal(hidden[0].category, "undated");
+});
+
+test("a person's own Line is never hidden for having no event, date or link", () => {
+  const { kept, hidden } = curateLadder([line("Becoming obsessed", { eventId: null, id: "me1", userId: "u-123", school: "local", world: "all" })]);
+  assert.equal(hidden.length, 0);
+  assert.equal(kept[0].line.id, "me1");
 });

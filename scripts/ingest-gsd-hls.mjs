@@ -17,7 +17,7 @@ const ROOT = process.cwd();
 const DATA = path.join(ROOT, "public/data/v1");
 const MEDIA = path.join(ROOT, "public/media/fs");
 const DAYS = Number(process.argv[process.argv.indexOf("--days") + 1]) || 60;
-const UA = "Mozilla/5.0 (compatible; FiveshareBot/1.0; +https://fiveshare.pages.dev)";
+const UA = "Mozilla/5.0 (compatible; FiveshareBot/1.0; +https://five.omanano.com)";
 const now = Date.now();
 const sha = (s) => crypto.createHash("sha1").update(s).digest("hex");
 const ent = (s) => String(s || "").replace(/&#8217;|&rsquo;/g, "’").replace(/&#8216;/g, "‘").replace(/&#8220;|&#8221;/g, '"').replace(/&#038;|&amp;/g, "&").replace(/&#8211;/g, "–").replace(/&#8212;/g, "—").replace(/&hellip;|&#8230;/g, "…").replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");

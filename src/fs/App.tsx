@@ -1,11 +1,22 @@
 "use client";
 
 import { defAv } from "./avatar";
+import { FiveBar, Wordmark, BrandLink } from "./five-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { WORDMARK_D, WORDMARK_W } from "./wordmark-path";
 import { METROS, CAMPUS, campusOf, centerOf, km, localSchools, locLabel, metroById, metroOf, nearest, nearestMetro } from "./location";
 import { Ico, FloatDock, PhoneTabs, VerifiedSeal, type PhoneTabId } from "./nana-ui";
+import { TimeMachineMark } from "./TimeMachineMark";
+import { watchBrokenImages } from "./broken-media";
+import { shareLineUrl, shareProfileUrl, sharePlaceUrl } from "./share-urls";
+import { openShare, ShareHost, ShareIconButton } from "./share-sheet";
+import { sharePage, setPageItems } from "./page-share";
+import { WrappedBanner, WrappedEntry, WrappedHost, openWrapped } from "./wrapped";
+import { wrappedSeason, wrappedAvailable, type EventInfo, type WrappedApi } from "./wrapped-model";
+import { InviteLanding, type InviteSpec } from "./invite-landing";
+import { passwordChecks, passwordProblem, validateBirthday, SEX_LABELS } from "../../worker/auth-rules.mjs";
 import { LineSurface, ProfileMenu, type LineEnv, type LineRoom } from "./nana-line";
+import { WineFeed } from "./wine-feed";
+import { DineScreen, useDineDir } from "./dine/DineScreen";
 
 /* ------------------------------------------------------------------ types */
 type School = { id: string; name: string; short: string; region: string; town: string; color: string; ivy: boolean; city: boolean; count: number; pool: string[] };
@@ -15,7 +26,7 @@ type Ev = {
   imageUrl?: string | null; userEvent?: boolean; price?: string | null; host?: Person | null; tapin?: Tapin | null;
 };
 type Feed = { generatedAt: string; schools: School[]; harvardSchools: Record<string, number>; events: Ev[] };
-type User = { id: string; email: string; name: string; school: string; username: string | null; avatarUrl: string | null; isAdmin: boolean; verified?: boolean; verifiedType?: "school" | "student" | null; createdAt?: string; location?: string | null; bio?: string | null; eduConfirmed?: boolean; showSchool?: boolean };
+type User = { id: string; email: string; name: string; school: string; username: string | null; avatarUrl: string | null; isAdmin: boolean; verified?: boolean; verifiedType?: "school" | "student" | null; createdAt?: string; location?: string | null; bio?: string | null; eduConfirmed?: boolean; showSchool?: boolean; birthday?: string | null; sex?: string | null; sexOther?: string | null; needsProfile?: boolean };
 type Person = { id?: string; userId?: string; name: string; school: string; username?: string | null; avatarUrl?: string | null };
 type Msg = Person & { id: string; userId: string; body: string; createdAt: string };
 type Social = { goingCount: number; attendees: Person[]; messages: Msg[]; isGoing: boolean };
@@ -27,14 +38,15 @@ type Line = {
 type News = { id: string; title: string; summary: string; url: string; source: string; schoolId: string; schoolName: string; publishedAt: string; image: string | null };
 type PublicProfile = { user: { verified?: boolean; verifiedType?: "school" | "student" | null; bio?: string | null; name: string; username: string; avatarUrl: string | null; school: string; location: string | null; createdAt: string; isYou: boolean }; lines: Line[]; lineCount: number; goingEventIds: string[]; hostedEvents?: Ev[] };
 type Tab = PhoneTabId | "search";
-type Overlay = null | "schools" | "signin" | "admin" | "profile" | "location";
+type Overlay = null | "schools" | "signin" | "admin" | "profile" | "location" | "finish";
 type Theme = "light" | "dark";
 type DropCtx = { news?: News | null; event?: Ev | null; parent?: Line | null; addon?: boolean; fork?: Line | null; world?: string };
 
 const API = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-const SITE = "https://fiveshare.pages.dev";
+const SITE = "https://five.omanano.com";
 const TZ = "America/New_York";
+const FINISH_SEEN_KEY = "fs_finish_seen";
 const TOKEN_KEY = "fs_token", SAVED_KEY = "fs_saved", PENDING_TAP_KEY = "fs_pending_tap", FOLLOW_KEY = "fs_follows", MYSCHOOL_KEY = "fs_myschool", LOC_KEY = "fs_location", THEME_KEY = "fs_theme";
 /** Schools that count as local for the current location (set by App, read by matches("near")). */
 let LOCAL: Set<string> = new Set();
@@ -42,9 +54,13 @@ const CAMPUS_NAMES: Record<string, string> = {};
 /** Opens a public @username profile (set by App). Any @handle in the app can call it. */
 let PROFILE: (handle: string) => void = () => {};
 let OPEN_CHAIN: (rootId: string) => void = () => {};
+/** The signed-in handle, kept current by App so share links can say who invited you. */
+let ME: string | null = null;
+/** The profile view on screen registers its share action here so the sheet header can offer it. */
+let PROFILE_SHARE: (() => void) | null = null;
 let START_SESSION: (k: "music" | "game") => void = () => {};
-/** Tap-In share links are served by the API Worker (OG cards + redirect into the app). */
-const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
+/** Tap-In share links live on the site (five.omanano.com/tap/<id>); pages-edge/_worker.js hands crawlers the API Worker's OG card and people the app. */
+const TAP_BASE = (process.env.NEXT_PUBLIC_TAP_BASE || SITE).replace(/\/+$/, "");
 const tapUrl = (e: Ev, from?: string | null) => TAP_BASE + "/tap/" + encodeURIComponent(e.id) + (from ? "?from=" + encodeURIComponent(from) : "");
 /** First dollar amount in a string: "$15 general" -> "15". Free / no price -> "". */
 const priceOf = (...parts: (string | null | undefined)[]) => { const m = /\$\s?(\d{1,4}(?:\.\d{1,2})?)(?!\d)/.exec(parts.filter(Boolean).join(" ")); return m && Number(m[1]) > 0 ? m[1].replace(/\.00$/, "") : ""; };
@@ -181,18 +197,23 @@ const venue = (e: Ev, s?: School) => {
 const GREYS = ["#8d8d8b", "#7b7b79", "#a09f9d", "#6c6c6a", "#94938f", "#85847f"];
 let colorMap: Record<string, string> = { other: "#6c6c6a" };
 const hue = (id: string) => colorMap[id] || GREYS[hashN(id || "x") % GREYS.length];
-function Wordmark({ className }: { className?: string }) {
-  return <svg className={"wordmark" + (className ? " " + className : "")} viewBox={"0 0 " + WORDMARK_W + " 100"} role="img" aria-label="five"><path fill="currentColor" d={WORDMARK_D} /></svg>;
-}
 /* silver ribbon bow, used on the festive section titles */
 const Bow = () => <svg className="bow" viewBox="0 0 28 18" aria-hidden="true"><path d="M14 9c-3-5-8-8-11-6-2.4 1.6-1.2 6.4 2 8 3 1.4 7-.2 9-2zm0 0c3-5 8-8 11-6 2.4 1.6 1.2 6.4-2 8-3 1.4-7-.2-9-2z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="14" cy="9" r="2.1" fill="currentColor" /><path d="M13 11l-3 6M15 11l3 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>;
 
+const pineOk = new Map<string, Promise<boolean>>();
+function pineLoads(u: string): Promise<boolean> {
+  let p = pineOk.get(u);
+  if (!p) { p = new Promise<boolean>((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 1); i.onerror = () => res(false); i.src = u; }); pineOk.set(u, p); }
+  return p;
+}
+class ApiError extends Error { constructor(message: string, public status: number, public code?: string, public field?: string) { super(message); } }
 async function api<T>(path: string, init: RequestInit & { token?: string | null } = {}): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (init.token) headers.Authorization = "Bearer " + init.token;
-  const res = await fetch(API + path, { ...init, headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error || "Request failed (" + res.status + ")");
+  let res: Response;
+  try { res = await fetch(API + path, { ...init, headers }); } catch { throw new ApiError("Can’t reach five right now. Check your connection and try again.", 0, "network"); }
+  const data = (await res.json().catch(() => ({}))) as { error?: string; code?: string; field?: string };
+  if (!res.ok) throw new ApiError(data.error || "Something went wrong (" + res.status + "). Try again.", res.status, data.code, data.field);
   return data as T;
 }
 let telToken: string | null = null;
@@ -337,6 +358,7 @@ function useVisualViewport() {
 /* -------------------------------------------------------------- the app */
 export default function App() {
   useVisualViewport();
+  useEffect(() => watchBrokenImages(), []);
   const [rawFeed, setFeed] = useState<Feed | null>(null);
   const [userEvents, setUserEvents] = useState<Ev[]>([]);
   const loadUserEvents = useCallback(() => { if (API) api<{ events: Ev[] }>("/api/events").then((d) => setUserEvents(d.events || [])).catch(() => {}); }, []);
@@ -363,6 +385,7 @@ export default function App() {
   const [lineRoom, setLineRoom] = useState<LineRoom>("lines");
   const [linePeer, setLinePeer] = useState<string | null>(null);
   const [lineFocus, setLineFocus] = useState<string | null>(null);
+  const [invite, setInvite] = useState<InviteSpec | null>(null);
   const [chainOpen, setChainOpen] = useState<string | null>(null);
   const [sessionKind, setSessionKind] = useState<null | "music" | "game">(null);
   const [cartScope, setCartScope] = useState<Ev | null | undefined>(undefined);
@@ -374,23 +397,79 @@ export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const cart = useCart(token);
   const [user, setUser] = useState<User | null>(null);
+  // five Wrapped (December/January): the Line banner and the loader every entry point shares
+  const [wrSeason, setWrSeason] = useState<number | null>(null), [wrHide, setWrHide] = useState(false);
+  useEffect(() => { setWrSeason(wrappedSeason()); try { setWrHide(sessionStorage.getItem("fs_wr_hide") === "1"); } catch {} }, []);
+  const wrLoad = useCallback((year: number) => api<WrappedApi>("/api/wrapped?year=" + year + "&tz=" + new Date().getTimezoneOffset(), { token }), [token]);
+  const wrResolve = useCallback((id: string): EventInfo | null => {
+    const e = rawFeed?.events.find((x) => x.id === id) ?? userEvents.find((x) => x.id === id); // the full feed, not the upcoming-only one: tap ins are mostly past events
+    if (!e) return null;
+    return { title: decode(e.title), imageUrl: evImg(e) || null, venue: decode(e.location).split(" · ")[0].trim() || null, startMs: Date.parse(e.start) || null };
+  }, [rawFeed, userEvents]);
   const [going, setGoing] = useState<Set<string>>(new Set());
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [follows, setFollows] = useState<Follows>(new Set());
   const [mySchoolLocal, setMySchoolLocal] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  /* Pine dock icon: up to three real tiles, newest first, verified to load. Order: things you engaged with (/api/me/pine-recent: follows, replies, likes, saves, Tap Ins), people you follow, your own photo, then real fill: event previews and photos of real accounts from the public Line feed and the events feed. Signed out gets the public fill (event previews first). Never a placeholder face; the drawn glyph only shows when nothing real loads. */
   const [lineTick, setLineTick] = useState(0);
-  const [dockFaces, setDockFaces] = useState<string[]>([]);
+  const [pineItems, setPineItems] = useState<{ key: string; imageUrl: string | null; eventId: string | null }[]>([]);
+  const [pineFollowing, setPineFollowing] = useState<string[]>([]);
+  const [pinePub, setPinePub] = useState<{ events: string[]; people: string[] }>({ events: [], people: [] });
+  const [pineTiles, setPineTiles] = useState<string[]>([]);
+  useEffect(() => { try { const t = JSON.parse(localStorage.getItem("fs_pine_tiles") || "[]"); if (Array.isArray(t)) setPineTiles((old) => (old.length ? old : t.slice(0, 3))); } catch {} }, []);
+  const pineCands = useMemo(() => {
+    const evs = new Map<string, Ev>(); for (const e of [...(rawFeed?.events ?? []), ...userEvents]) evs.set(e.id, e);
+    const out: string[] = [];
+    const add = (u?: string | null) => { if (u && !out.includes(u)) out.push(u); };
+    for (const it of pineItems) { const ev = it.eventId ? evs.get(it.eventId) : undefined; add(it.imageUrl || (ev ? evImg(ev) : null)); }
+    for (const u of pineFollowing) add(u);
+    add(user?.avatarUrl);   /* sparse engagement: your own photo comes first in the fill (it wears Mine's ring in the dock) */
+    const feedImgs = (rawFeed?.events ?? []).filter((e) => e.img).slice(0, 24).map((e) => evImg(e));
+    for (const u of [...pinePub.events, ...feedImgs]) add(u);
+    for (const u of pinePub.people) add(u);
+    return out.slice(0, 40);
+  }, [pineItems, pineFollowing, pinePub, rawFeed, userEvents, user?.avatarUrl]);
+  useEffect(() => {
+    if (!API) return;
+    api<{ lines: Line[] }>("/api/line?scope=all&limit=100").then((d) => {
+      const ev: string[] = [], pe: string[] = [];
+      for (const l of d.lines) { if (l.imageUrl && !ev.includes(l.imageUrl)) ev.push(l.imageUrl); if (l.avatarUrl && !pe.includes(l.avatarUrl)) pe.push(l.avatarUrl); }
+      setPinePub({ events: ev, people: pe });
+    }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!API || !token) { setPineFollowing([]); return; }
+    api<{ people: PeopleRow[] }>("/api/me/following", { token }).then((d) => setPineFollowing(d.people.map((p) => p.avatarUrl).filter((u): u is string => !!u))).catch(() => {});
+  }, [token, lineTick]);
+  const pineKey = pineCands.join("|");
+  useEffect(() => {
+    if (!pineCands.length) return;
+    let live = true;
+    Promise.all(pineCands.map((u) => pineLoads(u))).then((ok) => {
+      if (!live) return;
+      const good = pineCands.filter((_, i) => ok[i]).slice(0, 3);
+      setPineTiles((old) => (old.join("|") === good.join("|") ? old : good));
+      try { localStorage.setItem("fs_pine_tiles", JSON.stringify(good)); } catch {}
+    });
+    return () => { live = false; };
+  }, [pineKey]);
+  useEffect(() => {
+    if (!API || !token) { setPineItems([]); return; }
+    api<{ items: { key: string; imageUrl: string | null; eventId: string | null }[] }>("/api/me/pine-recent", { token }).then((d) => setPineItems(d.items || [])).catch(() => {});
+  }, [token, lineTick, going.size, saved.size]);
   const [theme, setThemeRaw] = useState<Theme>("dark");
   const [guestLoc, setGuestLoc] = useState<string | null>(null);
   const [news, setNews] = useState<News[]>([]);
+  const dineDir = useDineDir();
   const [tap, setTap] = useState<{ ev: Ev; from: string | null } | null>(null);
   const [shareEv, setShareEv] = useState<Ev | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
   const [signinNote, setSigninNote] = useState("");
   const [creating, setCreating] = useState(false);
   PROFILE = (h: string) => { const v = h.replace(/^@/, "").toLowerCase(); if (v) { setProfile(v); tel("profile_view", { value: v }); } };
+  ME = user?.username || null;
   useEffect(() => {
     const t = document.documentElement.getAttribute("data-esi-theme");
     setThemeRaw(t === "light" ? "light" : "dark");
@@ -415,12 +494,17 @@ export default function App() {
     const t = localStorage.getItem(TOKEN_KEY);
     if (t && API) {
       setToken(t);
-      api<{ user: User; going: string[] }>("/api/auth/me", { token: t }).then((d) => { setUser(d.user); setGoing(new Set(d.going)); }).catch(() => { localStorage.removeItem(TOKEN_KEY); setToken(null); });
+      const restore = (n: number) => api<{ user: User; going: string[] }>("/api/auth/me", { token: t }).then((d) => {
+        setUser(d.user); setGoing(new Set(d.going));
+        let seen = false; try { seen = sessionStorage.getItem(FINISH_SEEN_KEY) === "1"; } catch {}
+        if (d.user.needsProfile && !seen) setOverlay((o) => o ?? "finish");
+      }).catch((x: ApiError) => {
+        // Only a 401 means the session is gone. A dropped connection or a 5xx must not sign you out: try again a few times.
+        if (x.status === 401) { localStorage.removeItem(TOKEN_KEY); setToken(null); }
+        else if (n < 4) window.setTimeout(() => restore(n + 1), 2500 * (n + 1));
+      });
+      restore(0);
     }
-    if (API) api<{ lines: { avatarUrl?: string | null }[] }>("/api/line?scope=all&limit=40").then((d) => {
-      const faces = [...new Set((d.lines || []).map((l) => l.avatarUrl).filter((u): u is string => Boolean(u)))].slice(0, 2);
-      if (faces.length) setDockFaces(faces);
-    }).catch(() => {});
     const onScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -433,10 +517,13 @@ export default function App() {
     const f = q.get("filter"); if (f && FILTER_NAMES[f]) setFilterRaw(f);
     const e = q.get("event") || q.get("e"); if (e) { const hit = feed.events.find((x) => x.id === e); if (hit) setOpen(hit); }
     const tq = q.get("tap"); if (tq) { const hit = feed.events.find((x) => x.id === tq); const fr = (q.get("from") || "").replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20); if (hit) { setTap({ ev: hit, from: fr || null }); tel("tap_open", { targetId: hit.id, value: fr }); } }
-    const pq = q.get("u"); if (pq) PROFILE(pq);
+    const fromQ = (q.get("from") || "").replace(/^@+/, "").toLowerCase() || null;
+    const prq = (q.get("profile") || "").replace(/^@+/, "").toLowerCase(); if (/^[a-z0-9_.]{1,40}$/.test(prq)) PROFILE(prq);
+    const pq = q.get("u"); if (pq) setInvite({ kind: "profile", id: pq.replace(/^@/, "").toLowerCase(), from: fromQ });
+    const plq = q.get("place"); if (plq) { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.get("ll") || ""); setInvite({ kind: "place", from: fromQ, place: { name: plq.slice(0, 80), ll: m ? [Number(m[1]), Number(m[2])] : null, type: (q.get("t") || "").slice(0, 40), address: (q.get("a") || "").slice(0, 120) } }); setTab("dine"); }
     if (q.get("signin")) setOverlay("signin");
     const t = q.get("tab"); const tm: Record<string, Tab> = { line: "line", search: "search", my: "mine", account: "mine", mine: "mine", trending: "wine", rooms: "pine", pine: "pine", dine: "dine", wine: "wine", home: "wine" }; if (t && tm[t]) setTab(tm[t]);
-    const lq2 = q.get("line"); if (lq2 && /^[A-Za-z0-9_-]{1,64}$/.test(lq2)) { setTab("line"); setLineFocus(lq2); }
+    const lq2 = q.get("line"); if (lq2 && /^[A-Za-z0-9_-]{1,64}$/.test(lq2)) { setTab("line"); setLineFocus(lq2); setInvite({ kind: "line", id: lq2, from: fromQ }); }
     const th = q.get("theme"); if (th === "light" || th === "dark") setTheme(th);
     const lq = q.get("loc"); if (lq && (CAMPUS[lq] || metroById(lq))) { setGuestLoc(lq); localStorage.setItem(LOC_KEY, lq); }
     if (q.get("board")) setBoard(true);
@@ -488,15 +575,23 @@ export default function App() {
 
   const signedIn = useCallback((t: string, u: User, g: string[] = []) => {
     localStorage.setItem(TOKEN_KEY, t);
-    setToken(t); setUser(u); setGoing(new Set(g)); setOverlay(null);
+    setToken(t); setUser(u); setGoing(new Set(g)); setOverlay(u.needsProfile ? "finish" : null);
     if (u.school && u.school !== "other") {
       localStorage.setItem(MYSCHOOL_KEY, u.school); setMySchoolLocal(u.school);
       setFollows((cur) => { if (cur.has("school:" + u.school)) return cur; const n = new Set(cur); n.add("school:" + u.school); localStorage.setItem(FOLLOW_KEY, JSON.stringify([...n])); return n; });
     }
     flash("Welcome, " + u.name.split(" ")[0] + "!");
+    // Someone who still owes birthday or sex sees "finish your profile" first; the action they came for runs right after it closes.
+    if (u.needsProfile) return;
     const next = afterSignIn.current; afterSignIn.current = null;
     if (next) { try { localStorage.removeItem(PENDING_TAP_KEY); } catch {} window.setTimeout(next, 50); }
   }, [flash]);
+  const closeFinish = useCallback(() => {
+    try { sessionStorage.setItem(FINISH_SEEN_KEY, "1"); } catch {}
+    setOverlay(null);
+    const next = afterSignIn.current; afterSignIn.current = null;
+    if (next) { try { localStorage.removeItem(PENDING_TAP_KEY); } catch {} window.setTimeout(next, 50); }
+  }, []);
   const signOut = useCallback(async () => {
     if (token) await api("/api/auth/logout", { method: "POST", token }).catch(() => {});
     localStorage.removeItem(TOKEN_KEY); setToken(null); setUser(null); setGoing(new Set()); flash("Signed out");
@@ -570,11 +665,15 @@ export default function App() {
     openEvent: (id: string) => { const e = feed?.events.find((x) => x.id === id); if (e) openEvent(e); },
     shrink: (f: File) => shrink(f, 720, 100000), onProfile: (h: string) => PROFILE(h),
   }), [token, user, feed, flash, requireSignIn, openEvent]);
+  const dineSignIn = useCallback((note?: string) => { if (note) setSigninNote(note); requireSignIn(); }, [requireSignIn]);
   ORDER_FOR = (e) => { if (!token) { requireSignIn(() => setCartScope(e)); return; } setCartScope(e); };
   OPEN_CHAIN = (id) => { setOpen(null); setChainOpen(id); setLineRoom("inbox"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); };
   START_SESSION = (k) => { if (!token) { requireSignIn(() => setSessionKind(k)); return; } setSessionKind(k); };
   if (!feed) {
-    return (<div className="app"><TopBar scrolled={false} user={null} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort="" onLocation={() => {}} onSearch={() => {}} onAccount={() => {}} /><div className="boot">{err || <div className="spinner" />}</div></div>);
+    return (<div className="app"><TopBar scrolled={false} user={null} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort="" onLocation={() => {}} onSearch={() => {}} onAccount={() => requireSignIn()} /><div className="boot">{err ? <div className="boot-err"><p>{err}</p><button className="auth-pill ghost" onClick={() => window.location.reload()}>Try again</button></div> : <div className="spinner" />}</div>
+      {/* Signing in must not depend on the event feed loading. */}
+      {overlay === "signin" && <SignIn schools={[]} initialLoc={guestLoc} note={signinNote} onClose={() => { afterSignIn.current = null; setSigninNote(""); setOverlay(null); }} onDone={(t, u, g) => { setSigninNote(""); signedIn(t, u, g); }} />}
+    </div>);
   }
   const startCreate = () => { if (!token) { requireSignIn(() => setCreating(true)); return; } setCreating(true); };
   const ctx: Ctx = { onEventsChanged: loadUserEvents, news, feed, now, schoolMap, open: openEvent, going, saved, follows, toggleFollow, toggleSave, loc, locName, locShort, toggleGoing, tapIn, tapSheet, openLine, share };
@@ -582,20 +681,21 @@ export default function App() {
   const segEl = (<div className="five-wine-seg" role="tablist" aria-label="Dine views"><button role="tab" aria-selected={wineView === "for"} className={wineView === "for" ? "on" : ""} onClick={() => setWineView("for")}>For you</button><button role="tab" aria-selected={wineView === "top10"} className={wineView === "top10" ? "on" : ""} onClick={() => setWineView("top10")}>Top 10</button></div>);
   return (
     <div className="app">
-      {(tab === "wine" || tab === "search") && <TopBar overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
+      {(tab === "search" || (tab === "wine" && dineDir === "old")) && <TopBar brand={tab === "wine"} onShare={tab === "wine" ? () => sharePage("wine", SITE, user?.username) : undefined} overlay={tab === "wine" && wineView === "for"} scrolled={scrolled || tab !== "wine" || wineView !== "for"} user={user} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} locShort={locShort} onLocation={() => setOverlay("location")}
         onSearch={() => { setTab("search"); window.scrollTo(0, 0); }} onAccount={() => { setTab("mine"); window.scrollTo(0, 0); }} />}
-      {tab === "wine" && (<>
+      {tab === "wine" && dineDir !== "old" && <DineScreen dir={dineDir} api={{ ctx: ctx as never, signedIn: Boolean(token), flash, token, lineEnv, signIn: dineSignIn }} />}
+      {tab === "wine" && dineDir === "old" && (<>
         {wineView !== "for" && segEl}
         {wineView === "for" ? <Home lead={segEl} ctx={ctx} filter={filter} setFilter={setFilter} board={board} setBoard={setBoard} hsub={hsub} setHsub={setHsub} user={user} mySchool={mySchool} openSchools={() => setOverlay("schools")} toggleGoing={toggleGoing} onLocation={() => setOverlay("location")} />
           : <Top10View ctx={ctx} onLocation={() => setOverlay("location")} />}
       </>)}
+      {tab === "line" && wrSeason != null && user && token && !wrHide && <WrappedBanner year={wrSeason} onOpen={() => openWrapped(wrSeason)} onDismiss={() => { try { sessionStorage.setItem("fs_wr_hide", "1"); } catch {} setWrHide(true); }} />}
       {tab === "line" && <LineSurface env={lineEnv} room={lineRoom} setRoom={setLineRoom} peer={linePeer} setPeer={setLinePeer} focusId={lineFocus} refreshKey={lineTick} bump={() => setLineTick((t) => t + 1)} openChainId={chainOpen} />}
-      {(tab === "pine" || tab === "dine") && <BrandBar />}
       {tab === "pine" && <PineView ctx={ctx} env={lineEnv} user={user} token={token} mySchool={mySchool} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} />}
       {tab === "dine" && <DineView ctx={ctx} user={user} token={token} cart={cart} onSignIn={() => requireSignIn()} onLocation={() => setOverlay("location")} openCart={(e) => ORDER_FOR(e)} flash={flash} />}
       {tab === "search" && <SearchView ctx={ctx} />}
-      {tab === "mine" && <MineView ctx={ctx} env={lineEnv} user={user} token={token} tick={lineTick} onSignIn={() => requireSignIn()} onSettings={() => setSettings(true)} onEdit={() => setOverlay("profile")} onCreateEvent={startCreate} onSession={(k) => START_SESSION(k)} onLine={() => { setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }} />}
-      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} oursFaces={dockFaces} dot={going.size + saved.size > 0 ? "dine" : null} />
+      {tab === "mine" && <MineView ctx={ctx} env={lineEnv} user={user} token={token} tick={lineTick} onSignIn={() => requireSignIn()} onDrop={startDrop} onSettings={() => setSettings(true)} onEdit={() => setOverlay("profile")} onCreateEvent={startCreate} onSession={(k) => START_SESSION(k)} onLine={() => { setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }} />}
+      <PhoneTabs active={tab === "search" ? "wine" : tab} onSelect={(id) => { setTab(id); if (id === "line" && tab !== "line") { setChainOpen(null); } window.scrollTo(0, 0); }} avatarUrl={user?.avatarUrl || null} pineTiles={pineTiles} dot={going.size + saved.size > 0 ? "dine" : null} />
 
       {tap && <TapInSheet key={"tap" + tap.ev.id} ev={tap.ev} from={tap.from} ctx={ctx} token={token} user={user} isGoing={going.has(tap.ev.id)} onTapIn={tapIn} onClose={() => setTap(null)} onShare={share}
         onOpenLine={() => openLine(tap.ev)} onDetails={() => { const e = tap.ev; setTap(null); openEvent(e); }} />}
@@ -606,16 +706,26 @@ export default function App() {
       {overlay === "schools" && <SchoolPicker feed={feed} filter={filter} follows={follows} onFollow={toggleFollow} onPick={(f) => { setFilter(f); setTab("wine"); setOverlay(null); }} onClose={() => setOverlay(null)} />}
       {overlay === "location" && <LocationPicker schools={feed.schools} value={loc} onClose={() => setOverlay(null)} onPick={setLocation} onPlace={(l) => { void placeLocation(l, false); }} suggest={!user} />}
       {overlay === "signin" && <SignIn schools={feed.schools} initialLoc={guestLoc} note={signinNote} onClose={() => { afterSignIn.current = null; setSigninNote(""); setOverlay(null); }} onDone={(t, u, g) => { setSigninNote(""); signedIn(t, u, g); }} />}
+      {overlay === "finish" && user && token && <FinishProfile user={user} token={token} onDone={(u) => { setUser(u); closeFinish(); }} onLater={closeFinish} onSignOut={() => { setOverlay(null); void signOut(); }} />}
       {overlay === "profile" && user && token && <ProfileEdit user={user} token={token} schools={feed.schools} onClose={() => setOverlay(null)} onSaved={(u) => { setUser(u); setOverlay(null); flash("Profile updated"); }} />}
       {overlay === "admin" && user?.isAdmin && token && <AdminDash token={token} schools={schoolMap} events={feed.events} onClose={() => setOverlay(null)} />}
       {drop && token && user && <DropSheet ctx={drop} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setDrop(null)} onDone={() => { setDrop(null); setLineTick((t) => t + 1); setTab("line"); setLineRoom("lines"); flash("Dropped on the Line"); }} />}
       {chainRoot && <ChainView root={chainRoot} token={token} user={user} feed={feed} schoolMap={schoolMap} onClose={() => setChainRoot(null)} onDrop={startDrop} onOpenEvent={openEvent} tick={lineTick} />}
-      {shareEv && <ShareSheet ev={shareEv} isGoing={going.has(shareEv.id)} user={user} school={schoolMap.get(shareEv.school)} onClose={() => setShareEv(null)} flash={flash} />}
+      {shareEv && <TapShareOpen key={shareEv.id + ":" + Date.now()} ev={shareEv} user={user} school={schoolMap.get(shareEv.school)} onDone={() => setShareEv(null)} />}
+      <WrappedHost enabled={Boolean(user && token)} load={wrLoad} resolve={wrResolve} shareUrl={user?.username ? shareProfileUrl(SITE, user.username) : null} />
+      <ShareHost flash={flash} onChannel={(k, c) => tel("share", { value: k + ":" + c })} />
+      {invite && <InviteLanding spec={invite} env={lineEnv} requireSignIn={requireSignIn} onClose={() => { setInvite(null); try { window.history.replaceState(null, "", window.location.pathname); } catch {} }} onOpenChain={(id) => OPEN_CHAIN(id)} onOpenProfile={(h) => PROFILE(h)} onOpenWine={() => { setTab("dine"); window.scrollTo(0, 0); }} />}
       {profile && <ProfileSheet key={profile} handle={profile} ctx={{ ...ctx, open: (e: Ev) => { setProfile(null); setTap(null); openEvent(e); } }} token={token} user={user} onClose={() => setProfile(null)} onEdit={() => { setProfile(null); setOverlay("profile"); }} onCreate={() => { setProfile(null); startCreate(); }} />}
       {creating && token && user && <CreateEventSheet schools={feed.schools} user={user} token={token} onClose={() => setCreating(false)} onCreated={(e) => { setCreating(false); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("Event created · share your Tap In link"); openEvent(e); }} />}
       {sessionKind && token && user && <SessionSheet user={user} token={token} initial={sessionKind} onClose={() => setSessionKind(null)} onCreated={(e) => { setSessionKind(null); setUserEvents((u) => [e, ...u.filter((x) => x.id !== e.id)]); flash("You're in · your Chain is ready"); setTab("wine"); setWineView("for"); openEvent(e); }} />}
       {cartScope !== undefined && <CartSheet cart={cart} ctx={ctx} scope={cartScope} userLL={centerOf(loc)} address={cartScope ? venue(cartScope, schoolMap.get(cartScope.school)) : locName} token={token} flash={flash} onClose={() => setCartScope(undefined)} />}
-      {settings && <div className="sheet-back" onClick={() => setSettings(false)}><div className="sheet" role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.stopPropagation()}><div className="drop-top"><button className="link" onClick={() => setSettings(false)}>Done</button><b className="drop-title">Settings</b><span /></div>
+      {settings && <div className="sheet-back" onClick={() => setSettings(false)}><div className="sheet" role="dialog" aria-modal="true" aria-label="Settings" onClick={(e) => e.stopPropagation()}><FiveBar className="fs-bar--sheet" left={<button className="link" onClick={() => setSettings(false)}>Done</button>} center={<b className="drop-title">Settings and activity</b>} />
+        {user && <><h2 className="page-h five-act-h">Your activity</h2><ul className="five-opts five-act">
+          <li><button onClick={() => { setSettings(false); setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }}><span className="five-opt-ic">{I.line}</span><span className="five-opt-tx"><b>Your Lines</b><small>Everything you dropped, plus your Saved tab</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setSettings(false); setLineRoom("yours"); setLinePeer(null); setTab("line"); window.scrollTo(0, 0); }}><span className="five-opt-ic">{I.bookmark}</span><span className="five-opt-tx"><b>Saved</b><small>{saved.size} saved event{saved.size === 1 ? "" : "s"} · bookmarked Lines</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setSettings(false); setTab("wine"); window.scrollTo(0, 0); }}><span className="five-opt-ic">{I.check}</span><span className="five-opt-tx"><b>Going</b><small>{going.size} event{going.size === 1 ? "" : "s"} you tapped in to</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setSettings(false); setOverlay("profile"); }}><span className="five-opt-ic">{I.user}</span><span className="five-opt-tx"><b>Edit profile</b><small>@username, photo and bio</small></span><i>›</i></button></li>
+        </ul></>}
         <Account compact ctx={ctx} user={user} goingCount={going.size} savedCount={saved.size} mySchool={mySchool} theme={theme} onTheme={setTheme} onLocation={() => { setSettings(false); setOverlay("location"); }} onSignIn={() => { setSettings(false); setOverlay("signin"); }} onSignOut={() => { setSettings(false); void signOut(); }} onEdit={() => { setSettings(false); setOverlay("profile"); }} onAdmin={() => { setSettings(false); setOverlay("admin"); }}
           onPickSchool={(s) => { localStorage.setItem(MYSCHOOL_KEY, s); setMySchoolLocal(s); flash("Home now trends " + (schoolMap.get(s)?.short ?? s)); }} /></div></div>}
       {toast && <div className="toast" role="status">{toast}</div>}
@@ -635,19 +745,18 @@ function FollowBtn({ on, onClick, small }: { on: boolean; onClick: () => void; s
 }
 
 /* ---------------------------------------------------------------- top bar */
-function TopBar({ scrolled, overlay, user, theme, onTheme, onSearch, onAccount }: { scrolled: boolean; overlay?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
+function TopBar({ scrolled: _scrolled, overlay, brand = false, user, theme, onTheme, onSearch, onAccount, onShare }: { onShare?: () => void; scrolled: boolean; overlay?: boolean; brand?: boolean; user: User | null; theme: Theme; onTheme: () => void; locShort?: string; onLocation?: () => void; onSearch: () => void; onAccount: () => void }) {
   return (
-    <header className={"top" + (scrolled ? " solid" : "") + (overlay ? " ov" : "")}>
-      <a href={BASE + "/"} className="brand five-logo" aria-label="five home"><Wordmark className="five-wm" /></a>
-      <div className="top-actions">
+    <FiveBar className="fs-bar--ig"
+      center={brand ? <BrandLink /> : null}
+      right={<>
+        {onShare && <ShareIconButton label="Share Dine" onClick={onShare} />}
         <button className="icon-btn" onClick={onTheme} aria-label={theme === "dark" ? "Switch to Light" : "Switch to Dark"} title={theme === "dark" ? "Light" : "Dark"}>{theme === "dark" ? I.sun : I.moon}</button>
         <button className="icon-btn" onClick={onSearch} aria-label="Search">{I.search}</button>
         {user ? <button className="avatar-pill" onClick={onAccount} aria-label="Account"><Avatar p={user} cls="av" /></button> : <button className="signin-pill" onClick={onAccount}>Sign in</button>}
-      </div>
-    </header>
+      </>} />
   );
 }
-function BrandBar() { return <header className="five-brandbar"><a href={BASE + "/"} aria-label="five home"><Wordmark className="five-wm" /></a></header>; }
 
 /* ------------------------------------------------------------------- home */
 function Home({ lead, ctx, filter, setFilter, board, setBoard, hsub, setHsub, user, mySchool, openSchools, toggleGoing, onLocation }: {
@@ -663,6 +772,7 @@ function Home({ lead, ctx, filter, setFilter, board, setBoard, hsub, setHsub, us
   const fresh = (e: Ev) => Date.parse(e.start) > now && endMs(e) > now;
   const pool = useMemo(() => (filter === "all" ? feed.events : feed.events.filter((e) => matches(filter, e, schoolMap, follows))), [feed, filter, schoolMap, follows]);
   const ranked = useMemo(() => byScore(pool), [pool]);
+  useEffect(() => { setPageItems("wine", ranked.slice(0, 12).map((e) => ({ imageUrl: evImg(e, "h") || null, label: decode(e.title), sub: badge(e) }))); }, [ranked]);
   const netflix = filter === "all" && !board;
   const [heroChip, setHeroChip] = useState("all");
   const showHarvardBar = filter === "harvard" || (filter === "all" && mySchool === "harvard");
@@ -1026,6 +1136,7 @@ function Detail({ ctx, ev, school, schools, token, user, isGoing, isSaved, onClo
           {hero ? <img src={hero} alt="" /> : <div className="ph" style={{ background: hue(ev.school) }} />}
           <div className="sheet-hero-scrim" />
           <button className="sheet-x" onClick={onClose} aria-label="Close">{I.close}</button>
+          <ShareIconButton overlay label="Share this event" onClick={() => onShare(ev)} />
           <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name ?? "Campus"}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
         </div>
         <div className="sheet-body">
@@ -1237,8 +1348,9 @@ function useHandleCheck(raw: string, token?: string | null) {
   }, [raw, token]);
   return st;
 }
-function HandleField({ value, onChange, token, autoFocus }: { value: string; onChange: (v: string) => void; token?: string | null; autoFocus?: boolean }) {
-  const st = useHandleCheck(value, token);
+function HandleField({ value, onChange, token, autoFocus, check }: { value: string; onChange: (v: string) => void; token?: string | null; autoFocus?: boolean; check?: ReturnType<typeof useHandleCheck> }) {
+  const own = useHandleCheck(check ? "" : value, token);
+  const st = check ?? own;
   return (
     <>
       <div className={"auth-at " + st.status}><span>@</span><input value={value} onChange={(e) => onChange(cleanHandle(e.target.value))} placeholder="username" aria-label="Username" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus={autoFocus} maxLength={30} />
@@ -1248,116 +1360,269 @@ function HandleField({ value, onChange, token, autoFocus }: { value: string; onC
     </>
   );
 }
+/* --- age gate memory: someone who said they're under 13 isn't asked again on this device for a day --- */
+const U13_KEY = "fs_u13";
+const u13Blocked = () => { try { return Number(localStorage.getItem(U13_KEY) || 0) > Date.now() - 864e5; } catch { return false; } };
+const markU13 = () => { try { localStorage.setItem(U13_KEY, String(Date.now())); } catch {} };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+type Bday = { m: string; d: string; y: string };
+const bdayIso = (b: Bday) => (b.m && b.d && b.y ? b.y + "-" + b.m.padStart(2, "0") + "-" + b.d.padStart(2, "0") : "");
+const daysIn = (m: string, y: string) => (m ? new Date(Date.UTC(Number(y) || 2000, Number(m), 0)).getUTCDate() : 31);
+function BirthdayField({ v, onChange }: { v: Bday; onChange: (b: Bday) => void }) {
+  const thisYear = new Date().getFullYear();
+  const set = (k: keyof Bday, val: string) => { const n = { ...v, [k]: val }; const max = daysIn(n.m, n.y); if (n.d && Number(n.d) > max) n.d = String(max); onChange(n); };
+  return (
+    <div className="auth-bday" role="group" aria-label="Birthday">
+      <select className="auth-in" value={v.m} onChange={(e) => set("m", e.target.value)} aria-label="Birth month"><option value="">Month</option>{MONTHS.map((n, i) => <option key={n} value={String(i + 1)}>{n}</option>)}</select>
+      <select className="auth-in" value={v.d} onChange={(e) => set("d", e.target.value)} aria-label="Birth day"><option value="">Day</option>{Array.from({ length: daysIn(v.m, v.y) }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}</select>
+      <select className="auth-in" value={v.y} onChange={(e) => set("y", e.target.value)} aria-label="Birth year"><option value="">Year</option>{Array.from({ length: 111 }, (_, i) => thisYear - i).map((y) => <option key={y} value={String(y)}>{y}</option>)}</select>
+    </div>
+  );
+}
+function SexField({ sex, other, onChange }: { sex: string; other: string; onChange: (sex: string, other: string) => void }) {
+  return (
+    <div className="auth-sexwrap">
+      <div className="auth-sex" role="radiogroup" aria-label="Sex">
+        {(["female", "male", "prefer_not", "other"] as const).map((k) => (
+          <button type="button" key={k} role="radio" aria-checked={sex === k} className={sex === k ? "on" : ""} onClick={() => onChange(k, k === "other" ? other : "")}>{SEX_LABELS[k]}</button>
+        ))}
+      </div>
+      {sex === "other" && <input className="auth-in" value={other} onChange={(e) => onChange("other", e.target.value.slice(0, 30))} placeholder="Tell us if you like (optional)" maxLength={30} aria-label="Other, optional" autoComplete="off" />}
+    </div>
+  );
+}
+function PasswordField({ value, onChange, autoComplete, placeholder, label, autoFocus, rules }: { value: string; onChange: (v: string) => void; autoComplete: string; placeholder: string; label: string; autoFocus?: boolean; rules?: { id: string; label: string; ok: boolean }[] }) {
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <div className="auth-pw">
+        <input className="auth-in" type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoComplete={autoComplete} aria-label={label} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus={autoFocus} maxLength={200} />
+        <button type="button" className="auth-eye" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}>{show ? "Hide" : "Show"}</button>
+      </div>
+      {rules && value.length > 0 && <ul className="auth-rules" aria-label="Password rules">{rules.map((r) => <li key={r.id} className={r.ok ? "ok" : ""}><i aria-hidden>{r.ok ? "✓" : "•"}</i>{r.label}</li>)}</ul>}
+    </>
+  );
+}
+const EMAIL_OK = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
+const STEP_OF: Record<string, "up1" | "up2" | "up3"> = { name: "up1", email: "up1", password: "up1", username: "up2", birthday: "up2", sex: "up2", location: "up3" };
+function UnderAge({ onClose, onSignOut }: { onClose: () => void; onSignOut?: () => void }) {
+  return (
+    <div className="auth-form auth-block">
+      <h2 className="auth-h">five is for ages 13 and up</h2>
+      <p className="auth-p">Thanks for being upfront. We can’t make you an account right now, and we haven’t saved anything you entered.</p>
+      <button className="auth-btn" onClick={onClose}>Okay</button>
+      {onSignOut && <button type="button" className="auth-link" onClick={onSignOut}>Sign out</button>}
+    </div>
+  );
+}
 function SignIn({ schools, initialLoc, note, inline, onClose, onDone }: { schools: School[]; initialLoc?: string | null; note?: string; inline?: boolean; onClose: () => void; onDone: (t: string, u: User, g?: string[]) => void }) {
-  const [step, setStep] = useState<"landing" | "in" | "up1" | "up2" | "up3" | "up4">("landing");
-  const [location, setLocation] = useState(initialLoc || "");
-  const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [name, setName] = useState(""), [school, setSchool] = useState(""), [username, setUsername] = useState("");
-  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [forgot, setForgot] = useState(false);
-  const [acct, setAcct] = useState<{ token: string; user: User } | null>(null);
-  const chk = useHandleCheck(username);
-  const go = (s: typeof step) => { setError(""); setForgot(false); setStep(s); };
+  const [step, setStep] = useState<"landing" | "in" | "up1" | "up2" | "up3" | "blocked">("landing");
+  const [ident, setIdent] = useState(""), [password, setPassword] = useState("");
+  const [name, setName] = useState(""), [email, setEmail] = useState(""), [username, setUsername] = useState("");
+  const [bday, setBday] = useState<Bday>({ m: "", d: "", y: "" }), [sex, setSex] = useState(""), [sexOther, setSexOther] = useState("");
+  const [location, setLocation] = useState(initialLoc || ""), [avatar, setAvatar] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [forgot, setForgot] = useState(false), [emailTaken, setEmailTaken] = useState(false);
+  const chk = useHandleCheck(step === "up2" ? username : "");
+  const rules = passwordChecks(password, { email, username });
+  const go = (s: typeof step) => { setError(""); setForgot(false); setEmailTaken(false); setStep(s); };
   const signIn = async (e: React.FormEvent) => {
-    e.preventDefault(); setError(""); setBusy(true);
-    try {
-      const r = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ identifier: email.trim(), password }) });
-      const me = await api<{ user: User; going: string[] }>("/api/auth/me", { token: r.token }).catch(() => ({ user: r.user, going: [] as string[] }));
-      onDone(r.token, me.user, me.going);
-    } catch (x) { setError((x as Error).message); }
-    setBusy(false);
-  };
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault(); setError(""); setBusy(true);
-    try {
-      const r = await api<{ token: string; user: User }>("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password, name, school: school || "local", username: username || undefined, location: location || undefined }) });
-      setAcct(r); setStep("up4");
-    } catch (x) { setError((x as Error).message); }
-    setBusy(false);
-  };
-  const finish = async (save: boolean) => {
-    if (!acct) return;
-    if (!save || (!school && !location)) { onDone(acct.token, acct.user, []); return; }
+    e.preventDefault(); if (busy) return; setError("");
+    if (!ident.trim()) { setError("Enter your email or @username"); return; }
+    if (!password) { setError("Enter your password"); return; }
     setBusy(true);
     try {
-      const body: Record<string, string> = {}; if (school) body.school = school; if (location) body.location = location;
-      const r = await api<{ user: User }>("/api/auth/profile", { method: "PATCH", token: acct.token, body: JSON.stringify(body) });
-      onDone(acct.token, r.user, []);
-    } catch { onDone(acct.token, acct.user, []); }
+      const r = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ identifier: ident.trim(), password }) });
+      const me = await api<{ user: User; going: string[] }>("/api/auth/me", { token: r.token }).catch(() => ({ user: r.user, going: [] as string[] }));
+      onDone(r.token, me.user, me.going); return;
+    } catch (x) { setError((x as Error).message); }
     setBusy(false);
   };
-  const dots = step.startsWith("up") ? <div className="auth-dots" aria-hidden>{["up1", "up2", "up3", "up4"].map((k) => <i key={k} className={k === step ? "on" : ""} />)}</div> : null;
+  const step1 = async (e: React.FormEvent) => {
+    e.preventDefault(); if (busy) return; setError(""); setEmailTaken(false);
+    if (u13Blocked()) { setStep("blocked"); return; }
+    if (!name.trim()) { setError("What should we call you?"); return; }
+    if (!EMAIL_OK.test(email.trim())) { setError("Enter a valid email"); return; }
+    const pw = passwordProblem(password, { email, username }); if (pw) { setError(pw); return; }
+    setBusy(true);
+    try {
+      const r = await api<{ available: boolean }>("/api/auth/email-check?email=" + encodeURIComponent(email.trim()));
+      if (!r.available) { setEmailTaken(true); setError("That email already has an account."); setBusy(false); return; }
+    } catch {}
+    setBusy(false); setStep("up2");
+  };
+  const step2 = (e: React.FormEvent) => {
+    e.preventDefault(); setError("");
+    if (chk.status === "checking") { setError("Checking that @username…"); return; }
+    if (!username || chk.status !== "ok") { setError(chk.status === "bad" && chk.reason ? chk.reason : "Pick an available @username"); return; }
+    const iso = bdayIso(bday); if (!iso) { setError("Add your birthday"); return; }
+    const v = validateBirthday(iso);
+    if (!v.ok) { if (v.code === "under_13") { markU13(); setStep("blocked"); return; } setError(v.message); return; }
+    if (!sex) { setError("Pick one for sex"); return; }
+    setStep("up3");
+  };
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault(); if (busy) return; setError("");
+    if (!location) { setError("Pick your campus or city"); return; }
+    setBusy(true);
+    try {
+      const school = CAMPUS[location] && !location.endsWith("-city") ? location : "local";
+      const r = await api<{ token: string; user: User }>("/api/auth/signup", { method: "POST", body: JSON.stringify({ name: name.trim(), email: email.trim(), password, username, birthday: bdayIso(bday), sex, sexOther: sex === "other" ? sexOther : undefined, location, school, avatarUrl: avatar || undefined }) });
+      onDone(r.token, r.user, []); return;
+    } catch (x) {
+      const ex = x as ApiError;
+      if (ex.code === "under_13") { markU13(); setStep("blocked"); }
+      else { setError(ex.message); if (ex.code === "email_taken") setEmailTaken(true); const back = ex.field ? STEP_OF[ex.field] : undefined; if (back) setStep(back); }
+    }
+    setBusy(false);
+  };
+  const dots = step === "up1" || step === "up2" || step === "up3" ? <div className="auth-dots" role="img" aria-label={"Step " + step.slice(2) + " of 3"}>{["up1", "up2", "up3"].map((k) => <i key={k} className={k === step ? "on" : ""} />)}</div> : null;
+  const errEl = error && <p className="auth-err" role="alert">{error}{emailTaken && <> <button type="button" className="auth-inl" onClick={() => { setIdent(email); go("in"); }}>Log in instead</button></>}</p>;
   return (
     <Wrap inline={inline} onClose={onClose}>
       <div className="auth">
         {!inline && <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>}
         <img className="auth-logo" src={BASE + "/icon.svg"} alt="five" width={64} height={64} />
-        {note && step !== "up4" && <p className="auth-note">{note}</p>}
+        {note && step !== "blocked" && <p className="auth-note">{note}</p>}
         {step === "landing" && (
           <div className="auth-landing">
             <h2 className="auth-big">What’s happening,<br />near you.</h2>
             <div className="auth-stack">
-              <button className="auth-pill solid" onClick={() => go("up1")}>Create account</button>
+              <button className="auth-pill solid" onClick={() => go(u13Blocked() ? "blocked" : "up1")}>Create account</button>
               <button className="auth-pill ghost" onClick={() => go("in")}>Sign in</button>
             </div>
           </div>
         )}
         {step === "in" && (
-          <form className="auth-form" onSubmit={signIn}>
-            <input className="auth-in" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Username or email" autoComplete="username" autoCapitalize="none" autoCorrect="off" aria-label="Username or email" autoFocus />
-            <input className="auth-in" required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" autoComplete="current-password" aria-label="Password" />
-            {error && <p className="auth-err" role="alert">{error}</p>}
-            <button className="auth-btn" disabled={busy}>{busy ? "…" : "Log in"}</button>
-            <button type="button" className="auth-link" onClick={() => setForgot(true)}>Forgot password?</button>
-            {forgot && <p className="auth-hint">Password reset isn’t available yet. Sign in with your @username or email.</p>}
+          <form className="auth-form" onSubmit={signIn} noValidate>
+            <h2 className="auth-h">Welcome back</h2>
+            <input className="auth-in" value={ident} onChange={(e) => setIdent(e.target.value)} placeholder="Email or @username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Email or @username" autoFocus />
+            <PasswordField value={password} onChange={setPassword} autoComplete="current-password" placeholder="Password" label="Password" />
+            {errEl}
+            <button className="auth-btn" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
+            <button type="button" className="auth-link" onClick={() => setForgot((f) => !f)} aria-expanded={forgot}>Forgot password?</button>
+            {forgot && <p className="auth-hint auth-left" role="status">Resetting by email isn’t set up on five yet. If you’re still signed in on another device, open Edit profile and use Change password there.</p>}
           </form>
         )}
         {step === "up1" && (
-          <form className="auth-form" onSubmit={(e) => { e.preventDefault(); go("up2"); }}>
+          <form className="auth-form" onSubmit={step1} noValidate>
             <h2 className="auth-h">Create your account</h2>
-            <input className="auth-in" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" autoComplete="name" maxLength={60} aria-label="Name" autoFocus />
-            <input className="auth-in" required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" aria-label="Email" />
-            <button className="auth-btn">Next</button>
+            <input className="auth-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" autoComplete="name" maxLength={60} aria-label="Name" autoFocus />
+            <input className="auth-in" type="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setEmailTaken(false); }} placeholder="Email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Email" />
+            <PasswordField value={password} onChange={setPassword} autoComplete="new-password" placeholder="Password" label="Password" rules={rules} />
+            {errEl}
+            <button className="auth-btn" disabled={busy}>{busy ? "Checking…" : "Next"}</button>
           </form>
         )}
         {step === "up2" && (
-          <form className="auth-form" onSubmit={(e) => { e.preventDefault(); go("up3"); }}>
-            <h2 className="auth-h">Choose a password</h2>
-            <input className="auth-in" required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (8+ characters)" minLength={8} autoComplete="new-password" aria-label="Password" autoFocus />
+          <form className="auth-form" onSubmit={step2} noValidate>
+            <h2 className="auth-h">About you</h2>
+            <HandleField value={username} onChange={setUsername} check={chk} autoFocus />
+            <label className="auth-l" id="bday-l">Birthday</label>
+            <BirthdayField v={bday} onChange={setBday} />
+            <label className="auth-l">Sex</label>
+            <SexField sex={sex} other={sexOther} onChange={(s, o) => { setSex(s); setSexOther(o); }} />
+            <p className="auth-private">Your birthday and sex are only for you. They never show on your profile or to anyone else.</p>
+            {errEl}
             <button className="auth-btn">Next</button>
             <button type="button" className="auth-link" onClick={() => go("up1")}>Back</button>
           </form>
         )}
         {step === "up3" && (
-          <form className="auth-form" onSubmit={create}>
-            <h2 className="auth-h">Pick your @username</h2>
-            <HandleField value={username} onChange={setUsername} autoFocus />
-            {error && <p className="auth-err" role="alert">{error}</p>}
-            <button className="auth-btn" disabled={busy || chk.status === "bad" || chk.status === "checking"}>{busy ? "…" : "Create account"}</button>
+          <form className="auth-form" onSubmit={create} noValidate>
+            <h2 className="auth-h">Where are you?</h2>
+            <LocationSelect schools={schools} value={location} onChange={setLocation} />
+            <AvatarPicker value={avatar} name={name || "five"} school="local" onChange={setAvatar} />
+            <p className="auth-hint">A photo is optional. You can add one later.</p>
+            {errEl}
+            <button className="auth-btn" disabled={busy}>{busy ? "Creating your account…" : "Create account"}</button>
             <button type="button" className="auth-link" onClick={() => go("up2")}>Back</button>
           </form>
         )}
-        {step === "up4" && (
-          <div className="auth-form">
-            <h2 className="auth-h">Where are you?</h2>
-            <LocationSelect schools={schools} value={location} onChange={(v) => { setLocation(v); if ((!school || school === "local") && CAMPUS[v] && !v.endsWith("-city")) setSchool(v); }} />
-            <SchoolSelect optional schools={schools} value={school || "local"} onChange={(v) => { setSchool(v); if (!location && v && v !== "other" && v !== "local") setLocation(v); }} />
-            <button className="auth-btn" disabled={busy} onClick={() => void finish(true)}>{busy ? "…" : "Done"}</button>
-            <button type="button" className="auth-link" onClick={() => void finish(false)}>Skip for now</button>
-          </div>
-        )}
+        {step === "blocked" && <UnderAge onClose={onClose} />}
         {dots}
-        {(step === "in" || step.startsWith("up")) && step !== "up4" && (
-          <p className="auth-switch">{step === "in" ? <>Don’t have an account? <button type="button" onClick={() => go("up1")}>Sign up</button></> : <>Have an account? <button type="button" onClick={() => go("in")}>Log in</button></>}</p>
+        {(step === "in" || step === "up1" || step === "up2" || step === "up3") && (
+          <p className="auth-switch">{step === "in" ? <>Don’t have an account? <button type="button" onClick={() => go(u13Blocked() ? "blocked" : "up1")}>Sign up</button></> : <>Have an account? <button type="button" onClick={() => go("in")}>Log in</button></>}</p>
         )}
       </div>
     </Wrap>
   );
 }
 
-function Wrap({ inline, onClose, children }: { inline?: boolean; onClose: () => void; children: React.ReactNode }) {
+/** One-time "finish your profile" for accounts made before birthday and sex were collected. Only asks for what's missing. */
+function FinishProfile({ user, token, onDone, onLater, onSignOut }: { user: User; token: string; onDone: (u: User) => void; onLater: () => void; onSignOut: () => void }) {
+  const [bday, setBday] = useState<Bday>({ m: "", d: "", y: "" }), [sex, setSex] = useState(user.sex || ""), [other, setOther] = useState(user.sexOther || "");
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [blocked, setBlocked] = useState(false);
+  const needB = !user.birthday, needS = !user.sex;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault(); if (busy) return; setError("");
+    const body: Record<string, unknown> = {};
+    if (needB) {
+      const iso = bdayIso(bday); if (!iso) { setError("Add your birthday"); return; }
+      const v = validateBirthday(iso);
+      if (!v.ok) { if (v.code === "under_13") { markU13(); setBlocked(true); return; } setError(v.message); return; }
+      body.birthday = iso;
+    }
+    if (needS) { if (!sex) { setError("Pick one for sex"); return; } body.sex = sex; if (sex === "other") body.sexOther = other; }
+    setBusy(true);
+    try { const r = await api<{ user: User }>("/api/auth/profile", { method: "PATCH", token, body: JSON.stringify(body) }); onDone(r.user); return; }
+    catch (x) { if ((x as ApiError).code === "under_13") { markU13(); setBlocked(true); } else setError((x as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <Wrap onClose={onLater} label="Finish your profile">
+      <div className="auth">
+        <img className="auth-logo" src={BASE + "/icon.svg"} alt="five" width={64} height={64} />
+        {blocked ? <UnderAge onClose={onSignOut} /> : (
+          <form className="auth-form" onSubmit={save} noValidate>
+            <h2 className="auth-h">Finish your profile</h2>
+            <p className="auth-p">{needB && needS ? "Two quick things." : "One quick thing."} They’re only for you and never show to anyone else.</p>
+            {needB && <><label className="auth-l">Birthday</label><BirthdayField v={bday} onChange={setBday} /></>}
+            {needS && <><label className="auth-l">Sex</label><SexField sex={sex} other={other} onChange={(s, o) => { setSex(s); setOther(o); }} /></>}
+            {error && <p className="auth-err" role="alert">{error}</p>}
+            <button className="auth-btn" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+            <button type="button" className="auth-link" onClick={onLater}>Not now</button>
+          </form>
+        )}
+      </div>
+    </Wrap>
+  );
+}
+
+/** Change password (current password required). Other devices are signed out. */
+function ChangePassword({ user, token }: { user: User; token: string }) {
+  const [open, setOpen] = useState(false), [cur, setCur] = useState(""), [next, setNext] = useState("");
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const rules = passwordChecks(next, { email: user.email, username: user.username || "" });
+  const submit = async () => {
+    if (busy) return; setMsg(null);
+    if (!cur) { setMsg({ ok: false, t: "Enter your current password" }); return; }
+    const p = passwordProblem(next, { email: user.email, username: user.username || "" }); if (p) { setMsg({ ok: false, t: p }); return; }
+    setBusy(true);
+    try { await api("/api/auth/password", { method: "POST", token, body: JSON.stringify({ currentPassword: cur, newPassword: next }) }); setMsg({ ok: true, t: "Password changed. Other devices were signed out." }); setCur(""); setNext(""); setOpen(false); }
+    catch (x) { setMsg({ ok: false, t: (x as Error).message }); }
+    setBusy(false);
+  };
+  return (
+    <div className="edit-row is-top"><span>Password</span>
+      <div className="edit-pw">
+        {!open ? <button type="button" className="link" onClick={() => { setOpen(true); setMsg(null); }}>Change password</button> : (
+          <div className="auth-form edit-pw-form">
+            <PasswordField value={cur} onChange={setCur} autoComplete="current-password" placeholder="Current password" label="Current password" />
+            <PasswordField value={next} onChange={setNext} autoComplete="new-password" placeholder="New password" label="New password" rules={rules} />
+            <button type="button" className="btn-dark sm" disabled={busy} onClick={() => void submit()}>{busy ? "Saving…" : "Update password"}</button>
+          </div>
+        )}
+        {msg && <small className={msg.ok ? "mute" : "form-err"} role="status">{msg.t}</small>}
+      </div>
+    </div>
+  );
+}
+
+function Wrap({ inline, onClose, label, children }: { inline?: boolean; onClose: () => void; label?: string; children: React.ReactNode }) {
   if (inline) return <div className="signin signin-inline">{children}</div>;
   return (
     <div className="sheet-back" onClick={onClose}>
-      <div className="sheet signin" role="dialog" aria-modal="true" aria-label="Sign in" onClick={(e) => e.stopPropagation()}>{children}</div>
+      <div className="sheet signin" role="dialog" aria-modal="true" aria-label={label || "Sign in"} onClick={(e) => e.stopPropagation()}>{children}</div>
     </div>
   );
 }
@@ -1386,7 +1651,7 @@ function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; t
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet editsheet" role="dialog" aria-modal="true" aria-label="Edit profile" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">Edit profile</b><button className="ig-save" disabled={busy || !name.trim() || !dirty} onClick={() => save()}>{busy ? "Saving…" : "Save"}</button></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">Edit profile</b>} right={<button className="ig-save" disabled={busy || !name.trim() || !dirty} onClick={() => save()}>{busy ? "Saving…" : "Save"}</button>} />
         <form onSubmit={save} className="edit-form form">
           <div className="edit-av">
             <button type="button" className="edit-av-btn" onClick={() => fileRef.current?.click()} aria-label="Change profile picture">
@@ -1400,11 +1665,12 @@ function ProfileEdit({ user, token, schools, onClose, onSaved }: { user: User; t
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setResizing(true); try { setAvatar(await shrink(f, 400, 82000)); } catch (x) { setError((x as Error).message); } setResizing(false); }} />
           </div>
           <label className="edit-row"><span>Name</span><input required value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder="Name" aria-label="Name" /></label>
-          <div className="edit-row top"><span>Username</span><div><HandleField value={username} onChange={setUsername} token={token} /></div></div>
-          <label className="edit-row top"><span>Bio</span><div className="bio-wrap"><textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Tell people what you’re into" rows={3} aria-label="Bio" /><small className={bio.length > 150 ? "warn" : ""}>{bio.length}/160</small></div></label>
-          <div className="edit-row top"><span>School</span><div><SchoolSelect optional schools={schools} value={school === "other" ? "other" : school || "local"} onChange={setSchool} /></div></div>
-          <div className="edit-row top"><span>Location</span><div><LocationSelect schools={schools} value={location} onChange={setLocation} /></div></div>
-          <div className="edit-row top"><span>Show school</span><div><label className="five-switch"><input type="checkbox" checked={showSchool} disabled={!user.eduConfirmed} onChange={(e) => setShowSchool(e.target.checked)} /><i /></label><small className="mute">{user.eduConfirmed ? "Show your school on your profile." : "Confirm a .edu email to show your school. Off by default."}</small></div></div>
+          <div className="edit-row is-top"><span>Username</span><div><HandleField value={username} onChange={setUsername} token={token} /></div></div>
+          <label className="edit-row is-top"><span>Bio</span><div className="bio-wrap"><textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Tell people what you’re into" rows={3} aria-label="Bio" /><small className={bio.length > 150 ? "warn" : ""}>{bio.length}/160</small></div></label>
+          <div className="edit-row is-top"><span>School</span><div><SchoolSelect optional schools={schools} value={school === "other" ? "other" : school || "local"} onChange={setSchool} /></div></div>
+          <div className="edit-row is-top"><span>Location</span><div><LocationSelect schools={schools} value={location} onChange={setLocation} /></div></div>
+          <div className="edit-row is-top"><span>Show school</span><div><label className="five-switch"><input type="checkbox" checked={showSchool} disabled={!user.eduConfirmed} onChange={(e) => setShowSchool(e.target.checked)} /><i /></label><small className="mute">{user.eduConfirmed ? "Show your school on your profile." : "Confirm a .edu email to show your school. Off by default."}</small></div></div>
+          <ChangePassword user={user} token={token} />
           {error && <p className="form-err" role="alert">{error}</p>}
           <button className="btn-primary big" disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button>
         </form>
@@ -1663,7 +1929,7 @@ function LineCard({ line, ctx, user, onLike, onSave, onChain, onAddon, onSeal, o
   const s = ctx.schoolMap.get(line.school);
   const worldLabel = line.world === line.school ? s?.short ?? WORLD_LABEL(line.world, ctx.schoolMap) : WORLD_LABEL(line.world, ctx.schoolMap);
   const shareLine = async () => {
-    const url = SITE + BASE + "/?tab=line" + (line.username ? "&u=" + line.username : "");
+    const url = shareLineUrl(SITE + BASE, line.id, line.username);
     const t = "“" + line.body.slice(0, 120) + "” — " + (line.username ? "@" + line.username : line.name) + " on the five Line";
     tel("line_share", { targetId: line.id });
     try { if (navigator.share) await navigator.share({ text: t, url }); else await navigator.clipboard.writeText(t + " " + url); } catch {}
@@ -1757,7 +2023,7 @@ function DropSheet({ ctx, token, user, feed, schoolMap, onClose, onDone }: { ctx
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet dropsheet" role="dialog" aria-modal="true" aria-label={mode + " a Line"} onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">{I.drop} {mode === "Drop" ? "Drop a Line" : mode}</b><button className="btn-primary sm" disabled={busy || !body.trim() || body.length > 280} onClick={submit}>{busy ? "Dropping…" : mode}</button></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">{I.drop} {mode === "Drop" ? "Drop a Line" : mode}</b>} right={<button className="btn-primary sm" disabled={busy || !body.trim() || body.length > 280} onClick={submit}>{busy ? "Dropping…" : mode}</button>} />
         {(ctx.parent || ctx.fork) && <div className="drop-ctx">{mode === "Fork" ? "Forking to your Ladder from" : mode === "Add on" ? "Adding on to your Line" : "Sealing a chain by"} <b>@{(ctx.fork || ctx.parent)!.username || (ctx.fork || ctx.parent)!.name}</b>: “{(ctx.fork || ctx.parent)!.body.slice(0, 90)}”</div>}
         <div className="drop-compose">
           <Avatar p={user} cls="face lav" />
@@ -1810,7 +2076,7 @@ function ChainView({ root, token, user, feed, schoolMap, onClose, onDrop, onOpen
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet chainsheet" role="dialog" aria-modal="true" aria-label="Chain" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>‹ Back</button><b className="drop-title">Chain</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">Chain</b>} right={<ShareIconButton label="Share this chain" onClick={() => openShare({ kind: "line", url: shareLineUrl(SITE, head.id, user?.username || head.username), body: head.body, name: head.name, handle: head.username, avatarUrl: head.avatarUrl ?? null, imageUrl: head.imageUrl ?? null, chain: true })} />} />
         <div className="chain">
           {(lines ?? [root]).map((l) => <div key={l.id} className={"chain-node" + (l.id === rootId ? " root" : "")}><LineCard line={l} ctx={ctx} user={user} compact={l.id !== rootId} onLike={() => {}} onSave={() => {}} onChain={() => {}} onAddon={() => onDrop({ parent: head, addon: true })} onSeal={() => {}} onFork={() => onDrop({ fork: l })} /></div>)}
         </div>
@@ -2230,6 +2496,48 @@ function Top10View({ ctx, onLocation }: { ctx: Ctx; onLocation: () => void }) {
 }
 
 /* --------------------------------------------------------------- rooms */
+/* Pine home (live): quiet # bars backed by the same real rooms the live Pine screen lists (ROOMS),
+   with activity from the live API (/api/events/<roomId>/social messages). Popping = rooms with Lines in the last 7 days,
+   most Lines first; the rest keep the live order. Tapping a row opens the same room chat as before. */
+const PINE_POP_WINDOW_MS = 7 * 24 * 3600 * 1000;
+function PineQuietHome({ ctx, token, user, mySchool, onSignIn }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; onSignIn: () => void }) {
+  const [room, setRoom] = useState<string | null>(null);
+  const rooms = ROOMS(mySchool, ctx.schoolMap, ctx.loc);
+  const [heat, setHeat] = useState<Record<string, number>>({});
+  const ids = rooms.map((r) => r.id).join(",");
+  useEffect(() => {
+    if (!API) return;
+    let stop = false;
+    const since = Date.now() - PINE_POP_WINDOW_MS;
+    Promise.all(ids.split(",").map((id) => api<Social>("/api/events/" + encodeURIComponent(id) + "/social", { token }).then((sc) => [id, (sc.messages ?? []).filter((m) => Date.parse(m.createdAt) >= since).length] as [string, number]).catch(() => [id, 0] as [string, number]))).then((pairs) => { if (!stop) setHeat(Object.fromEntries(pairs)); });
+    return () => { stop = true; };
+  }, [ids, token]);
+  const popping = rooms.filter((r) => (heat[r.id] ?? 0) > 0).sort((a, b) => (heat[b.id] ?? 0) - (heat[a.id] ?? 0));
+  const rest = rooms.filter((r) => !((heat[r.id] ?? 0) > 0));
+  const bar = (r: Room, pop: boolean) => (
+    <button key={r.id} className="room-card pc-row pc-bar" onClick={() => { setRoom(r.id); tel("room_open", { value: r.id }); }}>
+      <span className={"room-ic pc-hash" + (pop ? " pc-pop" : "")}>#</span>
+      <span><b>{r.name.replace("#", "")}</b></span>
+      <i>&#8250;</i>
+    </button>
+  );
+  return (
+    <main className="page pc-pine-home">
+      {room ? (
+        <section className="room">
+          <button className="link back" onClick={() => setRoom(null)}>&#8249; All rooms</button>
+          <ChatBox roomId={room} title={rooms.find((r) => r.id === room)?.name ?? "Room"} token={token} user={user} schools={ctx.schoolMap} onSignIn={onSignIn} tall />
+        </section>
+      ) : (
+        <div className="rooms pc-bars">
+          {popping.map((r) => bar(r, true))}
+          {rest.map((r) => bar(r, false))}
+        </div>
+      )}
+    </main>
+  );
+}
+
 function RoomsView({ ctx, token, user, mySchool, onSignIn, onLocation }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; onSignIn: () => void; onLocation: () => void }) {
   const [room, setRoom] = useState<string | null>(null);
   const rooms = ROOMS(mySchool, ctx.schoolMap, ctx.loc);
@@ -2503,7 +2811,7 @@ function AdminDash({ token, schools, events, onClose }: { token: string; schools
       const r = await fetch(API + "/api/admin/export?format=jsonl", { headers: { Authorization: "Bearer " + token } });
       if (!r.ok) throw new Error("Export failed (" + r.status + ")");
       const blob = await r.blob();
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "fiveshare-training-data.jsonl"; a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "five-training-data.jsonl"; a.click();
       window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } catch (x) { alert((x as Error).message); }
     setBusy(false);
@@ -2517,7 +2825,7 @@ function AdminDash({ token, schools, events, onClose }: { token: string; schools
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet admin" role="dialog" aria-modal="true" aria-label="Admin dashboard" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>‹ Close</button><b className="drop-title">{I.shield} Admin Dashboard</b><span className="live-dot">LIVE</span></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Close</button>} center={<b className="drop-title">{I.shield} Admin Dashboard</b>} right={<span className="live-dot">LIVE</span>} />
         {error && <p className="form-err">{error}</p>}
         {!d && !error && <div className="boot sm"><div className="spinner" /></div>}
         {d && (
@@ -2562,6 +2870,11 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
   const saved = useLines(withSaved && self ? "/api/line?view=saved" : null, token, tick + t);
   const setLines: LineSetter = (f) => setData((d) => (d ? { ...d, lines: f(d.lines) ?? [] } : d));
   const act = lineActs(token, () => {}, [setLines, saved.setLines]);
+  useEffect(() => {
+    const u = data?.user;
+    PROFILE_SHARE = u && u.username ? () => { tel("profile_share", { value: u.username }); openShare({ kind: "profile", url: shareProfileUrl(SITE + BASE, u.username, user?.username), name: u.name, handle: u.username, bio: u.bio ?? null, avatarUrl: u.avatarUrl }); } : null;
+    return () => { PROFILE_SHARE = null; };
+  }, [data, user]);
   if (err) return <div className="cta"><p>{err}</p></div>;
   if (!data) return <div className="boot sm"><div className="spinner" /></div>;
   const p = data.user;
@@ -2574,10 +2887,9 @@ function ProfileView({ handle, ctx, token, user, onEdit, onCreate, withSaved, ti
   const schoolName = ctx.schoolMap.get(p.school)?.name ?? (p.school === "local" ? (p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name, true) + " local" : "East Coast local") : p.school && p.school !== "other" ? CAMPUS_NAMES[p.school] ?? "" : "");
   const where = p.location ? locLabel(p.location, (id) => ctx.schoolMap.get(id)?.name ?? CAMPUS_NAMES[id]) : "";
   const joined = p.createdAt ? new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(p.createdAt)) : "";
-  const shareProfile = async () => {
-    const url = SITE + BASE + "/?u=" + p.username;
+  const shareProfile = () => {
     tel("profile_share", { value: p.username });
-    try { if (navigator.share) await navigator.share({ title: p.name + " on five", url }); else { await navigator.clipboard.writeText(url); alert("Profile link copied"); } } catch {}
+    openShare({ kind: "profile", url: shareProfileUrl(SITE + BASE, p.username, user?.username), name: p.name, handle: p.username, bio: p.bio ?? null, avatarUrl: p.avatarUrl });
   };
   const del = async (e: Ev) => {
     if (!token || !confirm("Delete “" + e.title + "”? Tap-In links stop working.")) return;
@@ -2654,7 +2966,7 @@ function ProfileSheet({ handle, ctx, token, user, onClose, onEdit, onCreate }: {
   return (
     <div className="sheet-back prof-back" onClick={onClose}>
       <div className="sheet profsheet" role="dialog" aria-modal="true" aria-label={"@" + handle} onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>‹ Back</button><b className="drop-title">@{handle}</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>‹ Back</button>} center={<b className="drop-title">@{handle}</b>} right={<ShareIconButton label="Share profile" onClick={() => PROFILE_SHARE?.()} />} />
         <ProfileView handle={handle} ctx={ctx} token={token} user={user} onEdit={onEdit} onCreate={onCreate} />
       </div>
     </div>
@@ -2678,6 +2990,7 @@ function TapInSheet({ ev, from, ctx, token, user, isGoing, onTapIn, onClose, onS
           {src ? <img src={src} alt="" /> : <div className="ph" style={{ background: hue(ev.school) }} />}
           <div className="sheet-hero-scrim" />
           <button className="sheet-x" onClick={onClose} aria-label="Close">{I.close}</button>
+          <ShareIconButton overlay label="Share Tap In" onClick={() => onShare(ev)} />
           {from && <button className="tap-invite" onClick={() => PROFILE(from)}><span className="tap-dot" />@{from} invited you to tap in</button>}
           <span className="sheet-school" style={{ background: hue(ev.school) }}>{school?.name ?? "Campus"}{ev.sub && ev.sub !== "Harvard College" ? " · " + ev.sub : ""}</span>
         </div>
@@ -2759,57 +3072,20 @@ async function storyCard(ev: Ev, school: School | undefined, count: number, tagl
   g.font = "800 42px " + font; const pwid = g.measureText(pill).width + 80;
   g.fillStyle = "#161616"; rr(px, H - 252, pwid, 92, 46); g.fill(); g.fillStyle = "#fff"; g.fillText(pill, px + 40, H - 191);
   if (tagline) { g.font = "600 34px " + font; g.fillStyle = "#161616"; g.fillText(tagline, px + pwid + 28, H - 193, W - px * 2 - pwid - 28); }
-  g.font = "600 32px " + font; g.fillStyle = "rgba(22,22,22,0.5)"; g.fillText("fiveshare.pages.dev", px, H - 82);
+  g.font = "600 32px " + font; g.fillStyle = "rgba(22,22,22,0.5)"; g.fillText("five.omanano.com", px, H - 82);
   const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/png"));
   if (!blob) throw new Error("Couldn’t render the story card");
   (window as unknown as { __fsStory?: unknown }).__fsStory = { w: W, h: H, bytes: blob.size };
   return blob;
 }
 
-function ShareSheet({ ev, user, school, isGoing, onClose, flash }: { ev: Ev; user: User | null; school?: School; isGoing: boolean; onClose: () => void; flash: (m: string) => void }) {
-  const me = user?.username || null;
-  const url = tapUrl(ev, me);
-  const text = (isGoing ? "Going to " : "Check out ") + decode(ev.title) + " — tap in to see who’s going:";
-  const [count, setCount] = useState(0); const [copied, setCopied] = useState(false); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (API) api<Social>("/api/events/" + encodeURIComponent(ev.id) + "/social").then((x) => setCount(x.goingCount)).catch(() => {}); }, [ev.id]);
-  const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); flash("Tap-In link copied"); window.setTimeout(() => setCopied(false), 1800); } catch { flash(url); } tel("share", { targetId: ev.id, value: "copy" }); };
-  const shareLink = async () => {
-    tel("share", { targetId: ev.id, value: "tap_link" });
-    if (navigator.share) { try { await navigator.share({ title: decode(ev.title), text, url }); return; } catch (x) { if ((x as Error).name === "AbortError") return; } }
-    copy();
-  };
-  const story = async () => {
-    setBusy(true); tel("share", { targetId: ev.id, value: "story_card" });
-    try {
-      const blob = await storyCard(ev, school, count, me ? "@" + me + (isGoing ? " is going" : " invited you") : "");
-      const file = new File([blob], "fiveshare-tap-in.png", { type: "image/png" });
-      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-      if (nav.canShare && nav.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file], title: decode(ev.title), text: url }); } catch {} }
-      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "fiveshare-tap-in.png"; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash("Story card saved"); }
-    } catch (x) { flash((x as Error).message); }
-    setBusy(false);
-  };
-  const xUrl = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
-  const thumb = evImg(ev);
-  return (
-    <div className="sheet-back share-back" onClick={onClose}>
-      <div className="sheet sharesheet" role="dialog" aria-modal="true" aria-label="Tap In Share" onClick={(e) => e.stopPropagation()}>
-        <div className="share-hd">
-          {thumb ? <img src={thumb} alt="" /> : <span className="ev-ph" style={{ background: hue(ev.school) }}>{I.cal}</span>}
-          <div><p className="tap-kicker">Tap In Share</p><b>{decode(ev.title)}</b><small>{badge(ev)} · {count} tapped in</small></div>
-          <button className="sheet-x flat" onClick={onClose} aria-label="Close">{I.close}</button>
-        </div>
-        <div className="share-grid">
-          <button onClick={shareLink}><i>{I.share}</i><span>Share Tap-In Link</span></button>
-          <button onClick={copy}><i>{copied ? I.check : I.link}</i><span>{copied ? "Copied" : "Copy Link"}</span></button>
-          <button onClick={story} disabled={busy}><i>{I.download}</i><span>{busy ? "Rendering…" : "Save Story Card"}</span></button>
-          <a href={xUrl} target="_blank" rel="noopener noreferrer" onClick={() => tel("share", { targetId: ev.id, value: "x" })}><i className="x-ic">𝕏</i><span>Share to X</span></a>
-        </div>
-        <p className="share-url">{url.replace(/^https:\/\//, "")}</p>
-        {user && !me && <p className="fine">Add a @username in your profile so your links say who invited them.</p>}
-      </div>
-    </div>
-  );
+/** The Tap In share now opens the shared five share sheet (share-sheet.tsx): event card, Story card, background styles and the round targets. */
+function TapShareOpen({ ev, user, school, onDone }: { ev: Ev; user: User | null; school?: School; onDone: () => void }) {
+  useEffect(() => {
+    openShare({ kind: "event", url: tapUrl(ev, user?.username || null), title: decode(ev.title), when: badge(ev), where: venue(ev, school), imageUrl: evImg(ev) || null });
+    onDone();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }
 
 /* --------------------------------------------------------- Create Event station */
@@ -2838,7 +3114,7 @@ function CreateEventSheet({ schools, user, token, onClose, onCreated }: { school
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet createsheet" role="dialog" aria-modal="true" aria-label="Create an event" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">{I.cal} Create Event</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">{I.cal} Create Event</b>} />
         <form className="form ce-form" onSubmit={submit}>
           <button type="button" className={"ce-poster" + (poster ? " has" : "")} onClick={() => fileRef.current?.click()}>
             {poster ? <img src={poster} alt="" /> : <span>{I.photo}<b>Add a poster</b><small>We shrink it for you</small></span>}
@@ -2923,7 +3199,7 @@ function NewPhotoSheet({ ctx, user, token, onClose, onPosted }: { ctx: Ctx; user
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet photosheet" role="dialog" aria-modal="true" aria-label="New photo post" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">New photo post</b><button className="ig-save" disabled={!photo || busy} onClick={share}>{busy ? "Sharing…" : "Share"}</button></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">New photo post</b>} right={<button className="ig-save" disabled={!photo || busy} onClick={share}>{busy ? "Sharing…" : "Share"}</button>} />
         <div className="photo-body">
           <button type="button" className={"photo-pick" + (photo ? " has" : "")} onClick={() => fileRef.current?.click()} aria-label="Choose a photo">
             {photo ? <img src={photo} alt="Preview" /> : <span>{I.photo}<b>{resizing ? "Resizing…" : "Choose a photo"}</b><small>From your camera roll. We shrink it so it’s fast.</small></span>}
@@ -2979,7 +3255,7 @@ function SessionSheet({ user, token, initial, onClose, onCreated }: { user: User
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet createsheet" role="dialog" aria-modal="true" aria-label="Start a Tap In" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Cancel</button><b className="drop-title">{kind === "music" ? "Listening Tap In" : "Game session"}</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Cancel</button>} center={<b className="drop-title">{kind === "music" ? "Listening Tap In" : "Game session"}</b>} />
         <form className="form ce-form" onSubmit={submit}>
           <div className="seg mini"><button type="button" className={kind === "music" ? "on" : ""} onClick={() => setKind("music")}>Listening</button><button type="button" className={kind === "game" ? "on" : ""} onClick={() => setKind("game")}>Game</button></div>
           {kind === "music" ? (
@@ -3001,7 +3277,7 @@ function SessionSheet({ user, token, initial, onClose, onCreated }: { user: User
           <label className="ce-two"><span>{kind === "music" ? "Listening at" : "Starts"}</span><input required type="datetime-local" min={localInput(new Date(Date.now() - 36e5))} value={when} onChange={(e) => setWhen(e.target.value)} aria-label="Time" /></label>
           {error && <p className="form-err" role="alert">{error}</p>}
           <button className="btn-primary big" disabled={busy || (kind === "music" ? !link : game.trim().length < 2)}>{busy ? "Working…" : kind === "music" ? "Start Listening Tap In" : "Start session"}</button>
-          <p className="fine">People tap in to join. Joining adds them to the session's Chain, a small thread for everyone in it.</p>
+          <p className="fine">People tap in to join. Joining adds them to the session's Chain, a small chain of lines for everyone in it.</p>
         </form>
       </div>
     </div>
@@ -3043,18 +3319,23 @@ type MineTab = "grid" | "masonry" | "feed" | "list" | "branch";
 type PeopleRow = { id: string; name: string; username: string; school: string; avatarUrl: string | null; iFollow: boolean; followsMe: boolean };
 const IC = (children: React.ReactNode) => <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden>{children}</svg>;
 const MINE_ICONS: Record<MineTab, React.ReactNode> = {
-  grid: IC(<><rect x="3.5" y="3.5" width="7.5" height="10" rx="1.6" stroke="currentColor" strokeWidth="1.7" /><rect x="13" y="3.5" width="7.5" height="6" rx="1.6" stroke="currentColor" strokeWidth="1.7" /><rect x="3.5" y="15" width="7.5" height="5.5" rx="1.6" stroke="currentColor" strokeWidth="1.7" /><rect x="13" y="11.5" width="7.5" height="9" rx="1.6" stroke="currentColor" strokeWidth="1.7" /></>),
-  masonry: IC(<><circle cx="7" cy="7" r="2.1" fill="currentColor" /><circle cx="17" cy="7" r="2.1" fill="currentColor" /><circle cx="7" cy="17" r="2.1" fill="currentColor" /><circle cx="17" cy="17" r="2.1" fill="currentColor" /></>),
-  feed: IC(<path d="M4 7h16M4 12h11M4 17h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />),
-  list: IC(<><path d="M4 7h10M4 12h16M4 17h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="19" cy="7" r="1.8" fill="currentColor" /></>),
-  branch: IC(<><circle cx="7" cy="5.5" r="2" stroke="currentColor" strokeWidth="1.7" /><circle cx="7" cy="18.5" r="2" stroke="currentColor" strokeWidth="1.7" /><circle cx="17" cy="9" r="2" stroke="currentColor" strokeWidth="1.7" /><path d="M7 7.5v9M17 11c0 3.5-10 2.5-10 5.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></>),
+  /* Tab icons ported from nanaabat/nana new/esi/components/feed/Ii1ProfileView.tsx (ProfileTabIcon): feed, lines, pulse, forks. */
+  grid: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="2" y="2" width="12.9" height="12.9" rx="0.4" /><rect x="16.1" y="2" width="5.9" height="5.9" rx="0.4" /><rect x="16.1" y="9.1" width="5.9" height="5.9" rx="0.4" /><rect x="2" y="16.1" width="5.9" height="5.9" rx="0.4" /><rect x="9.1" y="16.1" width="12.9" height="5.9" rx="0.4" /></svg>,
+  masonry: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="7.6" cy="7.6" r="3.1" /><circle cx="16.4" cy="7.6" r="3.1" /><circle cx="7.6" cy="16.4" r="3.1" /><circle cx="16.4" cy="16.4" r="3.1" /></svg>,
+  feed: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7.5h14M5 12h10M5 16.5h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>,
+  list: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 6.5h16M4 12h10M4 17.5h13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="18.2" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.6" /></svg>,
+  branch: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="6" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /><circle cx="18" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /><circle cx="6" cy="18" r="2" stroke="currentColor" strokeWidth="1.5" /><path d="M6 8v8M18 8v1.25A5 5 0 0 1 13 14.25H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
-function MineView({ ctx, env, user, token, tick, onSignIn, onSettings, onEdit, onCreateEvent, onSession, onLine }: { ctx: Ctx; env: LineEnv; user: User | null; token: string | null; tick: number; onSignIn: () => void; onSettings: () => void; onEdit: () => void; onCreateEvent: () => void; onSession: (k: "music" | "game") => void; onLine: () => void }) {
-  const [tab, setTab] = useState<MineTab>("grid");
+const PINE_PREVIEW = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pinepreview") === "1";
+const PINE_TAB_ICON = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9 3.5v17M15 3.5v17M4 9h16M4 15h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, onEdit, onCreateEvent, onSession, onLine }: { ctx: Ctx; env: LineEnv; user: User | null; token: string | null; tick: number; onSignIn: () => void; onDrop: (c: DropCtx) => void; onSettings: () => void; onEdit: () => void; onCreateEvent: () => void; onSession: (k: "music" | "game") => void; onLine: () => void }) {
+  const [tab, setTab] = useState<MineTab>("masonry");
+  // Pine mock: ?minetab=pine opens the repurposed Pine tab (only with ?pinepreview=1).
+  useEffect(() => { const q = new URLSearchParams(window.location.search); if (q.get("minetab") === "pine" || q.get("minetab") === "pines") setTab("branch"); }, []);
   const [data, setData] = useState<PublicProfile | null>(null);
   const [people, setPeople] = useState<PeopleRow[]>([]);
   const [fol, setFol] = useState<{ followers: number; following: number }>({ followers: 0, following: 0 });
-  const [menu, setMenu] = useState(false), [statsOpen, setStatsOpen] = useState(false), [pinMenu, setPinMenu] = useState<string | null>(null), [photoOpen, setPhotoOpen] = useState(false), [bump, setBump] = useState(0);
+  const [menu, setMenu] = useState(false), [acctOpen, setAcctOpen] = useState(false), [statsOpen, setStatsOpen] = useState(false), [pinMenu, setPinMenu] = useState<string | null>(null), [photoOpen, setPhotoOpen] = useState(false), [bump, setBump] = useState(0);
   useEffect(() => {
     if (!user?.username || !API) return;
     api<PublicProfile & { user: PublicProfile["user"] & { followers?: number; following?: number } }>("/api/users/" + user.username, { token }).then((d) => { setData(d); setFol({ followers: d.user.followers ?? 0, following: d.user.following ?? 0 }); }).catch(() => {});
@@ -3062,7 +3343,9 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onSettings, onEdit, o
   }, [user?.username, token, tick, bump]);
   const lines = data?.lines ?? [];
   const friends = people.filter((p) => p.followsMe).length;
-  const lovers = lines.reduce((n, l) => n + l.likes, 0), forks = lines.reduce((n, l) => n + l.forks, 0);
+  const lovers = lines.reduce((n, l) => n + l.likes, 0);
+  /* "Forks" now counts what you are going to (events you tapped in / RSVP'd to). It used to be the total times other people forked your Lines. */
+  const forks = ctx.going.size;
   const evs = useMemo(() => {
     const seen = new Set<string>(); const out: Ev[] = [];
     for (const e of [...(data?.hostedEvents ?? []), ...ctx.feed.events.filter((x) => ctx.going.has(x.id)), ...ctx.feed.events.filter((x) => ctx.saved.has(x.id))]) { if (!seen.has(e.id)) { seen.add(e.id); out.push(e); } }
@@ -3072,46 +3355,55 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onSettings, onEdit, o
     ...lines.filter((l) => l.imageUrl && !l.parentId).map((l) => ({ id: "l" + l.id, title: l.body || "Photo", img: l.imageUrl!, line: l, sub: "Photo" })),
     ...evs.map((e) => ({ id: "e" + e.id, title: decode(e.title), img: evImg(e), ev: e, sub: badge(e) })),
   ], [lines, evs]);
+  // five Wrapped: "Your 2026 Wrapped" shows on Mine in December and January; ?wrapped=1 (or =2026) opens it any time
+  const [wrYear, setWrYear] = useState<number | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("wrapped");
+    const y = !wrappedAvailable() ? null : q && /^\d{4}$/.test(q) ? Number(q) : q ? new Date().getFullYear() : wrappedSeason();
+    setWrYear(y); if (q && user && y != null) { openWrapped(y); try { const u = new URL(window.location.href); u.searchParams.delete("wrapped"); window.history.replaceState(null, "", u.pathname + u.search); } catch {} }
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!user) return (
-    <main className="five-mine"><header className="five-mine-bar"><span /><b>Mine</b><span /></header>
+    <main className="five-mine"><FiveBar className="fs-bar--mine" center={<b className="five-handle">Mine</b>} />
       <div className="five-empty"><p>Sign in to see your profile, your events and your Lines.</p><button className="btn-primary big" onClick={onSignIn}>Sign in</button></div></main>
   );
-  const shareProfile = async () => { const url = SITE + "/?u=" + user.username; try { if (navigator.share) await navigator.share({ title: user.name + " on five", url }); else { await navigator.clipboard.writeText(url); env.flash("Profile link copied"); } } catch {} };
+  const shareProfile = () => { openShare({ kind: "profile", url: shareProfileUrl(SITE, user.username), name: user.name, handle: user.username || "", bio: user.bio ?? null, avatarUrl: user.avatarUrl }); };
   const open = (p: PinItem) => { if (p.ev) ctx.open(p.ev); else if (p.line?.eventId) { const e = ctx.feed.events.find((x) => x.id === p.line!.eventId); if (e) ctx.open(e); else onLine(); } else onLine(); };
   const Thumb = ({ p, cls }: { p: PinItem; cls?: string }) => p.img ? <img className={cls} src={p.img} alt="" loading="lazy" /> : <span className={"five-ph " + (cls || "")}>{p.title}</span>;
   return (
     <main className="five-mine">
-      <header className="five-mine-bar">
-        <div className="five-plus-wrap"><button className="five-sq" aria-label="Create" aria-expanded={menu} onClick={() => setMenu(!menu)}>{Ico.plus}</button>
-          {menu && <div className="five-menu" role="menu">
-            <button role="menuitem" onClick={() => { setMenu(false); onCreateEvent(); }}>Create event</button>
-            <button role="menuitem" onClick={() => { setMenu(false); onSession("music"); }}>Listening Tap In</button>
-            <button role="menuitem" onClick={() => { setMenu(false); onSession("game"); }}>Game session</button>
-            <button role="menuitem" onClick={() => { setMenu(false); setPhotoOpen(true); }}>Photo post</button>
-          </div>}</div>
-        <b className="five-handle">@{user.username || user.name.split(" ")[0].toLowerCase()}</b>
-        <button className="five-plain" aria-label="Settings" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
-      </header>
-      <section className="five-id">
-        <Avatar p={user} cls="five-av" />
-        <div className="five-id-main">
-          <h1>{user.name}{(user.verified || data?.user.verified) && <VerifiedSeal size={20} kind={(data?.user.verifiedType || user.verifiedType) === "student" ? "student" : "school"} />}</h1>
-          <ul className="five-stats" aria-label="Stats">
-            {([["Followers", fol.followers], ["Following", fol.following], ["Forks", forks], ["Friends", friends], ["Haters", 0], ["Lovers", lovers]] as const).map(([k, v]) => <li key={k}><b>{v}</b><span>{k}</span></li>)}
-          </ul>
+      <FiveBar className="fs-bar--mine"
+        left={<button className="five-top-btn" aria-label="Create" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="4" y="4" width="16" height="16" rx="0" stroke="currentColor" strokeWidth="2.15" /><path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg></button>}
+        center={<button className="five-top-handle" aria-haspopup="dialog" aria-expanded={acctOpen} onClick={() => setAcctOpen(true)}><span className="five-top-at">{user.username || user.name.split(" ")[0].toLowerCase()}</span>{(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" className="five-top-dial" />}<svg className="five-top-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+        right={<button className="five-top-btn" aria-label="Settings and activity" aria-haspopup="dialog" onClick={onSettings}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>} />
+      {/* Header ported from nanaabat/nana new/esi/components/feed/Ii1ProfileView.tsx (hero, identity, stat grid, icon actions) */}
+      <section className="ii1-profile ii1-profile--stacked ii1-profile--tight five-mine-profile" aria-label="Profile">
+        <div className="ii1-profile__hero">
+          <div className="ii1-profile__avatar-wrap"><div className="ii1-profile__avatar" aria-hidden><img src={user.avatarUrl || defAv(user.name)} alt="" /></div></div>
+          <div className="ii1-profile__identity">
+            <div className="ii1-profile__name-row">
+              <h1 className="ii1-profile__name">{user.name}</h1>
+              {(user.verified || data?.user.verified) && <TimeMachineMark variant="dial" />}
+            </div>
+            <div className="ii1-profile__metrics"><div className="ii1-social">
+              <div className="ii1-profile__stat-grid" aria-label="Profile stats">
+                {([["followers", fol.followers], ["following", fol.following], ["forks", forks], ["friends", friends], ["haters", 0], ["lovers", lovers]] as const).map(([k, v]) => <span key={k} className="ii1-social__stat ii1-social__stat--static"><strong>{v}</strong><span>{k}</span></span>)}
+              </div>
+            </div></div>
+            <div className="ii1-profile__actions ii1-profile__actions--icons">
+              <button type="button" className="ii1-profile__btn ii1-profile__btn--circle ii1-profile__btn--icon ii1-profile__btn--primary" aria-label="New post" title="New post" onClick={() => setMenu(true)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
+              <button type="button" className="ii1-profile__btn ii1-profile__btn--circle ii1-profile__btn--icon ii1-profile__btn--icon-surface" aria-label="Insights" title="Insights" aria-pressed={statsOpen} onClick={() => setStatsOpen(!statsOpen)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 19V5M4 19h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><path d="M8 15V9M12 17V7M16 13v-2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg></button>
+              <button type="button" className="ii1-profile__btn ii1-profile__btn--circle ii1-profile__btn--icon ii1-profile__btn--icon-surface" aria-label="Edit profile" title="Edit profile" onClick={onEdit}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+              <button type="button" className="ii1-profile__btn ii1-profile__btn--circle ii1-profile__btn--icon ii1-profile__btn--icon-surface" aria-label="Share profile" title="Share profile" onClick={() => void shareProfile()}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+            </div>
+          </div>
         </div>
       </section>
       {(user.bio || (user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school))) && <div className="five-about">{user.bio && <p>{user.bio}</p>}{user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school) && <p className="mute">{ctx.schoolMap.get(user.school)!.name}</p>}</div>}
-      <div className="five-actions">
-        <button className="five-round dark" aria-label="Create event" onClick={onCreateEvent}>{Ico.plus}</button>
-        <button className={"five-round" + (statsOpen ? " on" : "")} aria-label="Stats" aria-pressed={statsOpen} onClick={() => setStatsOpen(!statsOpen)}>{Ico.stats}</button>
-        <button className="five-round" aria-label="Edit profile" onClick={onEdit}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 20h4L19 9l-4-4L4 16v4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg></button>
-        <button className="five-round" aria-label="Share profile" onClick={() => void shareProfile()}>{Ico.share}</button>
-      </div>
+      {wrYear != null && token && <WrappedEntry year={wrYear} onOpen={() => openWrapped(wrYear)} />}
       {statsOpen && <div className="five-statbox"><p><b>{lines.length}</b> Lines</p><p><b>{lines.reduce((n, l) => n + l.seals, 0)}</b> seals on your Lines</p><p><b>{ctx.going.size}</b> going</p><p><b>{ctx.saved.size}</b> saved</p><p><b>{data?.hostedEvents?.length ?? 0}</b> events hosted</p></div>}
-      <nav className="five-tabs" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).map((t) => <button key={t} className={tab === t ? "on" : ""} aria-label={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{MINE_ICONS[t]}</button>)}</nav>
+      <div className="ii1-profile ii1-profile--tight five-mine-tabs"><div className="ii1-profile__tabs-row"><nav className="ii1-profile__tabs ii1-profile__tabs--phone" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).map((t) => <button key={t} type="button" className={"ii1-profile__tab" + (tab === t ? " is-active" : "")} aria-label={t === "branch" ? "Pine" : t} aria-pressed={tab === t} onClick={() => setTab(t)}><span className="ii1-profile__tab--icon">{t === "branch" ? PINE_TAB_ICON : MINE_ICONS[t]}</span></button>)}</nav></div></div>
       {tab === "grid" && (pins.length ? <div className="ig3">{pins.map((p) => <button key={p.id} className={"g-tile" + (p.img ? "" : " noimg")} onClick={() => open(p)} aria-label={p.title}>{p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="g-type">{p.title}</span>}{p.ev && <span className="g-when">{badge(p.ev)}</span>}</button>)}</div> : <div className="ig3 five-skel" aria-label="Nothing here yet">{[0,1,2,3,4,5,6,7,8].map((i) => <span key={i} className="g-tile sk" />)}</div>)}
-      {tab === "masonry" && (<><h2 className="five-h">Customize your pins</h2>{pins.length ? <div className="five-masonry">{pins.map((p) => (
+      {tab === "masonry" && (<>{pins.length ? <div className="five-masonry">{pins.map((p) => (
         <div key={p.id} className="five-pin"><button className="five-pin-img" onClick={() => open(p)}><Thumb p={p} /></button>
           <div className="five-pin-meta"><span>{p.title}</span><button aria-label="More" onClick={() => setPinMenu(pinMenu === p.id ? null : p.id)}>…</button></div>
           {pinMenu === p.id && <div className="five-menu small" role="menu"><button onClick={() => { setPinMenu(null); open(p); }}>Open</button>{p.ev && <button onClick={() => { setPinMenu(null); ctx.share?.(p.ev!); }}>Share</button>}{p.ev && ctx.saved.has(p.ev.id) && <button onClick={() => { setPinMenu(null); ctx.toggleSave(p.ev!); }}>Unsave</button>}{p.ev && ctx.going.has(p.ev.id) && <button onClick={() => { setPinMenu(null); void ctx.toggleGoing?.(p.ev!); }}>Not going</button>}{p.line && <button onClick={async () => { setPinMenu(null); try { await api("/api/line/" + p.line!.id + "/delete", { method: "POST", token }); setBump((b) => b + 1); } catch (x) { env.flash((x as Error).message); } }}>Delete</button>}</div>}
@@ -3129,7 +3421,26 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onSettings, onEdit, o
           </div>
         </article>))}</div> : <p className="empty">Nothing in your feed yet.</p>)}
       {tab === "list" && (pins.length ? <ul className="five-list">{pins.map((p) => <li key={p.id}><button onClick={() => open(p)}><Thumb p={p} cls="five-lt" /><span><b>{p.title}</b><small>{p.sub}</small></span>{p.ev && ctx.going.has(p.ev.id) && <i className="ev-tile-going">{I.check}</i>}</button></li>)}</ul> : <p className="empty">Your list is empty.</p>)}
-      {tab === "branch" && (lines.filter((l) => l.forkFromId).length ? <ul className="five-list">{lines.filter((l) => l.forkFromId).map((l) => <li key={l.id}><button onClick={onLine}><span className="five-lt five-ph">{Ico.fork}</span><span><b>{l.body}</b><small>Forked{l.forkHandle ? " from @" + l.forkHandle : ""} · {ago(l.createdAt)}</small></span></button></li>)}</ul> : <p className="empty">Forks you make from other people's Lines show up here.</p>)}
+      {tab === "branch" && (
+        <div className="pc-mine-pines">
+          <p className="empty pc-mine-empty">Pines you join show up here.</p>
+        </div>
+      )}
+      {menu && <div className="sheet-back" onClick={() => setMenu(false)}><div className="sheet five-opt-sheet" role="dialog" aria-modal="true" aria-label="Create" onClick={(e) => e.stopPropagation()}>
+        <i className="five-grab" aria-hidden /><h2 className="five-opt-h">Create</h2>
+        <ul className="five-opts">
+          <li><button onClick={() => { setMenu(false); onDrop({ world: homeWorld(user) }); }}><span className="five-opt-ic">{I.drop}</span><span className="five-opt-tx"><b>Line</b><small>One line, with a photo or an event attached</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setMenu(false); setPhotoOpen(true); }}><span className="five-opt-ic">{I.photo}</span><span className="five-opt-tx"><b>Photo post</b><small>Share a moment from an event you went to</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setMenu(false); onCreateEvent(); }}><span className="five-opt-ic">{I.cal}</span><span className="five-opt-tx"><b>Event</b><small>Host something and get a Tap In link</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setMenu(false); onSession("music"); }}><span className="five-opt-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9 18V6l10-2v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" strokeWidth="1.8" /><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" strokeWidth="1.8" /></svg></span><span className="five-opt-tx"><b>Listening Tap In</b><small>Listen together and chat in a Chain</small></span><i>›</i></button></li>
+          <li><button onClick={() => { setMenu(false); onSession("game"); }}><span className="five-opt-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3" y="8" width="18" height="9" rx="4.5" stroke="currentColor" strokeWidth="1.8" /><path d="M8 10.5v4M6 12.5h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="15.5" cy="11.8" r="1" fill="currentColor" /><circle cx="17.8" cy="13.6" r="1" fill="currentColor" /></svg></span><span className="five-opt-tx"><b>Game session</b><small>Play together and chat in a Chain</small></span><i>›</i></button></li>
+        </ul></div></div>}
+      {acctOpen && <div className="sheet-back" onClick={() => setAcctOpen(false)}><div className="sheet five-opt-sheet" role="dialog" aria-modal="true" aria-label="Switch account" onClick={(e) => e.stopPropagation()}>
+        <i className="five-grab" aria-hidden /><h2 className="five-opt-h">Switch account</h2>
+        <ul className="five-opts">
+          <li><button className="five-acct-cur" aria-current="true" onClick={() => setAcctOpen(false)}><Avatar p={user} cls="five-acct-av" /><span className="five-opt-tx"><b>{user.name}</b><small>@{user.username || user.name.split(" ")[0].toLowerCase()}</small></span><span className="five-acct-check" aria-label="Current account">{I.check}</span></button></li>
+          <li><button onClick={() => { setAcctOpen(false); onSignIn(); }}><span className="five-opt-ic">{I.plus}</span><span className="five-opt-tx"><b>Add account</b><small>Sign in or create another account</small></span><i>›</i></button></li>
+        </ul></div></div>}
       {photoOpen && token && <NewPhotoSheet ctx={ctx} user={user} token={token} onClose={() => setPhotoOpen(false)} onPosted={() => { setPhotoOpen(false); setBump((b) => b + 1); }} />}
     </main>
   );
@@ -3154,11 +3465,11 @@ function PineView({ ctx, env, user, token, mySchool, onSignIn, onLocation }: { c
     if (!token) { onSignIn(); return; }
     try { const r = await api<{ following: boolean }>("/api/users/" + p.username + "/follow", { method: "POST", token }); setRows((x) => x.map((y) => y.id === p.id ? { ...y, iFollow: r.following } : y)); env.flash(r.following ? "Following @" + p.username : "Unfollowed"); } catch (x) { env.flash((x as Error).message); }
   };
-  const items = [{ id: "groups", label: "Groups", icon: Ico.people }, { id: "friends", label: "Friends", icon: Ico.user }, { id: "followers", label: "Followers", icon: Ico.heart(false) }, { id: "find", label: "Find", icon: Ico.search }];
+  const items = [{ id: "groups", label: "Verse", icon: Ico.pineVerse }, { id: "friends", label: "Vaurs", icon: Ico.pineVaurs }, { id: "followers", label: "Vous", icon: Ico.pineVous }, { id: "find", label: "Vault", icon: Ico.pineVault }];
   return (
     <section className="five-pine ii1-line-surface">
-      <header className="ii1-line-surface__head"><h1 className="ii1-line-surface__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1></header>
-      {room === "groups" && <RoomsView ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={onSignIn} onLocation={onLocation} />}
+      <FiveBar center={<h1 className="fs-bar__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1>} right={<ShareIconButton label="Share Pine" onClick={() => sharePage("pine", SITE, user?.username)} />} />
+      {room === "groups" && <PineQuietHome ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={onSignIn} />}
       {room !== "groups" && (
         <div className="five-people">
           {room === "find" && <label className="ii1-line-worlds__search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search @username or name" autoFocus aria-label="Find people" /></label>}
@@ -3170,7 +3481,7 @@ function PineView({ ctx, env, user, token, mySchool, onSignIn, onLocation }: { c
               <button className={"chip-btn" + (p.iFollow ? " on" : "")} onClick={() => void follow(p)}>{p.iFollow ? "Following" : "Follow"}</button></li>))}</ul>
         </div>
       )}
-      <FloatDock items={items} active={room} onSelect={(id) => { setRows([]); setRoom(id as typeof room); window.scrollTo(0, 0); }} pill="Add a friend" onPill={() => { setRows([]); setRoom("find"); }} ariaLabel="Pine navigation" />
+      <FloatDock items={items} active={room} onSelect={(id) => { setRows([]); setRoom(id as typeof room); window.scrollTo(0, 0); }} pill="Add a friend" onPill={() => { setRows([]); setRoom("find"); }} ariaLabel="Pine navigation" circleSlide />
     </section>
   );
 }
@@ -3258,7 +3569,7 @@ function CartSheet({ cart, ctx, scope, userLL, address, onClose, flash, token }:
   return (
     <div className="sheet-back" onClick={onClose}>
       <div className="sheet five-cart" role="dialog" aria-modal="true" aria-label="Cart" onClick={(e) => e.stopPropagation()}>
-        <div className="drop-top"><button className="link" onClick={onClose}>Done</button><b className="drop-title">{scope ? "Order for " + decode(scope.title).slice(0, 28) : "Your cart"}</b><span /></div>
+        <FiveBar className="fs-bar--sheet" left={<button className="link" onClick={onClose}>Done</button>} center={<b className="drop-title">{scope ? "Order for " + decode(scope.title).slice(0, 28) : "Your cart"}</b>} />
         <div className="five-cart-body">
           {!token && <div className="five-empty"><p>Sign in to keep a cart.</p></div>}
           {token && <>
@@ -3331,6 +3642,7 @@ function PlaceTile({ p, cart, flash, onCart }: { p: Place; cart: CartApi; flash:
         {p.kind === "eat" && <a href={reserveUrl(p.name)} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_reserve", { value: p.name.slice(0, 60) })}>Reserve</a>}
         {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer">Site</a>}
         <button onClick={() => setGo(!go)} aria-expanded={go}>Go</button>
+        <button aria-label="Share spot" onClick={() => openShare({ kind: "place", url: sharePlaceUrl(SITE, { name: p.name, lat: p.lat, lon: p.lon, type: p.cuisine || p.type, address: p.address }, ME), title: p.name, when: [p.cuisine || p.type.replace(/_/g, " "), mi(p.distanceM)].filter(Boolean).join(" · "), where: p.address || "", imageUrl: null })}>{I.share}</button>
         <button onClick={() => void add()}>+ Cart</button>
       </div>
       {go && <div className="five-quick sub"><a href={u.google} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_directions", { value: "google" })}>Google Maps</a><a href={u.apple} target="_blank" rel="noopener noreferrer">Apple Maps</a><a href={u.uber} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_ride", { value: "uber" })}>Uber</a><a href={u.lyft} target="_blank" rel="noopener noreferrer" onClick={() => tel("dine_ride", { value: "lyft" })}>Lyft</a></div>}
@@ -3368,7 +3680,11 @@ function VersePost({ it, first, ctx, cartOpen, flash, onOpenPlace, onSettings }:
   const title = cur ? cur.label : it.title;
   const openMain = () => { if (cur) { cur.open(); return; } if (it.place) onOpenPlace(it.place); else if (it.ev) ctx.open(it.ev); };
   const like = () => { const n = !liked; setLiked(n); try { localStorage.setItem("five_v_like_" + it.key, n ? "1" : "0"); } catch {} };
-  const share = async () => { const url = it.ev ? SITE + "/?event=" + encodeURIComponent(it.ev.id) : it.place ? goUrl([it.place.lat, it.place.lon], it.place.name).google : SITE; try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); flash("Link copied"); } setSent((s) => s + 1); } catch {} };
+  const share = () => {
+    if (it.ev) { ctx.share?.(it.ev); setSent((n) => n + 1); return; }
+    if (it.place) { const pl = it.place; openShare({ kind: "place", url: sharePlaceUrl(SITE, { name: pl.name, lat: pl.lat, lon: pl.lon, type: pl.cuisine || pl.type, address: pl.address }, ME), title: pl.name, when: [pl.cuisine || pl.type, pl.distanceM ? (pl.distanceM / 1609.34).toFixed(1) + " mi away" : ""].filter(Boolean).join(" · "), where: pl.address || "", imageUrl: it.img || null }); setSent((n) => n + 1); return; }
+    openShare({ kind: "place", url: SITE, title, when: "", where: "", imageUrl: null });
+  };
   const saved = it.ev ? ctx.saved.has(it.ev.id) : false;
   return (
     <article className="verse-post">
@@ -3527,13 +3843,12 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
       </div>
     );
   };
+  useEffect(() => { setPageItems("dine", [...sessions.slice(0, 4).map((e) => ({ imageUrl: evImg(e, "h") || null, label: decode(e.title), sub: badge(e) })), ...(eat.data?.items ?? []).slice(0, 4).map((p) => ({ imageUrl: null, label: p.name, sub: [p.cuisine || p.type.replace(/_/g, " "), mi(p.distanceM)].filter(Boolean).join(" · ") }))]); }, [sessions, eat.data]);
   const items = [{ id: "plans", label: "Plans", icon: Ico.ticket }, { id: "eat", label: "Eat", icon: Ico.fork2 }, { id: "trips", label: "Trips", icon: Ico.plane }, { id: "pay", label: "Pay", icon: Ico.split }];
   const anchorLabel = anchorEv ? "near " + decode(anchorEv.title).slice(0, 30) + (anchorLL?.approx ? " (campus area)" : "") : "near you";
   return (
     <section className="five-dine ii1-line-surface">
-      <header className="ii1-line-surface__head"><h1 className="ii1-line-surface__title">Wine</h1>
-        <button className="chip-btn" onClick={() => (baseLL ? locate() : onLocation())}>{I.pin} {myLL ? "Using GPS" : ctx.locShort || "Set location"}</button></header>
-      <VerseWine ctx={ctx} cart={cart} eat={(eat.data?.items ?? [])} shop={(shop.data?.items ?? [])} trips={trips} sessions={sessions} plans={plans} loved={loved} userMetro={userMetro} onLocation={onLocation} flash={flash} openCart={openCart} />
+      <WineFeed onMenu={onLocation} onPlus={() => openCart(null)} locationLabel={myLL ? "Using GPS" : ctx.locShort || "Set location"} onLocation={() => (baseLL ? locate() : onLocation())} />
       {(plans.length > 0 || !user) && <section id="dine-plans" className="five-sec">
         <h2 className="five-h">Your plans<small>Tickets and going</small></h2>
         {!user && <div className="five-empty slim"><p>Sign in to keep plans, a cart and Tap Ins.</p><button className="btn-primary" onClick={onSignIn}>Sign in</button></div>}
@@ -3573,7 +3888,6 @@ function DineView({ ctx, user, token, cart, onSignIn, onLocation, openCart, flas
           <p className="fine">Split the bill with Venmo or Cash App: pick who and how much, five opens the app with the note filled in. No payments happen in five.</p>
         </div> : <p className="empty">Tap in to an event to get rides and split costs.</p>}
       </section>
-      <FloatDock items={items} active="" onSelect={jump} pill={"Cart" + (cartN ? " · " + cartN : "")} onPill={() => (token ? openCart(null) : onSignIn())} ariaLabel="Wine navigation" />
     </section>
   );
 }

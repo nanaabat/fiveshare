@@ -1,7 +1,8 @@
 "use client";
 /* Dock + icons ported from nanaabat/nana (new/esi): Ii1DesktopShell phone tabs, Ii1LineFloatingDock, Ii1LineDockIcons, Ii1ActionIcons, LineWaterDropIcon. */
 import type { ReactNode } from "react";
-import { lineFallbackAv } from "./avatar";
+import { useEffect, useRef, useState } from "react";
+import { liveLineFallbackAv } from "./avatar";
 
 export const Ico = {
   heart: (filled = false) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7.5a3.8 3.8 0 0 1 7 3.3C19 15.6 12 20 12 20Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" fill={filled ? "currentColor" : "none"} /></svg>,
@@ -31,31 +32,35 @@ export const Ico = {
   plus: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
   bookmark: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.2L6 20V5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" /></svg>,
   user: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="8.6" r="3.6" stroke="currentColor" strokeWidth="1.65" /><path d="M4.6 19.6c1.7-2.8 4.1-4.2 7.4-4.2s5.7 1.4 7.4 4.2" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" /></svg>,
+  /* Pine bar (Verse mock): custom icons in the Line dock stroke language */
+  pineVerse: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="8.7" y="3.2" width="6.6" height="10.2" rx="3.3" stroke="currentColor" strokeWidth="2.0" fill="none" /><rect x="3.4" y="11.2" width="6.6" height="9.6" rx="3.3" stroke="currentColor" strokeWidth="2.0" fill="none" /><rect x="14.0" y="11.2" width="6.6" height="9.6" rx="3.3" stroke="currentColor" strokeWidth="2.0" fill="none" /></svg>,
+  pineVaurs: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4.5 6v6.5a4 4 0 0 0 8 0V11" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /><path d="M19.5 18v-6.5a4 4 0 0 0-8 0V13" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>,
+  pineVous: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M16.6 6.4a7.4 7.4 0 1 0 0 11.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /><circle cx="11.6" cy="12" r="2.4" fill="currentColor"/></svg>,
+  pineVault: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="2.8" y="6.8" width="18.4" height="10.4" rx="5.2" stroke="currentColor" strokeWidth="2.0" fill="none" /><circle cx="8.8" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.9" fill="none" /><circle cx="15.2" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.9" fill="none" /></svg>,
   back: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M14.5 6 9 12l5.5 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 
 /* Bottom phone tabs. Labels match the Line screenshot. Ids still open the existing pages:
-   Here → wine (events), Mine → mine, Line → line, Ours → pine, How → dine (plans). */
+   Dine → wine id (events), Mine → mine, Line → line, Pine → pine, Wine → dine id (plans hub). Dine/Wine are restored from before PR #10 (which had relabeled them Here/How). */
 const TAB_ICONS = {
-  wine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2.1" stroke="currentColor" strokeWidth="1.8" /><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2.1" stroke="currentColor" strokeWidth="1.8" /><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2.1" stroke="currentColor" strokeWidth="1.8" /><rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2.1" stroke="currentColor" strokeWidth="1.8" /></svg>,
+  wine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3.2" y="3.2" width="9.2" height="9.2" rx="2.2" stroke="currentColor" strokeWidth="2" /><rect x="12.4" y="4.4" width="7.6" height="7.6" rx="2" stroke="currentColor" strokeWidth="2" /><rect x="4.4" y="12.4" width="7.6" height="7.6" rx="2" stroke="currentColor" strokeWidth="2" /><circle cx="16.6" cy="16.6" r="3.7" stroke="currentColor" strokeWidth="2" /></svg>,
   mine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="8.6" r="3.6" stroke="currentColor" strokeWidth="2.15" /><path d="M4.6 19.6c1.7-2.8 4.1-4.2 7.4-4.2s5.7 1.4 7.4 4.2" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" /></svg>,
   line: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 3.1s-5.7 6.6-5.7 10.6a5.7 5.7 0 1 0 11.4 0C17.7 9.7 12 3.1 12 3.1Z" stroke="currentColor" strokeWidth="2.05" strokeLinejoin="round" /></svg>,
-  pine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="9.1" cy="12.2" r="5.15" stroke="currentColor" strokeWidth="1.9" /><circle cx="14.9" cy="12.2" r="5.15" stroke="currentColor" strokeWidth="1.9" /></svg>,
-  dine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="8.1" stroke="currentColor" strokeWidth="1.8" /><path d="M12 7.4V12l3.1 1.9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  pine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3.95" y="7.05" width="10.3" height="10.3" rx="2.9" stroke="currentColor" strokeWidth="1.9" /><rect x="9.75" y="7.05" width="10.3" height="10.3" rx="2.9" stroke="currentColor" strokeWidth="1.9" /></svg>,
+  dine: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 20.2 3.8 5.8h16.4L12 20.2Z" stroke="currentColor" strokeWidth="2.05" strokeLinejoin="round" /><path d="M12 8.2v5.4" stroke="currentColor" strokeWidth="2.05" strokeLinecap="round" /><path d="M12 13.6 15.1 15.2" stroke="currentColor" strokeWidth="2.05" strokeLinecap="round" /><circle cx="12" cy="13.6" r="1.05" fill="currentColor" /></svg>,
 };
 export type PhoneTabId = "wine" | "mine" | "line" | "pine" | "dine";
 export const PHONE_TABS: { id: PhoneTabId; label: string }[] = [
-  { id: "wine", label: "Here" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Ours" }, { id: "dine", label: "How" },
+  { id: "wine", label: "Dine" }, { id: "mine", label: "Mine" }, { id: "line", label: "Line" }, { id: "pine", label: "Pine" }, { id: "dine", label: "Wine" },
 ];
 
-export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFaces = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; oursFaces?: string[]; dot?: PhoneTabId | null }) {
+export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTiles = [], dot }: { active: PhoneTabId; onSelect: (id: PhoneTabId) => void; avatarUrl?: string | null; avatarFallback?: string; pineTiles?: string[]; dot?: PhoneTabId | null }) {
   const minePhoto = Boolean(avatarUrl);
-  const mineFace = avatarUrl || lineFallbackAv();
-  const oursPhotos = oursFaces.filter(Boolean);
-  const oursFallback = oursPhotos.length < 2;
-  const ours = (oursFallback ? [lineFallbackAv(), lineFallbackAv()] : oursPhotos).slice(0, 2);
+  const mineFace = avatarUrl || liveLineFallbackAv();
+  /* Pine: up to three equal tiles of what you engaged with most recently (people, event posts). App passes real, deduped images only; with none it falls back to the drawn glyph. */
+  const pineShown = pineTiles.filter(Boolean).slice(0, 3);
   return (
-    <nav className="ii1-phone-tabs" aria-label="Fiveshare tabs">
+    <nav className="ii1-phone-tabs" aria-label="five tabs">
       {PHONE_TABS.map((tab) => {
         const on = active === tab.id;
         return (
@@ -63,7 +68,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFac
             aria-label={tab.label} aria-current={on ? "page" : undefined} onClick={() => onSelect(tab.id)}>
             <span className="ii1-phone-tabs__icon">
               {tab.id === "mine" ? <img src={mineFace} alt="" className={"ii1-phone-tabs__avatar" + (minePhoto ? "" : " is-fallback")} />
-                : tab.id === "pine" ? <span className={"ii1-phone-tabs__ours" + (oursFallback ? " is-fallback" : "")} aria-hidden>{ours.map((s, i) => <img key={i} src={s} alt="" className={"ii1-phone-tabs__ours-face" + (oursFallback ? " is-fallback" : "")} />)}</span>
+                : tab.id === "pine" && pineShown.length > 0 ? <span className="ii1-phone-tabs__pine" data-n={pineShown.length} aria-hidden>{pineShown.map((src, i) => <img key={src + i} src={src} alt="" className={"ii1-phone-tabs__pine-face" + (avatarUrl && src === avatarUrl ? " is-own" : "")} />)}</span>
                 : TAB_ICONS[tab.id]}
             </span>
             <span className="ii1-phone-tabs__label">{tab.label}</span>
@@ -77,7 +82,35 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, oursFac
 
 export type DockItem = { id: string; label: string; icon: ReactNode };
 /** nana Line floating dock: two icons, a wide pill, two icons. Used on every tab as the upper dock. */
-export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "Section navigation" }: { items: DockItem[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; ariaLabel?: string }) {
+const DOCK_DOUBLE_TAP_MS = 320;
+export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "Section navigation", pillDoubleTap = false, hintKey = "fs_dock_drop_hint", circleSlide = false }: { items: DockItem[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; ariaLabel?: string; pillDoubleTap?: boolean; hintKey?: string; circleSlide?: boolean }) {
+  const lastTap = useRef<number | null>(null); const armTimer = useRef<number | undefined>(undefined);
+  const [armed, setArmed] = useState(false); const [hint, setHint] = useState(false);
+  const needDouble = () => pillDoubleTap && !(typeof window !== "undefined" && window.matchMedia?.("(min-width: 821px)").matches);
+  useEffect(() => { if (!pillDoubleTap) return; try { if (!localStorage.getItem(hintKey) && needDouble()) setHint(true); } catch { /* ignore */ } return () => window.clearTimeout(armTimer.current); }, [pillDoubleTap, hintKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fire = () => { setArmed(false); window.clearTimeout(armTimer.current); lastTap.current = null; if (hint) { setHint(false); try { localStorage.setItem(hintKey, "1"); } catch { /* ignore */ } } onPill(); };
+  const tapPill = () => {
+    if (!needDouble()) { fire(); return; }
+    const now = Date.now();
+    if (lastTap.current != null && now - lastTap.current <= DOCK_DOUBLE_TAP_MS) { fire(); return; }
+    lastTap.current = now; setArmed(true); window.clearTimeout(armTimer.current); armTimer.current = window.setTimeout(() => { setArmed(false); lastTap.current = null; }, DOCK_DOUBLE_TAP_MS);
+  };
+  const pillLabel = pillDoubleTap ? pill + ", double tap to drop" : pill;
+  /* Pine bar (circleSlide): ONE shared black circle that slides to the selected icon. */
+  const navRef = useRef<HTMLElement>(null);
+  const [ind, setInd] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  useEffect(() => {
+    if (!circleSlide) return;
+    const place = () => {
+      const nav = navRef.current; const ic = nav?.querySelector<HTMLElement>(".ii1-line-dock__icon-btn.is-on .ii1-line-dock__icon");
+      if (!nav || !ic) { setInd(null); return; }
+      const a = nav.getBoundingClientRect(), b = ic.getBoundingClientRect();
+      setInd({ x: b.left - a.left - 2, y: b.top - a.top - 2, w: b.width + 4, h: b.height + 4 });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [circleSlide, active]);
   const btn = (it: DockItem) => (
     <button key={it.id} type="button" className={"ii1-line-dock__icon-btn" + (active === it.id ? " is-on" : "")} aria-current={active === it.id ? "page" : undefined} aria-label={it.label} title={it.label} onClick={() => onSelect(it.id)}>
       <span className="ii1-line-dock__icon" aria-hidden>{it.icon}</span>
@@ -85,9 +118,10 @@ export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "
     </button>
   );
   return (
-    <nav className="ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked" aria-label={ariaLabel}>
+    <nav ref={navRef} className={"ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked" + (circleSlide ? " pc-verse-dock" : "")} aria-label={ariaLabel}>
+      {circleSlide && ind && <span className="pc-verse-ind" aria-hidden style={{ width: ind.w, height: ind.h, transform: "translate(" + ind.x + "px, " + ind.y + "px)" }} />}
       {items.slice(0, 2).map(btn)}
-      <button type="button" className="ii1-line-dock__drop" aria-label={pill} title={pill} onClick={onPill}>{pill}</button>
+      <button type="button" className={"ii1-line-dock__drop" + (armed ? " is-compose-armed" : "")} aria-label={pillLabel} title={pillDoubleTap ? "Double tap to drop" : pill} onClick={tapPill}>{pill}{hint ? <span className="ii1-line-dock__action-hint" aria-hidden>Double tap</span> : null}</button>
       {items.slice(2, 4).map(btn)}
     </nav>
   );

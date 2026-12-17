@@ -1,13 +1,82 @@
 {
-  "celebrities": ["Alicia Keys"],
-  "brands": ["Rhode", "Glossier", "Skims", "Kith", "Aimé Leon Dore", "Aime Leon Dore", "Nike"],
-  "alcoholBrands": ["818"],
+  "celebrities": [
+    "Alicia Keys"
+  ],
+  "brands": [
+    "Rhode",
+    "Glossier",
+    "Skims",
+    "Kith",
+    "Aim\u00e9 Leon Dore",
+    "Aime Leon Dore",
+    "Nike",
+    "Prime Video",
+    "Ci Siamo",
+    "Land Bar"
+  ],
+  "alcoholBrands": [
+    "818"
+  ],
   "eastCoast": [
-    "amherst", "mtholyoke", "smith", "umass", "hampshire",
-    "mit", "harvard", "bu", "northeastern", "bc", "tufts", "brandeis",
-    "yale", "brown", "uconn", "wesleyan", "uri", "uvm",
-    "columbia", "nyu", "fordham",
-    "cornell", "syracuse", "cmu", "pitt", "villanova", "georgetown", "gwu",
-    "boston-city", "nyc-city", "dc-city", "providence-city"
-  ]
+    "amherst",
+    "mtholyoke",
+    "smith",
+    "umass",
+    "hampshire",
+    "mit",
+    "harvard",
+    "bu",
+    "northeastern",
+    "bc",
+    "tufts",
+    "brandeis",
+    "yale",
+    "brown",
+    "uconn",
+    "wesleyan",
+    "uri",
+    "uvm",
+    "columbia",
+    "nyu",
+    "fordham",
+    "cornell",
+    "syracuse",
+    "cmu",
+    "pitt",
+    "villanova",
+    "georgetown",
+    "gwu",
+    "boston-city",
+    "nyc-city",
+    "dc-city",
+    "providence-city"
+  ],
+  "note": "weights override the base category weights in worker/line-curate.mjs. seedKindBoost lifts seeded posts by kind (config/line-seed.json). campusBrandBoost lifts a brand post that mentions a campus. realUserBoost lifts real people's own Lines. Date/link, region, and topic hiding rules apply only to seeded, mirrored, and school-feed posts, never to a real user's own Line (21+ gating still applies to everyone). soonBoost lifts seeded posts that start soon. After ranking, mixKinds keeps kinds from bunching up so the ladder stays a mix (pop-ups, campus visits, games, trailers, restaurants, travel, campus happenings, user posts).",
+  "weights": {
+    "sports": 88,
+    "brand": 86,
+    "celebrity": 82,
+    "screen": 80,
+    "dinner": 78,
+    "conference": 70,
+    "arts": 52,
+    "social": 56,
+    "campus": 40
+  },
+  "seedKindBoost": {
+    "game": 8,
+    "popup": 8,
+    "campus": 8,
+    "trailer": 6,
+    "restaurant": 6,
+    "event": 4,
+    "travel": 5
+  },
+  "campusBrandBoost": 6,
+  "realUserBoost": 6,
+  "soonBoost": {
+    "now": 4,
+    "within72h": 6,
+    "within7d": 3
+  }
 }

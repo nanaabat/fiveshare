@@ -1,0 +1,176 @@
+{
+ "note": "December 2026 movies for Line: real wide theatrical releases plus one big streaming drop, mid-Dec 2026 to early Jan 2027. Every date, rating and credit is from the linked pages, read 2026-12-14. Showtimes live in config/line-showtimes.json (a dated snapshot). Posters are the studio's or Wikipedia's film-poster image, credited in image.credit. Rebuild with `node scripts/seed-events.mjs --fetch`.",
+ "enabled": true,
+ "checkedAt": "2026-12-14",
+ "movies": [
+  {
+   "id": "seed-mv-dune-part-three",
+   "video": {"provider": "youtube", "id": "NdvqHc56lE0", "url": "https://www.youtube.com/watch?v=NdvqHc56lE0", "title": "Dune: Part Three trailer"},
+   "source": "dunemovie",
+   "slug": "dune-part-three",
+   "title": "Dune: Part Three",
+   "caption": "dune: part three opens dec 18.",
+   "lines": [
+    "denis villeneuve closes the trilogy, from warner bros. and legendary.",
+    "it opens in north american theaters friday, dec 18, and two days earlier internationally.",
+    "rated pg-13, about 2 hr 30 min."
+   ],
+   "releaseDate": "2026-12-18",
+   "startsAt": "2026-12-18T05:00:00.000Z",
+   "endsAt": "2026-12-19T05:00:00.000Z",
+   "dateOnly": true,
+   "runtimeMin": 150,
+   "rating": "PG-13",
+   "format": "theatrical",
+   "url": "https://www.dunemovie.com/tickets/",
+   "ticketsUrl": "https://www.fandango.com/dune-part-three-2026-244800/movie-overview",
+   "interests": [
+    "film",
+    "sci-fi",
+    "blockbuster"
+   ],
+   "ageMin": 13,
+   "image": {
+    "file": "seed-mv-dune-part-three.jpg",
+    "sourceUrl": "https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg",
+    "credit": "dune: part three poster (warner bros./legendary), via wikipedia",
+    "fit": "blur"
+   }
+  },
+  {
+   "id": "seed-mv-avengers-doomsday",
+   "video": {"provider": "youtube", "id": "irVNGjRFZGk", "url": "https://www.youtube.com/watch?v=irVNGjRFZGk", "title": "Avengers: Doomsday trailer"},
+   "source": "marvelstudios",
+   "slug": "avengers-doomsday",
+   "title": "Avengers: Doomsday",
+   "caption": "avengers: doomsday opens dec 18.",
+   "lines": [
+    "heroes from three universes head for a collision course in marvel's biggest crossover yet.",
+    "it opens in theaters friday, dec 18, from disney.",
+    "rated pg-13, about 2 hr 31 min."
+   ],
+   "releaseDate": "2026-12-18",
+   "startsAt": "2026-12-18T05:00:00.000Z",
+   "endsAt": "2026-12-19T05:00:00.000Z",
+   "dateOnly": true,
+   "runtimeMin": 151,
+   "rating": "PG-13",
+   "format": "theatrical",
+   "url": "https://movies.disney.com/avengers-doomsday",
+   "ticketsUrl": "https://www.fandango.com/avengers-doomsday-2026-237176/movie-overview",
+   "interests": [
+    "film",
+    "superhero",
+    "blockbuster"
+   ],
+   "ageMin": 13,
+   "image": {
+    "file": "seed-mv-avengers-doomsday.jpg",
+    "sourceUrl": "https://lumiere-a.akamaihd.net/v1/images/p_disneymovies_avengers_doomsday_final_poster_6418ce17.jpeg",
+    "credit": "avengers: doomsday poster (disney)",
+    "fit": "blur"
+   }
+  },
+  {
+   "id": "seed-mv-werwulf",
+   "source": "focusfeatures",
+   "slug": "werwulf",
+   "title": "Werwulf",
+   "caption": "werwulf is in theaters christmas day.",
+   "lines": [
+    "robert eggers' next, with aaron taylor-johnson, willem dafoe and lily-rose depp.",
+    "focus features opens it dec 25, rated r.",
+    "tickets are on focusfeatures.com."
+   ],
+   "releaseDate": "2026-12-25",
+   "startsAt": "2026-12-25T05:00:00.000Z",
+   "endsAt": "2026-12-26T05:00:00.000Z",
+   "dateOnly": true,
+   "runtimeMin": null,
+   "rating": "R",
+   "format": "theatrical",
+   "url": "https://www.focusfeatures.com/werwulf",
+   "ticketsUrl": "https://www.focusfeatures.com/werwulf",
+   "interests": [
+    "film",
+    "horror",
+    "arthouse"
+   ],
+   "ageMin": 17,
+   "image": {
+    "file": "seed-mv-werwulf.jpg",
+    "sourceUrl": "https://upload.wikimedia.org/wikipedia/en/7/73/Werwulf_poster.jpg",
+    "credit": "werwulf poster (focus features), via wikipedia",
+    "fit": "blur"
+   }
+  },
+  {
+   "id": "seed-mv-cliff-booth",
+   "video": {"provider": "youtube", "id": "RjEZaUBbUvU", "url": "https://www.youtube.com/watch?v=RjEZaUBbUvU", "title": "The Further Mis-Adventures of Cliff Booth trailer"},
+   "source": "netflix",
+   "slug": "cliff-booth",
+   "title": "The Further Mis-Adventures of Cliff Booth",
+   "caption": "cliff booth hits netflix dec 23.",
+   "lines": [
+    "brad pitt is back as the stuntman doing odd jobs in 1977 la.",
+    "david fincher directs from a quentin tarantino script.",
+    "it streams on netflix wednesday, dec 23."
+   ],
+   "releaseDate": "2026-12-23",
+   "startsAt": "2026-12-23T08:00:00.000Z",
+   "endsAt": "2026-12-24T08:00:00.000Z",
+   "dateOnly": true,
+   "runtimeMin": null,
+   "rating": null,
+   "format": "streaming",
+   "url": "https://www.netflix.com/tudum/articles/new-on-netflix",
+   "ticketsUrl": null,
+   "interests": [
+    "film",
+    "streaming",
+    "drama"
+   ],
+   "ageMin": 17,
+   "image": {
+    "file": "seed-mv-cliff-booth.jpg",
+    "sourceUrl": "https://upload.wikimedia.org/wikipedia/en/a/a2/The_Further_Mis-Adventures_of_Cliff_Booth_poster.jpeg",
+    "credit": "cliff booth poster (netflix), via wikipedia",
+    "fit": "blur"
+   }
+  },
+  {
+   "id": "seed-mv-jumanji-open-world",
+   "video": {"provider": "youtube", "id": "zhApeaHMvfs", "url": "https://www.youtube.com/watch?v=zhApeaHMvfs", "title": "Jumanji: Open World trailer"},
+   "source": "sonypictures",
+   "slug": "jumanji-open-world",
+   "title": "Jumanji: Open World",
+   "caption": "jumanji: open world opens christmas day.",
+   "lines": [
+    "jake kasdan's final jumanji, with dwayne johnson, jack black, kevin hart and karen gillan.",
+    "sony opens it in theaters friday, dec 25.",
+    "runs about 2 hr 6 min."
+   ],
+   "releaseDate": "2026-12-25",
+   "startsAt": "2026-12-25T05:00:00.000Z",
+   "endsAt": "2026-12-26T05:00:00.000Z",
+   "dateOnly": true,
+   "runtimeMin": 126,
+   "rating": null,
+   "format": "theatrical",
+   "url": "https://www.sonypictures.com/movies/jumanjiopenworld",
+   "ticketsUrl": "https://www.sonypictures.com/movies/jumanjiopenworld",
+   "interests": [
+    "film",
+    "comedy",
+    "blockbuster"
+   ],
+   "ageMin": 13,
+   "image": {
+    "file": "seed-mv-jumanji-open-world.jpg",
+    "sourceUrl": "https://upload.wikimedia.org/wikipedia/en/1/1d/Jumanji_Open_World_poster.jpg",
+    "credit": "jumanji: open world poster (sony), via wikipedia",
+    "fit": "blur"
+   }
+  }
+ ]
+}

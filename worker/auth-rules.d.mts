@@ -1,0 +1,15 @@
+export const MIN_AGE: number;
+export const MAX_AGE: number;
+export const PASSWORD_MIN: number;
+export const PASSWORD_MAX: number;
+export const SEX_VALUES: readonly ["female", "male", "prefer_not", "other"];
+export const SEX_LABELS: Record<string, string>;
+export const SEX_OTHER_MAX: number;
+export type PasswordCtx = { email?: string; username?: string };
+export function passwordChecks(pw: string, ctx?: PasswordCtx): { id: "length" | "common" | "personal"; label: string; ok: boolean }[];
+export function passwordProblem(pw: string, ctx?: PasswordCtx): string | null;
+export type BirthdayResult = { ok: true; date: string; age: number } | { ok: false; code: "required" | "invalid" | "future" | "too_old" | "under_13"; message: string };
+export function validateBirthday(v: unknown, today?: Date): BirthdayResult;
+export type SexResult = { ok: true; sex: string; sexOther: string | null } | { ok: false; code: "required" | "invalid"; message: string };
+export function validateSex(sex: unknown, other?: unknown): SexResult;
+export function needsProfile(u: { birthday?: string | null; sex?: string | null } | null | undefined): boolean;

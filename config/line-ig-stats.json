@@ -1,0 +1,104 @@
+{
+  "note": "Real Instagram counts read from the public meta description of each profile or post page (the text a link preview shows), on fetchedAt. Instagram rounds large numbers itself (164K, 17K): approx true means the number is as Instagram displays it, not exact. null means Instagram did not show it. Accounts missing here were not fetchable (Instagram sent the profile page to its login wall). Never edit by hand; refresh from the Graph API (see HANDOFF).",
+  "fetchedAt": "2026-12-15",
+  "accounts": {
+    "kaicollective": {
+      "followers": 300000,
+      "followersLabel": "300K",
+      "following": 572,
+      "posts": 3390,
+      "approx": true,
+      "sourceUrl": "https://www.instagram.com/kaicollective/",
+      "fetchedAt": "2026-12-15"
+    },
+    "cisiamonyc": {
+      "followers": 67000,
+      "followersLabel": "67K",
+      "following": 140,
+      "posts": 321,
+      "approx": true,
+      "sourceUrl": "https://www.instagram.com/cisiamonyc/",
+      "fetchedAt": "2026-12-15"
+    },
+    "afrofuture": {
+      "followers": 164000,
+      "followersLabel": "164K",
+      "following": 578,
+      "posts": 1877,
+      "approx": true,
+      "sourceUrl": "https://www.instagram.com/afrofuture/",
+      "fetchedAt": "2026-12-15"
+    }
+  },
+  "posts": {
+    "DgiTFJzGIrJ": {
+      "handle": "kithtreats",
+      "likes": 4648,
+      "likesLabel": "4,648",
+      "comments": 43,
+      "commentsLabel": "43",
+      "approx": false,
+      "sourceUrl": "https://www.instagram.com/p/DgiTFJzGIrJ/",
+      "fetchedAt": "2026-12-15"
+    },
+    "DgyzaSPkV3S": {
+      "handle": "nyknicks",
+      "likes": 17000,
+      "likesLabel": "17K",
+      "comments": 92,
+      "commentsLabel": "92",
+      "approx": true,
+      "sourceUrl": "https://www.instagram.com/p/DgyzaSPkV3S/",
+      "fetchedAt": "2026-12-15"
+    },
+    "Dg7ua6Kj0Sd": {
+      "handle": "celtics",
+      "likes": 15000,
+      "likesLabel": "15K",
+      "comments": 28,
+      "commentsLabel": "28",
+      "approx": true,
+      "sourceUrl": "https://www.instagram.com/p/Dg7ua6Kj0Sd/",
+      "fetchedAt": "2026-12-15"
+    },
+    "DS0f_QAkgg0": {
+      "handle": "pinstripebowl",
+      "likes": 518,
+      "likesLabel": "518",
+      "comments": 3,
+      "commentsLabel": "3",
+      "approx": false,
+      "sourceUrl": "https://www.instagram.com/p/DS0f_QAkgg0/",
+      "fetchedAt": "2026-12-15"
+    },
+    "DgI-809BxjE": {
+      "handle": "landbarnyc",
+      "likes": null,
+      "comments": null,
+      "approx": false,
+      "note": "Instagram showed no like or comment count on the public page (hidden or not shown).",
+      "sourceUrl": "https://www.instagram.com/p/DgI-809BxjE/",
+      "fetchedAt": "2026-12-15"
+    },
+    "DgvJ64AI9qA": {
+      "handle": "cisiamonyc",
+      "likes": 268,
+      "likesLabel": "268",
+      "comments": 8,
+      "commentsLabel": "8",
+      "approx": false,
+      "sourceUrl": "https://www.instagram.com/p/DgvJ64AI9qA/",
+      "fetchedAt": "2026-12-15"
+    },
+    "DZctn1rDcR9": {
+      "handle": "primevideo",
+      "likes": 375000,
+      "likesLabel": "375K",
+      "comments": 3865,
+      "commentsLabel": "3,865",
+      "approx": true,
+      "sourceUrl": "https://www.instagram.com/p/DZctn1rDcR9/",
+      "fetchedAt": "2026-12-15"
+    }
+  }
+}

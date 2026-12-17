@@ -1,0 +1,312 @@
+/* ===== five desktop: Instagram sidebar + Pinterest search/masonry + Netflix Dine/Wine (release) =====
+   Gated by <html class="five-desk">, added by DeskChrome only while (min-width: 1024px) matches and removed below it.
+   EVERY rule is also inside @media (min-width: 1024px): nothing changes below 1024px. Imported LAST in layout.tsx.
+   Tokens are five's own (globals.css): --esi-bg/#f5f5f7, --esi-surface/#fff, --esi-text/#1d1d1f, --esi-text-muted,
+   --esi-border-subtle, --pill; Inter via --esi-font-inter. Dark media tabs use Dine D's #000 and Wine's #1c1c1e. */
+
+@media (min-width: 1024px) {
+  html {
+    --ipn-side: 72px;                 /* Pinterest-style icon rail 1024–1263 */
+    --ipn-bar: 72px;                  /* Pinterest top bar */
+    --ipn-wm: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20240.2%20100%27%3E%3Cpath%20d%3D%27M52.93%2029.6V49.41H0V29.6ZM12.65%2098.44V23.47Q12.65%2015.78%2015.38%2010.89Q18.12%206%2023.86%203.65Q29.6%201.3%2038.59%201.3Q43.02%201.3%2047.1%201.3Q51.17%201.3%2052.93%201.3V21.12Q51.89%2021.12%2049.71%2021.12Q47.52%2021.12%2045.76%2021.12Q41.92%2021.12%2040.32%2022.69Q38.72%2024.25%2038.72%2028.03V98.44ZM60.52%2098.44V29.6H86.6V98.44ZM73.49%2025.03Q67.37%2025.03%2063.49%2021.5Q59.61%2017.97%2059.61%2012.47Q59.61%206.98%2063.49%203.49Q67.37%200%2073.46%200Q79.6%200%2083.49%203.48Q87.38%206.96%2087.38%2012.49Q87.38%2017.99%2083.49%2021.51Q79.6%2025.03%2073.49%2025.03ZM118.7%2098.44%2094.05%2029.6H121.17L129.58%2058.8Q131.6%2065.84%20133.46%2072.88Q135.32%2079.92%20137.14%2086.96H130.95Q132.71%2079.92%20134.5%2072.88Q136.3%2065.84%20138.25%2058.8L146.47%2029.6H173.32L148.68%2098.44ZM204.62%20100Q193.93%20100%20185.65%2095.4Q177.37%2090.81%20172.71%2082.66Q168.05%2074.51%20168.05%2064.02Q168.05%2053.46%20172.68%2045.34Q177.31%2037.22%20185.43%2032.63Q193.54%2028.03%20204.1%2028.03Q212.05%2028.03%20218.64%2030.61Q225.22%2033.18%20230.05%2037.91Q234.87%2042.63%20237.51%2049.09Q240.15%2055.54%20240.15%2063.3V70.27H175.74V55.67H228.29L216.29%2058.21Q216.29%2054.56%20214.92%2051.99Q213.55%2049.41%20211.01%2048.04Q208.47%2046.68%20204.82%2046.68Q201.23%2046.68%20198.66%2048.04Q196.08%2049.41%20194.71%2051.99Q193.35%2054.56%20193.35%2058.21V69.75Q193.35%2073.53%20194.81%2076.27Q196.28%2079.01%20199.05%2080.44Q201.82%2081.88%20205.67%2081.88Q208.47%2081.88%20210.72%2081.16Q212.97%2080.44%20214.53%2079.11Q216.1%2077.77%20216.81%2075.95H239.89Q238.65%2082.99%20233.7%2088.4Q228.74%2093.81%20221.21%2096.9Q213.68%20100%20204.62%20100Z%27%2F%3E%3C%2Fsvg%3E");
+    --ipn-pad: max(24px, 3.5vw);      /* Netflix row inset */
+    --ipn-side-bg: var(--esi-surface, #fff);
+    --ipn-side-fg: var(--esi-text, #1d1d1f);
+    --ipn-side-line: var(--esi-border-subtle, rgba(0,0,0,.1));
+    --ipn-hover: color-mix(in srgb, var(--esi-text) 6%, transparent);
+    --ipn-ring: var(--esi-text, #1d1d1f);
+    --ipn-bar-bg: var(--esi-bg, #f5f5f7);
+    --ipn-pill: color-mix(in srgb, var(--esi-text) 7%, var(--esi-surface));
+    --ipn-pill-fg: var(--esi-text);
+  }
+  /* dark media tabs (Netflix): Dine D page is #000, Wine's dark theme is #1c1c1e — sidebar + bar go dark with them */
+  html:has(.dn-d), html:has(.wf-feed[data-wine-theme="dark"]) {
+    --ipn-side-bg: #000; --ipn-side-fg: #f5f5f7; --ipn-side-line: rgba(255,255,255,.12);
+    --ipn-hover: rgba(255,255,255,.1); --ipn-ring: #fff;
+    --ipn-pill: rgba(255,255,255,.14); --ipn-pill-fg: #fff;
+  }
+  html:has(.wf-feed[data-wine-theme="dark"]) { --ipn-side-bg: #161616; }
+
+  html body { padding-left: var(--ipn-side); padding-top: var(--ipn-bar); }
+  html:has(.dn-d) body, html:has(.wf-feed) body { padding-top: 0; }
+  html .app { max-width: none; width: 100%; margin: 0; padding-bottom: 56px; }
+
+  /* ---------- focus + hover everywhere ---------- */
+  html :is(button, a, [role="button"], [role="tab"], [tabindex], input, summary):focus-visible {
+    outline: 2px solid var(--ipn-ring) !important; outline-offset: 2px;
+  }
+  html :is(button, a, [role="button"], [role="tab"]) { cursor: pointer; }
+
+  /* ================= Instagram desktop sidebar (matched to Instagram's logged-in left nav) ================= */
+  html {
+    --ipn-ig-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --ipn-side-bg: #fff;
+    --ipn-side-fg: #000;
+    --ipn-side-line: #dbdbdb;
+    --ipn-hover: rgba(0, 0, 0, .05);
+  }
+  html[data-esi-theme="dark"]:not(:has(.dn-d)):not(:has(.wf-feed)) { --ipn-side-bg: #000; --ipn-side-fg: #f5f5f5; --ipn-side-line: #262626; --ipn-hover: rgba(255,255,255,.1); }
+  html:has(.dn-d) { --ipn-side-bg: #000; --ipn-side-fg: #f5f5f5; --ipn-side-line: #262626; --ipn-hover: rgba(255,255,255,.1); }
+  html:has(.wf-feed[data-wine-theme="dark"]) { --ipn-side-bg: #161616; --ipn-side-fg: #f5f5f5; --ipn-side-line: #262626; --ipn-hover: rgba(255,255,255,.1); }
+  html #ipn-side-host { display: contents; }
+  /* the app's own tab bar stays in the DOM (phone layout) but is hidden on desktop; the sidebar copy is in #ipn-side-host */
+  html body > :not(#ipn-side-host) .ii1-phone-tabs { display: none !important; }
+
+  html .ii1-phone-tabs {
+    position: fixed !important; left: 0 !important; top: 0 !important; bottom: 0 !important; right: auto !important;
+    width: var(--ipn-side) !important; max-width: none !important; height: 100vh;
+    transform: none !important; -webkit-transform: none !important;
+    display: flex !important; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0;
+    padding: 8px 12px 84px; margin: 0; box-sizing: border-box;
+    border: 0 !important; border-right: 1px solid var(--ipn-side-line) !important; border-radius: 0 !important;
+    background: var(--ipn-side-bg) !important; color: var(--ipn-side-fg) !important; box-shadow: none !important;
+    z-index: 95; contain: none;
+    font-family: var(--ipn-ig-font);
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  }
+  /* rail (1024-1263): five app icon where Instagram shows its camera glyph */
+  html .ii1-phone-tabs::before {
+    content: ""; display: block; flex: none; height: 92px; box-sizing: border-box; margin: 0 -12px 16px;
+    background: url("/icon.svg") center 32px / 24px 24px no-repeat;
+  }
+  html .ii1-phone-tabs__item, html #ipn-search {
+    position: relative; display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 16px;
+    height: 48px; min-height: 48px; padding: 12px; margin: 4px 0; box-sizing: border-box;
+    border: 0; border-radius: 8px; width: 100%;
+    color: var(--ipn-side-fg) !important; background: transparent;
+    font: 400 16px/20px var(--ipn-ig-font); text-align: left;
+    transition: background-color .1s ease;
+  }
+  html #ipn-search { order: 0; cursor: pointer; }
+  html .ii1-phone-tabs__item:active, html #ipn-search:active { transform: none; }
+  html .ii1-phone-tabs__item:active svg, html #ipn-search:active svg { transform: scale(.95); }
+  html .ii1-phone-tabs__item:hover, html #ipn-search:hover { background: var(--ipn-hover); }
+  html .ii1-phone-tabs__item:hover .ii1-phone-tabs__icon { transform: none; }
+  html .ii1-phone-tabs__icon, html #ipn-search svg { width: 24px !important; height: 24px !important; flex: none; display: grid; place-items: center; }
+  html .ii1-phone-tabs__icon > svg { width: 24px !important; height: 24px !important; }
+  html #ipn-search svg { width: 24px; height: 24px; }
+  html .ii1-phone-tabs__avatar { width: 24px !important; height: 24px !important; border-radius: 50%; object-fit: cover; }
+  /* Pine's stacked-photo icon is 32px wide and spills 4px left of the 24px icon slot; fit it to the slot so it starts at the 24px inset */
+  html .ipn-side .ii1-phone-tabs__pine { transform: scale(.75); transform-origin: center center; }
+  html .ii1-phone-tabs__label, html #ipn-search span { display: none; font: 400 16px/20px var(--ipn-ig-font); letter-spacing: 0; opacity: 1 !important; color: inherit !important; }
+  /* active: bold label + heavier icon, like Instagram */
+  html .ii1-phone-tabs__item.is-active .ii1-phone-tabs__label, html #ipn-search.is-active span { font-weight: 700; }
+  html .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon svg { stroke-width: 2.6; }
+  html .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon svg :is(rect, path, circle) { stroke-width: 2.6; }
+  html .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar { outline: 2px solid var(--ipn-side-fg); outline-offset: 1px; }
+  html:has(.dn-d) .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon,
+  html:has(.wf-feed[data-wine-theme="dark"]) .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { background: none; color: inherit; }
+  /* Mine (profile avatar) sits last in the list, above "More" */
+  /* Mine (profile avatar) follows the list, like Instagram's Profile (not pinned to the bottom) */
+  html .ii1-phone-tabs__item--avatar { order: 9; margin-top: 4px; }
+  /* signed-out default avatar is dark grey; keep it visible on the dark sidebars */
+  html:has(.dn-d) .ipn-side .ii1-phone-tabs__avatar.is-fallback,
+  html:has(.wf-feed[data-wine-theme="dark"]) .ipn-side .ii1-phone-tabs__avatar.is-fallback,
+  html[data-esi-theme="dark"]:not(:has(.dn-d)):not(:has(.wf-feed)) .ipn-side .ii1-phone-tabs__avatar.is-fallback { filter: invert(1) brightness(1.6); }
+  html .ii1-phone-tabs__dot { top: 8px; right: auto; left: 30px; }
+  /* keyboard focus: Instagram-like ring inside the rounded item */
+  html .ii1-phone-tabs__item:focus-visible, html #ipn-search:focus-visible, html #ipn-more > button:focus-visible, html #ipn-brand:focus-visible {
+    outline: 2px solid var(--ipn-side-fg) !important; outline-offset: -2px;
+  }
+  /* tooltips on the collapsed rail */
+  html .ii1-phone-tabs__item::after, html #ipn-search::after {
+    content: attr(aria-label); position: absolute; left: calc(100% + 14px); top: 50%; transform: translate(-4px, -50%);
+    padding: 6px 10px; border-radius: 8px; background: #111; color: #fff; font: 600 13px/16px var(--ipn-ig-font);
+    white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s ease, transform .12s ease; z-index: 3;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  }
+  html .ii1-phone-tabs__item:is(:hover, :focus-visible)::after, html #ipn-search:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(0, -50%); }
+
+  /* brand link over the logo area */
+  html #ipn-brand { position: fixed; z-index: 96; top: 25px; left: 12px; width: 48px; height: 40px; border-radius: 8px; display: block; }
+  html #ipn-brand:hover { background: transparent; }
+  html #ipn-brand span { display: none; }
+  /* More, pinned at the bottom */
+  html #ipn-more { position: fixed; z-index: 96; left: 12px; bottom: 20px; width: 48px; }
+  html #ipn-more > button {
+    display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; height: 48px; min-height: 48px; padding: 12px; margin: 4px 0; box-sizing: border-box;
+    border: 0; border-radius: 8px;
+    background: transparent; color: var(--ipn-side-fg); font: 400 16px/20px var(--ipn-ig-font); position: relative;
+  }
+  html #ipn-more > button:hover, html #ipn-more.open > button { background: var(--ipn-hover); }
+  html #ipn-more > button svg { width: 24px; height: 24px; flex: none; }
+  html #ipn-more > button span { display: none; }
+  html #ipn-more > button::after {
+    content: "More"; position: absolute; left: calc(100% + 14px); top: 50%; transform: translate(-4px, -50%); padding: 6px 10px; border-radius: 8px;
+    background: #111; color: #fff; font: 600 13px/16px var(--ipn-ig-font); opacity: 0; pointer-events: none; transition: opacity .12s, transform .12s;
+  }
+  html #ipn-more > button:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(0, -50%); }
+  html #ipn-more .ipn-menu {
+    position: absolute; left: 0; bottom: 56px; width: 266px; padding: 8px; border-radius: 16px; display: none;
+    background: var(--esi-surface, #fff); color: var(--esi-text); box-shadow: 0 4px 24px rgba(0,0,0,.16), 0 0 0 1px var(--esi-border-subtle);
+  }
+  html #ipn-more.open .ipn-menu { display: block; }
+  html #ipn-more .ipn-menu a { display: block; padding: 14px 16px; border-radius: 8px; color: inherit; text-decoration: none; font: 400 15px/18px var(--ipn-ig-font); }
+  html #ipn-more .ipn-menu a:hover { background: color-mix(in srgb, var(--esi-text) 6%, transparent); }
+
+  /* ================= Pinterest-style sticky search bar ================= */
+  html #ipn-top {
+    position: fixed; z-index: 90; top: 0; left: var(--ipn-side); right: 0; height: var(--ipn-bar);
+    display: flex; align-items: center; gap: 12px; padding: 0 16px 0 24px; background: var(--ipn-bar-bg);
+    transition: background-color .2s ease, box-shadow .2s ease;
+  }
+  html.ipn-scrolled:not(:has(.dn-d)):not(:has(.wf-feed)) #ipn-top { box-shadow: 0 1px 0 var(--esi-border-subtle); }
+  /* over Netflix billboards: transparent, gradient, solid once scrolled */
+  html:has(.dn-d) #ipn-top { background: linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,0)); }
+  html:has(.wf-feed[data-wine-theme="dark"]) #ipn-top { background: linear-gradient(to bottom, rgba(20,20,20,.75), rgba(20,20,20,0)); }
+  html:has(.wf-feed[data-wine-theme="light"]) #ipn-top { background: linear-gradient(to bottom, rgba(245,244,247,.9), rgba(245,244,247,0)); }
+  html.ipn-scrolled:has(.dn-d) #ipn-top { background: #000; }
+  html.ipn-scrolled:has(.wf-feed[data-wine-theme="dark"]) #ipn-top { background: #1c1c1e; }
+  html.ipn-scrolled:has(.wf-feed[data-wine-theme="light"]) #ipn-top { background: #f5f4f7; }
+  html #ipn-top form {
+    flex: 1; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 24px;
+    background: var(--ipn-pill); color: var(--ipn-pill-fg); transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  html #ipn-top form:hover { background: color-mix(in srgb, var(--ipn-pill-fg) 11%, transparent); }
+  html #ipn-top form:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ipn-pill-fg) 28%, transparent); background: var(--esi-surface, #fff); color: var(--esi-text); }
+  html:has(.dn-d) #ipn-top form:focus-within { background: rgba(255,255,255,.22); color: #fff; }
+  html #ipn-top svg { width: 18px; height: 18px; flex: none; opacity: .75; }
+  html #ipn-top input {
+    flex: 1; min-width: 0; height: 100%; border: 0; outline: 0 !important; background: transparent; color: inherit; padding: 0;
+    font: 400 16px/20px var(--esi-font-inter), Inter, system-ui, sans-serif; box-shadow: none !important;
+  }
+  html #ipn-top input::placeholder { color: inherit; opacity: .62; }
+  html #ipn-top kbd { font: 600 12px/1 var(--esi-font-inter), Inter, sans-serif; padding: 4px 7px; border-radius: 6px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); opacity: .6; }
+
+  /* section docks (Line / Pine / Wine) sit at the bottom of the content area */
+  html .ii1-line-dock.is-edge-bottom { bottom: 20px !important; left: calc(50% + var(--ipn-side) / 2) !important; }
+  /* All / Following chips: static row above the masonry instead of sticky over the first post */
+  html .ii1-line-surface--lane .ii1-line-feed__tip-bar { position: static !important; top: auto !important; justify-content: flex-start; margin: 4px 0 14px !important; padding: 0 !important; }
+
+  /* ================= Netflix: Dine (D) ================= */
+  html .dh-bar { display: none; }                       /* the sidebar carries the wordmark */
+  html .dn.dd, html .dn-d .dd { max-width: none; }
+  html .dh-slide { aspect-ratio: auto; height: min(78vh, 860px); min-height: 460px; }
+  html .dh-slide::before { height: 100%; background: linear-gradient(77deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.25) 38%, rgba(0,0,0,0) 62%); }
+  html .dh-shade { height: 38%; background: linear-gradient(to top, var(--d-bg, #000) 0%, rgba(0,0,0,.55) 40%, rgba(0,0,0,0) 100%); }
+  html .dh-copy { left: var(--ipn-pad); right: auto; bottom: 22%; max-width: min(44%, 640px); gap: 12px; }
+  html .dh-copy small { font-size: 14px; letter-spacing: .12em; }
+  html .dh-copy h1 { font-size: clamp(40px, 4.1vw, 76px); line-height: 1.02; letter-spacing: -.035em; -webkit-line-clamp: 3; }
+  html .dh-copy p { font-size: clamp(15px, 1.1vw, 20px); line-height: 1.4; -webkit-line-clamp: 3; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+  html .dh-ctas { gap: 12px; margin-top: 10px; }
+  html .dh .dh-btn { height: clamp(44px, 3.2vw, 56px); padding: 0 clamp(22px, 2vw, 34px); font-size: clamp(15px, 1.15vw, 20px); border-radius: 6px; transition: background-color .15s, transform .15s; }
+  html .dh .dh-btn:hover { background: rgba(255,255,255,.78); }
+  html .dh .dh-btn.ghost:hover { background: rgba(109,109,110,.55); }
+  html .dh-mute { top: auto; bottom: 26%; right: var(--ipn-pad); width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.7); background: rgba(0,0,0,.2); }
+  html .dh-dots { justify-content: flex-end; padding-right: var(--ipn-pad); margin-top: -28px; position: relative; z-index: 3; }
+  /* rows */
+  html .dd-top, html .dd-row, html .ds { position: relative; margin-top: 2.4vw; }
+  html .dd-top { margin-top: -6vw; z-index: 2; }   /* first row rides up into the billboard gradient, like Netflix */
+  html .dd-h, html .ds-t { padding-left: var(--ipn-pad) !important; font-size: clamp(18px, 1.4vw, 26px) !important; font-weight: 700; }
+  html :is(.dd-toprow, .dd-rowscroll, .ds-scroll) {
+    padding: 28px var(--ipn-pad) 34px !important; margin: -18px 0 -24px; scroll-padding-left: var(--ipn-pad); scroll-behavior: smooth; overflow-y: visible;
+  }
+  html :is(.dd-toprow > li, .dd-rowscroll > *, .ds-scroll > *) { zoom: 1.3; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; transform-origin: center; position: relative; }
+  html :is(.dd-toprow > li, .dd-rowscroll > *, .ds-scroll > *):is(:hover, :focus-within) { transform: scale(1.14); z-index: 4; }
+  html :is(.dd-rowscroll > *, .ds-scroll > *):is(:hover, :focus-within) { box-shadow: 0 14px 30px rgba(0,0,0,.6); border-radius: 6px; }
+  html :is(.dd-toprow, .dd-rowscroll, .ds-scroll):focus-visible { outline-offset: -4px !important; }
+  /* injected rail arrows (desk-ipn.js) */
+  html .ipn-arrow {
+    position: absolute; z-index: 6; top: 44px; bottom: 30px; width: calc(var(--ipn-pad) - 4px); min-width: 44px; border: 0; padding: 0;
+    display: grid; place-items: center; color: #fff; background: rgba(20,20,20,.55); opacity: 0; transition: opacity .15s ease, background-color .15s;
+  }
+  html .ipn-arrow svg { width: 34px; height: 34px; transition: transform .15s; }
+  html .ipn-arrow.l { left: 0; border-radius: 0 6px 6px 0; }
+  html .ipn-arrow.r { right: 0; border-radius: 6px 0 0 6px; }
+  html :is(section, div):hover > .ipn-arrow, html :is(section, div):focus-within > .ipn-arrow, html .ipn-arrow:focus-visible { opacity: 1; }
+  html .ipn-arrow:hover { background: rgba(20,20,20,.75); }
+  html .ipn-arrow:hover svg { transform: scale(1.25); }
+  html .ipn-arrow[hidden] { display: none; }
+
+  /* ================= Netflix: Wine ================= */
+  html .five-dine.ii1-line-surface { max-width: none !important; width: 100% !important; align-self: stretch; margin: 0 !important; padding: 0 !important; }
+  html .wf-feed { max-width: none !important; width: 100% !important; box-sizing: border-box; align-self: stretch; margin: 0; position: relative; display: flex !important; flex-direction: row !important; flex-wrap: wrap; align-items: flex-start; gap: 34px 14px; padding: 0 var(--ipn-pad) 40px; }
+  html .wf-feed > * { flex: 0 0 100%; min-width: 0; }
+  html .wf-top { position: absolute !important; top: 86px; right: var(--ipn-pad); left: auto; width: 44px; z-index: 7; order: -3; }
+  html .wf-top .fs-bar__l .brand.five-logo { display: none !important; }  /* beats .fs-bar--ig .fs-bar__l .brand {display:flex} */
+  html .wf-day { order: 0; margin: 10px 0 -18px; font-size: clamp(18px, 1.4vw, 26px) !important; letter-spacing: -.01em !important; text-transform: none !important; color: var(--wf-text) !important; font-weight: 700 !important; }
+  /* the first post is the billboard */
+  html .wf-feed > article.wf-post:first-of-type {
+    order: -1; flex: 0 0 calc(100% + 2 * var(--ipn-pad)); margin: 0 calc(-1 * var(--ipn-pad)) -6px; position: relative; gap: 0;
+  }
+  html .wf-feed > article.wf-post:first-of-type .wf-stage { display: block; width: 100%; height: min(74vh, 820px); min-height: 460px; padding: 0; margin: 0; }
+  html .wf-feed > article.wf-post:first-of-type .wf-face { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none; border-radius: 0 !important; margin: 0 !important; }
+  html .wf-feed > article.wf-post:first-of-type .wf-face :is(img, video, .wyt, iframe) { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0 !important; }
+  html .wf-feed > article.wf-post:first-of-type .wf-face iframe { transform: scale(1.12); }
+  html .wf-feed > article.wf-post:first-of-type::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background: linear-gradient(77deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.2) 40%, rgba(0,0,0,0) 62%), linear-gradient(to top, var(--wf-bg) 0%, rgba(0,0,0,0) 34%);
+  }
+  html .wf-feed > article.wf-post:first-of-type :is(.wf-sides, .wf-float) { display: none; }
+  html .wf-feed > article.wf-post:first-of-type .wf-people { position: absolute; z-index: 3; left: var(--ipn-pad); bottom: calc(22% + 92px); padding: 0; color: #fff; }
+  html .wf-feed > article.wf-post:first-of-type .wf-caption { position: absolute; z-index: 3; left: var(--ipn-pad); bottom: calc(22% + 6px); max-width: min(46%, 680px); margin: 0; padding: 0; }
+  html .wf-feed > article.wf-post:first-of-type .wf-title { font-size: clamp(34px, 3.4vw, 64px) !important; line-height: 1.04 !important; font-weight: 800 !important; letter-spacing: -.03em; color: #fff !important; white-space: normal !important; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+  html .wf-feed > article.wf-post:first-of-type .wf-rail { position: absolute; z-index: 3; left: var(--ipn-pad); bottom: calc(22% - 54px); width: min(46%, 560px); padding: 0; color: #fff; }
+  html .wf-feed > article.wf-post:first-of-type .wf-rail .wf-actions { justify-content: flex-start; gap: 18px; }
+  html .wf-feed > article.wf-post:first-of-type .wf-rail * { color: #fff !important; }
+  /* the rest become Netflix cards, grouped under each day heading */
+  html .wf-feed > article.wf-post:not(:first-of-type) {
+    flex: 0 0 calc((100% - 3 * 14px) / 4); position: relative; gap: 8px; border-radius: 6px; padding-bottom: 6px;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background-color .25s; transform-origin: center top;
+  }
+  html .wf-feed > article.wf-post:not(:first-of-type) .wf-stage { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; padding: 0; margin: 0; }
+  html .wf-feed > article.wf-post:not(:first-of-type) .wf-face { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none; margin: 0 !important; border-radius: 6px !important; overflow: hidden; }
+  html .wf-feed > article.wf-post:not(:first-of-type) .wf-face :is(img, video, .wyt, iframe) { width: 100% !important; height: 100% !important; object-fit: cover; }
+  html .wf-feed > article.wf-post:not(:first-of-type) :is(.wf-sides, .wf-float) { display: none; }
+  html .wf-feed > article.wf-post:not(:first-of-type) .wf-people { order: 3; padding: 0 2px; transform: scale(.86); transform-origin: left center; }
+  html .wf-feed > article.wf-post:not(:first-of-type) .wf-caption { padding: 0 2px; }
+  html .wf-feed > article.wf-post:not(:first-of-type) .wf-title { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html .wf-feed > article.wf-post:not(:first-of-type) .wf-rail { max-height: 0; opacity: 0; overflow: hidden; padding: 0 2px; transition: opacity .2s, max-height .25s; }
+  html .wf-feed > article.wf-post:not(:first-of-type):is(:hover, :focus-within) { transform: scale(1.08); z-index: 5; background: var(--wf-bg); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  html .wf-feed > article.wf-post:not(:first-of-type):is(:hover, :focus-within) .wf-rail { max-height: 48px; opacity: 1; }
+  html .wf-feed .wf-rail--eng .wf-actions { gap: 4px; }
+
+  /* ================= Pinterest masonry: Line (Ladder / Yours) + Worlds ================= */
+  html .ii1-line-surface.ii1-line-surface--lane { max-width: none !important; width: 100%; margin: 0; padding: 0 16px; }
+  html .ii1-line-surface--lane .ii1-line-feed__list {
+    display: block !important; columns: 4 236px; column-gap: 16px; padding: 8px 0 120px !important;
+  }
+  html .ii1-line-surface--lane .ii1-line-feed__list > .ii1-line-feed__item { break-inside: avoid; display: block; width: 100%; margin: 0 0 16px; }
+  html .ii1-line-surface--lane .ii1-line-card { border-radius: 16px; transition: box-shadow .2s ease, transform .2s ease; }
+  html .ii1-line-surface--lane .ii1-line-card:hover { box-shadow: 0 6px 22px rgba(0,0,0,.12); }
+  html .ii1-line-surface--lane .ii1-line-card.is-seed > .ii1-line-card__hero { border-radius: 16px 16px 0 0; }
+  html .ii1-line-worlds__head { max-width: none; padding-inline: 0; }
+  html .ii1-line-worlds__search { display: none; }             /* the top bar is the search */
+  html .ii1-line-worlds__modes { justify-content: center; }
+
+  /* ================= Pine: room cards in a grid ================= */
+  html .five-pine { max-width: 1280px; margin: 0 auto; padding: 0 24px 120px; }
+  html .five-pine :is(.page, .rooms, .page-hd) { max-width: none !important; width: 100% !important; box-sizing: border-box; }
+  html .five-pine .rooms { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-items: stretch; }
+  html .five-pine .rooms > :is(.region-h, .loc-cta, h2, h3, p) { grid-column: 1 / -1; }
+  html .five-pine .rooms > .room-card { margin: 0 !important; min-height: 88px; transition: box-shadow .2s, transform .2s; }
+  html .five-pine .rooms > .room-card:hover { box-shadow: 0 6px 22px rgba(0,0,0,.1); transform: translateY(-2px); }
+  html .five-pine .loc-cta { max-width: 520px; margin: 0 !important; }
+  html .five-mine, html main.page { max-width: 1100px; margin-inline: auto; }
+  /* Mine signed out: keep the Sign in button a sensible width (phone: full width) */
+  html .five-mine .five-empty > .btn-primary.big { max-width: 320px; justify-self: center; }
+}
+
+/* Netflix card scale steps (zoom on rail cards) */
+@media (min-width: 1264px) { html :is(.dd-toprow > li, .dd-rowscroll > *, .ds-scroll > *) { zoom: 1.45; } }
+@media (min-width: 1700px) { html :is(.dd-toprow > li, .dd-rowscroll > *, .ds-scroll > *) { zoom: 1.75; } html .wf-feed > article.wf-post:not(:first-of-type) { flex-basis: calc((100% - 4 * 14px) / 5); } }
+
+/* Instagram full sidebar from 1264px: 244px, labelled, wordmark */
+@media (min-width: 1264px) {
+  html { --ipn-side: 244px; }
+  html .ii1-phone-tabs { padding: 8px 12px 84px; }
+  /* tightened to Instagram: wordmark 29px tall (five mark is 70px wide at that height), first item icon top 117 */
+  html .ii1-phone-tabs::before {
+    height: 92px; margin: 0 -12px 0;
+    background: var(--ipn-side-fg); -webkit-mask: var(--ipn-wm) left center / 70px auto no-repeat; mask: var(--ipn-wm) left center / 70px auto no-repeat;
+    -webkit-mask-position: 24px 33px; mask-position: 24px 33px;
+  }
+  html .ii1-phone-tabs__item, html #ipn-search { justify-content: flex-start; }
+  html .ii1-phone-tabs__label, html #ipn-search span { display: block; }
+  html .ii1-phone-tabs__item::after, html #ipn-search::after, html #ipn-more > button::after { display: none; }
+  html #ipn-brand { width: 140px; left: 12px; }
+  html #ipn-more { width: 220px; }
+  html #ipn-more > button { justify-content: flex-start; }
+  html #ipn-more > button span { display: inline; }
+  html .ii1-phone-tabs__dot { left: 38px; }
+}

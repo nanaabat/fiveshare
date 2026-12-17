@@ -1,0 +1,83 @@
+/* Shared top bar (FiveBar): NOT pinned. It sits in normal document flow and scrolls away with the content (page or sheet); no blur, no tint, no strip. The first row pads by env(safe-area-inset-top) so it clears the notch at scroll 0. */
+:root { --fs-bar-row: 52px; --fs-edge: 12px; --fs-bar-top: max(env(safe-area-inset-top, 0px), var(--fs-edge)); --fs-bar-h: calc(var(--fs-bar-top) + var(--fs-bar-row)); --fs-bar-fade: 30px; }
+.fs-bar { position: relative; z-index: 2; height: var(--fs-bar-h); margin-bottom: 0; pointer-events: none; background: none; border: 0; box-shadow: none; padding: 0; }  /* normal document flow: scrolls away with the content */
+.fs-bar--ov { margin-bottom: calc(var(--fs-bar-h) * -1); }   /* a hero may sit under the bar */
+.fs-bar__row { position: absolute; left: 0; right: 0; top: var(--fs-bar-top); height: var(--fs-bar-row); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .5rem; padding: 0 .85rem; }
+.fs-bar__l, .fs-bar__c, .fs-bar__r { display: flex; align-items: center; min-width: 0; pointer-events: none; }
+.fs-bar__l > *, .fs-bar__c > *, .fs-bar__r > * { pointer-events: auto; }
+.fs-bar__l { justify-content: flex-start; } .fs-bar__c { justify-content: center; } .fs-bar__r { justify-content: flex-end; gap: .3rem; }
+.fs-bar .five-wm { height: 28px; }
+.fs-bar .brand img { height: 38px; width: 38px; }
+/* sticky needs every ancestor to leave overflow alone */
+html:has(.fs-bar) body { overflow-x: clip; }
+/* Line feed notice pills (new posts / tip) pin just below the status bar; they are notices, not headers */
+.ii1-line-feed__new-pill { top: calc(var(--fs-bar-top) + .35rem); }
+.ii1-line-feed__tip-bar { top: calc(var(--fs-bar-top) + .2rem); }
+.ii1-line-drop-flight--ladder { top: calc(var(--fs-bar-top) + .3rem); }
+/* Mine: the tab row scrolls with the page too (nothing is pinned to the top) */
+.five-mine .ii1-profile__tabs-row, .five-mine .ii1-profile__tabs { position: static !important; }
+/* profile display names are shown lowercase (display only; stored names are unchanged) */
+.ii1-profile__name, .ig-id h2 { text-transform: lowercase; }
+/* No blur, no backdrop-filter, no tint, no strip. */
+.fs-bar__row { z-index: 1; isolation: isolate; }
+.fs-bar--mine .five-top-handle { box-shadow: none; }
+.fs-bar__title { margin: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -.02em; color: var(--esi-text); white-space: nowrap; }
+.fs-bar .ii1-line-surface__back { font: inherit; font-weight: 650; border: 0; background: none; color: var(--esi-text); padding: .35rem .5rem; }
+/* clip (not hidden) keeps the surface from becoming a scroll container */
+.ii1-line-surface { overflow: clip; }
+
+/* ===== iOS Safari + home-screen (standalone) hardening, sheets, chains ===== */
+.fs-bar--sheet { --fs-bar-top: 0px; margin-bottom: .4rem; }
+.sheet.dropsheet .fs-bar--sheet, .sheet.photosheet .fs-bar--sheet, .sheet.editsheet .fs-bar--sheet, .sheet.createsheet .fs-bar--sheet { --fs-bar-top: max(env(safe-area-inset-top, 0px), var(--fs-edge)); }
+.sheet:has(> .fs-bar--sheet) { padding-top: 0 !important; }
+.sheet.dropsheet .fs-bar--sheet, .sheet.chainsheet .fs-bar--sheet, .sheet.admin .fs-bar--sheet { margin-left: -1.1rem; margin-right: -1.1rem; }
+.fs-bar--sheet .drop-title { max-width: 62vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-bar--sheet .fs-bar__r { gap: .4rem; }
+.fs-bar--sheet .live-dot { font-size: .62rem; }
+.sheet:has(> .fs-bar--sheet) .sheet-x { top: calc(var(--fs-bar-row) + .3rem); }
+/* Chains inbox */
+.ii1-line-surface__panel--inbox .ii1-msgs__inbox { position: relative; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.ii1-line-surface__panel--inbox .ii1-msgs__inbox .ii1-msgs__thread-list { flex: none; overflow: visible; }
+.ii1-msgs__sub-hint { margin: 0 .95rem .4rem; }
+.ii1-msgs__inbox .fs-bar--chains { flex: none; }
+/* Chains thread */
+.ii1-msgs__pane { position: relative; }
+.fs-bar--chat .ii1-msgs__chat-peer-btn { display: flex; align-items: center; gap: .5rem; border: 0; background: none; padding: 0; }
+.fs-bar--chat .ii1-msgs__chat-close, .fs-bar--chat .ii1-msgs__back { width: 2.1rem; height: 2.1rem; border-radius: 999px; border: 0; background: var(--esi-surface, var(--pill)); color: var(--esi-text); font-size: 1.15rem; display: grid; place-items: center; }
+/* dynamic viewport units: no jump when Safari's toolbar collapses, and standalone mode fills the screen */
+.app, .five-mine { min-height: 100vh; min-height: 100dvh; }
+.sheet { max-height: 94vh; max-height: 94dvh; }
+html { -webkit-text-size-adjust: 100%; }
+
+.ii1-msgs__sub-hint { margin-top: .5rem; }
+/* visually hidden labels (the class was used but never defined, so labels like "Search chains" and "Line text" showed up as stray text) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+/* Search / Explore grid: the base .ig3 + .g-tile rules never existed on master, so event tiles collapsed into stacked text. Same 3-up grid Mine uses, scoped to page views. */
+main.page .ig3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; width: 100%; }
+main.page .ig3 .g-tile { position: relative; display: block; aspect-ratio: 1 / 1; width: 100%; padding: 0; border: 0; overflow: hidden; background: var(--pill); text-align: left; }
+main.page .ig3 .g-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+main.page .ig3 .g-tile .g-type { display: grid; place-items: center; height: 100%; padding: .5rem; font-size: .72rem; font-weight: 700; text-align: center; }
+main.page .ig3 .g-tile .g-when { position: absolute; left: .3rem; bottom: .3rem; font-size: .6rem; font-weight: 700; padding: .1rem .35rem; border-radius: 999px; }
+main.page .ig3 .g-tile .five-seal-tag { position: absolute; right: .3rem; top: .3rem; }
+
+/* Nothing is pinned to the top: neutralise every old sticky/fixed header class */
+.top, .top.solid, .top.ov, .five-tabs, .ig-tabs, .five-brandbar { position: static !important; top: auto !important; left: auto !important; transform: none !important; max-width: none; }
+.top.ov { width: auto; }
+
+/* iOS 26.1+ home-screen apps draw a system scroll-edge blur/scrim under the status bar unless WebKit finds a solid, fixed, near-full-width box (>10px tall) at the very top edge. This strip is that box: fixed, 100% wide, 12px, opaque page colour, but background-clip:text with no text, so it paints nothing. It is not a bar, it never scrolls content, and the bar below it still scrolls away. Pair with status-bar-style "default" (page starts below the status bar). */
+.fs-top-edge { position: fixed; top: 0; left: 0; right: 0; height: var(--fs-edge); z-index: 2147483000; background-color: var(--esi-bg, #f7f7f5); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 0; pointer-events: auto; }
+
+/* Instagram-style home header (Dine and Wine only): lowercase "five" wordmark top-left, ~26px tall, vertically centred with the right-side icons
+   in a 44pt row with 16px side padding, like Instagram's home feed. Scrolls away with the page like every other bar. */
+.fs-bar--ig { --fs-bar-row: 44px; }
+.fs-bar--ig .fs-bar__row { padding: 0 16px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
+.fs-bar--ig .fs-bar__l .brand { display: flex; align-items: center; height: 44px; padding: 0; margin: 0; line-height: 0; }
+.fs-bar--ig .five-wm { height: 26px; width: auto; display: block; }
+.fs-bar--ig .fs-bar__r { gap: 6px; }
+.fs-bar--ig .icon-btn { width: 40px; height: 40px; }
+.fs-bar--ig .icon-btn svg { width: 24px; height: 24px; }
+/* Line: no wordmark and no title in its bar. A bare bar is only the status-bar clearance; the Chains bar keeps just "New chain". */
+.fs-bar--bare { --fs-bar-row: 6px; }
+.fs-bar--bare .fs-bar__row { display: none; }
+/* keep the wordmark and every right-side control centred on the same 44pt row (screen CSS adds stray top margins) */
+.fs-bar.fs-bar--ig .fs-bar__l > *, .fs-bar.fs-bar--ig .fs-bar__r > * { margin-top: 0; margin-bottom: 0; align-self: center; }

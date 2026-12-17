@@ -1,0 +1,16 @@
+/* Mine top bar controls (Option B buttons + black ink pill). The bar itself is the shared FiveBar (pinned, no blur); see five-bar.css. */
+.fs-bar--mine .five-top-btn { width: 36px; height: 36px; border-radius: 12px; border: 1px solid #e1e1e3; background: #fff; color: var(--esi-text); }
+.fs-bar--mine .five-top-btn svg { width: 18px; height: 18px; }
+.fs-bar--mine .five-top-btn[aria-label="Create"] svg { width: 24px; height: 24px; }
+.fs-bar--mine .five-top-btn rect { display: none; }
+.fs-bar--mine .five-top-btn path { stroke-width: 1.9; }
+
+/* Center pill: black ink pill, white text, inverted dial, light chevron. Same 36px height as the buttons, symmetric padding. */
+.fs-bar--mine .five-top-handle { display: inline-flex; align-items: center; justify-content: center; gap: 0; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--esi-text); color: var(--esi-bg); border: 0; font-size: .95rem; font-weight: 650; letter-spacing: -.02em; line-height: 1; }
+.fs-bar--mine .five-top-at { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-bar--mine .five-top-dial { display: block; width: 16px; height: 16px; flex: none; margin-left: 6px; }
+.fs-bar--mine .five-top-dial .ii1-tm-mark__fill { fill: var(--esi-bg); }
+.fs-bar--mine .five-top-dial .ii1-tm-mark__ring, .fs-bar--mine .five-top-dial .ii1-tm-mark__tick { stroke: var(--esi-bg); }
+.fs-bar--mine .five-top-dial .ii1-tm-mark__check { stroke: var(--esi-text); }
+.fs-bar--mine .five-top-chev { display: block; flex: none; margin-left: 4px; color: rgba(255, 255, 255, .62); }
+html[data-esi-theme="dark"] .fs-bar--mine .five-top-chev { color: rgba(0, 0, 0, .55); }

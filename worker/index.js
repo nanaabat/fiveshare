@@ -1,11 +1,27 @@
+import { handleDine, sendDueReminders, dineEventEnd } from "./dine-plans.mjs";
+import { pageOf, pageParams, viewerArea } from "./line-page.mjs";
 import { curateLadder } from "./line-curate.mjs";
 import { attachSourceAvatars } from "./line-avatars.mjs";
 import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
+import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-seed.mjs";
+import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
+import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
+import { handleChains } from "./line-chains.mjs";
+import { worldFeed, WORLDS } from "./line-worlds.mjs";
+import worldsSnapshot from "../config/line-worlds-snapshot.json" with { type: "json" };
+import { handleEventChains, attachEventChains, onTapOut } from "./event-chains.mjs";
+import { handleChainMedia } from "./chains-media.mjs";
+import { handleSharedChains } from "./chains-shared.mjs";
+import { ensureMembers, inviteGate, chainRootOf, UNAVAILABLE } from "./line-invite.mjs";
+import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, placeMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
+import { renderCard, avatarData } from "./og-render.mjs";
+import { buildWrapped, parseWrappedQuery, wrappedOpen } from "./wrapped.mjs";
+import { validateBirthday, validateSex, passwordProblem, needsProfile } from "./auth-rules.mjs";
 
 // fiveshare-api: sign-in, RSVP, event chat, Rooms, the Line (Ladder / Worlds / Yours / Chains / Drop),
-// activity recording and an admin dashboard for https://fiveshare.pages.dev
+// activity recording and an admin dashboard for https://five.omanano.com
 // Cloudflare Worker bound to D1 database "fiveshare-db" as env.DB.
 const SCHOOL_RE = /^[a-z0-9-]{2,32}$/;
 const LOC_RE = /^[a-z0-9:-]{2,48}$/; // "mit" (campus) or "metro:boston" (city / area)
@@ -20,7 +36,7 @@ function corsOrigin(origin) {
   if (!origin) return null;
   try {
     const u = new URL(origin);
-    if (u.protocol === "https:" && (u.hostname === "fiveshare.pages.dev" || u.hostname.endsWith(".fiveshare.pages.dev"))) return origin;
+    if (u.protocol === "https:" && (u.hostname === "five.omanano.com" || u.hostname === "fiveshare.pages.dev" || u.hostname.endsWith(".fiveshare.pages.dev"))) return origin; // five.omanano.com is the canonical site; fiveshare.pages.dev (and its previews) stay allowed so the old host and rollbacks keep working
     if ((u.protocol === "http:" || u.protocol === "https:") && (u.hostname === "localhost" || u.hostname === "127.0.0.1")) return origin;
   } catch {}
   return null;
@@ -37,7 +53,8 @@ function headers(req, extra = {}) {
   return h;
 }
 const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: headers(req) });
-const fail = (req, status, error) => json(req, { error }, status);
+// extra: machine-readable { code, field } so the app can put the message on the right step.
+const fail = (req, status, error, extra) => json(req, extra ? { error, ...extra } : { error }, status);
 
 const b64 = (buf) => { let s = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -63,6 +80,9 @@ async function verifyPassword(password, stored) {
   for (let i = 0; i < bits.length; i++) diff |= bits[i] ^ want[i];
   return diff === 0;
 }
+// Verified against when the account does not exist, so "no such account" and "wrong password" take the same time.
+let dummyHash = null;
+async function burnVerify(password) { dummyHash = dummyHash || hashPassword("not-a-real-password-" + randomToken(8)); await verifyPassword(password, await dummyHash); }
 async function sha(s) { const d = await crypto.subtle.digest("SHA-256", enc.encode(s)); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 
 async function body(req, max = 8192) {
@@ -152,7 +172,9 @@ function cleanImage(v, limit) {
   try { const u = new URL(v); return u.protocol === "https:" && v.length <= 600 ? v : undefined; } catch { return undefined; }
 }
 const imgUrl = (origin, kind, id, v) => (!v ? null : v.startsWith("data:") ? origin + "/api/" + kind + "/" + encodeURIComponent(id) + "?v=" + v.length.toString(36) + v.slice(-8).replace(/[^A-Za-z0-9]/g, "") : v);
-const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email), verified: Boolean(u.verified), verifiedType: u.verified ? (u.verified_type || "school") : null, eduConfirmed: Boolean(u.edu_confirmed), showSchool: Boolean(u.edu_confirmed && u.show_school) });
+const profile = (u, origin) => ({ id: u.id, email: u.email, name: u.name, school: u.school, username: u.username || null, avatarUrl: imgUrl(origin, "avatar", u.id, u.avatar_url), location: u.location || null, bio: u.bio || null, createdAt: u.created_at, isAdmin: isAdminEmail(u.email), verified: Boolean(u.verified), verifiedType: u.verified ? (u.verified_type || "school") : null, eduConfirmed: Boolean(u.edu_confirmed), showSchool: Boolean(u.edu_confirmed && u.show_school),
+  // Owner-only: profile() is called for the signed-in user's own row and never for anyone else. Public routes select their own explicit columns.
+  birthday: u.birthday || null, sex: u.sex || null, sexOther: u.sex_other || null, needsProfile: needsProfile(u) });
 
 async function newSession(env, userId) {
   const token = randomToken(32);
@@ -163,11 +185,16 @@ async function newSession(env, userId) {
 async function currentUser(req, env) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("Authorization") || "");
   if (!m) return null;
-  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.verified, u.verified_type, u.edu_confirmed, u.show_school, u.location, u.bio, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
+  const row = await env.DB.prepare("SELECT u.id, u.email, u.name, u.school, u.username, u.avatar_url, u.verified, u.verified_type, u.edu_confirmed, u.show_school, u.location, u.bio, u.created_at, u.birthday, u.sex, u.sex_other, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1").bind(m[1]).first();
   if (!row) return null;
   if (row.expires_at < nowIso()) {
     await env.DB.prepare("DELETE FROM sessions WHERE token = ?1").bind(m[1]).run();
     return null;
+  }
+  // Sliding session: anyone who keeps using five stays signed in. One write per ~10 days at most.
+  if (row.expires_at < new Date(Date.now() + (SESSION_DAYS - 10) * 864e5).toISOString()) {
+    row.expires_at = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
+    try { await env.DB.prepare("UPDATE sessions SET expires_at = ?1 WHERE token = ?2").bind(row.expires_at, m[1]).run(); } catch {}
   }
   return { ...row, token: m[1] };
 }
@@ -230,8 +257,94 @@ const LINE_SELECT = "SELECT p.id, p.user_id AS userId, p.world, p.event_id AS ev
   "WHERE (p.expires_at IS NULL OR p.expires_at > ?2) ";
 const shapeLine = (origin) => (r) => {
   const { image_url, avatar_url, ...rest } = r;
-  return { ...rest, isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), quote: r.quoteOf && r.quoteBody != null ? { id: r.quoteOf, body: r.quoteBody, name: r.quoteName, username: r.quoteHandle, createdAt: r.quoteAt } : null, imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
+  return { ...rest, card: r.card || null, seeded: Boolean(r.seeded), isAddon: Boolean(r.isAddon), liked: Boolean(r.liked), saved: Boolean(r.saved), omgByMe: Boolean(r.omgByMe), repostedByMe: Boolean(r.repostedByMe), quote: r.quoteOf && r.quoteBody != null ? { id: r.quoteOf, body: r.quoteBody, name: r.quoteName, username: r.quoteHandle, createdAt: r.quoteAt } : null, imageUrl: imgUrl(origin, "line-image", r.id, image_url), avatarUrl: imgUrl(origin, "avatar", r.userId, avatar_url) };
 };
+
+/** Engagement for the seeded posts on one page only (D1 binds at most 100 values, so in chunks). */
+async function engageSeeds(env, rows, me) {
+  const seeded = rows.filter((r) => r.seeded);
+  if (!seeded.length) return rows;
+  const done = new Map();
+  for (let i = 0; i < seeded.length; i += 60) for (const x of await seedEngagement(env, seeded.slice(i, i + 60), me)) done.set(x.id, x);
+  return rows.map((r) => done.get(r.id) || r);
+}
+
+/** Loves, saves, seals and views for seeded posts live in D1 under the seed id, like any Line. */
+async function seedEngagement(env, seeds, me) {
+  if (!seeds.length) return seeds;
+  try {
+    const ids = seeds.map((s) => s.id);
+    const ph = ids.map((_, i) => "?" + (i + 2)).join(",");
+    const q = (sql) => env.DB.prepare(sql.replace("IDS", ph)).bind(me, ...ids);
+    const [lk, om, rp, vw, se, mine] = await env.DB.batch([
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_likes WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_omg WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_reposts WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT post_id AS id, COUNT(*) AS n FROM line_views WHERE post_id IN (IDS) AND ?1 = ?1 GROUP BY post_id"),
+      q("SELECT root_id AS id, COUNT(*) AS n FROM line_posts WHERE root_id IN (IDS) AND is_addon = 0 AND ?1 = ?1 GROUP BY root_id"),
+      q("SELECT post_id AS id, 'like' AS k FROM line_likes WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'save' FROM line_saves WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'omg' FROM line_omg WHERE user_id = ?1 AND post_id IN (IDS) UNION ALL SELECT post_id, 'repost' FROM line_reposts WHERE user_id = ?1 AND post_id IN (IDS)"),
+    ]);
+    const m = (res) => new Map((res.results || []).map((x) => [x.id, x.n]));
+    const L = m(lk), O = m(om), R = m(rp), V = m(vw), S = m(se);
+    const flags = new Set((mine.results || []).map((x) => x.id + ":" + x.k));
+    return seeds.map((s) => ({ ...s, likes: L.get(s.id) || 0, omg: O.get(s.id) || 0, reposts: R.get(s.id) || 0, views: V.get(s.id) || 0, seals: S.get(s.id) || 0,
+      liked: flags.has(s.id + ":like"), saved: flags.has(s.id + ":save"), omgByMe: flags.has(s.id + ":omg"), repostedByMe: flags.has(s.id + ":repost") }));
+  } catch {
+    return seeds;
+  }
+}
+
+/* Pine dock icon: the most recent things you engaged with, newest first. People you followed or replied to, posts you liked or saved (with the post's media as the preview), and events you tapped in to / RSVP'd to.
+   Real rows only: never yourself, no empty photos, one item per person / post / event. Events come back as ids; the app resolves their image from the feed. (There is no DM table, so DMs are not included.) */
+async function pineRecent(env, user, origin) {
+  const me = user.id, now = nowIso();
+  const postEng = (table, col) => env.DB.prepare("SELECT p.id AS postId, p.event_id AS eventId, p.image_url AS img, u.id AS uid, u.username, u.name, u.avatar_url AS av, e." + col + " AS at FROM " + table + " e JOIN line_posts p ON p.id = e.post_id JOIN users u ON u.id = p.user_id WHERE e.user_id = ?1 AND p.user_id != ?1 AND (p.expires_at IS NULL OR p.expires_at > ?2) ORDER BY e." + col + " DESC LIMIT 12").bind(me, now);
+  const [fol, lik, sav, rep, rsv] = await env.DB.batch([
+    env.DB.prepare("SELECT x.id AS uid, x.username, x.name, x.avatar_url AS av, f.created_at AS at FROM user_follows f JOIN users x ON x.id = f.followee_id WHERE f.follower_id = ?1 AND x.id != ?1 AND x.username IS NOT NULL AND x.avatar_url IS NOT NULL ORDER BY f.created_at DESC LIMIT 12").bind(me),
+    postEng("line_likes", "created_at"),
+    postEng("line_saves", "created_at"),
+    env.DB.prepare("SELECT p.id AS postId, p.event_id AS eventId, p.image_url AS img, u.id AS uid, u.username, u.name, u.avatar_url AS av, c.created_at AS at FROM line_posts c JOIN line_posts p ON p.id = c.parent_id JOIN users u ON u.id = p.user_id WHERE c.user_id = ?1 AND c.parent_id IS NOT NULL AND p.user_id != ?1 AND (p.expires_at IS NULL OR p.expires_at > ?2) ORDER BY c.created_at DESC LIMIT 12").bind(me, now),
+    env.DB.prepare("SELECT event_id AS eventId, created_at AS at FROM rsvps WHERE user_id = ?1 AND event_id NOT LIKE 'room:%' ORDER BY created_at DESC LIMIT 12").bind(me),
+  ]);
+  const raw = [];
+  const person = (r, why) => r.av ? { kind: "user", key: "u:" + r.uid, at: r.at, why, username: r.username, name: r.name, imageUrl: imgUrl(origin, "avatar", r.uid, r.av) } : null;
+  for (const r of fol.results) raw.push(person(r, "follow"));
+  for (const [rows, why] of [[lik.results, "like"], [sav.results, "save"], [rep.results, "reply"]]) {
+    for (const r of rows) {
+      if (r.img) raw.push({ kind: "post", key: r.eventId ? "e:" + r.eventId : "p:" + r.postId, at: r.at, why, eventId: r.eventId || null, username: r.username, name: r.name, imageUrl: imgUrl(origin, "line-image", r.postId, r.img) });
+      else if (r.eventId) raw.push({ kind: "event", key: "e:" + r.eventId, at: r.at, why, eventId: r.eventId });
+      else raw.push(person(r, why));
+    }
+  }
+  for (const r of rsv.results) raw.push({ kind: "event", key: "e:" + r.eventId, at: r.at, why: "tap-in", eventId: r.eventId });
+  const rows = raw.filter(Boolean).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  const out = [], seen = new Map();
+  for (const it of rows) {
+    const prev = seen.get(it.key);
+    if (prev) { if (!prev.imageUrl && it.imageUrl) prev.imageUrl = it.imageUrl; continue; }
+    seen.set(it.key, it); out.push(it);
+  }
+  return out.slice(0, 24).map(({ kind, key, at, why, username, name, imageUrl, eventId }) => ({ kind, key, at, why, username: username || null, name: name || null, imageUrl: imageUrl || null, eventId: eventId || null }));
+}
+
+/** Rows for these post ids (seeded or D1), the same shape the Ladder query returns. */
+async function resolveLineRows(env, ids, me) {
+  const seedIds = ids.filter((id) => isSeedId(id)), dbIds = ids.filter((id) => !isSeedId(id) && EVENT_ID.test(id)).slice(0, 20);
+  const hidden = seedIds.length ? await hiddenSeeds(env) : null;
+  const seeds = await seedEngagement(env, seedIds.map((id) => seedById(id, { hidden })).filter(Boolean), me);
+  let db = [];
+  if (dbIds.length) {
+    const ph = dbIds.map((_, i) => "?" + (i + 3)).join(",");
+    db = (await env.DB.prepare(LINE_SELECT + "AND p.parent_id IS NULL AND p.id IN (" + ph + ") AND (p.world != 'followers' OR p.user_id = ?1 OR EXISTS(SELECT 1 FROM user_follows vf WHERE vf.follower_id = ?1 AND vf.followee_id = p.user_id))").bind(me, nowIso(), ...dbIds).all()).results || [];
+  }
+  const by = new Map([...seeds, ...db].map((r) => [r.id, r]));
+  return ids.map((id) => by.get(id)).filter(Boolean);
+}
+/** Tap in the way POST /api/events/:id/rsvp does (used when a chain approval taps someone in). */
+async function tapIn(env, user, eventId) {
+  const r = await env.DB.prepare("INSERT OR IGNORE INTO rsvps (event_id, user_id, created_at) VALUES (?1, ?2, ?3)").bind(eventId, user.id, nowIso()).run();
+  if (r && r.meta && r.meta.changes) { await joinChain(env, user, eventId, true); await logActivity(env, "rsvp_on", user, eventId, { via: "event-chain" }); }
+}
 
 async function listLines(env, url, user, origin) {
   const me = user ? user.id : "";
@@ -243,7 +356,15 @@ async function listLines(env, url, user, origin) {
     const root = url.searchParams.get("root") || "";
     if (!EVENT_ID.test(root)) return { error: "Bad root" };
     const r = await env.DB.prepare(LINE_SELECT + "AND (p.id = ?3 OR p.root_id = ?3) ORDER BY p.created_at ASC LIMIT 200").bind(me, nowIso(), root).all();
-    return { view, lines: r.results.map(shapeLine(origin)) };
+    let chain = r.results;
+    if (isSeedId(root)) {
+      const hidden = await hiddenSeeds(env);
+      const head = seedById(root, { hidden });
+      if (!head) return { view, lines: [] };
+      chain = [head, ...seedThread(root, { hidden }), ...chain];
+    }
+    chain = await withAttachments(env, chain);
+    return { view, lines: chain.map(shapeLine(origin)) };
   }
   if (view === "yours" || view === "saved") {
     if (!user) return { error: "Sign in to see Yours", status: 401 };
@@ -257,7 +378,9 @@ async function listLines(env, url, user, origin) {
     binds.push(who.id);
   } else if (view === "chains") {
     if (!user) return { error: "Sign in to see your Chains", status: 401 };
-    where = "AND p.parent_id IS NULL AND EXISTS(SELECT 1 FROM line_posts c2 WHERE c2.root_id = p.id) AND (p.user_id = ?3 OR EXISTS(SELECT 1 FROM line_posts c WHERE c.root_id = p.id AND c.user_id = ?3)) ";
+    await ensureMembers(env);
+    // In a chain = wrote the root, posted under it, or joined it from a share link (line_chain_members).
+    where = "AND p.parent_id IS NULL AND (EXISTS(SELECT 1 FROM line_posts c2 WHERE c2.root_id = p.id) OR EXISTS(SELECT 1 FROM line_chain_members m0 WHERE m0.root_id = p.id)) AND (p.user_id = ?3 OR EXISTS(SELECT 1 FROM line_posts c WHERE c.root_id = p.id AND c.user_id = ?3) OR EXISTS(SELECT 1 FROM line_chain_members m WHERE m.root_id = p.id AND m.user_id = ?3)) ";
     binds.push(me);
     const rr = await env.DB.prepare(LINE_SELECT.replace("p.expires_at AS expiresAt,", "p.expires_at AS expiresAt, (SELECT MAX(c3.created_at) FROM line_posts c3 WHERE c3.root_id = p.id) AS lastAt, (SELECT c4.body FROM line_posts c4 WHERE c4.root_id = p.id ORDER BY c4.created_at DESC LIMIT 1) AS lastBody, (SELECT u4.username FROM line_posts c5 JOIN users u4 ON u4.id = c5.user_id WHERE c5.root_id = p.id ORDER BY c5.created_at DESC LIMIT 1) AS lastHandle,") + where + "ORDER BY lastAt DESC LIMIT " + limit).bind(...binds).all();
     return { view, lines: rr.results.map(shapeLine(origin)) };
@@ -268,6 +391,7 @@ async function listLines(env, url, user, origin) {
     if (scope === "campus") { if (!user) return { error: "Sign in to see your campus", status: 401 }; where += "AND p.world = ?3 "; binds.push(user.school); }
     else if (scope !== "all") { if (!WORLD.test(scope)) return { error: "Bad scope" }; where += "AND p.world = ?3 "; binds.push(scope); }
   }
+  where += "AND (p.world != 'followers' OR p.user_id = ?1 OR EXISTS(SELECT 1 FROM user_follows vf WHERE vf.follower_id = ?1 AND vf.followee_id = p.user_id)) "; // Followers-only Lines: the author and people who follow them
   const qs = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/[^a-z0-9_@.# ]/g, "").slice(0, 40);
   if (qs.length >= 2) { where += "AND (lower(p.body) LIKE ?" + (binds.length + 1) + " OR lower(u.username) LIKE ?" + (binds.length + 1) + ") "; binds.push("%" + qs.replace(/^@/, "") + "%"); }
   const ev = url.searchParams.get("event");
@@ -276,24 +400,66 @@ async function listLines(env, url, user, origin) {
   const pool = curate ? 200 : limit;
   const r = await env.DB.prepare(LINE_SELECT + where + "ORDER BY p.created_at DESC LIMIT " + pool).bind(...binds).all();
   let rows = r.results;
-  let hidden = null;
+  let hidden = null, nextCursor = null, total = null;
   if (curate) {
     const mirrored = await mirrorPosts(env).catch(() => []);
-    const ranked = curateLadder(rows.concat(mirrored), { viewer: user, rank: !url.searchParams.get("since") });
-    rows = ranked.kept.slice(0, limit).map((item) => ({ ...item.line, curation: item.curation }));
+    // Seeded posts (config/line-seed.json + the Dine pool, config/line-pool.json): only on the full ladder, not "since" polls or Following.
+    const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : seedLines({ hidden: await hiddenSeeds(env) });
+    const ranked = curateLadder(rows.concat(mirrored, seeds), { viewer: user, rank: !url.searchParams.get("since") });
+    // Pages: ?cursor=<offset>&seed=<n>. The order is fixed for a given seed, so pages never repeat; pull-to-refresh sends a new seed for a fresh mix.
+    const pg = pageOf(ranked.kept, { ...pageParams(url.searchParams), area: viewerArea(user) });
+    const pageItems = pg.page;
+    nextCursor = pg.nextCursor;
+    total = pg.total;
+    rows = await engageSeeds(env, pageItems.map((item) => ({ ...item.line, curation: item.curation })), me);
+    // Event chains ride on their event post like a repost (public / followers only; invite only never shows). Not on "since" polls or Following.
+    if (!url.searchParams.get("since") && (url.searchParams.get("tip") || "") !== "following") {
+      rows = await attachEventChains(env, rows, user, { avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), resolve: (ids) => resolveLineRows(env, ids, me), inject: !(Number(url.searchParams.get("cursor")) > 0) });
+    }
     if (url.searchParams.get("debug") === "1") hidden = ranked.hidden.slice(0, 80);
     rows = await attachSourceAvatars(rows, env);
     rows = await attachEmbeds(rows, env);
   } else if (!qs && !ev) {
     rows = rows.slice(0, limit);
   }
+  rows = await withAttachments(env, rows);
   const lines = rows.map((row) => {
     const curation = row.curation;
     const shaped = shapeLine(origin)(row);
     delete shaped.unclaimed;
     return curation ? { ...shaped, curation } : shaped;
   });
-  return hidden ? { view, scope, lines, hidden } : { view, scope, lines };
+  const page = total == null ? {} : { nextCursor, total };
+  return hidden ? { view, scope, lines, hidden, ...page } : { view, scope, lines, ...page };
+}
+
+/* ------------------------------------------------ join the chain: the invite behind a shared Line link */
+async function chainInviteState(env, row, root, viewerId, origin, fromRaw) {
+  const rootId = chainRootOf(row);
+  await ensureMembers(env);
+  const people = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT user_id FROM line_chain_members WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE id = ?1)").bind(rootId).first();
+  const under = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE root_id = ?1").bind(rootId).first();
+  const rootAuthor = root ? root.user_id : row.user_id;
+  const mine = viewerId ? await env.DB.prepare("SELECT 1 AS y FROM (SELECT user_id FROM line_chain_members WHERE root_id = ?1 UNION SELECT user_id FROM line_posts WHERE root_id = ?1) WHERE user_id = ?2").bind(rootId, viewerId).first() : null;
+  const fromH = String(fromRaw || "").replace(/^@+/, "").toLowerCase();
+  const inv = USERNAME.test(fromH) ? await env.DB.prepare("SELECT id, name, username, avatar_url FROM users WHERE username = ?1").bind(fromH).first() : null;
+  return {
+    chain: { rootId, exists: (under?.n ?? 0) > 0, seals: under?.n ?? 0, people: people?.n ?? 1, isAuthor: Boolean(viewerId && viewerId === rootAuthor), joined: Boolean(viewerId && (viewerId === rootAuthor || mine)) },
+    invitedBy: inv && inv.id !== viewerId ? { username: inv.username, name: inv.name, avatarUrl: imgUrl(origin, "avatar", inv.id, inv.avatar_url) } : null,
+  };
+}
+async function loadInvite(env, id, viewerId) {
+  if (!EVENT_ID.test(id)) return null;
+  const row = await env.DB.prepare("SELECT id, user_id, world, body, image_url, expires_at, root_id FROM line_posts WHERE id = ?1").bind(id).first();
+  const root = row && row.root_id ? await env.DB.prepare("SELECT id, user_id, world, expires_at FROM line_posts WHERE id = ?1").bind(row.root_id).first() : null;
+  let followed = new Set();
+  if (viewerId && row) {
+    const ids = [row.user_id, root ? root.user_id : row.user_id];
+    const f = await env.DB.prepare("SELECT followee_id FROM user_follows WHERE follower_id = ?1 AND followee_id IN (?2, ?3)").bind(viewerId, ids[0], ids[1]).all();
+    followed = new Set(f.results.map((x) => x.followee_id));
+  }
+  const vis = inviteGate(row, root, viewerId, (a) => followed.has(a), new Date());
+  return vis === "ok" ? { row, root } : null;
 }
 
 async function virtualSourceProfile(env, source, viewer, origin) {
@@ -330,24 +496,28 @@ async function virtualSourceProfile(env, source, viewer, origin) {
 async function dropLine(req, env, user, origin) {
   const b = await body(req, 200000);
   if (!b) return fail(req, 400, "Invalid JSON body (images must be under ~140KB)");
-  const text = cleanText(b.body, 280);
+  const text = cleanText(b.body, LINE_LIMITS.text);
   const hasImg = Boolean(b.image ?? b.imageUrl);
   if (!text && !hasImg) return fail(req, 400, "Write something or add a photo");
-  if (text.length > 280) return fail(req, 400, "A Line is 280 characters or fewer");
+  if (text.length > LINE_LIMITS.text) return fail(req, 400, "A Line is " + LINE_LIMITS.text + " characters or fewer");
   if (limited("line:" + user.id, 10)) return fail(req, 429, "Slow down a little");
   const image = cleanImage(b.image ?? b.imageUrl ?? null, 140000);
   if (image === undefined) return fail(req, 400, "Photo must be a small JPEG/PNG/WebP or an https link");
   let world = typeof b.world === "string" ? b.world.toLowerCase() : typeof b.scope === "string" ? b.scope.toLowerCase() : user.school;
   if (world === "campus") world = user.school;
   if (!WORLD.test(world)) return fail(req, 400, "Pick a World");
+  const attach = cleanAttach(b.attach);
+  if (attach === undefined) return fail(req, 400, "Check the attached event, game, restaurant or video (a title, and https links only)");
+  if ((hasImg || Boolean(attach?.video)) && !mediaCaptionOk(text)) return fail(req, 400, "With a photo or video, a Line is one sentence on one line (" + LINE_LIMITS.media + " characters or fewer). Continue it in the next line");
   const eventId = typeof b.eventId === "string" && EVENT_ID.test(b.eventId) ? b.eventId : typeof b.event_id === "string" && EVENT_ID.test(b.event_id) ? b.event_id : null;
   let parentId = null, rootId = null, isAddon = 0, forkFrom = null;
   if (b.parentId) {
     if (!EVENT_ID.test(String(b.parentId))) return fail(req, 400, "Bad parent");
-    const parent = await env.DB.prepare("SELECT id, root_id, user_id, world FROM line_posts WHERE id = ?1").bind(String(b.parentId)).first();
+    const seedParent = isSeedId(String(b.parentId)) ? seedById(String(b.parentId), { hidden: await hiddenSeeds(env) }) : null;
+    const parent = seedParent ? { id: seedParent.id, root_id: null, user_id: seedParent.userId, world: seedParent.world } : await env.DB.prepare("SELECT id, root_id, user_id, world FROM line_posts WHERE id = ?1").bind(String(b.parentId)).first();
     if (!parent) return fail(req, 404, "That Line is gone");
     parentId = parent.id; rootId = parent.root_id || parent.id; world = parent.world;
-    const rootRow = await env.DB.prepare("SELECT expires_at FROM line_posts WHERE id = ?1").bind(rootId).first();
+    const rootRow = seedParent ? null : await env.DB.prepare("SELECT expires_at FROM line_posts WHERE id = ?1").bind(rootId).first();
     if (rootRow && rootRow.expires_at) b.expiry = "24h";
     if (b.isAddon) {
       const root = await env.DB.prepare("SELECT user_id FROM line_posts WHERE id = ?1").bind(rootId).first();
@@ -357,14 +527,14 @@ async function dropLine(req, env, user, origin) {
   }
   if (b.forkFromId) {
     if (!EVENT_ID.test(String(b.forkFromId))) return fail(req, 400, "Bad fork");
-    const src = await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.forkFromId)).first();
+    const src = isSeedId(String(b.forkFromId)) ? seedById(String(b.forkFromId)) : await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.forkFromId)).first();
     if (!src) return fail(req, 404, "That Line is gone");
     forkFrom = src.id;
   }
   let quoteOf = null;
   if (b.quoteOfId) {
     if (!EVENT_ID.test(String(b.quoteOfId))) return fail(req, 400, "Bad quote");
-    const qsrc = await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.quoteOfId)).first();
+    const qsrc = isSeedId(String(b.quoteOfId)) ? seedById(String(b.quoteOfId)) : await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(String(b.quoteOfId)).first();
     if (!qsrc) return fail(req, 404, "That Line is gone");
     quoteOf = qsrc.id;
   }
@@ -372,9 +542,11 @@ async function dropLine(req, env, user, origin) {
   const id = crypto.randomUUID();
   await env.DB.prepare("INSERT INTO line_posts (id, user_id, scope, world, event_id, body, image_url, created_at, parent_id, root_id, fork_from_id, is_addon, expires_at, quote_of) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)")
     .bind(id, user.id, world, eventId, text, image, nowIso(), parentId, rootId, forkFrom, isAddon, expiresAt, quoteOf).run();
-  await logActivity(env, "line_post", user, id, { world, eventId, kind: forkFrom ? "fork" : isAddon ? "addon" : parentId ? "seal" : "drop", length: text.length, hasImage: Boolean(image) });
+  if (attach) await saveAttach(env, id, attach);
+  await logActivity(env, "line_post", user, id, { world, eventId, attach: attach ? attach.kind : null, kind: forkFrom ? "fork" : isAddon ? "addon" : parentId ? "seal" : "drop", length: text.length, hasImage: Boolean(image) });
   const r = await env.DB.prepare(LINE_SELECT + "AND p.id = ?3").bind(user.id, nowIso(), id).first();
-  return json(req, { line: shapeLine(origin)(r) }, 201);
+  const [withCard] = await withAttachments(env, [r]);
+  return json(req, { line: shapeLine(origin)(withCard) }, 201);
 }
 
 /* ----------------------------------------------------------------- admin */
@@ -413,12 +585,15 @@ async function adminExport(env) {
 /* ------------------------------------------------------------ Tap In share pages */
 // /tap/<eventId>?from=<handle>: real OG / Twitter card tags for social crawlers (live RSVP count from D1),
 // then an instant redirect for people into the app's Tap In view.
-// Production API (fiveshare-api.*) -> https://fiveshare.pages.dev. Only a "-preview" Worker host points at the preview app.
-const PROD_APP = "https://fiveshare.pages.dev", PREVIEW_APP = "https://nana-preview.fiveshare.pages.dev";
+// Production API (fiveshare-api.*) -> https://five.omanano.com (the old fiveshare.pages.dev 301s there). Only a "-preview" Worker host points at the preview app.
+const PROD_APP = "https://five.omanano.com", PREVIEW_APP = "https://nana-preview.fiveshare.pages.dev";
 const appOrigin = (url, env) => (env && typeof env.APP_ORIGIN === "string" && /^https:\/\//.test(env.APP_ORIGIN) ? env.APP_ORIGIN.replace(/\/+$/, "") : /-preview\./.test(url.hostname) ? PREVIEW_APP : PROD_APP);
 const TZ = "America/New_York";
 let feedMem = null; // { at, origin, events: Map, schools: Map }
+// Feed reads are server-to-server, so they go to the Pages hostname (the pages.dev host never redirects /data/*), not the public domain.
+const dataOrigin = (origin) => (origin === PROD_APP ? "https://fiveshare.pages.dev" : origin);
 async function loadFeed(ctx, origin) {
+  origin = dataOrigin(origin);
   if (feedMem && feedMem.origin === origin && Date.now() - feedMem.at < 10 * 60000) return feedMem;
   const url = origin + "/data/v1/feed.json";
   const cache = caches.default;
@@ -452,16 +627,101 @@ const venueText = (e, school) => {
   return [first, school ? (school.city ? school.town : school.short) : ""].filter(Boolean).join(", ");
 };
 // Link-preview crawlers get the tags and no redirect. Real in-app browsers (Instagram, X, LinkedInApp, FBAN...) are NOT matched here, so they redirect.
-const BOT_UA = /twitterbot|linkedinbot|facebookexternalhit|facebot|meta-external(agent|fetcher)|^whatsapp\/|slackbot|slack-imgproxy|discordbot|telegrambot|skypeuripreview|applebot|pinterestbot|embedly|iframely|redditbot|googlebot|bingbot|vkshare|\bbot\b|crawler|spider/i;
+// BOT_UA (link-preview crawlers) lives in share-meta.mjs.
+/* ---------------------------------------------------------------- link previews: /l/<id>, /@<handle>, /og/... */
+// Crawlers get per-item tags (share-meta.mjs); people are sent straight into the app. Served on five.omanano.com
+// through pages-edge/_worker.js, and directly on this Worker's host.
+const SHARE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=120", "Vary": "User-Agent", "X-Content-Type-Options": "nosniff" };
+const shareDay = (iso) => { try { return new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric" }).format(new Date(iso)); } catch { return ""; } };
+const absUrl = (app, u) => (!u ? null : u.startsWith("/") ? app + u : u);
+async function shareLine(env, id, url) {
+  const app = appOrigin(url, env), api = url.origin;
+  if (!EVENT_ID.test(id)) return { vis: "missing", app, api };
+  const row = await env.DB.prepare("SELECT p.id, p.user_id, p.body, p.image_url, p.world, p.expires_at, p.root_id, p.created_at, u.name, u.username, u.avatar_url, u.school, (u.verified = 1 OR lower(u.email) IN ('turkson.nanaabaa@gmail.com','nanaabaaturkson@gmail.com')) AS verified FROM line_posts p LEFT JOIN users u ON u.id = p.user_id WHERE p.id = ?1").bind(id).first();
+  const root = row && row.root_id ? await env.DB.prepare("SELECT world, expires_at FROM line_posts WHERE id = ?1").bind(row.root_id).first() : null;
+  const vis = lineVisibility(row, root, new Date());
+  if (vis !== "ok") return { vis, app, api };
+  let avatar = row.avatar_url || null;
+  if (!avatar) { try { const [a] = await attachSourceAvatars([{ userId: row.user_id, school: row.school, world: row.world, username: row.username, avatarUrl: null }], env); avatar = a.avatarUrl || null; } catch {} }
+  const image = absUrl(app, imgUrl(api, "line-image", row.id, row.image_url));
+  // Baked feed photos (/media/fs/h/<key>.jpg) are always 1080x1440 JPEGs; saying so lets iMessage lay the card out before it loads.
+  const baked = image && /\/media\/fs\/h\/[A-Za-z0-9_-]+\.jpg$/.test(image);
+  const chainN = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE root_id = ?1").bind(row.root_id || row.id).first();
+  const line = { chain: (chainN?.n ?? 0) > 0, id: row.id, body: row.body, image, imageW: baked ? 1080 : null, imageH: baked ? 1440 : null, imageType: baked ? "image/jpeg" : null, name: row.name || (row.username ? "@" + row.username : "Someone"), username: row.username || null, createdAt: row.created_at, verified: Boolean(row.verified), avatar };
+  return { vis, app, api, line };
+}
+async function shareProfile(env, handle, url) {
+  const app = appOrigin(url, env), api = url.origin;
+  const u = USERNAME.test(handle) ? await env.DB.prepare("SELECT id, name, username, bio, avatar_url, (verified = 1 OR lower(email) IN ('turkson.nanaabaa@gmail.com','nanaabaaturkson@gmail.com')) AS verified FROM users WHERE lower(username) = ?1").bind(handle).first() : null;
+  if (!u) return { app, api, user: null };
+  const [a, b, c] = await env.DB.batch([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM user_follows WHERE followee_id = ?1").bind(u.id),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM user_follows WHERE follower_id = ?1").bind(u.id),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE user_id = ?1 AND world IS NOT 'followers' AND (expires_at IS NULL OR expires_at > ?2)").bind(u.id, nowIso()),
+  ]);
+  return { app, api, user: { id: u.id, name: u.name, username: u.username, bio: u.bio, avatar: u.avatar_url || null, verified: Boolean(u.verified), followers: a.results[0]?.n ?? 0, following: b.results[0]?.n ?? 0, lines: c.results[0]?.n ?? 0 } };
+}
+async function linePage(req, env, id, url) {
+  const app = appOrigin(url, env);
+  const fromRaw = (url.searchParams.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
+  const target = app + "/?line=" + encodeURIComponent(id) + (from ? "&from=" + encodeURIComponent(from) : "");
+  if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
+  const d = await shareLine(env, id, url);
+  const m = d.vis === "ok" ? lineMeta(d.line, { app: d.app, api: d.api, from }) : genericMeta(d.app, "line");
+  return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: 200, headers: SHARE_HEADERS });
+}
+// A shared spot (Wine tab): /?place=<name>&ll=<lat,lon>&t=<type>&a=<address>&from=<handle>. Crawlers get a card; people land in the app on the same query.
+async function placePage(req, env, url) {
+  const app = appOrigin(url, env), q = url.searchParams;
+  const fromRaw = (q.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
+  const keep = new URLSearchParams(); for (const k of ["place", "ll", "t", "k", "a", "from"]) if (q.get(k)) keep.set(k, q.get(k).slice(0, 160));
+  const target = app + "/?" + keep.toString();
+  if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
+  const m = placeMeta({ name: q.get("place") || "", type: q.get("t") || "", address: q.get("a") || "", from }, { app });
+  return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: 200, headers: SHARE_HEADERS });
+}
 async function profilePage(req, env, handle, url) {
-  const APP_ORIGIN = appOrigin(url, env);
-  const u = await env.DB.prepare("SELECT id, name, username, bio, avatar_url, school, verified FROM users WHERE lower(username) = ?1").bind(handle).first();
-  const to = APP_ORIGIN + "/?u=" + encodeURIComponent(handle);
-  const title = u ? u.name + " (@" + u.username + ") on five" : "five";
-  const desc = u ? (u.bio || "Lines, events and plans on five.") : "What's happening, near you";
-  const img = u && u.avatar_url ? imgUrl(url.origin, "avatar", u.id, u.avatar_url) : APP_ORIGIN + "/og.png";
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '"><meta property="og:type" content="profile"><meta property="og:site_name" content="five"><meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(img) + '"><meta property="og:url" content="' + esc(to) + '"><meta name="twitter:card" content="summary"><link rel="canonical" href="' + esc(to) + '"><meta http-equiv="refresh" content="0;url=' + esc(to) + '"></head><body style="margin:0;background:#f4f4f2;font:16px system-ui;display:grid;place-items:center;height:100vh"><a href="' + esc(to) + '" style="color:#111">Open ' + esc(title) + '</a><script>location.replace(' + JSON.stringify(to) + ')<\/script></body></html>';
-  return new Response(req.method === "HEAD" ? null : html, { status: u ? 200 : 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  const app = appOrigin(url, env);
+  const fromRaw = (url.searchParams.get("from") || "").replace(/^@+/, "").toLowerCase();
+  const from = USERNAME.test(fromRaw) ? fromRaw : "";
+  const target = app + "/?u=" + encodeURIComponent(handle) + (from ? "&from=" + encodeURIComponent(from) : "");
+  if (!isBot(req.headers.get("User-Agent"))) return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "Vary": "User-Agent" } });
+  const d = await shareProfile(env, handle, url);
+  const m = d.user ? profileMeta(d.user, { app: d.app, api: d.api, from }) : genericMeta(d.app, "profile");
+  return new Response(req.method === "HEAD" ? null : shareHtml(m, { redirect: target }), { status: m.status, headers: SHARE_HEADERS });
+}
+// /og/l/<id>.png and /og/u/<handle>.png: generated 1200x630 cards. Privacy is checked on every request (before the
+// cache), so a Line that turns private, expires or is deleted stops drawing at once; it falls back to the site card.
+async function ogImage(req, env, ctx, kind, key, url) {
+  let d, m, el, ttl;
+  if (kind === "l") {
+    d = await shareLine(env, key, url);
+    if (d.vis !== "ok") return Response.redirect(d.app + "/og.png", 302);
+    m = lineMeta({ ...d.line, image: null }, { app: d.app, api: d.api });
+    ttl = 86400;
+  } else {
+    d = await shareProfile(env, key.toLowerCase(), url);
+    if (!d.user) return Response.redirect(d.app + "/og.png", 302);
+    m = profileMeta(d.user, { app: d.app, api: d.api });
+    ttl = 3600;
+  }
+  const cacheKey = new Request(m.image);
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) return req.method === "HEAD" ? new Response(null, { headers: hit.headers }) : hit;
+  try {
+    if (kind === "l") { const L = d.line; el = lineCard({ name: L.name, username: L.username, text: L.body, avatarSrc: await avatarData(L.avatar), verified: L.verified, sub: shareDay(L.createdAt) }); }
+    else { const U = d.user; el = profileCard({ ...U, avatarSrc: await avatarData(U.avatar) }); }
+    const png = await renderCard(el);
+    const res = new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=" + ttl, "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
+    ctx.waitUntil(cache.put(cacheKey, res.clone()));
+    return req.method === "HEAD" ? new Response(null, { headers: res.headers }) : res;
+  } catch (e) {
+    console.log("og render failed", kind, key, String(e && e.message || e));
+    return Response.redirect(d.app + "/og.png", 302);
+  }
 }
 async function tapPage(req, env, ctx, eventId, url) {
   const APP_ORIGIN = appOrigin(url, env);
@@ -484,8 +744,9 @@ async function tapPage(req, env, ctx, eventId, url) {
   const lead = handle ? handle + (inv && inv.going ? " is going" : " invited you") : "";
   const tapped = n === 0 ? "Be the first to tap in" : n === 1 ? "1 tapped in" : n + " tapped in";
   const desc = [lead, tapped, ev ? whenText(ev) : "", venue].filter(Boolean).join(" · ") + ". Tap in to see who’s going.";
-  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : APP_ORIGIN + "/og.png";
-  const canonical = url.origin + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
+  // image-led preview: the event's own poster/photo whenever it has one (user events, feed events, or an image URL on the event)
+  const image = ueImage ? ueImage : ev && ev.img ? APP_ORIGIN + "/media/fs/h/" + ev.img + ".jpg" : ev && /^https:\/\//.test(ev.imageUrl || "") ? ev.imageUrl : APP_ORIGIN + "/og.png";
+  const canonical = APP_ORIGIN + "/tap/" + encodeURIComponent(eventId) + (from ? "?from=" + encodeURIComponent(from) : "");
   const bot = BOT_UA.test(req.headers.get("User-Agent") || "");
   const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
     "<title>" + esc(title) + "</title>" +
@@ -521,7 +782,7 @@ async function overpass(query) {
   for (const ep of OVERPASS) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
-      const res = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "fiveshare-preview/1.0 (https://fiveshare.pages.dev)" }, body: "data=" + encodeURIComponent(query), signal: ctl.signal });
+      const res = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "fiveshare-preview/1.0 (https://five.omanano.com)" }, body: "data=" + encodeURIComponent(query), signal: ctl.signal });
       clearTimeout(t);
       if (!res.ok) { last = ep + " " + res.status; continue; }
       const j = await res.json();
@@ -574,7 +835,7 @@ async function placeImage(req, ctx, url) {
   let image = null;
   try {
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 6000);
-    const res = await fetch(t.href, { headers: { "User-Agent": "Mozilla/5.0 (compatible; five/1.0; +https://fiveshare.pages.dev)", Accept: "text/html" }, redirect: "follow", signal: ctl.signal });
+    const res = await fetch(t.href, { headers: { "User-Agent": "Mozilla/5.0 (compatible; five/1.0; +https://five.omanano.com)", Accept: "text/html" }, redirect: "follow", signal: ctl.signal });
     clearTimeout(timer);
     if (res.ok && /html/.test(res.headers.get("content-type") || "")) {
       const html = (await res.text()).slice(0, 400000);
@@ -595,7 +856,7 @@ async function geocode(req, ctx, url) {
   if (hit) return json(req, { ...(await hit.json()), cached: true });
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
-    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q), { headers: { "User-Agent": "fiveshare-preview/1.0 (https://fiveshare.pages.dev)" }, signal: ctl.signal });
+    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q), { headers: { "User-Agent": "fiveshare-preview/1.0 (https://five.omanano.com)" }, signal: ctl.signal });
     clearTimeout(t);
     if (!res.ok) return fail(req, 502, "OpenStreetMap geocoder answered " + res.status);
     const j = await res.json();
@@ -634,7 +895,7 @@ async function resolveMusic(link) {
     const clean = "https://music.apple.com" + path + (q ? "?i=" + q[1] : "");
     let title = null, art = null, src = "url-slug";
     try {
-      const res = await timedFetch(clean, { headers: { "User-Agent": "Mozilla/5.0 (compatible; fiveshare-preview/1.0; +https://fiveshare.pages.dev)", "Accept-Language": "en-US,en;q=0.9" } }, 6000);
+      const res = await timedFetch(clean, { headers: { "User-Agent": "Mozilla/5.0 (compatible; fiveshare-preview/1.0; +https://five.omanano.com)", "Accept-Language": "en-US,en;q=0.9" } }, 6000);
       if (res.ok) { const html = (await res.text()).slice(0, 200000); const t = metaTag(html, "og:title"), im = metaTag(html, "og:image"); if (t) { title = t.replace(/\s+on Apple Music$/i, "").slice(0, 120); src = "apple-og"; } if (im && /^https:\/\//.test(im)) art = im.replace(/\{w\}x\{h\}[a-z]*\.\{f\}/, "600x600bb.jpg"); }
     } catch { /* fall back to the slug */ }
     if (!title) title = slugTitle(m[3]).slice(0, 120);
@@ -709,12 +970,17 @@ async function handle(req, env, ctx) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(req) });
   const pm = /^\/(?:u\/|@)([A-Za-z0-9_.]{1,30})$/.exec(p);
   if (pm && (req.method === "GET" || req.method === "HEAD")) return profilePage(req, env, pm[1].toLowerCase(), url);
+  if (p === "/place" && (req.method === "GET" || req.method === "HEAD")) return placePage(req, env, url);
   if (p === "/api/username/check" && req.method === "GET") {
     const me = await currentUser(req, env);
     const st = await usernameState(env, url.searchParams.get("u"), me ? me.id : null);
     const sugg = st.available ? [] : await usernameSuggestions(env, url.searchParams.get("u") || url.searchParams.get("base"));
     return json(req, { ...st, suggestions: sugg });
   }
+  const lnm = /^\/l\/([A-Za-z0-9_-]{1,64})$/.exec(p);
+  if (lnm && (req.method === "GET" || req.method === "HEAD")) return linePage(req, env, lnm[1], url);
+  const ogm = /^\/og\/(l|u)\/([A-Za-z0-9_.-]{1,64})\.png$/.exec(p);
+  if (ogm && (req.method === "GET" || req.method === "HEAD")) return ogImage(req, env, ctx, ogm[1], ogm[2], url);
   const tm = /^\/tap\/([A-Za-z0-9_:-]{1,64})$/.exec(p);
   if (tm && (req.method === "GET" || req.method === "HEAD")) return tapPage(req, env, ctx, tm[1], url);
   // Approximate location from Cloudflare's edge (request.cf). Nothing is logged or stored: no IP, no coordinates.
@@ -723,7 +989,7 @@ async function handle(req, env, ctx) {
     const num = (v) => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; return Number.isFinite(n) ? n : null; };
     return json(req, { city: cf.city || null, region: cf.region || null, regionCode: cf.regionCode || null, country: cf.country || null, latitude: num(cf.latitude), longitude: num(cf.longitude), approximate: true });
   }
-  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "line-omg", "line-repost", "line-views", "follow", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo", "activity", "nearby", "geocode", "cart", "sessions", "music-oembed"] });
+  if (p === "/" || p === "/api" || p === "/api/health") return json(req, { ok: true, service: "fiveshare-api", features: ["auth", "rsvp", "chat", "rooms", "line", "line-omg", "line-repost", "line-views", "follow", "telemetry", "admin", "location", "tap", "profiles", "user_events", "username_login", "bio", "photo_posts", "geo", "activity", "nearby", "geocode", "cart", "sessions", "music-oembed", "chains"] });
 
   // Small images stored as data URLs are served as real images (keeps JSON lean).
   const im = /^\/api\/(avatar|line-image|event-image)\/([A-Za-z0-9_-]{1,64})$/.exec(p);
@@ -743,6 +1009,7 @@ async function handle(req, env, ctx) {
     const avatar = cleanImage(b.avatarUrl ?? b.avatar ?? null, 110000);
     const location = cleanLoc(b.location ?? null);
     const bio = cleanBio(b.bio ?? null);
+    const bday = validateBirthday(b.birthday), sexv = validateSex(b.sex, b.sexOther ?? b.sex_other);
     if (bio === undefined || (bio && bio.length > 160)) return fail(req, 400, "Bio is 160 characters or fewer");
     if (location === undefined) return fail(req, 400, "Pick a campus or city for your location");
     if (!EMAIL.test(email) || email.length > 254) return fail(req, 400, "Enter a valid email");
@@ -750,23 +1017,31 @@ async function handle(req, env, ctx) {
     // School is optional: people not on a campus join as "local" (East Coast city local).
     const schoolId = !school || school === "other" ? "local" : school;
     if (!SCHOOL_RE.test(schoolId)) return fail(req, 400, "Pick your school, or Not on campus");
-    if (password.length < 8 || password.length > 200) return fail(req, 400, "Password must be at least 8 characters");
-    if (username && !USERNAME.test(username)) return fail(req, 400, USERNAME_MSG);
-    if (username && (await reservedBlocked(env, username, null))) return fail(req, 409, "@" + username + " is taken");
+    if (!username) return fail(req, 400, "Pick an @username", { code: "username_required", field: "username" });
+    const pwProblem = passwordProblem(password, { email, username });
+    if (pwProblem) return fail(req, 400, pwProblem, { code: "weak_password", field: "password" });
+    if (!bday.ok) {
+      if (bday.code === "under_13") { await logActivity(env, "age_block", null, null, { context: "signup" }); return fail(req, 403, "You need to be 13 or older to use five. We haven't saved anything.", { code: "under_13", field: "birthday" }); }
+      return fail(req, 400, bday.message, { code: "birthday_" + bday.code, field: "birthday" });
+    }
+    if (!sexv.ok) return fail(req, 400, sexv.message, { code: "sex_" + sexv.code, field: "sex" });
+    if (username && !USERNAME.test(username)) return fail(req, 400, USERNAME_MSG, { code: "username_invalid", field: "username" });
+    if (username && (await reservedBlocked(env, username, null))) return fail(req, 409, "@" + username + " is taken", { code: "username_taken", field: "username" });
     if (username && sourceById(username)?.profile && sourceById(username).claimed === false && !(await approvedClaim(env, username))) return fail(req, 409, "@" + username + " is reserved until that profile is claimed");
     if (avatar === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link");
     if (limited("signup:" + (req.headers.get("CF-Connecting-IP") || ""), 8)) return fail(req, 429, "Slow down a little");
     const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(email).first();
-    if (exists) return fail(req, 409, "An account with that email already exists");
-    if (username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(username).first())) return fail(req, 409, "@" + username + " is taken");
+    if (exists) return fail(req, 409, "An account with that email already exists. Log in instead?", { code: "email_taken", field: "email" });
+    if (username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(username).first())) return fail(req, 409, "@" + username + " is taken", { code: "username_taken", field: "username" });
     const id = crypto.randomUUID();
     const hash = await hashPassword(password);
     const created = nowIso();
     try {
-      await env.DB.prepare("INSERT INTO users (id, email, name, school, password_hash, created_at, username, avatar_url, location, bio) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)").bind(id, email, name, schoolId, hash, created, username, avatar, location, bio).run();
+      await env.DB.prepare("INSERT INTO users (id, email, name, school, password_hash, created_at, username, avatar_url, location, bio, birthday, sex, sex_other) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)").bind(id, email, name, schoolId, hash, created, username, avatar, location, bio, bday.date, sexv.sex, sexv.sexOther).run();
     } catch { return fail(req, 409, "An account with that email or username already exists"); }
     const s = await newSession(env, id);
-    const u = { id, email, name, school: schoolId, username, avatar_url: avatar, location, bio, created_at: created };
+    const u = { id, email, name, school: schoolId, username, avatar_url: avatar, location, bio, created_at: created, birthday: bday.date, sex: sexv.sex, sex_other: sexv.sexOther };
+    // The activity log never gets the birthday or sex.
     await logActivity(env, "signup", u, null, { hasUsername: Boolean(username), hasAvatar: Boolean(avatar), location });
     return json(req, { token: s.token, expiresAt: s.expiresAt, user: profile(u, origin) }, 201);
   }
@@ -780,9 +1055,11 @@ async function handle(req, env, ctx) {
     const email = idRaw.includes("@") && !idRaw.startsWith("@") ? cleanEmail(idRaw) : null;
     const uname = !email ? idRaw.replace(/^@+/, "") : null;
     if ((!email && !(uname && USERNAME.test(uname))) || !password || password.length > 200) return fail(req, 400, "Email or @username and password are required");
-    if (limited("login:" + (email || uname), 10)) return fail(req, 429, "Too many tries. Wait a minute.");
+    if (limited("login:" + (email || uname), 10) || limited("loginip:" + (req.headers.get("CF-Connecting-IP") || ""), 40)) return fail(req, 429, "Too many tries. Wait a minute and try again.", { code: "rate_limited" });
     const u = email ? await env.DB.prepare("SELECT * FROM users WHERE email = ?1").bind(email).first() : await env.DB.prepare("SELECT * FROM users WHERE username = ?1").bind(uname).first();
-    if (!u || !(await verifyPassword(password, u.password_hash))) return fail(req, 401, email ? "Wrong email or password" : "Wrong @username or password");
+    if (!u) { await burnVerify(password); return fail(req, 401, email ? "Wrong email or password" : "Wrong @username or password", { code: "bad_credentials" }); }
+    if (!(await verifyPassword(password, u.password_hash))) return fail(req, 401, email ? "Wrong email or password" : "Wrong @username or password", { code: "bad_credentials" });
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?1 AND expires_at < ?2").bind(u.id, nowIso()).run().catch(() => {});
     const s = await newSession(env, u.id);
     await logActivity(env, "login", u, null, null);
     return json(req, { token: s.token, expiresAt: s.expiresAt, user: profile(u, origin) });
@@ -800,7 +1077,7 @@ async function handle(req, env, ctx) {
     if (!u) return fail(req, 401, "Not signed in");
     const b = await body(req, 120000);
     if (!b) return fail(req, 400, "Invalid JSON body (photo must be under 80KB)");
-    const next = { name: u.name, school: u.school, username: u.username, avatar_url: u.avatar_url, location: u.location || null, bio: u.bio || null };
+    const next = { name: u.name, school: u.school, username: u.username, avatar_url: u.avatar_url, location: u.location || null, bio: u.bio || null, birthday: u.birthday || null, sex: u.sex || null, sex_other: u.sex_other || null };
     if (b.bio !== undefined) { const bi = cleanBio(b.bio); if (bi === undefined || (bi && bi.length > 160)) return fail(req, 400, "Bio is 160 characters or fewer"); next.bio = bi; }
     if (b.location !== undefined) { const l = cleanLoc(b.location); if (l === undefined) return fail(req, 400, "Pick a campus or city for your location"); next.location = l; }
     if (b.name !== undefined) { const n = cleanName(b.name); if (n.length < 1 || n.length > 60) return fail(req, 400, "Name must be 1-60 characters"); next.name = n; }
@@ -812,11 +1089,49 @@ async function handle(req, env, ctx) {
       if (un && un !== u.username && (await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?1").bind(un).first())) return fail(req, 409, "@" + un + " is taken");
       next.username = un;
     }
+    // Birthday is set once (the 13+ gate can't be walked back by editing it) and only for the owner. Under 13: nothing is stored.
+    if (b.birthday !== undefined) {
+      const bd = validateBirthday(b.birthday);
+      if (!bd.ok) {
+        if (bd.code === "under_13") { await logActivity(env, "age_block", u, null, { context: "profile" }); return fail(req, 403, "You need to be 13 or older to use five. We haven't saved your birthday.", { code: "under_13", field: "birthday" }); }
+        return fail(req, 400, bd.message, { code: "birthday_" + bd.code, field: "birthday" });
+      }
+      if (u.birthday && u.birthday !== bd.date) return fail(req, 409, "Your birthday is already set and can't be changed here.", { code: "birthday_locked", field: "birthday" });
+      next.birthday = bd.date;
+    }
+    if (b.sex !== undefined) { const sx = validateSex(b.sex, b.sexOther ?? b.sex_other); if (!sx.ok) return fail(req, 400, sx.message, { code: "sex_" + sx.code, field: "sex" }); next.sex = sx.sex; next.sex_other = sx.sexOther; }
     if (b.avatarUrl !== undefined || b.avatar !== undefined) { const a = cleanImage(b.avatarUrl ?? b.avatar, 110000); if (a === undefined) return fail(req, 400, "Profile photo must be a small JPEG/PNG/WebP (under 80KB) or an https link"); next.avatar_url = a; }
-    await env.DB.prepare("UPDATE users SET name = ?1, school = ?2, username = ?3, avatar_url = ?4, location = ?5, bio = ?7 WHERE id = ?6").bind(next.name, next.school, next.username, next.avatar_url, next.location, u.id, next.bio).run();
+    await env.DB.prepare("UPDATE users SET name = ?1, school = ?2, username = ?3, avatar_url = ?4, location = ?5, bio = ?7, birthday = ?8, sex = ?9, sex_other = ?10 WHERE id = ?6").bind(next.name, next.school, next.username, next.avatar_url, next.location, u.id, next.bio, next.birthday, next.sex, next.sex_other).run();
     if (b.showSchool !== undefined) { next.show_school = b.showSchool && u.edu_confirmed ? 1 : 0; await env.DB.prepare("UPDATE users SET show_school = ?1 WHERE id = ?2").bind(next.show_school, u.id).run(); }
-    await logActivity(env, "profile_update", { ...u, school: next.school }, null, { fields: Object.keys(b).filter((k) => ["name", "school", "username", "avatarUrl", "avatar", "location", "bio"].includes(k)) });
+    await logActivity(env, "profile_update", { ...u, school: next.school }, null, { fields: Object.keys(b).filter((k) => ["name", "school", "username", "avatarUrl", "avatar", "location", "bio", "birthday", "sex"].includes(k)) });
     return json(req, { user: profile({ ...u, ...next }, origin) });
+  }
+
+  // Sign-up step 1 asks this so "you already have an account" shows before the person fills in three more steps.
+  if (p === "/api/auth/email-check" && req.method === "GET") {
+    if (limited("emailchk:" + (req.headers.get("CF-Connecting-IP") || ""), 30)) return fail(req, 429, "Slow down a little", { code: "rate_limited" });
+    const e = cleanEmail(url.searchParams.get("email"));
+    if (!EMAIL.test(e) || e.length > 254) return json(req, { valid: false, available: false });
+    const row = await env.DB.prepare("SELECT 1 AS x FROM users WHERE email = ?1").bind(e).first();
+    return json(req, { valid: true, available: !row });
+  }
+
+  // Change password while signed in (current password required). Other sessions are signed out. No email involved.
+  if (p === "/api/auth/password" && req.method === "POST") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Not signed in");
+    const b = await body(req);
+    if (!b) return fail(req, 400, "Invalid JSON body");
+    const cur = typeof b.currentPassword === "string" ? b.currentPassword : "", next = typeof b.newPassword === "string" ? b.newPassword : "";
+    if (limited("pw:" + u.id, 6)) return fail(req, 429, "Too many tries. Wait a minute and try again.", { code: "rate_limited" });
+    const row = await env.DB.prepare("SELECT password_hash FROM users WHERE id = ?1").bind(u.id).first();
+    if (!cur || cur.length > 200 || !row || !(await verifyPassword(cur, row.password_hash))) return fail(req, 401, "Your current password isn't right", { code: "bad_credentials", field: "currentPassword" });
+    const prob = passwordProblem(next, { email: u.email, username: u.username });
+    if (prob) return fail(req, 400, prob, { code: "weak_password", field: "newPassword" });
+    await env.DB.prepare("UPDATE users SET password_hash = ?1 WHERE id = ?2").bind(await hashPassword(next), u.id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?1 AND token != ?2").bind(u.id, u.token).run();
+    await logActivity(env, "password_change", u, null, null);
+    return json(req, { ok: true });
   }
 
   if (p === "/api/auth/logout" && req.method === "POST") {
@@ -909,7 +1224,7 @@ async function handle(req, env, ctx) {
     if (!isAdminEmail(u.email)) return fail(req, 403, "Admins only");
     if (p === "/api/admin/overview") return json(req, await adminOverview(env, origin));
     const text = await adminExport(env);
-    const h = headers(req, { "Content-Type": "application/x-ndjson; charset=utf-8", "Content-Disposition": 'attachment; filename="fiveshare-training-data.jsonl"' });
+    const h = headers(req, { "Content-Type": "application/x-ndjson; charset=utf-8", "Content-Disposition": 'attachment; filename="five-training-data.jsonl"' });
     return new Response(text, { status: 200, headers: h });
   }
 
@@ -924,7 +1239,7 @@ async function handle(req, env, ctx) {
       return fail(req, 404, "No one on five goes by @" + um[1].toLowerCase());
     }
     const [lines, cnt, going, hosted] = await env.DB.batch([
-      env.DB.prepare(LINE_SELECT + "AND p.user_id = ?3 ORDER BY p.created_at DESC LIMIT 50").bind(viewer ? viewer.id : "", nowIso(), row.id),
+      env.DB.prepare(LINE_SELECT + "AND p.user_id = ?3 AND (p.world != 'followers' OR p.user_id = ?1 OR EXISTS(SELECT 1 FROM user_follows vf WHERE vf.follower_id = ?1 AND vf.followee_id = p.user_id)) ORDER BY p.created_at DESC LIMIT 50").bind(viewer ? viewer.id : "", nowIso(), row.id),
       env.DB.prepare("SELECT COUNT(*) AS n FROM line_posts WHERE user_id = ?1 AND (expires_at IS NULL OR expires_at > ?2)").bind(row.id, nowIso()),
       env.DB.prepare("SELECT event_id FROM rsvps WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 200").bind(row.id),
       env.DB.prepare(UE_SELECT + "WHERE e.user_id = ?1 ORDER BY e.start_iso ASC LIMIT 100").bind(row.id),
@@ -989,23 +1304,73 @@ async function handle(req, env, ctx) {
     if (!u) return fail(req, 401, "Sign in to drop a Line");
     return dropLine(req, env, u, origin);
   }
+  if (p === "/api/line/worlds/feed" && req.method === "GET") {
+    // Line Worlds: Sports (live scores + top performers), Sport trending, Entertainment gossip, Explore. Verified sources only (worker/line-worlds.mjs).
+    const world = (url.searchParams.get("world") || "").toLowerCase();
+    if (!WORLDS.includes(world)) return fail(req, 400, "Unknown world");
+    const r = await worldFeed(world, { snapshot: worldsSnapshot, live: env.LINE_WORLDS_LIVE !== "0" });
+    const res = json(req, r);
+    res.headers.set("cache-control", "public, max-age=" + (world === "sports" ? 30 : 120));
+    return res;
+  }
   if (p === "/api/line/worlds" && req.method === "GET") {
     const r = await env.DB.prepare("SELECT world, COUNT(*) AS lines, MAX(created_at) AS latest FROM line_posts WHERE (expires_at IS NULL OR expires_at > ?1) GROUP BY world ORDER BY lines DESC LIMIT 80").bind(nowIso()).all();
     return json(req, { worlds: r.results });
+  }
+  const jm = /^\/api\/line\/([A-Za-z0-9_-]{1,64})\/(invite|join-chain)$/.exec(p);
+  if (jm) {
+    const u = await currentUser(req, env);
+    if (jm[2] === "invite" && req.method === "GET") {
+      const ok = await loadInvite(env, jm[1], u ? u.id : null);
+      if (!ok) return fail(req, 404, UNAVAILABLE);
+      let line = await env.DB.prepare(LINE_SELECT + "AND p.id = ?3").bind(u ? u.id : "", nowIso(), jm[1]).first();
+      if (!line) return fail(req, 404, UNAVAILABLE);
+      try { [line] = await attachSourceAvatars([line], env); } catch {}
+      const st = await chainInviteState(env, ok.row, ok.root, u ? u.id : null, origin, url.searchParams.get("from"));
+      return json(req, { line: shapeLine(origin)(line), signedIn: Boolean(u), ...st });
+    }
+    if (jm[2] === "join-chain" && req.method === "POST") {
+      if (!u) return fail(req, 401, "Sign in to join the chain");
+      if (limited("jc:" + u.id, 30)) return fail(req, 429, "Slow down a little");
+      const ok = await loadInvite(env, jm[1], u.id);
+      if (!ok) return fail(req, 404, UNAVAILABLE);
+      const b = (await body(req, 2000)) || {};
+      const fromH = String(b.from || "").replace(/^@+/, "").toLowerCase();
+      const inv = USERNAME.test(fromH) ? await env.DB.prepare("SELECT id FROM users WHERE username = ?1").bind(fromH).first() : null;
+      const rootId = chainRootOf(ok.row);
+      await ensureMembers(env);
+      await env.DB.prepare("INSERT OR IGNORE INTO line_chain_members (root_id, user_id, invited_by, joined_at) VALUES (?1, ?2, ?3, ?4)").bind(rootId, u.id, inv && inv.id !== u.id ? inv.id : null, nowIso()).run();
+      await logActivity(env, "chain_join", u, rootId, { via: "invite", from: inv ? fromH : null });
+      const st = await chainInviteState(env, ok.row, ok.root, u.id, origin, fromH);
+      return json(req, { joined: true, ...st });
+    }
+  }
+  // Anyone shown or credited in a seeded post (a brand, a venue, or a person whose public post is featured) can ask for it to come down.
+  const tdm = /^\/api\/line\/(seed-[a-z0-9-]{1,59})\/takedown$/.exec(p);
+  if (tdm && req.method === "POST") {
+    if (!seedById(tdm[1])) return fail(req, 404, "That post is gone");
+    const b = (await body(req)) || {};
+    const built = buildTakedown({ id: "post:" + tdm[1], profile: true }, b);
+    if (built.error) return fail(req, 400, built.error);
+    if (limited("src:" + (req.headers.get("CF-Connecting-IP") || "anon"), 8)) return fail(req, 429, "Slow down a little");
+    try { await saveRequest(env, built.row); } catch { return fail(req, 500, "Couldn't save that request"); }
+    return json(req, { ok: true, status: "pending", id: built.row.id });
   }
   const lm = /^\/api\/line\/([A-Za-z0-9_-]{1,64})\/(like|save|delete|omg|repost|view)$/.exec(p);
   if (lm && req.method === "POST") {
     const u = await currentUser(req, env);
     if (lm[2] === "view") {
-      const exists = await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
+      const exists = isSeedId(lm[1]) ? seedById(lm[1]) : await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
       if (!exists) return fail(req, 404, "That Line is gone");
       const viewer = u ? "u:" + u.id : "a:" + (await sha((req.headers.get("CF-Connecting-IP") || "") + "|" + (req.headers.get("User-Agent") || ""))).slice(0, 20);
       await env.DB.prepare("INSERT OR IGNORE INTO line_views (post_id, viewer, created_at) VALUES (?1, ?2, ?3)").bind(lm[1], viewer, nowIso()).run();
       return json(req, { engagement: await lineEngagement(env, lm[1], u) });
     }
     if (!u) return fail(req, 401, "Sign in first");
-    const post = await env.DB.prepare("SELECT id, user_id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
+    const seed = isSeedId(lm[1]) ? seedById(lm[1]) : null;
+    const post = seed ? { id: seed.id, user_id: seed.userId, seeded: true } : await env.DB.prepare("SELECT id, user_id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
     if (!post) return fail(req, 404, "That Line is gone");
+    if (lm[2] === "delete" && post.seeded) return fail(req, 403, "Seeded posts come down through Request removal");
     if (lm[2] === "delete") {
       if (post.user_id !== u.id && !isAdminEmail(u.email)) return fail(req, 403, "Not yours");
       await env.DB.batch([env.DB.prepare("DELETE FROM line_likes WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_saves WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_omg WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_reposts WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_views WHERE post_id = ?1").bind(post.id), env.DB.prepare("DELETE FROM line_posts WHERE id = ?1").bind(post.id)]);
@@ -1029,7 +1394,9 @@ async function handle(req, env, ctx) {
     const has = await env.DB.prepare("SELECT 1 AS y FROM user_follows WHERE follower_id = ?1 AND followee_id = ?2").bind(u.id, t.id).first();
     if (has) await env.DB.prepare("DELETE FROM user_follows WHERE follower_id = ?1 AND followee_id = ?2").bind(u.id, t.id).run();
     else { await env.DB.prepare("INSERT OR IGNORE INTO user_follows (follower_id, followee_id, created_at) VALUES (?1, ?2, ?3)").bind(u.id, t.id, nowIso()).run(); await logActivity(env, "follow", u, t.id, null); }
-    return json(req, { following: !has, ...(await followCounts(env, t.id)) });
+    // followCounts also has a "following" count; spread it first so the boolean the client reads is not overwritten by a number.
+    const fc = await followCounts(env, t.id);
+    return json(req, { followers: fc.followers, followingCount: fc.following, following: !has });
   }
   if ((p === "/api/me/following" || p === "/api/me/followers") && req.method === "GET") {
     const u = await currentUser(req, env);
@@ -1037,6 +1404,43 @@ async function handle(req, env, ctx) {
     const out = p.endsWith("following");
     const r = await env.DB.prepare("SELECT x.id, x.name, x.username, x.school, x.avatar_url, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = ?1 AND b.followee_id = x.id) AS iFollow, EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = x.id AND b.followee_id = ?1) AS followsMe FROM user_follows f JOIN users x ON x.id = " + (out ? "f.followee_id" : "f.follower_id") + " WHERE " + (out ? "f.follower_id" : "f.followee_id") + " = ?1 AND x.username IS NOT NULL ORDER BY f.created_at DESC LIMIT 200").bind(u.id).all();
     return json(req, { people: r.results.map((x) => ({ id: x.id, name: x.name, username: x.username, school: x.school, avatarUrl: imgUrl(origin, "avatar", x.id, x.avatar_url), iFollow: Boolean(x.iFollow), followsMe: Boolean(x.followsMe) })) });
+  }
+  // five Wrapped: your year on five. Only the signed-in user's own aggregates (worker/wrapped.mjs has the privacy rules).
+  if (p === "/api/wrapped" && req.method === "GET") {
+    if (!wrappedOpen(env)) return fail(req, 404, "Not found"); // release gate: nothing before 30 Dec 2026
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in to see your Wrapped");
+    const q = parseWrappedQuery(url.searchParams);
+    if (q.error) return fail(req, 400, q.error);
+    if (limited("wrapped:" + u.id, 20)) return fail(req, 429, "Slow down a little");
+    return json(req, await buildWrapped(env, u, { year: q.year, tz: q.tz, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw) }));
+  }
+  if (p === "/api/me/pine-recent" && req.method === "GET") {
+    const u = await currentUser(req, env);
+    if (!u) return fail(req, 401, "Sign in first");
+    return json(req, { items: await pineRecent(env, u, origin) });
+  }
+  if (p.startsWith("/api/dine/") || p.startsWith("/api/push/")) {
+    const r = await handleDine(req, env, p, url, { currentUser, json, fail, body, limited, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw) });
+    if (r) return r;
+  }
+  // Chain media (rings, cast stories, bubbles): photos/videos in KV (worker/chains-media.mjs). Before /api/chains/:id routes.
+  if (p === "/api/chains/media" || p.startsWith("/api/chains/media/")) {
+    const r = await handleChainMedia(req, env, p, url, { currentUser, json, fail, limited });
+    if (r) return r;
+  }
+  // Shared chains / crews / community pines + show mode (worker/chains-shared.mjs). Before event-chains and chains so its paths win.
+  {
+    const r = await handleSharedChains(req, env, p, url, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, limited, tapIn });
+    if (r) return r;
+  }
+  if (p === "/api/event-chains" || p.startsWith("/api/event-chains/")) {
+    const r = await handleEventChains(req, env, p, url, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, limited, tapIn, isSeedId, seedById, hiddenSeeds, eventEndHint: dineEventEnd });
+    if (r) return r;
+  }
+  if (p === "/api/chains" || p.startsWith("/api/chains/")) {
+    const r = await handleChains(req, env, p, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, tapIn });
+    if (r) return r;
   }
   if (p === "/api/users" && req.method === "GET") {
     const u = await currentUser(req, env);
@@ -1120,7 +1524,7 @@ async function handle(req, env, ctx) {
       const existing = await env.DB.prepare("SELECT 1 AS yes FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).first();
       const want = typeof b.going === "boolean" ? b.going : !existing;
       if (want && !existing) { await env.DB.prepare("INSERT OR IGNORE INTO rsvps (event_id, user_id, created_at) VALUES (?1, ?2, ?3)").bind(eventId, u.id, nowIso()).run(); await joinChain(env, u, eventId, true); await logActivity(env, "rsvp_on", u, eventId, typeof b.title === "string" ? { title: b.title.slice(0, 140) } : null); }
-      if (!want && existing) { await env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).run(); await joinChain(env, u, eventId, false); await logActivity(env, "rsvp_off", u, eventId, null); }
+      if (!want && existing) { await env.DB.prepare("DELETE FROM rsvps WHERE event_id = ?1 AND user_id = ?2").bind(eventId, u.id).run(); await joinChain(env, u, eventId, false); await onTapOut(env, u.id, eventId); await logActivity(env, "rsvp_off", u, eventId, null); }
       return json(req, await social(env, eventId, u, origin));
     }
     if (action === "messages" && req.method === "POST") {
@@ -1146,5 +1550,9 @@ export default {
   async fetch(req, env, ctx) {
     try { return await handle(req, env, ctx); }
     catch (e) { return fail(req, 500, "Server error"); }
+  },
+  // Cron Trigger (wrangler config: [triggers] crons = ["*/5 * * * *"]): sends due Dine reminders by Web Push.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sendDueReminders(env).then((r) => { if (r.due) console.log("dine reminders", JSON.stringify(r)); }).catch((e) => console.log("dine reminders failed", String(e && e.message))));
   },
 };
