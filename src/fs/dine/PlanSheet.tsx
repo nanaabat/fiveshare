@@ -6,6 +6,7 @@
    Follow-up: when, where, who's in, the chain, invite friends. Chains reuse the Line's event chain UI (line-groupchain-ui). Solid surfaces only, no blur. */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Poster, Ic } from "./parts";
+import { lineFallbackAv } from "../avatar";
 import type { Pick } from "./curate";
 import type { LineEnv } from "../nana-line";
 import type { GroupChain } from "../line-groupchain";
@@ -18,10 +19,12 @@ export type SheetReq = { p: Pick; kind: "plan" | "remind" | "follow" };
 const X = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>;
 const SHARE_IOS = <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M6 11H5v9.5h14V11h-1" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const first = (n: string) => (n || "").split(/\s+/)[0] || n;
-const initial = (n: string) => (n || "?").trim().charAt(0).toUpperCase();
-
-function FaceDot({ f, cls = "dp-face" }: { f: Face; cls?: string }) {
-  return f.avatarUrl ? <span className={cls + " img" + (f.known ? " known" : "")}><img src={f.avatarUrl} alt="" /></span> : <span className={cls + (f.known ? " known" : "")}>{initial(f.name)}</span>;
+/* Profile faces in five's dock ring style (five.css .ii1-phone-tabs: --dock-squircle 30%, --dock-gap 1.5px, --dock-ring 2px):
+   a filleted-square photo, a thin gap, and an ink outer ring on the same shape. No photo -> five's default avatar, same shape.
+   "You" and people you follow / who follow you wear the ring (the Pine tile's front-tile ring); every stacked face has the light outline. */
+function FaceDot({ f, ring = false, me = false, cls = "dp-face" }: { f: { name: string; avatarUrl: string | null } | null; ring?: boolean; me?: boolean; cls?: string }) {
+  const src = f?.avatarUrl || lineFallbackAv();
+  return <span className={cls + (ring ? " ring" : "") + (me ? " me" : "") + (f?.avatarUrl ? "" : " dflt")} title={me ? "You" : f?.name}><img src={src} alt="" /></span>;
 }
 
 /* Who's pulling up / who tapped in: real people with saved plans (people you follow or who follow you first). Never invented. */
@@ -42,8 +45,8 @@ function Who({ id, mode, mine, signedIn }: { id: string; mode: PlanMode; mine: b
   return (
     <div className="dp-faces">
       <div className="dp-facesrow" aria-hidden>
-        {mine && <span className="dp-face me">You</span>}
-        {faces.slice(0, 4).map((f) => <FaceDot key={f.id} f={f} />)}
+        {mine && <FaceDot f={going?.me || null} ring me />}
+        {faces.slice(0, 4).map((f) => <FaceDot key={f.id} f={f} ring={f.known} />)}
         {others > faces.slice(0, 4).length && signedIn && <span className="dp-face more">+{others - faces.slice(0, 4).length}</span>}
         {!faces.length && !mine && <span className="dp-face add">+</span>}
       </div>
@@ -61,8 +64,8 @@ export function FacesRow({ id, mode }: { id: string; mode: PlanMode }) {
   const verb = mode === "go" ? "pulling up" : "tapped in";
   return (
     <div className="dp-mini" aria-label={g.count + " " + verb}>
-      {mine && <span className="dp-face me">You</span>}
-      {g.faces.slice(0, 3).map((f) => <FaceDot key={f.id} f={f} />)}
+      {mine && <FaceDot f={g.me || null} ring me />}
+      {g.faces.slice(0, 3).map((f) => <FaceDot key={f.id} f={f} ring={f.known} />)}
       <span>{g.count === 1 && mine ? "You’re " + verb : g.count + " " + verb + (g.friends ? " · " + g.friends + " you know" : "")}</span>
     </div>
   );

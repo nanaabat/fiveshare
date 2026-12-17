@@ -101,7 +101,9 @@ export async function handleDine(req, env, p, url, h) {
     const ph = ids.map((_, i) => "?" + (i + 2)).join(",");
     const counts = await env.DB.prepare("SELECT item_id, COUNT(*) AS n, MAX(CASE WHEN user_id = ?1 THEN 1 ELSE 0 END) AS mine FROM dine_plans WHERE item_id IN (" + ph + ") GROUP BY item_id").bind(me, ...ids).all();
     const going = {};
-    for (const id of ids) going[id] = { count: 0, mine: false, faces: [], friends: 0 };
+    // me: the signed-in user's own face, so "You" shows their profile photo (five's default avatar when they have none).
+    const meFace = u ? { id: u.id, name: u.name || u.username || "", username: u.username || null, avatarUrl: h.avatar(u.id, u.avatar_url) } : null;
+    for (const id of ids) going[id] = { count: 0, mine: false, faces: [], friends: 0, me: meFace };
     for (const r of counts.results || []) going[r.item_id] = { ...going[r.item_id], count: Number(r.n), mine: Boolean(r.mine) };
     if (u) {
       // Faces are real people with saved plans. People I follow first, then people who follow me, then everyone else; newest first. Never me (the client shows "You").

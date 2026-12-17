@@ -15,7 +15,8 @@ export type ServerPlan = { itemId: string; mode: PlanMode; slot: string | null; 
 export type Plan = { id: string; mode: PlanMode; slot: string; slotT: number | null; where: string; venue: string | null; party?: Party; partyPlace: string | null; chainId: string | null; at: number };
 export type Reminder = { id: string; itemId: string; mode: PlanMode; title: string; body: string; cta: string; url: string; eventAt: string | null; fireAt: string; status: "pending" | "sending" | "sent" | "failed"; delivered: "push" | "inbox" | null; sentAt: string | null; seen: boolean; text?: string };
 export type Face = { id: string; name: string; username: string | null; avatarUrl: string | null; known: boolean };
-export type Going = { count: number; mine: boolean; faces: Face[]; friends: number };
+export type MeFace = { id: string; name: string; username: string | null; avatarUrl: string | null };
+export type Going = { count: number; mine: boolean; faces: Face[]; friends: number; me?: MeFace | null };
 
 type Fetcher = <T>(path: string, init?: RequestInit & { token?: string | null }) => Promise<T>;
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");

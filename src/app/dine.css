@@ -397,3 +397,23 @@ html.dine-d body, html.dine-d .app { background: #000; }
 .dp-indot { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: #FF5A00; }
 
 .dp-face.me { font-size: 9.5px; letter-spacing: -.02em; }
+
+/* ===== Who's pulling up / who tapped in: five's profile faces in the dock's ring style (five.css .ii1-phone-tabs) =====
+   Filleted-square photo (border-radius 30%), thin 1.5px gap, 2px outer ring on the same shape. No orange.
+   Dine is black, so the ring is flipped: dark gap + WHITE outer ring. Stacked faces overlap and each has a light outline (the Pine tiles' 1.5px border). */
+.dp-facesrow, .dp-mini { --dpf-r: 30%; --dpf-gap: 1.5px; --dpf-ring: 2px; --dpf-ringc: #fff; --dpf-gapc: #161618; --dpf-outline: rgba(255, 255, 255, .88); }
+.dp-face { position: relative; box-sizing: border-box; width: 34px; height: 34px; border-radius: var(--dpf-r, 30%); background: #EAEAEC; border: var(--dpf-gap, 1.5px) solid var(--dpf-outline, rgba(255, 255, 255, .88)); padding: 0; margin-left: -8px; overflow: visible; display: block; flex: none; }
+.dp-facesrow .dp-face:first-child, .dp-mini .dp-face:first-child { margin-left: 0; }
+.dp-face img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: calc(var(--dpf-r, 30%) - 1.5px); }
+.dp-face.dflt img { object-fit: contain; padding: 8% 8% 0; box-sizing: border-box; }
+.dp-face.ring { border-color: var(--dpf-gapc, #161618); box-shadow: 0 0 0 var(--dpf-ring, 2px) var(--dpf-ringc, #fff); z-index: 2; }
+.dp-face.add, .dp-face.more { display: grid; place-items: center; background: #26262a; color: #c7c7cc; border: 1.5px dashed #8e8e93; font: 700 14px/1 var(--esi-font-sans); }
+.dp-face.more { font-size: 10px; }
+.dp-facesrow .dp-face:nth-child(1) { z-index: 6; } .dp-facesrow .dp-face:nth-child(2) { z-index: 5; } .dp-facesrow .dp-face:nth-child(3) { z-index: 4; } .dp-facesrow .dp-face:nth-child(4) { z-index: 3; }
+.dp-facesrow .dp-face.ring { z-index: 7; }
+.dp-mini .dp-face { width: 24px; height: 24px; margin-left: -6px; }
+.dp-mini .dp-face:first-child { margin-left: 0; }
+/* Light backgrounds: the dock as drawn, white gap + black (ink) outer ring. */
+.dp-on-light, .dp-on-light .dp-facesrow, .dp-on-light .dp-mini { --dpf-ringc: #111; --dpf-gapc: #fff; --dpf-outline: #fff; }
+.dp-mini .dp-face { border-color: var(--dpf-outline, rgba(255, 255, 255, .88)); } .dp-mini .dp-face.ring { border-color: var(--dpf-gapc, #161618); }
+.dp-mini { --dpf-gapc: #000; }
