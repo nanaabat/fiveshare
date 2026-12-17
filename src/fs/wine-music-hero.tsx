@@ -132,7 +132,7 @@ export function WineMusicHero({ pl, title, onTrack, onOpenPlayer, popArtist = fa
       </>}
       {vk === "tracklist" && <ol className="wmh__tl">
         {tracks.slice(0, 8).map((x, k) => (
-          <li key={k} className={k === i ? "is-on" : ""} style={{ left: TL_X[k] + "%", top: (27 + k * 6.6) + "%" }}>
+          <li key={k} className={k === i ? "is-on" : ""} style={{ left: TL_X[k] + "%", top: (26 + k * 7.6) + "%" }}>
             <button type="button" onClick={() => { want.current = true; setI(k); void load(k, true); }}><small>{k + 1}</small><span>{x.title}</span><em>{x.artist.toLocaleLowerCase()}</em></button>
           </li>
         ))}

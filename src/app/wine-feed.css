@@ -1290,3 +1290,25 @@ body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
 .wmh--workflow .wmh__big { height: 9.5%; left: 6%; right: 6%; width: 88%; }
 .wmh--workflow .wmh__wwe { top: calc(50% - 30px); }
 
+
+/* ===== final6 pass 2 ===== */
+/* tracklist: the official frames are dark studio shots, and multiplying them onto the cream paper kept the whole cover dark.
+   Invert the grayscale frame first, so the dark backdrop prints as cream #CEB8AA and the lit face prints as ink, like the Bandicoot pin.
+   All type is ink on the cream (no white type). */
+.wmh--tracklist .wmh__media { filter: grayscale(1) invert(1) brightness(1.15) contrast(.8); }
+.wmh--tracklist .wmh__tl button, .wmh--tracklist.is-b .wmh__tl button { color: #371816; }
+.wmh--tracklist .wmh__mini, .wmh--tracklist .wmh__ctl button, .wmh--tracklist.is-b .wmh__mini, .wmh--tracklist.is-b .wmh__ctl button { color: #371816; }
+.wmh--tracklist .wmh__a, .wmh--tracklist .wmh__scrub, .wmh--tracklist.is-b .wmh__a, .wmh--tracklist.is-b .wmh__scrub { color: rgba(55,24,22,.75); }
+.wmh--tracklist .wmh__scrub i, .wmh--tracklist.is-b .wmh__scrub i { background: rgba(55,24,22,.25); }
+.wmh--tracklist .wmh__scrub em, .wmh--tracklist.is-b .wmh__scrub em { background: #371816; }
+.wmh--tracklist .wmh__credit, .wmh--tracklist.is-b .wmh__credit { color: rgba(55,24,22,.75); }
+.wmh--tracklist .wmh__e { background: #371816; color: #ceb8aa; }
+/* tracklist entries: each block is number + title + artist (~34px); 6.6% steps let neighbours touch. Wider steps and a narrower column keep every entry clear. */
+.wmh--tracklist .wmh__tl li { max-width: 38%; }
+
+/* props: lift the frame more so the orange cut is the pin's orange, not brown */
+.wmh--props .wmh__media { filter: grayscale(1) contrast(.95) brightness(2.6); }
+
+/* glow-b: Tyla's frame multiplied after a lift keeps her face clear on the warm white, not a faded wash */
+.wmh--glow.is-b .wmh__media { mix-blend-mode: multiply; opacity: 1; filter: grayscale(.15) brightness(1.9) contrast(.8); }
+
