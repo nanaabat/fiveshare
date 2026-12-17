@@ -27,7 +27,7 @@ import { WineViewer } from "./wine-viewer";
 import { usePullRefresh, PullSpinner } from "./pull-refresh";
 import { buildActions, actionLabel, shareLink, postUrl } from "./wine-actions";
 import type { ActionCtx } from "./wine-join-sheet";
-import { BUNDLED, CITIES, CITY_KEY, GEO_ASK_KEY, TASTE_KEY, DEFAULT_TASTE, buildFeed, cityById, cityByName, fetchGeo, geolocate, loadWinePosts, nearestCity, profileCity, ymd, GROUP_LABEL, railFor, shortTitle, featuredName, type RailItem, type WineCity } from "./wine-data";
+import { BUNDLED, CITIES, CITY_KEY, GEO_ASK_KEY, TASTE_KEY, DEFAULT_TASTE, buildFeed, cityById, cityByName, fetchGeo, geolocate, loadWinePosts, nearestCity, profileCity, ymd, GROUP_LABEL, railFor, shortTitle, featuredName, lcName, type RailItem, type WineCity } from "./wine-data";
 import { WineTripSheet, WineSplitSheet, FRIENDS } from "./wine-trip";
 import { WineCartPanel, LISTS_KEY, CART_KEY, CART_THEME_KEY, type CartTheme, itemFromPost, ingredientItems, type CartItem } from "./wine-cart";
 import type { MusicTrack } from "./wine-music-services";
@@ -288,22 +288,22 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
     <article id={"wine-" + post.id} className={"wf-post wf-post--" + post.kind + (post.group ? " wf-post--g-" + post.group : "") + (post.theme ? " wf-post--xp" : "")} data-example={post.local ? undefined : "true"}>
       <header className="wf-people">
         {creator ? (
-          <a className="wf-author wf-author--link" href={creator.url} target="_blank" rel="noopener noreferrer" aria-label={"Open " + creator.handle + " on " + (creator.platform === "tiktok" ? "TikTok" : "YouTube")}>
+          <a className="wf-author wf-author--link" href={creator.url} target="_blank" rel="noopener noreferrer" aria-label={"Open " + lcName(creator.handle) + " on " + (creator.platform === "tiktok" ? "TikTok" : "YouTube")}>
             <span className="wf-av" aria-hidden>{creator.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={creator.avatar} alt="" draggable={false} /> : null}</span>
-            <span className="wf-name">{creator.handle}</span>
+            <span className="wf-name">{lcName(creator.handle)}</span>
           </a>
         ) : pl && !hero ? (
-          <button type="button" className="wf-author wf-author--btn" onClick={() => onProfile(pl.host.handle)} aria-label={"Open " + pl.host.name + "'s music profile"}>
+          <button type="button" className="wf-author wf-author--btn" onClick={() => onProfile(pl.host.handle)} aria-label={"Open " + lcName(pl.host.name) + "'s music profile"}>
             <span className="wf-av">{PROFILE_HANDLES.includes(pl.host.handle) ? <img src={profileFor(pl.host.handle).avatar} alt="" draggable={false} /> : avatar ? <img src={avatar} alt="" draggable={false} /> : post.who[0].toUpperCase()}</span>
-            <span className="wf-name">{post.who}{post.verified && <WineSeal title="Verified" />}</span>
+            <span className="wf-name">{lcName(post.who)}{post.verified && <WineSeal title="Verified" />}</span>
           </button>
         ) : (
           <span className="wf-author">
             <span className="wf-av" aria-hidden>{headAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={headAvatar} alt="" draggable={false} /> : headName[0].toUpperCase()}</span>
-            <span className="wf-namecol"><span className="wf-name">{headName}{post.verified && !otherPost && <WineSeal title="Verified" />}</span></span>
+            <span className="wf-namecol"><span className="wf-name">{lcName(headName)}{post.verified && !otherPost && <WineSeal title="Verified" />}</span></span>
           </span>
         )}
-        {creditBits.length > 0 && (post.maker?.url ? <a className="wf-hcredit" href={post.maker.url} target="_blank" rel="noopener noreferrer">{creditBits.join(" · ")}</a> : <span className="wf-hcredit">{creditBits.join(" · ")}</span>)}
+        {creditBits.length > 0 && (post.maker?.url ? <a className="wf-hcredit" href={post.maker.url} target="_blank" rel="noopener noreferrer">{lcName(creditBits.join(" · "))}</a> : <span className="wf-hcredit">{lcName(creditBits.join(" · "))}</span>)}
         {headThumb && <button type="button" className="wf-hthumb" aria-label="More options" onClick={openActions}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={headThumb} alt="" draggable={false} /></button>}
         {post.worth && <span className="wf-worth">Worth the trip · {post.worth.city}</span>}
         {post.local && <span className="wf-example wf-example--you">{post.list?.audience === "followers" ? "Followers" : "Everyone"}</span>}

@@ -56,7 +56,7 @@ export function WineViewer({ items, startId, from, render, onChange, onClose, th
           </li>
         ))}
       </ul>
-      <div className="wfv__cap"><b>{it.head?.name || ""}</b> {it.title.split(" · ")[0]}</div>
+      <div className="wfv__cap"><b>{(it.head?.name || "").toLocaleLowerCase()}</b> {it.title.split(" · ")[0]}</div>
     </div>
   );
   return typeof document !== "undefined" ? createPortal(node, document.body) : null;

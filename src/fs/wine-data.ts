@@ -114,7 +114,7 @@ export type RailItem = { id: string; poster: string; title: string; postId: stri
 export const shortTitle = (t: string) => t.split(" · ")[0];
 export function railFor(post: WinePost, all: WinePost[], min = 5, max = 8): RailItem[] {
   const out: RailItem[] = []; const seen = new Set<string>();
-  const push = (p: WinePost, c0: WineClip) => { if (!c0.poster || seen.has(c0.poster)) return; seen.add(c0.poster); const c = post.theme && p.id !== post.id && p.theme && !c0.theme ? { ...c0, theme: p.theme } : c0; out.push({ id: c.id, poster: c.poster, title: p.title, postId: p.id, clip: c, head: { name: featuredName(p), avatar: p.avatar, group: p.group } }); };
+  const push = (p: WinePost, c0: WineClip) => { if (!c0.poster || seen.has(c0.poster)) return; seen.add(c0.poster); const c = post.theme && p.id !== post.id && p.theme && !c0.theme ? { ...c0, theme: p.theme } : c0; out.push({ id: c.id, poster: c.poster, title: p.title, postId: p.id, clip: c, head: { name: lcName(featuredName(p)), avatar: p.avatar, group: p.group } }); };
   post.clips.forEach((c) => push(post, c));
   const tags = new Set(post.tags || []);
   const score = (p: WinePost) => (p.group === post.group ? 40 : 0) + (p.city && p.city === post.city ? 20 : 0) + (p.category === post.category ? 5 : 0) + (p.tags || []).filter((t) => tags.has(t)).length * 3;
@@ -126,6 +126,8 @@ export function railFor(post: WinePost, all: WinePost[], min = 5, max = 8): Rail
 /** v12 header rule: the header is the real featured thing (restaurant, streaming service for shows, venue / event, recipe author, game studio), never a theme account.
     Trip / theme clips use the traveler who filmed them (handled in the post view). */
 const SERVICE_NAMES: Record<string, string> = { primevideo: "Prime Video", primevideoin: "Prime Video India", "primevideo.sg": "Prime Video", netflixkcontent: "Netflix K-Content", coupangplay: "Coupang Play", tvndrama: "tvN drama", playstation: "PlayStation", xbox: "XBOX" };
+/** t83u: on five every profile/header name is lowercase (like "turkson"). */
+export const lcName = (s: string) => (s || "").toLocaleLowerCase();
 export function featuredName(p: WinePost): string {
   if (p.group === "restaurant" || p.group === "event") return p.title.split(" · ")[0];
   if (p.group === "prime" || p.group === "kdrama" || p.group === "theater" || p.group === "game") return SERVICE_NAMES[p.who] || p.who;

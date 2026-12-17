@@ -64,7 +64,7 @@ const fromCart = (cart: CartItem[], t: UserListType) => cart.filter((c) => t ===
 
 export function makeUserListPost(o: { type: UserListType; title: string; items: ListItem[]; me: WineMe; audience: "everyone" | "followers"; today: string }): WinePost {
   const id = "ulist-" + Date.now().toString(36);
-  const who = o.me.name.trim() || "You";
+  const who = (o.me.name.trim() || "You").toLocaleLowerCase(); // t83u: profile names are lowercase on five
   const cover = o.items.find((i) => i.poster)?.poster || "";
   const base = { id, date: o.today, city: null, who, verified: false, local: true, avatar: o.me.avatar || undefined, cta: "tapin" as const, loves: 0, sends: 0,
     clips: [{ id: id + "-c", poster: cover, video: "", label: "", platform: "instagram" as const, creatorHandle: who, profileUrl: "", postUrl: "", source: "example" as const, example: true }],

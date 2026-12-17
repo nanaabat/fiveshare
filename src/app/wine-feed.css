@@ -1103,3 +1103,15 @@ body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
 .wf-people .wf-worth, .wf-people .wf-example { flex: none; white-space: nowrap; }
 /* final3: photo/video credit sits in the card's bottom-left corner (small, solid translucent pill, no blur) so the header name keeps its space */
 .wf-stage .wf-mcredit { position: absolute; left: 22px; bottom: 10px; z-index: 3; max-width: 60%; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.55); font-size: 10.5px; line-height: 14px; font-weight: 500; color: #fff; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+/* ================= final4 (t84u): refined selected rail thumbnail =================
+   fine 2px ring (#1D1D1F), even 2px gap (page bg), concentric radii: outer 11 = inner 7 + 2 + 2.
+   padding keeps the outer size identical to unselected thumbnails, so nothing shifts. */
+.wf-stage .wf-side.is-on { padding: 4px; background: #1D1D1F; border-radius: 11px; }
+.wf-stage .wf-side.is-on .wf-side-media { border-radius: 7px; box-shadow: 0 0 0 2px #F5F4F7; }
+.wf-feed[data-wine-theme="dark"] .wf-stage .wf-side.is-on { background: #F5F4F7; }
+.wf-feed[data-wine-theme="dark"] .wf-stage .wf-side.is-on .wf-side-media { box-shadow: 0 0 0 2px var(--wf-bg); }
+/* chip on the selected thumbnail: smaller, tucked into the image corner, radius matching the image corner (7px) */
+.wf-stage .wf-side.is-on .wf-side-kind { left: 7px; bottom: 7px; min-width: 12px; height: 12px; padding: 0 2px; border-radius: 3px 3px 3px 6px; font-size: 8px; line-height: 12px; }
+/* final4: the older .wf-side.is-on rule still scaled the selected thumbnail up 3%; keep it the same size as the others */
+.wf-stage .wf-side.is-on { transform: none; }
