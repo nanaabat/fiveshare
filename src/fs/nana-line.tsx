@@ -7,7 +7,8 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { Ico, FloatDock } from "./nana-ui";
 import { TimeMachineMark } from "./TimeMachineMark";
 import { FiveBar } from "./five-bar";
-import { lineFallbackAv, liveLineFallbackAv } from "./avatar";
+import { lineFallbackAv } from "./avatar";
+import { realFaces } from "./social-proof";
 import { cuteLineName } from "./line-names";
 import { shareLineUrl, shareProfileUrl } from "./share-urls";
 import { openShare, ShareIconButton, type ShareTarget } from "./share-sheet";
@@ -87,7 +88,7 @@ const viewed = new Set<string>();
 
 function Avatar({ src, name, liveFallback = false }: { src: string | null; name: string; liveFallback?: boolean }) {
   const photo = Boolean(src);
-  return <span className={"ii1-msgs__avatar" + (photo ? "" : " is-fallback")} aria-hidden title={name}><img src={src || (liveFallback ? liveLineFallbackAv() : lineFallbackAv())} alt="" /></span>;
+  return <span className={"ii1-msgs__avatar" + (photo ? "" : " is-fallback")} aria-hidden title={name}><img src={src || lineFallbackAv()} alt="" /></span>;
 }
 function displayBody(line: NLine) {
   if (!line.permalink) return line.body || "";
@@ -664,7 +665,7 @@ function CardActions({ line, card, env, onWatch, plan, tapId, onGoing, onFaces, 
   const c = (n: number | undefined) => { const s = fmtCount(n); return s ? <span className="ii1-post__count">{s}</span> : null; };
   const reserveAll = card?.reserveUrl ? [{ label: "reserve", url: card.reserveUrl }, ...card.reserveAlt.map((r) => ({ label: "reserve " + r.label, url: r.url }))] : [];
   const wasN = mockN(tapId + "w", 60) + (was ? 1 : 0);
-  const faces = (tap?.attendees || []).slice(-3).reverse();
+  const faces = realFaces(tap?.attendees).slice(-3).reverse();
   const moreFaces = Math.max(0, (tap?.goingCount || 0) - faces.length);
   useEffect(() => { onFaces?.(faces.length); }, [faces.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const piece = (id: ActionId): React.ReactNode => {
@@ -1178,7 +1179,7 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
           {!target ? <div className="ii1-line-feed__hint"><p>Sign in to see Yours: your Lines, replies and reposts.</p><button type="button" className="ii1-profile__btn ii1-profile__btn--primary" onClick={env.signIn}>Sign in</button></div> : (
             <div className="ii1-line-yours__drop-zone">
               <div className="ii1-line-yours__identity"><div className="ii1-line-yours__profile-link" aria-label="Line profile">
-                <span className={"ii1-line-yours__avatar" + (prof?.avatarUrl ? "" : " is-fallback")} aria-hidden><img src={prof?.avatarUrl || liveLineFallbackAv()} alt="" /></span>
+                <span className={"ii1-line-yours__avatar" + (prof?.avatarUrl ? "" : " is-fallback")} aria-hidden><img src={prof?.avatarUrl || lineFallbackAv()} alt="" /></span>
                 <div className="ii1-line-yours__who"><p className="ii1-line-yours__handle">@{prof?.username || target}</p><p className="ii1-line-yours__name-row"><span className="ii1-line-yours__name">{cuteLineName({ name: prof?.name || target, username: prof?.username || target })}</span>{prof?.verified ? <TimeMachineMark title="Verified" /> : null}</p></div>
               </div></div>
               <ul className="ii1-line-yours__stats" aria-label="Followers and following">
@@ -1452,7 +1453,7 @@ export function LineSurface({ env, room, setRoom, peer, setPeer, focusId, refres
   const avatar = env.me?.avatarUrl;
   const items = [
     { id: "lines", label: "Ladder", icon: Ico.ladder },
-    { id: "yours", label: "Yours", icon: avatar ? <img src={avatar} alt="" className="ii1-line-dock__avatar" /> : (env.me ? <img src={liveLineFallbackAv()} alt="" className="ii1-line-dock__avatar is-fallback" /> : Ico.drop) },
+    { id: "yours", label: "Yours", icon: avatar ? <img src={avatar} alt="" className="ii1-line-dock__avatar" /> : (env.me ? <img src={lineFallbackAv()} alt="" className="ii1-line-dock__avatar is-fallback" /> : Ico.drop) },
     { id: "worlds", label: "Worlds", icon: Ico.worlds },
     { id: "inbox", label: "Chains", icon: Ico.chains },
   ];
