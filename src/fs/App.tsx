@@ -2496,6 +2496,48 @@ function Top10View({ ctx, onLocation }: { ctx: Ctx; onLocation: () => void }) {
 }
 
 /* --------------------------------------------------------------- rooms */
+/* Pine home (live): quiet # bars backed by the same real rooms the live Pine screen lists (ROOMS),
+   with activity from the live API (/api/events/<roomId>/social messages). Popping = rooms with Lines in the last 7 days,
+   most Lines first; the rest keep the live order. Tapping a row opens the same room chat as before. */
+const PINE_POP_WINDOW_MS = 7 * 24 * 3600 * 1000;
+function PineQuietHome({ ctx, token, user, mySchool, onSignIn }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; onSignIn: () => void }) {
+  const [room, setRoom] = useState<string | null>(null);
+  const rooms = ROOMS(mySchool, ctx.schoolMap, ctx.loc);
+  const [heat, setHeat] = useState<Record<string, number>>({});
+  const ids = rooms.map((r) => r.id).join(",");
+  useEffect(() => {
+    if (!API) return;
+    let stop = false;
+    const since = Date.now() - PINE_POP_WINDOW_MS;
+    Promise.all(ids.split(",").map((id) => api<Social>("/api/events/" + encodeURIComponent(id) + "/social", { token }).then((sc) => [id, (sc.messages ?? []).filter((m) => Date.parse(m.createdAt) >= since).length] as [string, number]).catch(() => [id, 0] as [string, number]))).then((pairs) => { if (!stop) setHeat(Object.fromEntries(pairs)); });
+    return () => { stop = true; };
+  }, [ids, token]);
+  const popping = rooms.filter((r) => (heat[r.id] ?? 0) > 0).sort((a, b) => (heat[b.id] ?? 0) - (heat[a.id] ?? 0));
+  const rest = rooms.filter((r) => !((heat[r.id] ?? 0) > 0));
+  const bar = (r: Room, pop: boolean) => (
+    <button key={r.id} className="room-card pc-row pc-bar" onClick={() => { setRoom(r.id); tel("room_open", { value: r.id }); }}>
+      <span className={"room-ic pc-hash" + (pop ? " pc-pop" : "")}>#</span>
+      <span><b>{r.name.replace("#", "")}</b></span>
+      <i>&#8250;</i>
+    </button>
+  );
+  return (
+    <main className="page pc-pine-home">
+      {room ? (
+        <section className="room">
+          <button className="link back" onClick={() => setRoom(null)}>&#8249; All rooms</button>
+          <ChatBox roomId={room} title={rooms.find((r) => r.id === room)?.name ?? "Room"} token={token} user={user} schools={ctx.schoolMap} onSignIn={onSignIn} tall />
+        </section>
+      ) : (
+        <div className="rooms pc-bars">
+          {popping.map((r) => bar(r, true))}
+          {rest.map((r) => bar(r, false))}
+        </div>
+      )}
+    </main>
+  );
+}
+
 function RoomsView({ ctx, token, user, mySchool, onSignIn, onLocation }: { ctx: Ctx; token: string | null; user: User | null; mySchool: string | null; onSignIn: () => void; onLocation: () => void }) {
   const [room, setRoom] = useState<string | null>(null);
   const rooms = ROOMS(mySchool, ctx.schoolMap, ctx.loc);
@@ -3381,15 +3423,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
       {tab === "list" && (pins.length ? <ul className="five-list">{pins.map((p) => <li key={p.id}><button onClick={() => open(p)}><Thumb p={p} cls="five-lt" /><span><b>{p.title}</b><small>{p.sub}</small></span>{p.ev && ctx.going.has(p.ev.id) && <i className="ev-tile-going">{I.check}</i>}</button></li>)}</ul> : <p className="empty">Your list is empty.</p>)}
       {tab === "branch" && (
         <div className="pc-mine-pines">
-          <div className="rooms pc-bars">
-            {([["Maya's Groupchat", true], ["Lavietes crew", true], ["Tango Night crew", false]] as [string, boolean][]).map(([n, pop]) => (
-              <button key={n} className="room-card pc-row pc-bar">
-                <span className={"room-ic pc-hash" + (pop ? " pc-pop" : "")}>#</span>
-                <span><b>{n}</b></span>
-                <i>&#8250;</i>
-              </button>
-            ))}
-          </div>
+          <p className="empty pc-mine-empty">Pines you join show up here.</p>
         </div>
       )}
       {menu && <div className="sheet-back" onClick={() => setMenu(false)}><div className="sheet five-opt-sheet" role="dialog" aria-modal="true" aria-label="Create" onClick={(e) => e.stopPropagation()}>
@@ -3435,7 +3469,7 @@ function PineView({ ctx, env, user, token, mySchool, onSignIn, onLocation }: { c
   return (
     <section className="five-pine ii1-line-surface">
       <FiveBar center={<h1 className="fs-bar__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1>} right={<ShareIconButton label="Share Pine" onClick={() => sharePage("pine", SITE, user?.username)} />} />
-      {room === "groups" && <RoomsView ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={onSignIn} onLocation={onLocation} />}
+      {room === "groups" && <PineQuietHome ctx={ctx} token={token} user={user} mySchool={mySchool} onSignIn={onSignIn} />}
       {room !== "groups" && (
         <div className="five-people">
           {room === "find" && <label className="ii1-line-worlds__search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search @username or name" autoFocus aria-label="Find people" /></label>}

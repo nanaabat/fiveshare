@@ -124,3 +124,7 @@ button.pc-prof img { display: block; }
 .pc-verse-dock .ii1-line-dock__label { transition: opacity 250ms ease; }
 .pc-verse-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { opacity: 0; }
 .pc-verse-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__icon { color: #fff; }
+
+/* Pine home + Mine Pine tab (live): quiet bars, no local outline. */
+.pc-pine-home .pc-bar.local, .pc-mine-pines .pc-bar.local { outline: none; }
+.pc-mine-empty { text-align: center; padding: 1.6rem 1rem; }
