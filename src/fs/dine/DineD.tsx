@@ -12,15 +12,17 @@ import { DINE_SIGNIN_EVENT, usePlans } from "./plan";
 import type { LineEnv } from "../nana-line";
 import { Viewer } from "./Viewer";
 import { SportRowView, useSports, VsSplit, type VsTeam } from "./Sports";
+import { DropRow } from "./DropRows";
+import { TournamentRow, useTournaments } from "./Tournaments";
 import type { DirProps } from "./DineScreen";
 import type { DineState } from "./parts";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-type Item = { mp4?: string | null; id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean; mode?: "go" | "watch" | null; airs?: string | null; vs?: { a: VsTeam; b: VsTeam } | null };
+type Item = { mp4?: string | null; id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean; mode?: "go" | "watch" | null; airs?: string | null; vs?: { a: VsTeam; b: VsTeam } | null; until?: string | null };
 
 const ROWS: { row: string; title: string }[] = [
   { row: "premieres", title: "Premieres" }, { row: "matchups", title: "This vs this: college hoops" }, { row: "festivals", title: "Festivals" }, { row: "detty", title: "Detty December: Lagos + Accra" },
-  { row: "bignights", title: "Big nights" }, { row: "world", title: "Around the world" }, { row: "STRIP", title: "Warm picks" }, { row: "onsale", title: "On sale now" }, { row: "popups", title: "Pop-ups" },
+  { row: "bignights", title: "Big nights" }, { row: "instore", title: "Pull up: in store & on campus" }, { row: "drops", title: "Drops" }, { row: "runways", title: "Runways" }, { row: "world", title: "Around the world" }, { row: "STRIP", title: "Warm picks" }, { row: "onsale", title: "On sale now" }, { row: "popups", title: "Pop-ups" },
   { row: "line", title: "On the Line" }, { row: "sports", title: "Sports" }, { row: "wine", title: "Wine" }, { row: "campus", title: "On campus this week" },
 ];
 const HERO = ["line-avengers", "vs-sc-texas-w", "award-golden-globes-2027", "world-nba-paris-2027", "detty-flytime-fest", "prem-dune-3", "nfl-xmas-netflix", "prem-harry-potter", "prem-children-blood-bone", "tv-blue-eye-samurai-s2", "cfp-title-2027", "prem-jumanji", "prem-cliff-booth"];
@@ -34,11 +36,12 @@ function useItems(events: DEv[], now: number) {
     const out: Pick[] = [];
     for (const it of items) {
       const t = it.start ? Date.parse(it.start) : 0;
-      if (it.start && t < now - 3 * 36e5) continue; // already over
+      const until = it.until ? Date.parse(it.until) : NaN;
+      if (it.start && t < now - 3 * 36e5 && !(Number.isFinite(until) && until > now)) continue; // already over, unless an ongoing run is still open
       const real = it.feed ? byId.get(it.id) : undefined;
       if (it.feed && !real) continue;
       const tags = [...(real?.tags || []), ...(it.feed ? [] : ["synthetic"])];
-      const extra = { mp4: it.mp4, video: it.vids?.[0] || it.video, vids: it.vids, vstart: it.vstart, xs: it.xs, tix: it.tix, when: it.when, pick: it.pick, cta: it.cta, dateonly: it.dateonly, vs: it.vs, mode: it.mode, airs: it.airs };
+      const extra = { mp4: it.mp4, video: it.vids?.[0] || it.video, vids: it.vids, vstart: it.vstart, xs: it.xs, tix: it.tix, when: it.when, pick: it.pick, cta: it.cta, dateonly: it.dateonly, vs: it.vs, mode: it.mode, airs: it.airs, until: it.until, rsvp: (it as Item & { rsvp?: string | null }).rsvp, linkLabel: (it as Item & { linkLabel?: string | null }).linkLabel, status: (it as Item & { status?: string | null }).status, brand: (it as Item & { brand?: string | null }).brand };
       const ev: DEv = real ? { ...real, imageUrl: BASE + "/dine/d/p/" + it.id + ".jpg", tags, ...extra } : {
         ...extra,
         id: it.id, title: it.title, school: it.school, start: it.start || new Date(now).toISOString(), end: null, allDay: false, location: it.place,
@@ -224,6 +227,7 @@ function Strip({ title, set, open }: { title: string; set: Pick[]; open: (i: num
 export function DineD({ d, now, header, events, env }: Omit<DirProps, "picks"> & { events: DEv[]; env?: LineEnv | null }) {
   const all = useItems(events, now);
   const sports = useSports();
+  const tournaments = useTournaments();
   const m = useMemo(() => {
     const byId = new Map(all.map((p) => [p.ev.id, p] as const));
     const hero = HERO.map((id) => byId.get(id)).filter(Boolean) as Pick[];
@@ -257,8 +261,8 @@ export function DineD({ d, now, header, events, env }: Omit<DirProps, "picks"> &
     <main className="dd dd--net">
       <Hero set={m.hero} now={now} d={d} header={header} open={openSet(m.hero)} covered={Boolean(view) || Boolean(sheet) || inbox} onSheet={setSheet} onInbox={() => setInbox(true)} />
       <TopTen set={m.top} open={openSet(m.top)} />
-      {m.rows.map((r) => (r.row === "STRIP" ? <Strip key={r.row} title={r.title} set={r.set} open={openSet(r.set)} /> : <Row key={r.row} title={r.title} set={r.set} now={now} open={openSet(r.set)} covered={Boolean(view)} />))}
-      {sports.map((r) => <SportRowView key={r.id} row={r} covered={Boolean(view) || Boolean(sheet)} />)}
+      {m.rows.map((r) => (r.row === "STRIP" ? <Strip key={r.row} title={r.title} set={r.set} open={openSet(r.set)} /> : r.row === "instore" || r.row === "drops" || r.row === "runways" ? <DropRow key={r.row} title={r.title} set={r.set} covered={Boolean(view) || Boolean(sheet)} open={openSet(r.set)} onSheet={setSheet} /> : <Row key={r.row} title={r.title} set={r.set} now={now} open={openSet(r.set)} covered={Boolean(view)} />))}
+      {sports.map((r) => { const tr = tournaments.find((x) => x.after === r.id); return <div key={r.id}><SportRowView row={r} covered={Boolean(view) || Boolean(sheet)} />{tr && <TournamentRow row={tr} now={now} covered={Boolean(view) || Boolean(sheet)} onSheet={setSheet} />}</div>; })}
       {view && <Viewer set={view.set} start={view.i} d={d} now={now} onClose={close} onSheet={setSheet} />}
       {sheet && <PlanSheet key={sheet.p.ev.id + sheet.kind} req={sheet} now={now} env={env ?? null} onClose={() => setSheet(null)} onInbox={() => { setSheet(null); setInbox(true); }} />}
       {inbox && <InboxSheet pick={pick} onClose={() => setInbox(false)} onOpen={(p) => { setInbox(false); setSheet({ p, kind: "follow" }); }} />}

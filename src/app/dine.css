@@ -434,31 +434,42 @@ html.dine-d body, html.dine-d .app { background: #000; }
 .st-row { margin-top: 34px; }
 .st-h { font-family: "Anton", var(--esi-font-sans); font-weight: 400; font-size: 24px; line-height: 28px; letter-spacing: .01em; text-transform: uppercase; }
 .st-src { display: block; padding: 2px 16px 0; font: 500 11px/15px var(--esi-font-sans); color: var(--d-mute); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st-scroll { list-style: none; margin: 0; padding: 12px 16px 6px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-left: 16px; }
+
+.st-scroll { list-style: none; margin: 0; padding: 22px 16px 6px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-left: 16px; }
 .st-scroll::-webkit-scrollbar { display: none; }
-.st-card { position: relative; flex: none; width: min(78vw, 312px); height: 430px; border-radius: 6px; overflow: hidden; background: #000; color: #fff; scroll-snap-align: start; isolation: isolate; } /* Top 10 cards sit on Dine's black, not cream (Jesse, Dec 16) */
-.st-num { position: absolute; left: 10px; top: -6px; font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 318px; line-height: .86; letter-spacing: -.01em; pointer-events: none; user-select: none; }
-.st-card.two .st-num { font-size: 262px; letter-spacing: -.045em; left: 4px; top: 8px; }
-.st-num--solid { z-index: 1; color: #000; -webkit-text-stroke: 2.5px #fff; } /* black fill + white outline so the rank reads on black */
-.st-num--line { z-index: 3; color: transparent; -webkit-text-stroke: 2.5px #fff; } /* no orange: white outline, reads over the video and around the black solid numeral on the cream card */
-.st-media { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; z-index: 2; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%); mask-image: linear-gradient(to bottom, transparent 0, #000 34%); }
-.st-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
+.st-card { position: relative; flex: none; width: min(78vw, 312px); height: 430px; border-radius: 6px; overflow: visible; background: #000; color: #fff; scroll-snap-align: start; isolation: isolate; }
+.st-num { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); z-index: 1; font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 392px; line-height: .82; letter-spacing: -.02em; pointer-events: none; user-select: none; white-space: nowrap; }
+.st-card.two .st-num { font-size: 340px; letter-spacing: -.045em; top: -10px; }
+.st-num--solid { color: #fff; -webkit-text-stroke: 0; } /* men's black poster: solid white numeral, no outline */
+.st-media { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 2; overflow: hidden; border-radius: 0 0 6px 6px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28%); mask-image: linear-gradient(to bottom, transparent 0, #000 28%); }
+.st-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: grayscale(1) contrast(1.08); }
 .st-media .dd-trailer { filter: grayscale(1) contrast(1.08); }
-.st-media::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0)); z-index: 1; pointer-events: none; }
-.st-tag { position: absolute; z-index: 4; left: 6px; top: 196px; width: 124px; height: 54px; display: grid; place-items: center; transform: rotate(-4deg); }
-.st-card.two .st-tag { top: 214px; }
-.st-tag b { position: relative; z-index: 1; font-family: "Anton", sans-serif; font-weight: 400; font-size: 19px; line-height: 1; letter-spacing: .01em; color: #111; background: #fff; padding: 2px 4px; white-space: nowrap; }
-.st-circle { position: absolute; inset: -4px -10px; width: calc(100% + 20px); height: calc(100% + 8px); overflow: visible; }
-.st-stats { position: absolute; z-index: 4; right: 10px; top: 26px; width: 44%; margin: 0; padding: 0 0 0 12px; list-style: none; display: flex; flex-direction: column; gap: 16px; color: #fff;
-  background: repeating-linear-gradient(to bottom, #fff 0 1.5px, transparent 1.5px 9px) left top / 6px 100% no-repeat; border-left: 1.5px solid #fff; }
-.st-card.two .st-stats { top: 30px; width: 40%; }
-.st-stats li { position: relative; display: flex; flex-direction: column; gap: 2px; padding-bottom: 7px; border-bottom: 2px solid #fff; }
-.st-stats li::before { content: ""; position: absolute; left: -18px; top: 9px; width: 12px; height: 2px; background: #fff; } /* no orange: white ticks on the black card */
-.st-stats b { font-family: "Anton", sans-serif; font-weight: 400; font-size: 18px; line-height: 1.02; letter-spacing: .01em; text-transform: uppercase; }
-.st-stats small { font: 700 10.5px/1.25 "Space Mono", ui-monospace, monospace; color: #d1d1d6; }
+.st-media::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); z-index: 1; pointer-events: none; }
+.st-tag { position: absolute; z-index: 4; left: 8px; top: 78px; width: 92px; height: 46px; display: grid; place-items: center; transform: rotate(-6deg); color: #fff; }
+.st-card.two .st-tag { top: 84px; }
+.st-tag b { position: relative; z-index: 1; font-family: "Anton", sans-serif; font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .02em; color: inherit; background: transparent; padding: 0; }
+.st-circle { position: absolute; inset: -6px -8px; width: calc(100% + 16px); height: calc(100% + 12px); overflow: visible; }
+.st-stats { position: absolute; z-index: 4; right: 12px; top: 118px; width: 42%; margin: 0; padding: 0 0 0 11px; list-style: none; display: flex; flex-direction: column; gap: 18px; color: #fff;
+  background: repeating-linear-gradient(to bottom, currentColor 0 1.5px, transparent 1.5px 8px) left top / 5px 100% no-repeat; border-left: 1.5px solid currentColor; }
+.st-card.two .st-stats { top: 122px; width: 40%; }
+.st-stats li { position: relative; display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 0; box-shadow: 0 7px 8px -7px rgba(255,255,255,.55); }
+.st-stats li::before { content: ""; position: absolute; left: -16px; top: 8px; width: 10px; height: 2px; background: currentColor; }
+.st-stats b { font-family: "Anton", sans-serif; font-weight: 400; font-size: 16px; line-height: 1.02; letter-spacing: .01em; text-transform: uppercase; }
+.st-stats small { font: 700 9.5px/1.25 "Space Mono", ui-monospace, monospace; color: #e5e5ea; }
 .st-foot { position: absolute; z-index: 4; left: 14px; right: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; color: #fff; }
 .st-foot strong { font-family: "Anton", sans-serif; font-weight: 400; font-size: 27px; line-height: 1.04; letter-spacing: .01em; text-transform: uppercase; }
 .st-foot a { font: 500 10.5px/1.3 var(--esi-font-sans); color: rgba(255,255,255,.82); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Women's poster: white / very light gray, charcoal centered numeral, black ellipse and ticks. Numeral breaks the top edge. */
+.st-card--light { background: #f7f6f3; color: #1c1c1c; }
+.st-card--light .st-num--solid { color: #1a1a1a; }
+.st-card--light .st-tag { color: #111; }
+.st-card--light .st-stats { color: #1a1a1a; }
+.st-card--light .st-stats small { color: #3a3a3a; }
+.st-card--light .st-stats li { box-shadow: 0 8px 9px -8px rgba(0,0,0,.38); }
+.st-card--light .st-media { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%); }
+.st-card--light .st-media::after { background: linear-gradient(to top, rgba(70,70,70,.55), rgba(120,120,120,0)); }
+.st-card--light .st-foot, .st-card--light .st-foot a { color: #fff; }
 
 /* ---- This vs this split hero ---- */
 .vs-split { position: absolute; inset: 0; z-index: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 3px; background: #000; }
@@ -473,3 +484,39 @@ html.dine-d body, html.dine-d .app { background: #000; }
 .vs-name a { color: #fff; }
 .vs-mark { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #000; color: #fff; font-family: "Anton", sans-serif; font-size: 26px; letter-spacing: .02em; border: 0; box-shadow: 0 0 0 3px #000, 0 0 0 5.5px #fff; }
 .dh-slide--vs .dn-poster { visibility: hidden; }
+
+/* ---- Dine drops: in store, drops, runways. Portrait cards, solid surfaces, no blur, no orange. ---- */
+.dx-row { margin-top: 34px; }
+.dx-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 14px 16px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-left: 16px; }
+.dx-scroll::-webkit-scrollbar { display: none; }
+.dx-card { flex: none; width: 196px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; color: #fff; }
+.dx-media { position: relative; width: 196px; height: 262px; border-radius: 10px; overflow: hidden; background: #141414; }
+.dx-media .dn-poster, .dx-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dx-badge { position: absolute; z-index: 3; left: 8px; top: 8px; padding: 4px 7px; border-radius: 999px; background: #fff; color: #111; font: 600 10px/1 var(--esi-font-sans); }
+.dx-copy { display: flex; flex-direction: column; gap: 2px; min-height: 74px; }
+.dx-copy small { font: 600 11px/14px var(--esi-font-sans); color: #a1a1a6; }
+.dx-copy strong { font: 650 14px/18px var(--esi-font-sans); letter-spacing: -.01em; }
+.dx-copy span { font: 500 12px/16px var(--esi-font-sans); color: #c7c7cc; }
+.dx-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dx-btn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: #fff; color: #111; font: 650 12px/1 var(--esi-font-sans); text-decoration: none; }
+.dx-btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.dx-btn.done { background: #2c2c2e; color: #fff; }
+.dx-link { display: inline-flex; align-items: center; gap: 2px; color: #fff; font: 600 12px/1 var(--esi-font-sans); text-decoration: none; }
+
+/* ---- Upcoming tournaments: flat black studio field, athletes in motion, white type. Pin reference is orange; orange is not used. No blur. ---- */
+.tr-row { margin-top: 34px; }
+.tr-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 14px 16px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-left: 16px; }
+.tr-scroll::-webkit-scrollbar { display: none; }
+.tr-card { position: relative; flex: none; width: min(72vw, 280px); height: 420px; border-radius: 8px; overflow: hidden; background: #000; color: #fff; scroll-snap-align: start; }
+.tr-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.tr-card .dd-trailer { z-index: 1; }
+.tr-card .dd-trailer.cover iframe { height: 160%; }
+.tr-shade { position: absolute; inset: 0; z-index: 2; background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.35) 38%, rgba(0,0,0,0) 62%); pointer-events: none; }
+.tr-copy { position: absolute; z-index: 3; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 3px; }
+.tr-copy small { font-family: "Anton", sans-serif; font-size: 18px; letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+.tr-copy strong { font-family: "Anton", sans-serif; font-weight: 400; font-size: 32px; line-height: .98; text-transform: uppercase; }
+.tr-copy span { font: 500 12px/16px var(--esi-font-sans); color: #e5e5ea; }
+.tr-acts { display: flex; gap: 6px; margin-top: 8px; }
+.tr-btn { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #fff; color: #111; font: 650 13px/1 var(--esi-font-sans); }
+.tr-btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+.tr-btn.done { background: #2c2c2e; color: #fff; }

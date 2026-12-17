@@ -21,21 +21,23 @@ export function useSports() {
 /* Hand-drawn ellipse, like the red marker circle in the reference. */
 const Circle = () => (
   <svg className="st-circle" viewBox="0 0 160 70" aria-hidden preserveAspectRatio="none">
-    <path d="M118 9C84 1 26 6 10 26c-12 15 8 33 48 37 42 4 88-4 96-22 6-14-16-26-52-29C70 9 38 14 26 21" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" />
+    <path d="M118 9C84 1 26 6 10 26c-12 15 8 33 48 37 42 4 88-4 96-22 6-14-16-26-52-29C70 9 38 14 26 21" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
   </svg>
 );
+
+/* Women's Top 10 rows use the cream/white Ohio State poster. Men's rows use the same layout on black. */
+const WOMEN_ROWS = new Set(["top-cbb-women", "top-wsl", "top-uwcl"]);
 
 function Card({ row, e, active, near, covered }: { row: SportRow; e: SportEntry; active: boolean; near: boolean; covered: boolean }) {
   const n = String(e.rank);
   return (
-    <li className={"st-card" + (n.length > 1 ? " two" : "") + (active ? " on" : "")} aria-label={row.title + ": No. " + n + " " + e.team}>
+    <li className={"st-card" + (n.length > 1 ? " two" : "") + (active ? " on" : "") + (WOMEN_ROWS.has(row.id) ? " st-card--light" : " st-card--dark")} aria-label={row.title + ": No. " + n + " " + e.team}>
       <span className="st-num st-num--solid" aria-hidden>{n}</span>
       <div className="st-media">
         <img src={BASE + "/dine/d/s/" + e.vid + ".jpg"} alt="" decoding="async" loading="lazy" />
         {near && <Trailer id={e.vid} muted start={12} role={active ? "active" : "preload"} paused={covered} />}
       </div>
-      <span className="st-num st-num--line" aria-hidden>{n}</span>
-      <div className="st-tag"><Circle /><b>{row.label}</b></div>
+      <div className="st-tag"><Circle /><b>TOP</b></div>
       <ul className="st-stats">
         {e.stats.map(([k, v]) => <li key={k}><b>{k}</b><small>{v}</small></li>)}
       </ul>
