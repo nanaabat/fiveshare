@@ -35,7 +35,7 @@ export function moviePosts(file = moviesFile) {
   return (file.movies || []).map((m) => ({
     id: m.id, source: m.source, kind: "movie", category: "brand",
     caption: m.caption, thread: m.lines, startsAt: m.startsAt, endsAt: m.endsAt,
-    place: null, city: null, sourceUrl: m.url, image: m.image, postedAt: m.postedAt || "2026-12-14T21:00:00.000Z", expiresAt: m.endsAt,
+    place: null, city: null, sourceUrl: m.url, image: m.image, video: m.video || null, postedAt: m.postedAt || "2026-12-14T21:00:00.000Z", expiresAt: m.endsAt,
     actions: m.format === "theatrical" ? ["together"] : ["together"],
     reserveUrl: m.ticketsUrl && m.format === "theatrical" ? m.ticketsUrl : null,
     cardExtra: {

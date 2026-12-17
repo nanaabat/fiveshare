@@ -21,7 +21,7 @@ test("seeded posts are marked, credited, linked and expire on their own", () => 
     assert.equal(l.seeded, true);
     assert.ok(isSeedId(l.id));
     assert.match(l.permalink, /^https?:\/\//);
-    assert.match(l.image_url || l.imageUrl || '/line/seed/text.jpg', /^\/(line\/seed|line\/dine|media\/fs\/h)\/.+\.jpg$/);
+    assert.match(l.image_url || l.imageUrl || '/line/seed/text.jpg', /^\/(line\/seed|line\/dine|media\/fs\/h|line\/run)\/.+\.jpg$/);
     if (l.card) assert.ok(l.card.sourceUrl && l.card.imageCredit, l.id); // text posts from the Dine pool carry no card
     assert.equal(isSourcePost(l), true);
   }

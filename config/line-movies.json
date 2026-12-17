@@ -5,6 +5,7 @@
  "movies": [
   {
    "id": "seed-mv-dune-part-three",
+   "video": {"provider": "youtube", "id": "NdvqHc56lE0", "url": "https://www.youtube.com/watch?v=NdvqHc56lE0", "title": "Dune: Part Three trailer"},
    "source": "dunemovie",
    "slug": "dune-part-three",
    "title": "Dune: Part Three",
@@ -38,6 +39,7 @@
   },
   {
    "id": "seed-mv-avengers-doomsday",
+   "video": {"provider": "youtube", "id": "irVNGjRFZGk", "url": "https://www.youtube.com/watch?v=irVNGjRFZGk", "title": "Avengers: Doomsday trailer"},
    "source": "marvelstudios",
    "slug": "avengers-doomsday",
    "title": "Avengers: Doomsday",
@@ -104,6 +106,7 @@
   },
   {
    "id": "seed-mv-cliff-booth",
+   "video": {"provider": "youtube", "id": "RjEZaUBbUvU", "url": "https://www.youtube.com/watch?v=RjEZaUBbUvU", "title": "The Further Mis-Adventures of Cliff Booth trailer"},
    "source": "netflix",
    "slug": "cliff-booth",
    "title": "The Further Mis-Adventures of Cliff Booth",
@@ -137,6 +140,7 @@
   },
   {
    "id": "seed-mv-jumanji-open-world",
+   "video": {"provider": "youtube", "id": "zhApeaHMvfs", "url": "https://www.youtube.com/watch?v=zhApeaHMvfs", "title": "Jumanji: Open World trailer"},
    "source": "sonypictures",
    "slug": "jumanji-open-world",
    "title": "Jumanji: Open World",

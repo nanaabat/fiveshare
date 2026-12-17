@@ -1,5 +1,5 @@
 import { handleDine, sendDueReminders, dineEventEnd } from "./dine-plans.mjs";
-import { pageOf, pageParams } from "./line-page.mjs";
+import { pageOf, pageParams, viewerArea } from "./line-page.mjs";
 import { curateLadder } from "./line-curate.mjs";
 import { attachSourceAvatars } from "./line-avatars.mjs";
 import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
@@ -405,7 +405,7 @@ async function listLines(env, url, user, origin) {
     const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : seedLines({ hidden: await hiddenSeeds(env) });
     const ranked = curateLadder(rows.concat(mirrored, seeds), { viewer: user, rank: !url.searchParams.get("since") });
     // Pages: ?cursor=<offset>&seed=<n>. The order is fixed for a given seed, so pages never repeat; pull-to-refresh sends a new seed for a fresh mix.
-    const pg = pageOf(ranked.kept, pageParams(url.searchParams));
+    const pg = pageOf(ranked.kept, { ...pageParams(url.searchParams), area: viewerArea(user) });
     const pageItems = pg.page;
     nextCursor = pg.nextCursor;
     total = pg.total;
