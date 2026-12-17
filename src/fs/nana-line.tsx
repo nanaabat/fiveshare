@@ -17,6 +17,7 @@ import { LADDER_PAGE, PREFETCH_MARGIN, PULL_TRIGGER, ladderUrl, mergePage, newSe
 import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-rules.mjs";
 import { ChainByline, ChainPage, ChainStrip, LeaveChainConfirm, RequestsSheet, StartChainSheet } from "./line-groupchain-ui";
 import { type GroupChain } from "./line-groupchain";
+import { ChainsProto, chainProtoOn } from "./chains-proto";
 import { engagementKind, rowFor, INVITE_LABEL, engPreview, visibleActions, tapIdOf, hintLabels, hintKey, type IgStats, type ActionId, type EngKind } from "./line-engagement";
 
 export type NLine = {
@@ -1289,6 +1290,13 @@ const CHAIN_HINT: Record<ChainFolder, string> = { primary: "People you talk with
 const CHAIN_EMPTY: Record<ChainFolder, string> = { primary: "No chains in this folder yet. Primary is people you talk with.", general: "No Line chains yet. Seal a Line, or get a seal on yours, and the line lands here.", requests: "No hidden requests." };
 const chainIcon = <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9.5 14.5l5-5M8 17a3.5 3.5 0 1 1 0-7h2.2M16 7a3.5 3.5 0 1 1 0 7h-2.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEnv; refreshKey?: number; openId?: string | null }) {
+  const [proto, setProto] = useState(false);
+  useEffect(() => { setProto(chainProtoOn()); }, []);
+  if (proto) return <ChainsProto />;
+  return <ChainsRoomInner env={env} refreshKey={refreshKey} openId={openId} />;
+}
+
+function ChainsRoomInner({ env, refreshKey = 0, openId = null }: { env: LineEnv; refreshKey?: number; openId?: string | null }) {
   const [direct, setDirect] = useState<DirectChain[]>([]); const [lineChains, setLineChains] = useState<NLine[]>([]);
   const [loading, setLoading] = useState(true); const [err, setErr] = useState("");
   const [q, setQ] = useState(""); const [folder, setFolder] = useState<ChainFolder>(openId ? "general" : "primary");

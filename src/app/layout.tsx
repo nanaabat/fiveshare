@@ -13,6 +13,7 @@ import "./wrapped.css";
 import "./splash.css";
 import "./no-blur.css";
 import "./avatar.css";
+import "./chains-proto.css";
 import { TopEdgeFade } from "../fs/top-edge-fade";
 import splashDevices from "../fs/splash-devices.json";
 import { Splash } from "../fs/Splash";
