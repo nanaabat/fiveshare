@@ -94,6 +94,8 @@ const convo: Msg[] = [
   { id: "c2", from: "me", body: "hey!! you going to jazzwrld on the 20th?", at: NOW - 3 * D - 2 * H + 2 * M },
   { id: "c3", from: "aba", body: "yes been waiting all year", at: NOW - 3 * D - 2 * H + 3 * M },
   { id: "c4", from: "aba", body: "should we start a crew?", at: NOW - 3 * D - 2 * H + 3 * M + 20000 },
+  { id: "c4p", from: "aba", img: "/line/seed/featured-kaicollective.jpg", at: NOW - 3 * D - 2 * H + 4 * M },
+  { id: "c4q", from: "me", img: "/line/seed/seed-landbar-tanaka-open.jpg", at: NOW - D - 5 * H },
   { id: "c5", from: "me", body: "yes. 8 people max, I'll ask theo and lina", at: NOW - D - 5 * H },
   { id: "c6", from: "me", img: "/line/seed/featured-afrofuture.jpg", at: NOW - D - 5 * H + M },
   { id: "c7", from: "aba", body: "ok this flyer is everything", at: NOW - D - 5 * H + 4 * M, reactions: { "🔥": 1 } },
@@ -765,7 +767,7 @@ function Show({ data, row, onBack, start, addView, pairSample }: { addView?: "ca
   const [handle, setHandle] = useState("");
   const [inviteNote, setInviteNote] = useState("");
   const [recap, setRecap] = useState<Recap>(row.real ? null : sampleRecap);
-  const [people, setPeople] = useState<Person[]>(row.real ? row.people : cast);
+  const [people, setPeople] = useState<Person[]>(row.pair ? [byId(ME), ...row.people.filter((p) => p.id !== ME)].slice(0, 2) : row.real ? row.people : cast);
   const [seen, setSeen] = useState<Record<string, boolean>>({});
   const [story, setStory] = useState<Story | null>(null);
   const [epForm, setEpForm] = useState(Boolean(start.newEp));
@@ -788,7 +790,7 @@ function Show({ data, row, onBack, start, addView, pairSample }: { addView?: "ca
     api<{ episodes: ServerEp[]; eventBased?: boolean }>(data, "/api/chains/" + row.id + "/episodes").then((x) => { if (live && x.eventBased) setServerEps(x.episodes); }).catch(() => {});
     return () => { live = false; };
   }, [data, row, epTick]);
-  useEffect(() => { if (row.real) setPeople([...new Set(msgs.map((m) => m.from))].map(byId).concat(row.people).filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i).slice(0, 8)); }, [msgs, row]);
+  useEffect(() => { if (row.pair) { setPeople([byId(ME), ...row.people.filter((p) => p.id !== ME), ...[...new Set(msgs.map((m) => m.from))].map(byId).filter((p) => p.id !== ME)].filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i).slice(0, 2)); return; } if (row.real) setPeople([...new Set(msgs.map((m) => m.from))].map(byId).concat(row.people).filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i).slice(0, 8)); }, [msgs, row]);
   const first = 1;
   let eps = eventEpisodes(msgs, markers, first);
   if (serverEps && serverEps.length) { // grouping, titles, numbering and dates from the Worker (tagged rings sit in their episode)
