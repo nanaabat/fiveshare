@@ -1322,3 +1322,5 @@ body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
 .wmh--tracklist .wmh__tl li:nth-child(3), .wmh--tracklist .wmh__tl li:nth-child(7) { left: auto !important; right: 3%; }
 .wmh--tracklist .wmh__tl li:nth-child(3) button, .wmh--tracklist .wmh__tl li:nth-child(7) button { text-align: right; justify-items: end; }
 .wmh--tracklist .wmh__tl li:nth-child(3) em, .wmh--tracklist .wmh__tl li:nth-child(7) em { padding-left: 0; padding-right: 12px; }
+/* tracklist: at 55% the lit jacket under "JUMP" was still mid-grey (ink contrast ~4:1). 45% opacity with a flatter print lifts it past 5:1 while the portrait stays clear. */
+.wmh--tracklist .wmh__media { opacity: .45; filter: grayscale(1) invert(1) brightness(1.3) contrast(.6); }
