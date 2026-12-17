@@ -38,6 +38,9 @@ export function validateCreate(b) {
 export function isReadOnly(chain, now = Date.now()) {
   if (!chain) return true;
   if (chain.status === "closed") return true;
+  // Crews (and any chain with closes_at) close at closes_at: event end + 24h for crews (migration 0007).
+  const closes = chain.closes_at ? Date.parse(chain.closes_at) : NaN;
+  if (Number.isFinite(closes) && now >= closes) return true;
   const end = chain.event_end_at ? Date.parse(chain.event_end_at) : NaN;
   return Number.isFinite(end) && now > end + EC_READ_ONLY_MS;
 }
@@ -59,11 +62,12 @@ export function requestDecision({ chain, myStatus, blocked, follows, count, isCr
   if (myStatus === "declined" || myStatus === "removed") return { status: 403, error: "This chain isn't open to you" };
   if (myStatus === "requested") return { ok: "already" };
   if (isReadOnly(chain, now)) return { status: 409, error: "This chain is closed" };
-  if (count >= chain.member_limit) return { status: 409, error: "This chain is full" };
+  if (chain.member_limit != null && count >= chain.member_limit) return { status: 409, error: "This chain is full" };
   if (myStatus === "invited") return { ok: "join" };
   if (chain.privacy === "invite") return { status: 403, error: "This chain is invite only" };
   if (chain.privacy === "followers" && !follows) return { status: 403, error: "Only people who follow the creator can ask" };
-  return { ok: "request" };
+  // join_mode 'open' (migration 0007) joins straight away up to the limit; the default 'approve' waits for the creator.
+  return { ok: chain.join_mode === "open" ? "join" : "request" };
 }
 
 /** Viewer-facing chain. Non-members get name, privacy, count, limit and the first faces only; members get the member list and plans. */
@@ -80,6 +84,9 @@ export function shapeEventChain(row, ctx) {
     isMember, isCreator, invited: row.myStatus === "invited", status: readOnly ? "closed" : "open", readOnly,
     myRequest: row.myStatus === "requested" ? "requested" : row.myStatus === "declined" ? "declined" : row.myStatus === "removed" ? "removed" : "none",
     endsAt: row.event_end_at || null, createdAt: row.created_at,
+    // Shared chains/crews model (migration 0007). Absent columns fall back to today's event chain.
+    kind: row.kind || "chain", joinMode: row.join_mode || "approve", showMode: Boolean(row.show_mode), season: Number(row.season || 1),
+    closesAt: row.closes_at || null, posterUrl: row.poster_url || null, originChainId: row.origin_chain_id || null,
   };
   if (isCreator) out.requests = Number(requests || 0);
   if (isMember) out.plans = row.plan_spot || row.plan_note ? { spot: row.plan_spot || "", note: row.plan_note || "" } : null;
@@ -111,6 +118,7 @@ const vis = (row, me) => canSee({ chain: row, myStatus: row.myStatus, blocked: B
 
 /** Close chains whose event is over by 3 hours (lazy expiry: runs on reads and writes, no cron needed). */
 async function expire(env, now) {
+  try { await env.DB.prepare("UPDATE event_chains SET status = 'closed', updated_at = ?1 WHERE status = 'open' AND closes_at IS NOT NULL AND closes_at <= ?1").bind(new Date(now).toISOString()).run(); } catch {} // before migration 0007 there is no closes_at
   try { await env.DB.prepare("UPDATE event_chains SET status = 'closed', updated_at = ?1 WHERE status = 'open' AND event_end_at IS NOT NULL AND event_end_at < ?2").bind(new Date(now).toISOString(), new Date(now - EC_READ_ONLY_MS).toISOString()).run(); } catch {}
 }
 
@@ -136,7 +144,7 @@ async function eventEnd(env, h, eventId, postId) {
 async function approveAtomic(env, id, userId, me, t) {
   const r = await env.DB.prepare("UPDATE event_chain_members SET status = 'joined', decided_by = ?3, decided_at = ?4 WHERE chain_id = ?1 AND user_id = ?2 AND status IN ('requested', 'invited') " +
     "AND (SELECT status FROM event_chains WHERE id = ?1) = 'open' " +
-    "AND (SELECT COUNT(*) FROM event_chain_members WHERE chain_id = ?1 AND status = 'joined') < (SELECT member_limit FROM event_chains WHERE id = ?1)").bind(id, userId, me, t).run();
+    "AND ((SELECT member_limit FROM event_chains WHERE id = ?1) IS NULL OR (SELECT COUNT(*) FROM event_chain_members WHERE chain_id = ?1 AND status = 'joined') < (SELECT member_limit FROM event_chains WHERE id = ?1))").bind(id, userId, me, t).run();
   return Boolean(r && r.meta && r.meta.changes);
 }
 
@@ -216,8 +224,13 @@ export async function handleEventChains(req, env, p, url, h) {
     const d = requestDecision({ chain: row, myStatus: row.myStatus, blocked: Boolean(row.blocked), follows: Boolean(row.follows), count: Number(row.cnt || 0), isCreator, now: nowMs });
     if (d.error) return fail(req, d.status, d.error);
     if (d.ok === "join") {
-      if (!(await approveAtomic(env, row.id, me, row.creator_id, t))) return fail(req, 409, "This chain is full");
-      await h.tapIn(env, u, row.event_id);
+      const fresh = row.myStatus !== "invited"; // join_mode 'open': no invite row yet, so add one to flip atomically
+      if (fresh) await env.DB.prepare("INSERT INTO event_chain_members (chain_id, user_id, status, role, created_at) VALUES (?1, ?2, 'requested', 'member', ?3) ON CONFLICT (chain_id, user_id) DO UPDATE SET status = 'requested'").bind(row.id, me, t).run();
+      if (!(await approveAtomic(env, row.id, me, row.creator_id, t))) {
+        if (fresh) await env.DB.prepare("DELETE FROM event_chain_members WHERE chain_id = ?1 AND user_id = ?2 AND status = 'requested'").bind(row.id, me).run();
+        return fail(req, 409, "This chain is full");
+      }
+      if (row.event_id && !String(row.event_id).startsWith("none:")) await h.tapIn(env, u, row.event_id); // chains without an event have nothing to tap in to
     } else if (d.ok === "request") {
       await env.DB.prepare("INSERT INTO event_chain_members (chain_id, user_id, status, role, created_at) VALUES (?1, ?2, 'requested', 'member', ?3) ON CONFLICT (chain_id, user_id) DO UPDATE SET status = 'requested', suggested_by = NULL, decided_by = NULL, decided_at = NULL, created_at = excluded.created_at WHERE event_chain_members.status = 'left'").bind(row.id, me, t).run();
     }
@@ -267,7 +280,7 @@ export async function handleEventChains(req, env, p, url, h) {
       return fail(req, 409, row.status !== "open" || isReadOnly(row, nowMs) ? "This chain is closed" : why && why.status === "joined" ? "They're already in" : !why || (why.status !== "requested" && why.status !== "invited") ? "They're not waiting to join" : "This chain is full");
     }
     const who = await env.DB.prepare("SELECT id, name, school, username FROM users WHERE id = ?1").bind(target).first();
-    if (who) await h.tapIn(env, who, row.event_id);
+    if (who && row.event_id && !String(row.event_id).startsWith("none:")) await h.tapIn(env, who, row.event_id);
     return reply();
   }
   if (action === "decline") {
@@ -298,10 +311,12 @@ export async function onTapOut(env, userId, eventId) {
 /** Event chains in the viewer's Chains inbox, in the DirectChain shape the Chains screen reads. Joined: Primary. Invited: Hidden (requests). */
 export async function ecInbox(env, me, avatar) {
   try {
-    const r = await env.DB.prepare("SELECT ec.id, ec.name, ec.creator_id, ec.status AS ecStatus, ec.event_end_at, ec.created_at, ec.updated_at, m.status AS my, u.name AS c_name, u.username AS c_username, u.avatar_url AS c_avatar, " +
+    const r = await env.DB.prepare("SELECT ec.*, ec.status AS ecStatus, m.status AS my, (SELECT COUNT(*) FROM event_chain_members k WHERE k.chain_id = ec.id AND k.status = 'joined') AS cnt, u.name AS c_name, u.username AS c_username, u.avatar_url AS c_avatar, " +
       "(SELECT x.body FROM line_chain_msgs x WHERE x.chain_id = ec.id ORDER BY x.created_at DESC LIMIT 1) AS lastBody, (SELECT x.created_at FROM line_chain_msgs x WHERE x.chain_id = ec.id ORDER BY x.created_at DESC LIMIT 1) AS lastAt, (SELECT x.user_id FROM line_chain_msgs x WHERE x.chain_id = ec.id ORDER BY x.created_at DESC LIMIT 1) AS lastSenderId, (SELECT rr.last_read_at FROM line_chain_reads rr WHERE rr.chain_id = ec.id AND rr.user_id = ?1) AS readAt " +
       "FROM event_chain_members m JOIN event_chains ec ON ec.id = m.chain_id JOIN users u ON u.id = ec.creator_id WHERE m.user_id = ?1 AND m.status IN ('joined', 'invited') ORDER BY COALESCE(lastAt, ec.updated_at) DESC LIMIT 100").bind(me).all();
-    return (r.results || []).map((x) => shapeInbox(x, me, avatar));
+    const rows = r.results || [];
+    const faces = await facesFor(env, rows.map((x) => x.id)).catch(() => new Map());
+    return rows.map((x) => ({ ...shapeInbox(x, me, avatar), faces: (faces.get(x.id) || []).slice(0, 3).map((f) => ({ id: f.id, name: f.name || f.username || "", username: f.username || null, avatarUrl: avatar(f.id, f.avatar_url) })) }));
   } catch { return []; }
 }
 export function shapeInbox(x, me, avatar) {
@@ -310,16 +325,17 @@ export function shapeInbox(x, me, avatar) {
     id: x.id, kind: "direct", group: true, folder: invited ? "requests" : "primary", memberStatus: invited ? "pending" : "accepted", isCreator: x.creator_id === me,
     peerUserId: x.creator_id, peerHandle: x.c_username || "", peerDisplayName: x.name, peerAvatarUrl: avatar(x.creator_id, x.c_avatar),
     updatedAt: x.updated_at, lastBody: x.lastBody || (invited ? "invited you to " + x.name : ""), lastAt: x.lastAt || x.updated_at, lastSenderId: x.lastSenderId || null,
-    readOnly: isReadOnly({ status: x.ecStatus, event_end_at: x.event_end_at }),
+    readOnly: isReadOnly({ status: x.ecStatus, event_end_at: x.event_end_at, closes_at: x.closes_at }),
+    chainKind: x.kind || "chain", count: Number(x.cnt || 0), limit: x.member_limit ?? null, showMode: Boolean(x.show_mode), posterUrl: x.poster_url || null, season: Number(x.season || 1),
     unread: Boolean(x.lastAt && x.lastSenderId && x.lastSenderId !== me && (!x.readAt || x.readAt < x.lastAt)),
   };
 }
 /** Chat access for an event chain id: null when it is not an event chain; otherwise the viewer's rights. Only joined members read and write. */
 export async function ecChatAccess(env, id, me) {
   let row = null;
-  try { row = await env.DB.prepare("SELECT ec.id, ec.name, ec.creator_id, ec.status AS ecStatus, ec.event_id, ec.event_end_at, ec.updated_at, m.status AS my, u.name AS c_name, u.username AS c_username, u.avatar_url AS c_avatar FROM event_chains ec JOIN users u ON u.id = ec.creator_id LEFT JOIN event_chain_members m ON m.chain_id = ec.id AND m.user_id = ?2 WHERE ec.id = ?1").bind(id, me).first(); } catch { return null; }
+  try { row = await env.DB.prepare("SELECT ec.*, ec.status AS ecStatus, m.status AS my, u.name AS c_name, u.username AS c_username, u.avatar_url AS c_avatar FROM event_chains ec JOIN users u ON u.id = ec.creator_id LEFT JOIN event_chain_members m ON m.chain_id = ec.id AND m.user_id = ?2 WHERE ec.id = ?1").bind(id, me).first(); } catch { return null; }
   if (!row) return null;
-  return { row, canRead: row.my === "joined", canWrite: row.my === "joined" && !isReadOnly({ status: row.ecStatus, event_end_at: row.event_end_at }), invited: row.my === "invited" };
+  return { row, canRead: row.my === "joined", canWrite: row.my === "joined" && !isReadOnly({ status: row.ecStatus, event_end_at: row.event_end_at, closes_at: row.closes_at }), invited: row.my === "invited" };
 }
 /** Accept (invited -> joined, within the limit) or hide (invited -> left) an invite from the Chains inbox. */
 export async function ecAnswerInvite(env, id, me, accept) {

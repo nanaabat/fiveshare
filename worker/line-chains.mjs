@@ -4,6 +4,7 @@
 // Hidden (chain requests you have not accepted yet).
 
 import { ecInbox, ecChatAccess, ecAnswerInvite } from "./event-chains.mjs";
+import { episodeDay } from "./chains-shared.mjs";
 
 export const CHAIN_MSG_MAX = 1000;
 export const CHAINS_SCHEMA = [
@@ -130,21 +131,32 @@ async function eventChainRoute(req, env, ec, action, me, h) {
   const summary = () => ({ id: x.id, kind: "direct", group: true, folder: ec.canRead ? "primary" : "requests", memberStatus: ec.canRead ? "accepted" : "pending", isCreator: x.creator_id === me, peerUserId: x.creator_id, peerHandle: x.c_username || "", peerDisplayName: x.name, peerAvatarUrl: avatar(x.creator_id, x.c_avatar), updatedAt: x.updated_at, lastBody: "", lastAt: x.updated_at, lastSenderId: null, unread: false, readOnly: !ec.canWrite });
   if (!action && req.method === "GET") {
     if (!ec.canRead) return fail(req, 403, "Accept the invite to see the chain");
-    const msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(x.id).all();
+    let msgs;
+    try { msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt, media_url AS mediaUrl, media_kind AS mediaKind FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(x.id).all(); }
+    catch { msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(x.id).all(); } // before migration 0007
+    // Group chat layout: names and small avatars for received lines.
+    const ppl = await env.DB.prepare("SELECT u.id, u.name, u.username, u.avatar_url FROM event_chain_members m JOIN users u ON u.id = m.user_id WHERE m.chain_id = ?1 AND m.status = 'joined' ORDER BY (m.role = 'creator') DESC, m.created_at ASC LIMIT 400").bind(x.id).all();
+    const people = (ppl.results || []).map((q) => ({ id: q.id, name: q.name || q.username || "", username: q.username || null, avatarUrl: avatar(q.id, q.avatar_url) }));
     await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, x.id, now()).run();
-    return json(req, { chain: summary(), messages: msgs.results, peerReadAt: null });
+    return json(req, { chain: { ...summary(), chainKind: x.kind || "chain", showMode: Boolean(x.show_mode), season: Number(x.season || 1), posterUrl: x.poster_url || null }, messages: msgs.results, people, peerReadAt: null });
   }
   if (action === "messages" && req.method === "POST") {
     if (!ec.canWrite) return fail(req, 403, ec.canRead ? "This chain is read-only now" : "Accept the invite first");
     const b = (await body(req)) || {};
     const text = cleanChainText(b.body);
-    if (!text) return fail(req, 400, "Say something first");
+    // Photo/video drops (show mode episodes). Same media URL rule as Line photos: our own /media or https.
+    const mediaUrl = typeof b.mediaUrl === "string" && /^(https:\/\/|\/media\/)[^\s]{1,600}$/.test(b.mediaUrl) ? b.mediaUrl : null;
+    const mediaKind = mediaUrl ? (b.mediaKind === "video" ? "video" : "image") : null;
+    if (!text && !mediaUrl) return fail(req, 400, "Say something first");
     if (text.length > CHAIN_MSG_MAX) return fail(req, 400, "Keep it under " + CHAIN_MSG_MAX + " characters");
     const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_chain_msgs WHERE user_id = ?1 AND created_at > ?2").bind(me, new Date(Date.now() - 60000).toISOString()).first();
     if ((recent && recent.n) >= 30) return fail(req, 429, "Slow down a little");
-    const message = { id: crypto.randomUUID(), userId: me, body: text, createdAt: now() };
+    const message = { id: crypto.randomUUID(), userId: me, body: text, createdAt: now(), mediaUrl, mediaKind };
+    const ins = mediaUrl
+      ? env.DB.prepare("INSERT INTO line_chain_msgs (id, chain_id, user_id, body, created_at, media_url, media_kind, episode_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").bind(message.id, x.id, me, text, message.createdAt, mediaUrl, mediaKind, x.id + ":" + episodeDay(message.createdAt))
+      : env.DB.prepare("INSERT INTO line_chain_msgs (id, chain_id, user_id, body, created_at) VALUES (?1, ?2, ?3, ?4, ?5)").bind(message.id, x.id, me, text, message.createdAt);
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO line_chain_msgs (id, chain_id, user_id, body, created_at) VALUES (?1, ?2, ?3, ?4, ?5)").bind(message.id, x.id, me, text, message.createdAt),
+      ins,
       env.DB.prepare("UPDATE event_chains SET updated_at = ?2 WHERE id = ?1").bind(x.id, message.createdAt),
       env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, x.id, message.createdAt),
     ]);

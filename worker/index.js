@@ -9,6 +9,7 @@ import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 import { handleChains } from "./line-chains.mjs";
 import { handleEventChains, attachEventChains, onTapOut } from "./event-chains.mjs";
+import { handleSharedChains } from "./chains-shared.mjs";
 import { ensureMembers, inviteGate, chainRootOf, UNAVAILABLE } from "./line-invite.mjs";
 import { BOT_UA, isBot, lineVisibility, lineMeta, profileMeta, placeMeta, genericMeta, shareHtml, lineCard, profileCard } from "./share-meta.mjs";
 import { renderCard, avatarData } from "./og-render.mjs";
@@ -1405,6 +1406,11 @@ async function handle(req, env, ctx) {
     const u = await currentUser(req, env);
     if (!u) return fail(req, 401, "Sign in first");
     return json(req, { items: await pineRecent(env, u, origin) });
+  }
+  // Shared chains / crews / community pines + show mode (worker/chains-shared.mjs). Before event-chains and chains so its paths win.
+  {
+    const r = await handleSharedChains(req, env, p, url, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, limited, tapIn });
+    if (r) return r;
   }
   if (p === "/api/event-chains" || p.startsWith("/api/event-chains/")) {
     const r = await handleEventChains(req, env, p, url, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, limited, tapIn, isSeedId, seedById, hiddenSeeds });
