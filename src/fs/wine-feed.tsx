@@ -190,6 +190,8 @@ const ThemeGlyph = ({ light }: { light: boolean }) => light
   : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>;
 const CartAddIcon = ({ on = false }: { on?: boolean }) => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M3.5 5h2.2l1.7 9.6a1 1 0 0 0 1 .8h8.1a1 1 0 0 0 1-.76L19 8.5H6.4" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /><circle cx="9.5" cy="19" r="1.15" fill="currentColor" /><circle cx="16.5" cy="19" r="1.15" fill="currentColor" />{on ? <path d="m10 11.6 1.8 1.8 3.4-3.5" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M12.7 9.3v3.6M10.9 11.1h3.6" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />}</svg>;
 /** v11 engagement row: Tap in, going stack, invite, save, repost, share, then the post's ONE primary action as an icon (watch / reserve / tickets / trip / cook) and add to cart. No text pills. */
+/** Letter chip on side thumbnails, as in nana's verse rail (V vault / M moment / S seal): V = video, S = vertical Short, M = still. */
+function sideLetter(it: RailItem): string { return it.clip.short ? "S" : it.clip.video || it.clip.yt ? "V" : "M"; }
 function EngRow({ post, x, inPlan, onTogglePlan, onShare, onPrimary, label }: { post: WinePost; x: PostX; inPlan: boolean; onTogglePlan: () => void; onShare: () => void; onPrimary: () => void; label: string }) {
   const e = post.engagement || { tapins: 0, going: 0, chain: 0, loves: 0, sends: 0, example: false };
   const tap = e.tapins + (x.eng.tapped ? 1 : 0); const chain = e.chain + (x.eng.reposted ? 1 : 0); const plus = Math.max(0, e.going - 3) + (x.eng.tapped ? 1 : 0);
@@ -231,7 +233,7 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
   const pl = post.playlist;
   const [mTrack, setMTrack] = useState<HeroTrack | null>(null); // v12 music hero: the song on screen, so the header is its artist
   const hero = !!pl && pl.tracks.some((t) => t.mv);
-  const items: RailItem[] = pl ? [] : rail.length ? rail : post.clips.map((c) => ({ id: c.id, poster: c.poster, title: post.title, postId: post.id, clip: c }));
+  const items: RailItem[] = rail.length ? rail : post.clips.map((c) => ({ id: c.id, poster: c.poster, title: post.title, postId: post.id, clip: c }));
   const [activeId, setActiveId] = useState(items[0]?.id ?? post.clips[0].id);
   const [loved, setLoved] = useState(false);
   const [viewer, setViewer] = useState<DOMRect | null | undefined>(undefined);
@@ -261,8 +263,27 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
   const headAvatar = post.maker ? post.maker.avatar : hero && mTrack?.mv ? heroStill(mTrack.mv) : otherPost && activeItem?.head ? activeItem.head.avatar : avatar;
   const headGroup = otherPost && activeItem?.head ? activeItem.head.group : post.group;
   const restaurantish = headGroup === "restaurant";
+  // final3 (t82u): ONE short bold title line under the card, like nana/Line. No lead name, subtitle, source, date or "via".
+  const seg0 = (t: string) => t.split(" · ")[0].trim();
+  const lineTitle = (() => {
+    if (pl) {
+      if (post.maker || !hero) return (pl.title || post.title).replace(/ · \d+ (songs|tracks)$/, "");
+      const t = mTrack || pl.tracks[0];
+      if (!t) return post.title;
+      const both = t.title + " · " + t.artist;
+      return both.length <= 34 && t.artist !== headName ? both : t.title;
+    }
+    if (post.group === "trip") return post.theme || seg0(post.title);
+    if (post.group === "restaurant" || post.group === "recipe") return seg0(post.title);
+    if (post.group === "event") return seg0(post.title);
+    if (["kdrama", "prime", "theater", "game"].includes(post.group || "")) return seg0(post.title).split(/: | premieres| comes to| finale/)[0].replace(/ premieres$/, "").trim();
+    return seg0(shortTitle(shownTitle)) || post.title;
+  })();
   // small muted credit when the media comes from someone other than the featured entity
   const mediaCredit = !creator && active.credit?.creator && !(active.credit as { official?: boolean }).official && (post.group === "restaurant" || post.group === "event" || post.group === "recipe") ? (active.video ? "video" : "photo") + " · " + active.credit.creator + " on " + active.credit.site : null;
+  const creditBits: string[] = [];
+  if (post.maker?.via) creditBits.push(post.maker.via);
+  const headThumb = (() => { const o = items.find((x) => x.id !== active.id && x.poster && x.poster !== active.poster); const src = o ? o.poster : pl ? pl.cover : ""; return src ? (src.startsWith("http") || src.startsWith("data:") || src.startsWith(BASE) ? src : BASE + "/" + src) : ""; })();
   return (
     <article id={"wine-" + post.id} className={"wf-post wf-post--" + post.kind + (post.group ? " wf-post--g-" + post.group : "") + (post.theme ? " wf-post--xp" : "")} data-example={post.local ? undefined : "true"}>
       <header className="wf-people">
@@ -279,17 +300,29 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
         ) : (
           <span className="wf-author">
             <span className="wf-av" aria-hidden>{headAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={headAvatar} alt="" draggable={false} /> : headName[0].toUpperCase()}</span>
-            <span className="wf-namecol"><span className="wf-name">{headName}{post.verified && !otherPost && <WineSeal title="Verified" />}</span>{restaurantish && post.city && !otherPost && <small className="wf-sub">{shortTitle(post.title) === headName ? (post.title.split(" · ").slice(-1)[0]) : ""}</small>}</span>
+            <span className="wf-namecol"><span className="wf-name">{headName}{post.verified && !otherPost && <WineSeal title="Verified" />}</span></span>
           </span>
         )}
-        <button type="button" className="wf-more" aria-label="More options" onClick={openActions}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><circle cx="5" cy="12" r="1.9" fill="currentColor" /><circle cx="12" cy="12" r="1.9" fill="currentColor" /><circle cx="19" cy="12" r="1.9" fill="currentColor" /></svg></button>
+        {creditBits.length > 0 && (post.maker?.url ? <a className="wf-hcredit" href={post.maker.url} target="_blank" rel="noopener noreferrer">{creditBits.join(" · ")}</a> : <span className="wf-hcredit">{creditBits.join(" · ")}</span>)}
+        {headThumb && <button type="button" className="wf-hthumb" aria-label="More options" onClick={openActions}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={headThumb} alt="" draggable={false} /></button>}
         {post.worth && <span className="wf-worth">Worth the trip · {post.worth.city}</span>}
         {post.local && <span className="wf-example wf-example--you">{post.list?.audience === "followers" ? "Followers" : "Everyone"}</span>}
       </header>
       <div className="wf-stage">
-        {pl ? (
-          hero ? <WineMusicHero pl={pl} title={post.title} popArtist={!!post.maker} onTrack={setMTrack} onOpenPlayer={() => onOpenPlayer(post)} /> : <WineMusicCard pl={pl} title={post.title} who={post.who} onOpenPlayer={() => onOpenPlayer(post)} />
-        ) : (
+        {pl ? (<>
+          {hero ? <WineMusicHero pl={pl} title={post.title} popArtist={!!post.maker} onTrack={setMTrack} onOpenPlayer={() => onOpenPlayer(post)} /> : <WineMusicCard pl={pl} title={post.title} who={post.who} onOpenPlayer={() => onOpenPlayer(post)} />}
+          {rail.length > 0 && <ul className="wf-sides" aria-label="More like this">
+            {rail.map((it, n) => (
+              <li key={it.id}>
+                <button type="button" className={"wf-side" + (n === 0 ? " is-on" : "")} aria-label={shortTitle(it.title)} onClick={() => { if (n === 0) onOpenPlayer(post); else document.getElementById("wine-" + it.postId)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="wf-side-media" src={it.poster} alt="" draggable={false} loading="lazy" />
+                  <span className="wf-side-kind" aria-hidden>{sideLetter(it)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>}
+        </>) : (
           <>
             {post.list && post.list.items.length > 0 && !post.playlist ? <WineListCard items={post.list.items as ListItem[]} kind={post.list.type} /> : <div className={"wf-face" + (active.yt && !active.short ? " wf-face--wide" : active.video || active.short ? "" : " wf-face--photo")}>
               {active.yt
@@ -305,35 +338,24 @@ function WinePostView({ post, first, rail, onPlus, inPlan, onTogglePlan, onOpenP
                   <button type="button" className={"wf-side" + (it.id === active.id ? " is-on" : "")} aria-pressed={it.id === active.id} aria-label={shortTitle(it.title)} onClick={() => setActiveId(it.id)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img className="wf-side-media" src={it.poster} alt="" draggable={false} loading="lazy" />
+                    <span className="wf-side-kind" aria-hidden>{sideLetter(it)}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            {mediaCredit && <span className="wf-mcredit">{mediaCredit}</span>}
+            {mediaCredit && <span className="wf-mcredit">{mediaCredit.replace(/^(photo|video) · /, "")}</span>}
           </>
         )}
       </div>
-      <div className="wf-likes">{fmtCount(post.loves)} likes</div>
-      <p className="wf-caption"><span className="wf-title">{capLead && <><b className="wf-capwho">{capLead}</b> </>}{capText2}{post.maker && <> · <a className="wf-via" href={post.maker.url} target="_blank" rel="noopener noreferrer">{post.maker.via}</a></>}</span></p>
-      {post.date && <p className="wf-when">{whenLabel(post.date)}</p>}
+      <p className="wf-caption"><span className="wf-title">{lineTitle}</span></p>
       {viewer !== undefined && items.length > 0 && <WineViewer items={items} startId={active.id} from={viewer} theme={(document.querySelector(".wf-feed") as HTMLElement | null)?.dataset.wineTheme || "light"} onChange={(id) => setActiveId(id)} onClose={() => setViewer(undefined)}
         render={(it, _active, onEnded) => it.clip.yt ? <WineYt key={it.id} id={it.clip.yt.id} title={it.title} poster={it.poster} regId={"viewer:" + it.id} vertical={!!it.clip.short} onEnded={onEnded} /> : it.clip.video ? <WineVid key={it.id} src={it.clip.video} poster={it.poster} title={it.title} regId={"viewer:" + it.id} onEnded={onEnded} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="wf-media" src={it.poster} alt="" draggable={false} />} />}
-      {post.list && (!post.list.items.length || post.playlist) && <ol className="wf-list">{post.list.items.slice(0, 6).map((it) => <li key={it.id}>{it.title}<small>{it.sub}</small></li>)}{post.list.items.length > 6 && <li className="wf-list__more">+{post.list.items.length - 6} more</li>}</ol>}
-      {pl && pl.playlistUrl && <div className="wf-joins">
-        <button type="button" className="wf-join wf-join--pl" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the playlist " + pl.title + " in Spotify"}><ServiceGlyph service="spotify" size={16} /> Join playlist</button>
-        {pl.jamUrl && <button type="button" className="wf-join wf-join--jam" onClick={() => onJoin({ title: pl.title, playlistUrl: pl.playlistUrl, kind: pl.kind ?? "playlist", jamUrl: pl.jamUrl })} aria-label={"Join the Jam for " + pl.title + " in Spotify"}><HeadphonesIcon size={17} /> Join Jam</button>}
-      </div>}
-      {!pl && <EngRow post={post} x={x} inPlan={inPlan} onTogglePlan={onTogglePlan} onShare={sharePost} onPrimary={openActions} label={label} />}
-      {pl && <div className="wf-rail">
+      {<div className="wf-rail wf-rail--nana">
         <div className="wf-actions">
           <span className="wf-pair"><button type="button" className="wf-btn wf-btn--trace" aria-label="Trace" title="Trace"><TraceIcon /></button></span>
           <span className="wf-pair"><button type="button" className={"wf-btn" + (loved ? " is-on" : "")} aria-pressed={loved} aria-label="Love" title="Love" onClick={() => setLoved(!loved)}><HeartIcon filled={loved} /></button>{loves > 0 && <span className="wf-count">{loves}</span>}</span>
           <span className="wf-pair"><button type="button" className={"wf-btn" + (forked ? " is-on" : "")} aria-pressed={forked} aria-label="Fork" title="Fork" onClick={() => setForked(!forked)}><ForkIcon /></button></span>
           <span className="wf-pair"><button type="button" className="wf-btn" aria-label="Send" title="Send"><ShareIcon /></button>{post.sends > 0 && <span className="wf-count">{post.sends}</span>}</span>
-          {pl && <span className="wf-pair"><span className="wf-btn wf-btn--svc" role="img" aria-label={SERVICE_LABEL[pl.service] + " playlist"} title={SERVICE_LABEL[pl.service]}><ServiceGlyph service={pl.service} size={22} /></span></span>}
-          {pl
-            ? <span className="wf-pair"><button type="button" className="wf-btn wf-btn--cta" aria-label="Tap in" title="Tap in" onClick={() => onOpenPlayer(post)}><CtaIcon cta="tapin" /></button></span>
-            : <span className="wf-pair"><button type="button" className={"wf-btn wf-btn--cta" + (inPlan ? " is-on" : "")} aria-pressed={inPlan} aria-label={label + (inPlan ? " (in your plans)" : "")} title={label} onClick={openActions}><CtaIcon cta={post.cta} /></button></span>}
         </div>
       </div>}
     </article>
@@ -484,20 +506,6 @@ export function WineFeed({ onMenu, onPlus, locationLabel, posts = WINE_EXAMPLE_P
   return (
     <section className="wf-feed" aria-label="Wine" data-fresh={freshKey} data-wine-theme={cartTheme} data-top={atTop && !sheetOpen ? "1" : "0"}>
       <PullSpinner {...ptr} />
-      <header className="wf-igbar" data-scrolled={atTop ? "0" : "1"}>
-        <BrandLink />
-        <div className="wf-igbar__r">
-          <button type="button" className="wf-igbar__ic" aria-label={cartTheme === "light" ? "Switch Wine to the dark theme" : "Switch Wine to the light theme"} title={cartTheme === "light" ? "Dark theme" : "Light theme"} onClick={() => chooseCartTheme(cartTheme === "light" ? "dark" : "light")}><ThemeGlyph light={cartTheme === "light"} /></button>
-        </div>
-      </header>
-      {geoCard && !tab && (
-        <aside className="wf-geo" aria-label="Location">
-          <span className="wf-geo__ic">{PinIcon}</span>
-          <span className="wf-geo__t"><b>See what's near you</b><small>Restaurants and events follow your city. Showing New York for now.</small></span>
-          <button type="button" className="wf-geo__go" onClick={() => void useMyLocation(true)}>Use my location</button>
-          <button type="button" className="wf-geo__no" aria-label="Not now" onClick={() => { setGeoCard(false); try { localStorage.setItem(GEO_ASK_KEY, "1"); } catch { /* private mode */ } }}>×</button>
-        </aside>
-      )}
       {items.map((it, i) => it.kind === "day"
         ? null /* v12 IG layout: no date labels between posts */
         : <WinePostView key={it.post.id + (it.post.worth ? ":w" : "")} post={it.post} rail={rails.get(it.post.id) || []} first={i === firstPost} onPlus={onPlus} inPlan={plans.includes(it.post.id)} onTogglePlan={() => togglePlan(it.post.id)} onOpenPlayer={openPlayer} onProfile={setProfile} onJoin={setJoin} onAction={setJoin} notify={notify}

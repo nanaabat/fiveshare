@@ -1,97 +1,28 @@
-/* Jesse's verified badge, copied verbatim from nanaabat/nana: new/esi/components/projects/PaidPlanMark.tsx (PaidPlanMarkGlyph, the Vault "paid seat tick"),
-   styles from new/esi/app/workspace.css (.esi-paid-mark*, copied into wine-feed.css). Wine shows the "beta" tier (12 ticks, darker fill, lighter ring and ticks, plain check):
-   it matches her reference badge (checked side by side in shots v11/sbs-badge.png). Only changes: the three @/ imports are inlined below and an optional title prop. */
-export type PaidMarkTier = "plus" | "pro" | "pro_plus" | "beta" | "staff";
-export function paidMarkTitle(tier: PaidMarkTier): string {
-  switch (tier) {
-    case "staff":
-      return "Staff";
-    case "beta":
-      return "Beta";
-    case "pro_plus":
-      return "Pro+";
-    case "pro":
-      return "Pro";
-    default:
-      return "Plus";
-  }
-}
-
-export function PaidPlanMarkGlyph({
-  tier,
-  className = "",
-  title: titleOverride,
-}: {
-  tier: PaidMarkTier;
-  className?: string;
-  title?: string;
-}) {
-  const title = titleOverride || paidMarkTitle(tier);
-  const ticks =
-    tier === "plus"
-      ? [0, 90, 180, 270]
-      : tier === "pro"
-        ? [0, 45, 90, 135, 180, 225, 270, 315]
-        : [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
-
+/* Jesse's verified badge. final3: redrawn to match refs-t80/ref2-tick.jpg exactly: a sunburst of 12 rounded rays in #ED6237,
+   a thin white ring gap, an inner filled circle in #BB502E and a thick white rounded check. */
+export function PaidPlanMarkGlyph({ className = "", title = "Verified" }: { tier?: string; className?: string; title?: string }) {
   return (
-    <svg
-      className={`esi-paid-mark esi-paid-mark--${tier} ${className}`.trim()}
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      aria-label={title}
-      role="img"
-    >
+    <svg className={`esi-paid-mark wf-tick ${className}`.trim()} width="18" height="18" viewBox="0 0 24 24" aria-label={title} role="img">
       <title>{title}</title>
-      <circle className="esi-paid-mark__fill" cx="12" cy="12" r="8.2" />
-      <circle
-        className="esi-paid-mark__ring"
-        cx="12"
-        cy="12"
-        r="9.15"
-        fill="none"
-        strokeWidth={tier === "pro_plus" || tier === "staff" ? 1.6 : 1.35}
-      />
-      {ticks.map((deg) => {
-        const rad = ((deg - 90) * Math.PI) / 180;
-        const outer = tier === "staff" || tier === "beta" ? 11.7 : 11.55;
-        const x1 = 12 + Math.cos(rad) * 10.15;
-        const y1 = 12 + Math.sin(rad) * 10.15;
-        const x2 = 12 + Math.cos(rad) * outer;
-        const y2 = 12 + Math.sin(rad) * outer;
-        return (
-          <line
-            key={deg}
-            className="esi-paid-mark__tick"
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            strokeWidth={deg % 90 === 0 ? 1.45 : 1}
-            strokeLinecap="round"
-          />
-        );
-      })}
-      {tier === "pro_plus" || tier === "staff" ? (
-        <path
-          className="esi-paid-mark__check"
-          d="M7.6 12.05 10.2 14.6 12.15 12.4 16.4 8.7"
-          fill="none"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : (
-        <path
-          className="esi-paid-mark__check"
-          d="M8.1 12.15 10.7 14.7 15.9 9.2"
-          fill="none"
-          strokeWidth="1.85"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
+      <g stroke="#ED6237" strokeWidth="1.75" strokeLinecap="round">
+      <line x1="12.00" y1="2.65" x2="12.00" y2="0.75" />
+      <line x1="16.68" y1="3.90" x2="17.62" y2="2.26" />
+      <line x1="20.10" y1="7.33" x2="21.74" y2="6.38" />
+      <line x1="21.35" y1="12.00" x2="23.25" y2="12.00" />
+      <line x1="20.10" y1="16.67" x2="21.74" y2="17.62" />
+      <line x1="16.68" y1="20.10" x2="17.62" y2="21.74" />
+      <line x1="12.00" y1="21.35" x2="12.00" y2="23.25" />
+      <line x1="7.33" y1="20.10" x2="6.38" y2="21.74" />
+      <line x1="3.90" y1="16.67" x2="2.26" y2="17.62" />
+      <line x1="2.65" y1="12.00" x2="0.75" y2="12.00" />
+      <line x1="3.90" y1="7.32" x2="2.26" y2="6.37" />
+      <line x1="7.32" y1="3.90" x2="6.37" y2="2.26" />
+      </g>
+      <circle cx="12" cy="12" r="8.75" fill="#ED6237" />
+      <circle cx="12" cy="12" r="7.95" fill="#ffffff" />
+      <circle cx="12" cy="12" r="7.35" fill="#BB502E" />
+      <path d="M8.05 12.25 10.75 14.95 16.05 9.35" fill="none" stroke="#ffffff" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
+export type PaidMarkTier = "plus" | "pro" | "pro_plus" | "beta" | "staff";

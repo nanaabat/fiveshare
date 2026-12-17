@@ -4390,7 +4390,7 @@
         },
         {
           "label": "Traveler clips: official YouTube uploads, played in YouTube's embedded player",
-          "url": "https://www.youtube.com/shorts/zPIomDhpprQ",
+          "url": "https://www.youtube.com/shorts/NiQ32tlB8Ew",
           "checked": "2026-12-16"
         }
       ],
@@ -4402,31 +4402,31 @@
       "id": "trip-ski-mlk",
       "date": "2026-12-28",
       "group": "trip",
-      "who": "norafox22",
+      "who": "graceham",
       "title": "MLK weekend ski trip · Jan 15 to 18, 2027",
       "media": {
         "type": "yt",
         "clips": [
           {
             "yt": {
-              "id": "zPIomDhpprQ",
-              "channel": "NORA FOX"
+              "id": "NiQ32tlB8Ew",
+              "channel": "grace ham"
             },
             "short": true,
             "creator": {
-              "handle": "@norafox22",
-              "name": "NORA FOX",
-              "url": "https://www.youtube.com/@norafox22",
+              "handle": "@graceham",
+              "name": "grace ham",
+              "url": "https://www.youtube.com/@graceham",
               "platform": "youtube",
-              "avatar": "wine-example/avatar/yt-norafox22.jpg"
+              "avatar": "wine-example/avatar/yt-graceham.jpg"
             },
             "label": "traveler clip",
-            "handle": "@norafox22",
+            "handle": "@graceham",
             "credit": {
               "site": "YouTube",
-              "creator": "NORA FOX",
-              "title": "Ski trip made it out the gc 🤪❄️ #travel #skitrip #girlstrip #tiktok #friends #winter #skiing",
-              "pageUrl": "https://www.youtube.com/shorts/zPIomDhpprQ",
+              "creator": "grace ham",
+              "title": "your sign to plan that ski trip 🌨️ #friends #transition",
+              "pageUrl": "https://www.youtube.com/shorts/NiQ32tlB8Ew",
               "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
               "licenseUrl": "https://www.youtube.com/t/terms"
             }
@@ -4451,30 +4451,6 @@
               "creator": "Elina Meng",
               "title": "When the Ski Trip Makes It Out Of The Groupchat 😍⛷️❄️ Team #skiing OR #snowboarding? 🤔 #transition",
               "pageUrl": "https://www.youtube.com/shorts/xKIN6hi-KU8",
-              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
-              "licenseUrl": "https://www.youtube.com/t/terms"
-            }
-          },
-          {
-            "yt": {
-              "id": "NiQ32tlB8Ew",
-              "channel": "grace ham"
-            },
-            "short": true,
-            "creator": {
-              "handle": "@graceham",
-              "name": "grace ham",
-              "url": "https://www.youtube.com/@graceham",
-              "platform": "youtube",
-              "avatar": "wine-example/avatar/yt-graceham.jpg"
-            },
-            "label": "traveler clip",
-            "handle": "@graceham",
-            "credit": {
-              "site": "YouTube",
-              "creator": "grace ham",
-              "title": "your sign to plan that ski trip 🌨️ #friends #transition",
-              "pageUrl": "https://www.youtube.com/shorts/NiQ32tlB8Ew",
               "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
               "licenseUrl": "https://www.youtube.com/t/terms"
             }
@@ -4550,6 +4526,30 @@
               "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
               "licenseUrl": "https://www.youtube.com/t/terms"
             }
+          },
+          {
+            "yt": {
+              "id": "zPIomDhpprQ",
+              "channel": "NORA FOX"
+            },
+            "short": true,
+            "creator": {
+              "handle": "@norafox22",
+              "name": "NORA FOX",
+              "url": "https://www.youtube.com/@norafox22",
+              "platform": "youtube",
+              "avatar": "wine-example/avatar/yt-norafox22.jpg"
+            },
+            "label": "traveler clip",
+            "handle": "@norafox22",
+            "credit": {
+              "site": "YouTube",
+              "creator": "NORA FOX",
+              "title": "Ski trip made it out the gc 🤪❄️ #travel #skitrip #girlstrip #tiktok #friends #winter #skiing",
+              "pageUrl": "https://www.youtube.com/shorts/zPIomDhpprQ",
+              "license": "Played in YouTube's own embedded player; not downloaded or rehosted",
+              "licenseUrl": "https://www.youtube.com/t/terms"
+            }
           }
         ]
       },
@@ -4570,16 +4570,16 @@
         "sends": 3,
         "example": true
       },
-      "avatar": "wine-example/avatar/yt-norafox22.jpg",
-      "avatarCredit": "official YouTube channel thumbnail of @norafox22",
+      "avatar": "wine-example/avatar/yt-graceham.jpg",
+      "avatarCredit": "official YouTube channel thumbnail of @graceham",
       "theme": "Ski weekend · friends",
       "railTheme": "ski",
       "creator": {
-        "handle": "@norafox22",
-        "name": "NORA FOX",
-        "url": "https://www.youtube.com/@norafox22",
+        "handle": "@graceham",
+        "name": "grace ham",
+        "url": "https://www.youtube.com/@graceham",
         "platform": "youtube",
-        "avatar": "wine-example/avatar/yt-norafox22.jpg"
+        "avatar": "wine-example/avatar/yt-graceham.jpg"
       }
     },
     {

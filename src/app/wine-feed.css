@@ -1055,3 +1055,51 @@ body:has(.wf-feed[data-top="1"]) .ii1-line-surface .ii1-line-dock.wf-dock { opac
 .wlb__row { min-width: 0; }
 .wlb__picked { max-height: 136px; }
 .wf-face.wf-mcard { background: var(--mc, #3a3a3a); } /* v12: the later .wf-face tile rule was painting user playlist cards light grey under white text */
+
+/* ================= final3: nana/Line card layout (ref1, ref3, ref4, t82u refs) ================= */
+.wf-feed, body:has(.wf-feed[data-wine-theme="light"]) { --wf-bg: #F5F4F7; }
+.wf-feed[data-wine-theme="light"] { background: #F5F4F7; }
+body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
+.wf-feed { padding-top: max(8px, env(safe-area-inset-top, 0px)); }
+.wf-post { padding-bottom: 26px; }
+/* header row: 34px rounded-square avatar, bold name, tick, optional thumb at far right */
+.wf-people { height: 50px; padding: 0 12px; gap: 8px; }
+.wf-people .wf-author { gap: 9px; min-width: 0; }
+.wf-av, .wf-author--btn .wf-av { width: 34px; height: 34px; border-radius: 10px; }
+.wf-name { font-size: 15px; font-weight: 700; line-height: 19px; }
+.wf-name .wf-seal, .wf-name .esi-paid-mark { width: 16px; height: 16px; }
+.wf-hcredit { margin-left: auto; flex: 0 1 auto; min-width: 0; max-width: 46%; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--wf-muted); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-hthumb { margin-left: auto; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: var(--wf-tile); cursor: pointer; }
+.wf-hcredit + .wf-hthumb { margin-left: 8px; }
+.wf-hthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wf-people .wf-worth { font-size: 11px; }
+/* card + side rail */
+.wf-stage { display: grid; grid-template-columns: minmax(0, 1fr) 57px; gap: 6px; align-items: start; padding: 0 12px; box-sizing: border-box; }
+.wf-stage > .wf-sides { display: flex; align-self: stretch; height: 0; min-height: 100%; overflow-y: auto; gap: 6px; scrollbar-width: none; }
+.wf-face, .wf-stage .wlc, .wf-stage .wf-mcard, .wf-stage .wmh { border-radius: 16px; overflow: hidden; }
+.wf-stage > .wlc, .wf-stage .wlc { border-radius: 16px; }
+.wf-side { border: 0; border-radius: 11px; background: var(--wf-tile); padding: 0; box-sizing: border-box; overflow: hidden; transition: padding 150ms ease, background-color 150ms ease; }
+.wf-side .wf-side-media { border-radius: 11px; transition: border-radius 150ms ease; }
+/* selected thumbnail: ref6 ring as a rounded square. outer ring 5.5% (#1D1D1F), gap 7.5% (page bg), image inset, concentric radii */
+.wf-stage .wf-side.is-on { border: 0; padding: 7px; background: #1D1D1F; box-shadow: none; }
+.wf-stage .wf-side.is-on .wf-side-media { border-radius: 5px; box-shadow: 0 0 0 4px #F5F4F7; }
+.wf-feed[data-wine-theme="dark"] .wf-stage .wf-side.is-on { background: #F5F4F7; }
+.wf-feed[data-wine-theme="dark"] .wf-stage .wf-side.is-on .wf-side-media { box-shadow: 0 0 0 4px var(--wf-bg); }
+.wf-side-kind { position: absolute; left: 5px; bottom: 5px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 4px; background: rgba(255,255,255,.92); color: #1d1d1f; font-size: 9.5px; line-height: 15px; font-weight: 700; text-align: center; pointer-events: none; }
+.wf-stage .wf-side.is-on .wf-side-kind { left: 11px; bottom: 11px; }
+/* one bold title line, then the engagement row */
+.wf-post > .wf-caption { order: 5; margin: 0; padding: 13px 12px 0 13px; }
+.wf-caption .wf-title { display: block; font-size: 17px; line-height: 22px; font-weight: 700; color: var(--wf-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-post > .wf-rail, .wf-post > .wf-rail--eng { order: 6; padding: 14px 0 0 12px; }
+.wf-rail--nana .wf-actions { gap: 22px; min-height: 26px; }
+.wf-rail--nana .wf-btn { width: 24px; height: 26px; }
+.wf-rail--nana .wf-btn svg { width: 23px; height: 23px; }
+.wf-rail--nana .wf-pair { gap: 5px; }
+.wf-rail--nana .wf-count { font-size: 13px; color: var(--wf-muted); }
+/* final3: header name stays one line (long event names were wrapping beside the "Worth the trip" chip) */
+.wf-people .wf-author { flex: 0 1 auto; overflow: hidden; }
+.wf-people .wf-namecol { min-width: 0; }
+.wf-people .wf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; display: inline-flex; }
+.wf-people .wf-worth, .wf-people .wf-example { flex: none; white-space: nowrap; }
+/* final3: photo/video credit sits in the card's bottom-left corner (small, solid translucent pill, no blur) so the header name keeps its space */
+.wf-stage .wf-mcredit { position: absolute; left: 22px; bottom: 10px; z-index: 3; max-width: 60%; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.55); font-size: 10.5px; line-height: 14px; font-weight: 500; color: #fff; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
