@@ -32,13 +32,13 @@ const Faces = ({ n, more }: { n: number; more?: number }) => (
 );
 const Tile = ({ e, glyph = "#" }: { e?: Ev; glyph?: string }) => (img(e) ? <img className="pc-tile" src={img(e)} alt="" /> : <span className="room-ic pc-glyph">{glyph}</span>);
 
-function Row({ tile, title, sub, right, local, faces, more }: { tile: ReactNode; title: string; sub: ReactNode; right?: ReactNode; local?: boolean; faces?: number; more?: number }) {
+/** Quiet list row: grey # tile + just the name + chevron. Popping pines wear the dock ring. */
+function Bar({ name, pop, local }: { name: string; pop?: boolean; local?: boolean }) {
   return (
-    <button className={"room-card pc-row" + (local ? " local" : "")}>
-      {tile}
-      <span><b>{title}</b><small>{sub}</small></span>
-      {faces ? <Faces n={faces} more={more} /> : null}
-      {right ?? <i>›</i>}
+    <button className={"room-card pc-row pc-bar" + (local ? " local" : "")}>
+      <span className={"room-ic pc-hash" + (pop ? " pc-pop" : "")}>#</span>
+      <span><b>{name}</b></span>
+      <i>›</i>
     </button>
   );
 }
@@ -59,27 +59,26 @@ function BackBar({ title }: { title: string }) {
 
 /* ---------------------------------------------------------------- 1. Pine home */
 function Home({ ev }: { ev: Record<string, Ev | undefined> }) {
+  void ev;
   return (
     <div className="app pc-app">
       <section className="five-pine ii1-line-surface">
         <FiveBar center={<h1 className="fs-bar__title">Groups</h1>} right={<ShareIconButton label="Share Pine" onClick={() => {}} />} />
         <main className="page">
-          <header className="page-hd"><h1 className="page-title">Pines</h1><p className="page-sub">Small crews for events, and communities run by people and brands.</p></header>
-          <div className="rooms">
-            <p className="region-h">Your pines</p>
-            <Row local tile={<Tile e={ev.idm} />} title="IDM Showcase crew" sub="Crew · 3 of 4 · Tonight 5 PM" faces={3} />
-            <Row local tile={<span className="room-ic pc-glyph">G</span>} title="Groupchat" sub="Community · 1,248 members" />
-
-            <p className="region-h">Crews for events near you · Going solo? Join a crew</p>
-            <Row tile={<Tile e={ev.harvard} />} title={dec(ev.harvard?.title ?? "Harvard vs. Northern Kentucky")} sub={<><b className="pc-spots">2 of 4 spots left</b> · Sun, Dec 20 · 4 PM</>} faces={2} />
-            <Row tile={<Tile e={ev.tango} />} title="Tango Night @ Lou's" sub={<><b className="pc-spots">5 of 8 spots left</b> · Wed, Dec 16 · 7 PM</>} faces={3} />
-            <Row tile={<Tile e={ev.nutcracker} />} title="The Nutcracker Suite: Dorrance Dance" sub={<><b className="pc-spots">9 of 12 spots left</b> · Wed, Dec 23 · 2 PM</>} faces={3} />
-
-            <p className="region-h">Community pines</p>
-            <Row tile={<span className="room-ic pc-glyph">G</span>} title="Groupchat" sub="Creator community · 1,248 members · Ask to join" />
-            <Row tile={<span className="room-ic pc-glyph">C</span>} title="Cambridge Run Club" sub="Community · 386 members · Open" faces={3} />
-            <Row tile={<span className="room-ic pc-glyph">F</span>} title="Film on five" sub="Community · 2,910 members · Ask to join" />
-
+          <div className="rooms pc-bars">
+            <Bar pop name="Groupchat" />
+            <Bar pop name="IDM Showcase crew" />
+            <Bar pop name="Harvard vs. Northern Kentucky" />
+            <Bar name="Tango Night @ Lou's" />
+            <Bar name="The Nutcracker Suite: Dorrance Dance" />
+            <Bar name="Cambridge Run Club" />
+            <Bar name="Film on five" />
+            <Bar name="Harvard" />
+            <Bar name="Boston" />
+            <Bar name="New York" />
+            <Bar name="Parties" />
+            <Bar name="Workshops" />
+            <Bar name="Basketball" />
           </div>
         </main>
         <Dock />
@@ -244,9 +243,9 @@ function Profile({ ev }: { ev: Record<string, Ev | undefined> }) {
 
           <div className="rooms pc-prof-pines">
             <p className="region-h">Pines</p>
-            <Row local tile={<span className="room-ic pc-glyph">M</span>} title="Maya's Groupchat" sub="Community · 1,248 members · Runs it" />
-            <Row tile={<Tile e={ev.harvard} />} title="Lavietes crew" sub="Crew · Harvard vs. Northern Kentucky · 2 of 4 spots left" faces={2} />
-            <Row tile={<Tile e={ev.tango} />} title="Tango Night crew" sub="Crew · Member · 8 spots" faces={3} />
+            <Bar pop name="Maya's Groupchat" />
+            <Bar pop name="Lavietes crew" />
+            <Bar name="Tango Night crew" />
           </div>
 
           <div className="ig-tabs" role="tablist">
@@ -271,13 +270,15 @@ function Again({ ev }: { ev: Record<string, Ev | undefined> }) {
       <section className="five-pine ii1-line-surface">
         <FiveBar center={<h1 className="fs-bar__title">Groups</h1>} right={<ShareIconButton label="Share Pine" onClick={() => {}} />} />
         <main className="page pc-dim">
-          <header className="page-hd"><h1 className="page-title">Pines</h1><p className="page-sub">Small crews for events, and communities run by people and brands.</p></header>
-          <div className="rooms">
-            <p className="region-h">Your pines</p>
-            <Row local tile={<Tile e={e} />} title="Tango Night crew" sub="Crew · Closed · Chat ended yesterday" faces={4} />
-            <Row local tile={<span className="room-ic pc-glyph">G</span>} title="Groupchat" sub="Community · 1,248 members" />
-            <p className="region-h">Crews for events near you · Going solo? Join a crew</p>
-            <Row tile={<Tile e={ev.harvard} />} title={dec(ev.harvard?.title ?? "")} sub={<><b className="pc-spots">2 of 4 spots left</b> · Sun, Dec 20 · 4 PM</>} faces={2} />
+          <div className="rooms pc-bars">
+            <Bar pop name="Groupchat" />
+            <Bar pop name="Harvard vs. Northern Kentucky" />
+            <Bar name="Tango Night crew" />
+            <Bar name="Cambridge Run Club" />
+            <Bar name="Film on five" />
+            <Bar name="Harvard" />
+            <Bar name="Boston" />
+            <Bar name="Parties" />
           </div>
         </main>
         <div className="pc-sheet" role="dialog" aria-label="Same people again?">

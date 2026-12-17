@@ -96,3 +96,10 @@
 .pc-feed-tx { margin: 0.55rem 0 0.3rem; font-size: 0.92rem; }
 .pc-embed { width: 100% !important; margin: 0.3rem 0 0 !important; background: var(--esi-bg); box-shadow: none; }
 .pc-stats4 { grid-template-columns: repeat(4, 1fr); }
+
+/* v2: quiet bars (# tile + name + chevron). Popping = the dock's Mine/Pine ring, values from src/app/five.css
+   (.ii1-phone-tabs: --dock-squircle 30%, --dock-gap 1.5px, --dock-ring 2px; ring colour --esi-text #1d1d1f; gap --esi-surface #fff). No blur, no glow. */
+.pc-bars { padding-top: 0.35rem; }
+.pc-bar { padding-top: 0.95rem; padding-bottom: 0.95rem; }
+.pc-bar .pc-hash { border-radius: 30%; }
+.pc-bar .pc-hash.pc-pop { box-shadow: 0 0 0 1.5px var(--esi-surface, #fff), 0 0 0 calc(1.5px + 2px) #1d1d1f; }
