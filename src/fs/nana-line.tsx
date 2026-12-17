@@ -9,6 +9,7 @@ import { TimeMachineMark } from "./TimeMachineMark";
 import { FiveBar } from "./five-bar";
 import { lineFallbackAv } from "./avatar";
 import { realFaces } from "./social-proof";
+import { nextTap, doubleTapTurnsOn, isInteractiveTarget } from "./line-doubletap";
 import { cuteLineName } from "./line-names";
 import { shareLineUrl, shareProfileUrl } from "./share-urls";
 import { openShare, ShareIconButton, type ShareTarget } from "./share-sheet";
@@ -859,6 +860,17 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
     setLoading(false);
   }, [env, line.id, isCont]);
   // The author's next lines never show in the feed. They load when the lines icon opens the lines view.
+  // Double tap on the card's media or body = OMG (never turns it off). Buttons, links and the rail keep their own taps.
+  const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
+  const onCardTap = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (isInteractiveTarget(e.target as Element)) { lastTap.current = null; return; }
+    const r = nextTap(lastTap.current, { t: e.timeStamp || Date.now(), x: e.clientX, y: e.clientY });
+    lastTap.current = r.keep;
+    if (!r.double) return;
+    if (doubleTapTurnsOn(eng.omgByMe)) void toggle("omg");
+    else { setOmgPop(true); window.setTimeout(() => setOmgPop(false), 700); }
+  };
   const toggle = async (kind: "like" | "omg" | "repost" | "save") => {
     if (line.external) return;
     if (!env.token) { env.signIn(); return; }
@@ -957,7 +969,7 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
   return (
     <>
       <article ref={art} className={"ii1-line-card" + (card && !inChain ? " is-seed" : "") + (!card && !line.imageUrl ? " is-text" : "") + (line.seeded && inChain ? " is-seed-thread" : "") + (isActive(line) ? "" : " is-inactive") + (inChain ? " is-in-chain" : "") + (detailOpen ? " is-detail-open" : "")} id={!inChain && !openLinesOnMount ? "ii1-line-" + line.id : undefined} style={line.tint ? ({ "--tint": line.tint, "--tone": line.tone || line.tint } as import("react").CSSProperties) : undefined}
-        >
+        onPointerUp={onCardTap}>
         {detailOpen ? <p className="ii1-line-card__detail-placeholder" aria-hidden>Open in detail…</p> : inner}
       </article>
       {detailOpen && createPortal(
