@@ -47,7 +47,7 @@ function Bar({ name, pop, local }: { name: string; pop?: boolean; local?: boolea
 
 function Dock({ pill = "Add a friend" }: { pill?: string }) {
   const [active, setActive] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("bar")) || "groups");
-  const items = [{ id: "groups", label: "Verse", icon: Ico.people }, { id: "friends", label: "Vaurs", icon: Ico.user }, { id: "followers", label: "Vous", icon: Ico.heart(false) }, { id: "find", label: "Vault", icon: Ico.search }];
+  const items = [{ id: "groups", label: "Verse", icon: Ico.pineVerse }, { id: "friends", label: "Vaurs", icon: Ico.pineVaurs }, { id: "followers", label: "Vous", icon: Ico.pineVous }, { id: "find", label: "Vault", icon: Ico.pineVault }];
   return (
     <>
       <FloatDock items={items} active={active} onSelect={(id) => setActive(id)} pill={pill} onPill={() => {}} ariaLabel="Pine navigation" squareSlide />
