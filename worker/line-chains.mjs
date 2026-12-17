@@ -137,7 +137,9 @@ async function eventChainRoute(req, env, ec, action, me, h) {
     // Group chat layout: names and small avatars for received lines.
     const ppl = await env.DB.prepare("SELECT u.id, u.name, u.username, u.avatar_url FROM event_chain_members m JOIN users u ON u.id = m.user_id WHERE m.chain_id = ?1 AND m.status = 'joined' ORDER BY (m.role = 'creator') DESC, m.created_at ASC LIMIT 400").bind(x.id).all();
     const people = (ppl.results || []).map((q) => ({ id: q.id, name: q.name || q.username || "", username: q.username || null, avatarUrl: avatar(q.id, q.avatar_url) }));
-    await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, x.id, now()).run();
+    try { // 0009: remember where this viewer was before this visit, for the personal recap and cast stories
+      await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at, prev_read_at) VALUES (?1, ?2, ?3, NULL) ON CONFLICT (user_id, chain_id) DO UPDATE SET prev_read_at = last_read_at, last_read_at = excluded.last_read_at").bind(me, x.id, now()).run();
+    } catch { await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, x.id, now()).run(); }
     return json(req, { chain: { ...summary(), chainKind: x.kind || "chain", showMode: Boolean(x.show_mode), season: Number(x.season || 1), posterUrl: x.poster_url || null }, messages: msgs.results, people, peerReadAt: null });
   }
   if (action === "messages" && req.method === "POST") {
@@ -145,7 +147,9 @@ async function eventChainRoute(req, env, ec, action, me, h) {
     const b = (await body(req)) || {};
     const text = cleanChainText(b.body);
     // Photo/video drops (show mode episodes). Same media URL rule as Line photos: our own /media or https.
-    const mediaUrl = typeof b.mediaUrl === "string" && /^(https:\/\/|\/media\/)[^\s]{1,600}$/.test(b.mediaUrl) ? b.mediaUrl : null;
+    // Photos use the same path as Line photos: a small data URL (shrunk on the phone) kept in D1, or https / our /media.
+    const mediaUrl = typeof b.mediaUrl === "string" && (/^(https:\/\/|\/media\/)[^\s]{1,600}$/.test(b.mediaUrl) || (b.mediaUrl.length <= 140000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.mediaUrl))) ? b.mediaUrl : null;
+    if (b.mediaUrl && !mediaUrl) return fail(req, 400, "Photo must be a small JPEG/PNG/WebP or an https link");
     const mediaKind = mediaUrl ? (b.mediaKind === "video" ? "video" : "image") : null;
     if (!text && !mediaUrl) return fail(req, 400, "Say something first");
     if (text.length > CHAIN_MSG_MAX) return fail(req, 400, "Keep it under " + CHAIN_MSG_MAX + " characters");

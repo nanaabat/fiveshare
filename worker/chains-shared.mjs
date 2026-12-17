@@ -101,6 +101,120 @@ export function buildRecap(msgs, lastReadAt, me, tz = EPISODE_TZ) {
   };
 }
 
+
+/**
+ * Show mode episodes = life events (private show-mode chains only). Pure, oldest first.
+ * lines:   [{ id, userId, body, createdAt, mediaUrl }]
+ * markers: chain_episodes rows [{ id, started_at, title, title_source, started_by, event_id, cover_url, ended_at, start_reason }] (0009)
+ * linked:  the chain's linked five event { id, title, start, end, place } or null
+ * A new episode starts:
+ *   - at a marker (a member tapped "new episode", or one made for a linked event),
+ *   - on the first line after a gap of EPISODE_GAP_MS (6h) with no lines, unless both sides sit inside the linked event's window,
+ *   - when the linked event's window opens (first line at/after its start, if the chain was already going).
+ */
+export const EPISODE_GAP_MS = 6 * 3600e3;
+const ms = (iso) => Date.parse(iso);
+const parts = (iso, tz, opts) => Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, ...opts }).formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
+const weekday = (iso, tz) => parts(iso, tz, { weekday: "short" }).weekday.toLowerCase();
+const hourNY = (iso, tz) => Number(parts(iso, tz, { hour: "numeric", hourCycle: "h23" }).hour);
+const md = (iso, tz) => { const p = parts(iso, tz, { month: "short", day: "numeric" }); return p.month.toLowerCase() + " " + p.day; };
+
+/** Smart default title: "fri night", "sat morning", "boston trip" (multi-day with a place), "fri – sun" (multi-day). */
+export function defaultEpisodeTitle(startIso, endIso, place, tz = EPISODE_TZ) {
+  const multi = episodeDay(startIso, tz) !== episodeDay(endIso || startIso, tz);
+  if (multi) return place ? String(place).toLowerCase() + " trip" : weekday(startIso, tz) + " – " + weekday(endIso, tz);
+  const h = hourNY(startIso, tz);
+  const when = h >= 17 || h < 4 ? "night" : h < 12 ? "morning" : "afternoon";
+  return weekday(startIso, tz) + " " + when;
+}
+/** "fri dec 11" or "fri dec 11 – sun dec 13". */
+export function dateRangeLabel(startIso, endIso, tz = EPISODE_TZ) {
+  const a = weekday(startIso, tz) + " " + md(startIso, tz);
+  if (!endIso || episodeDay(startIso, tz) === episodeDay(endIso, tz)) return a;
+  return a + " – " + weekday(endIso, tz) + " " + md(endIso, tz);
+}
+
+export function buildEventEpisodes(lines, markers = [], linked = null, tz = EPISODE_TZ) {
+  const sorted = [...lines].sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+  const marks = markers.filter((m) => m.started_at).map((m) => ({ ...m, t: ms(m.started_at) })).sort((a, b) => a.t - b.t);
+  const win = linked && linked.start ? { a: ms(linked.start) - EPISODE_GAP_MS, b: ms(linked.end || linked.start) + EPISODE_GAP_MS } : null;
+  const inWin = (t) => Boolean(win) && t >= win.a && t <= win.b;
+  const eps = [];
+  let mi = 0, prev = null;
+  const open = (at, marker, reason) => { const ep = { id: marker ? marker.id : null, startedAt: at, marker: marker || null, reason, lines: [] }; eps.push(ep); return ep; };
+  for (const l of sorted) {
+    const t = ms(l.createdAt);
+    let ep = eps[eps.length - 1] || null;
+    while (mi < marks.length && marks[mi].t <= t) {
+      const mk = marks[mi++];
+      if (!ep || mk.t > ms(ep.startedAt)) ep = open(mk.started_at, mk, mk.start_reason || "member");
+      else if (!ep.marker) ep.marker = mk;
+    }
+    if (!ep) ep = open(l.createdAt, null, "first");
+    else if (prev) {
+      const gap = t - ms(prev.createdAt) >= EPISODE_GAP_MS;
+      const sameEvent = inWin(t) && inWin(ms(prev.createdAt));
+      const enteredEvent = Boolean(win) && t >= ms(linked.start) && ms(prev.createdAt) < ms(linked.start) && !(ep.marker && ep.marker.event_id === linked.id);
+      if ((gap && !sameEvent) || enteredEvent) ep = open(l.createdAt, null, enteredEvent ? "event" : "gap");
+    }
+    ep.lines.push(l);
+    prev = l;
+  }
+  while (mi < marks.length) { const mk = marks[mi++]; if (!eps.length || mk.t > ms(eps[eps.length - 1].startedAt)) open(mk.started_at, mk, mk.start_reason || "member"); }
+  return eps.map((ep, i) => {
+    const first = ep.lines[0], last = ep.lines[ep.lines.length - 1];
+    const startAt = ep.startedAt || (first && first.createdAt);
+    const endAt = (last && last.createdAt) || startAt;
+    const mk = ep.marker;
+    const isLinked = Boolean(linked) && (ep.reason === "event" || Boolean(mk && mk.event_id === linked.id) || (!mk && i === 0 && Boolean(first) && inWin(ms(first.createdAt))));
+    let title = mk && mk.title ? mk.title : null;
+    let source = title ? (mk.title_source || "member") : null;
+    if (!title && isLinked && linked.title) { title = linked.title; source = "event"; }
+    if (!title) { title = defaultEpisodeTitle(isLinked ? linked.start : startAt, isLinked ? linked.end || endAt : endAt, isLinked ? linked.place : null, tz); source = "default"; }
+    const drops = ep.lines.filter((l) => l.mediaUrl);
+    const next = eps[i + 1];
+    const ds = isLinked && linked.start ? linked.start : startAt;
+    const de = isLinked && linked.end && ms(linked.end) > ms(endAt) ? linked.end : endAt;
+    return {
+      id: ep.id, number: i + 1, title, titleSource: source, reason: ep.reason,
+      eventId: (mk && mk.event_id) || (isLinked ? linked.id : null), startedBy: (mk && mk.started_by) || null,
+      startAt, endAt, endedAt: (mk && mk.ended_at) || (next ? next.startedAt : null),
+      dateLabel: dateRangeLabel(ds, de, tz),
+      day: episodeDay(startAt, tz), coverUrl: (mk && mk.cover_url) || (drops[0] && drops[0].mediaUrl) || null,
+      drops: drops.length, lines: ep.lines,
+    };
+  });
+}
+
+/** Personal "previously on…": only what THIS viewer missed since they last opened (line_chain_reads), never their own lines. Null if nothing missed. */
+export function buildPersonalRecap(msgs, lastReadAt, me, opts = {}) {
+  const tz = opts.tz || EPISODE_TZ;
+  const since = msgs.filter((m) => (!lastReadAt || m.createdAt > lastReadAt) && m.userId !== me);
+  if (!since.length) return null;
+  const eps = opts.episodes || buildEventEpisodes(msgs, opts.markers || [], opts.linked || null, tz);
+  const ids = new Set(since.map((m) => m.id));
+  const missed = eps.filter((e) => e.lines.some((l) => ids.has(l.id)));
+  const drops = since.filter((m) => m.mediaUrl);
+  const sinceDay = lastReadAt ? weekday(lastReadAt, tz) : null;
+  const epText = missed.map((e) => "ep " + e.number + " · " + e.title).join(", ");
+  return {
+    since: lastReadAt || null, sinceDay,
+    newLines: since.length, newDrops: drops.length,
+    photos: drops.slice(-3).map((m) => m.mediaUrl),
+    people: [...new Set(since.map((m) => m.userId))],
+    episodes: missed.map((e) => ({ number: e.number, title: e.title, drops: e.lines.filter((l) => ids.has(l.id) && l.mediaUrl).length })),
+    text: (sinceDay ? "since you left " + sinceDay + ": " : "while you were away: ") + epText + ". " + drops.length + (drops.length === 1 ? " new drop" : " new drops") + ", " + since.length + (since.length === 1 ? " new line." : " new lines."),
+  };
+}
+
+/** Cast stories: each member's drops, unseen = dropped after this viewer last opened (their own are never unseen). */
+export function castStories(lines, people, sinceAt, me) {
+  return people.map((p) => {
+    const drops = lines.filter((l) => l.mediaUrl && l.userId === p.id).map((l) => ({ id: l.id, mediaUrl: l.mediaUrl, mediaKind: l.mediaKind || "image", body: l.body || "", createdAt: l.createdAt, unseen: p.id !== me && (!sinceAt || l.createdAt > sinceAt) }));
+    return { ...p, drops, unseen: drops.filter((d) => d.unseen).length };
+  });
+}
+
 /** Lasting chain from a crew ("Same people again?"): anyone who was in the crew can tap; whoever taps joins. */
 export function keepDecision({ crew, myStatus, kept, keptCount }) {
   if (!crew || crew.kind !== "crew") return { status: 400, error: "Only crews can become a lasting chain" };
@@ -176,12 +290,45 @@ async function loadLines(env, chainId) {
   return lines;
 }
 
+const ms0 = (iso) => Date.parse(iso);
+
+/** chain_episodes rows; v3 = migration 0009 applied (started_at column exists). */
+async function loadMarkers(env, chainId) {
+  try { return { markers: (await env.DB.prepare("SELECT id, day, title, cover_url, event_id, title_source, started_by, started_at, ended_at, start_reason FROM chain_episodes WHERE chain_id = ?1").bind(chainId).all()).results || [], v3: true }; }
+  catch { try { return { markers: (await env.DB.prepare("SELECT id, day, title, cover_url FROM chain_episodes WHERE chain_id = ?1").bind(chainId).all()).results || [], v3: false }; } catch { return { markers: [], v3: false }; } }
+}
+
+/** Title, dates and place of a linked five event: user events from D1, seeded events from the seed list. */
+async function linkedEvent(env, eventId) {
+  if (!hasEvent(eventId)) return null;
+  try {
+    const ue = await env.DB.prepare("SELECT id, title, start_iso, end_iso, location_label, venue FROM user_events WHERE id = ?1").bind(eventId).first();
+    if (ue) return { id: ue.id, title: ue.title, start: ue.start_iso, end: ue.end_iso || null, place: ue.location_label || ue.venue || null };
+  } catch {}
+  return null;
+}
+
+/**
+ * When this viewer last opened the chain, before this visit. The chat GET moves last_read_at forward, so after 0009
+ * it first copies the old value into prev_read_at; the recap and stories use prev_read_at for this visit.
+ */
+async function viewerSince(env, chainId, me) {
+  try {
+    const r = await env.DB.prepare("SELECT last_read_at AS at, prev_read_at AS prev FROM line_chain_reads WHERE chain_id = ?1 AND user_id = ?2").bind(chainId, me).first();
+    if (!r) return null;
+    return r.prev !== undefined && r.prev !== null ? r.prev : r.at;
+  } catch {
+    const r = await env.DB.prepare("SELECT last_read_at AS at FROM line_chain_reads WHERE chain_id = ?1 AND user_id = ?2").bind(chainId, me).first();
+    return r ? r.at : null;
+  }
+}
+
 /**
  * h: { currentUser, json, fail, body, avatar, now, limited, tapIn }
  */
 export async function handleSharedChains(req, env, p, url, h) {
   const { currentUser, json, fail, body, avatar } = h;
-  const isRoute = p === "/api/chains/groups" || p === "/api/chains/discover" || /^\/api\/users\/[^/]+\/chains$/.test(p) || /^\/api\/chains\/[A-Za-z0-9-]{8,64}\/(episodes|recap|messages\/[A-Za-z0-9-]{8,64}\/react)$/.test(p) || /^\/api\/events\/[^/]+\/crews$/.test(p) || /^\/api\/event-chains\/[A-Za-z0-9-]{8,64}\/keep$/.test(p);
+  const isRoute = p === "/api/chains/groups" || p === "/api/chains/discover" || /^\/api\/users\/[^/]+\/chains$/.test(p) || /^\/api\/chains\/[A-Za-z0-9-]{8,64}\/(episodes|recap|messages\/[A-Za-z0-9-]{8,64}\/react|stories)$/.test(p) || /^\/api\/events\/[^/]+\/crews$/.test(p) || /^\/api\/event-chains\/[A-Za-z0-9-]{8,64}\/keep$/.test(p);
   if (!isRoute) return null;
   const u = await currentUser(req, env);
   const me = u ? u.id : "";
@@ -248,33 +395,76 @@ export async function handleSharedChains(req, env, p, url, h) {
     return json(req, { chain: card(await memberRow(env, id, me), me, avatar) }, d.ok === "create" ? 201 : 200);
   }
 
-  const m = /^\/api\/chains\/([A-Za-z0-9-]{8,64})\/(episodes|recap|messages\/([A-Za-z0-9-]{8,64})\/react)$/.exec(p);
+  const m = /^\/api\/chains\/([A-Za-z0-9-]{8,64})\/(episodes|recap|messages\/([A-Za-z0-9-]{8,64})\/react|stories)$/.exec(p);
   if (!m || !ID.test(m[1])) return fail(req, 404, "Not found");
   const row = await memberRow(env, m[1], me);
   const isMember = row && (row.creator_id === me || row.myStatus === "joined");
   if (!isMember) return fail(req, 404, "Chain not found");
 
+  // Show mode (episodes, recap, cast stories) is only for private show-mode chains. Everything else stays chat-first.
+  const showOn = Boolean(row.show_mode);
+
   if (m[2] === "episodes" && req.method === "GET") {
     const lines = await loadLines(env, row.id);
-    let meta = [];
-    try { meta = (await env.DB.prepare("SELECT day, title, cover_url FROM chain_episodes WHERE chain_id = ?1").bind(row.id).all()).results || []; } catch {}
-    return json(req, { chain: card(row, me, avatar), season: Number(row.season || 1), episodes: groupEpisodes(lines, meta) });
+    if (!showOn) {
+      let meta = [];
+      try { meta = (await env.DB.prepare("SELECT day, title, cover_url FROM chain_episodes WHERE chain_id = ?1").bind(row.id).all()).results || []; } catch {}
+      return json(req, { chain: card(row, me, avatar), season: Number(row.season || 1), showMode: false, episodes: groupEpisodes(lines, meta) });
+    }
+    const { markers, v3 } = await loadMarkers(env, row.id);
+    const linked = await linkedEvent(env, row.event_id);
+    const episodes = v3 ? buildEventEpisodes(lines, markers, linked) : groupEpisodes(lines, markers);
+    return json(req, { chain: card(row, me, avatar), season: Number(row.season || 1), showMode: true, eventBased: v3, gapHours: EPISODE_GAP_MS / 3600e3, linkedEvent: linked, episodes });
   }
   if (m[2] === "episodes" && req.method === "POST") {
     const b = (await body(req)) || {};
-    const day = typeof b.day === "string" && DAY.test(b.day) ? b.day : "";
     const title = cleanEpisodeTitle(b.title);
+    if (showOn) {
+      // "new episode": a member starts one now, optionally named or linked to a five event. Or rename one: { episodeId, title }.
+      const { v3 } = await loadMarkers(env, row.id);
+      if (!v3) return fail(req, 409, "Event episodes need migration 0009 first");
+      if (typeof b.episodeId === "string" && b.episodeId) {
+        if (!title) return fail(req, 400, "Name the episode");
+        const r = await env.DB.prepare("UPDATE chain_episodes SET title = ?3, title_source = 'member', titled_by = ?4, updated_at = ?5 WHERE chain_id = ?1 AND id = ?2").bind(row.id, b.episodeId, title, me, t).run();
+        if (!(r && r.meta && r.meta.changes)) return fail(req, 404, "Episode not found");
+        return json(req, { ok: true, id: b.episodeId, title });
+      }
+      const eventId = typeof b.eventId === "string" && EVENT_ID.test(b.eventId) ? b.eventId : null;
+      const ev = eventId ? await linkedEvent(env, eventId) : null;
+      if (eventId && !ev) return fail(req, 404, "Event not found");
+      const id = crypto.randomUUID();
+      const startedAt = ev && ev.start && ms0(ev.start) < ms0(t) ? ev.start : t;
+      await env.DB.batch([
+        env.DB.prepare("UPDATE chain_episodes SET ended_at = ?2 WHERE chain_id = ?1 AND ended_at IS NULL").bind(row.id, startedAt),
+        env.DB.prepare("INSERT INTO chain_episodes (id, chain_id, season, day, title, titled_by, created_at, updated_at, event_id, title_source, started_by, started_at, start_reason) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8, ?9, ?6, ?10, 'member')")
+          .bind(id, row.id, Number(row.season || 1), episodeDay(startedAt), title || (ev ? ev.title : null), me, t, eventId, title ? "member" : ev ? "event" : "default", startedAt),
+      ]);
+      return json(req, { ok: true, id, title: title || (ev ? ev.title : null), startedAt }, 201);
+    }
+    const day = typeof b.day === "string" && DAY.test(b.day) ? b.day : "";
     if (!day || !title) return fail(req, 400, "Pick a day and a title");
     await env.DB.prepare("INSERT INTO chain_episodes (id, chain_id, season, day, title, titled_by, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7) ON CONFLICT (chain_id, day) DO UPDATE SET title = excluded.title, titled_by = excluded.titled_by, updated_at = excluded.updated_at")
       .bind(row.id + ":" + day, row.id, Number(row.season || 1), day, title, me, t).run();
     return json(req, { ok: true, day, title });
   }
   if (m[2] === "recap" && req.method === "GET") {
+    if (!showOn) return json(req, { recap: null, showMode: false });
     const lines = await loadLines(env, row.id);
-    const read = await env.DB.prepare("SELECT last_read_at AS at FROM line_chain_reads WHERE chain_id = ?1 AND user_id = ?2").bind(row.id, me).first();
-    return json(req, { recap: buildRecap(lines, read ? read.at : null, me) });
+    const since = await viewerSince(env, row.id, me);
+    const { markers, v3 } = await loadMarkers(env, row.id);
+    const recap = v3 ? buildPersonalRecap(lines, since, me, { markers, linked: await linkedEvent(env, row.event_id) }) : buildRecap(lines, since, me);
+    return json(req, { recap, viewer: me });
+  }
+  if (m[2] === "stories" && req.method === "GET") {
+    if (!showOn) return json(req, { cast: [], showMode: false });
+    const lines = await loadLines(env, row.id);
+    const since = await viewerSince(env, row.id, me);
+    const ppl = await env.DB.prepare("SELECT u.id, u.name, u.username, u.avatar_url FROM event_chain_members mm JOIN users u ON u.id = mm.user_id WHERE mm.chain_id = ?1 AND mm.status = 'joined' ORDER BY (mm.role = 'creator') DESC, mm.created_at ASC LIMIT 100").bind(row.id).all();
+    const people = (ppl.results || []).map((q) => ({ id: q.id, name: q.name || q.username || "", username: q.username || null, avatarUrl: avatar(q.id, q.avatar_url) }));
+    return json(req, { since, cast: castStories(lines, people, since, me) });
   }
   if (m[3] && req.method === "POST") {
+
     const b = (await body(req)) || {};
     if (!REACTIONS.includes(b.emoji)) return fail(req, 400, "Pick a reaction");
     const msg = await env.DB.prepare("SELECT id FROM line_chain_msgs WHERE id = ?1 AND chain_id = ?2").bind(m[3], row.id).first();
