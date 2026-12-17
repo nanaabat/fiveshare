@@ -205,13 +205,19 @@ function chainRow(c: ApiChain): Row {
   const kind: Kind = !c.group ? "direct" : c.showMode ? "private" : c.chainKind === "crew" ? "crew" : c.chainKind === "community" ? "community" : "group";
   const by = c.lastSenderId ? reg.get(c.lastSenderId) : undefined;
   return { id: c.id, real: true, kind, name: c.group ? c.peerDisplayName : c.peerDisplayName || c.peerHandle, handle: c.group ? undefined : c.peerHandle, people: faces.length ? faces : [peer],
-    count: c.count, limit: c.limit, last: (c.lastSenderId === ME ? "you: " : "") + (c.lastBody || ""), lastBy: c.group && by && c.lastSenderId !== ME ? by.name : undefined,
+    count: c.count, limit: c.limit, last: (c.lastSenderId === ME ? "you: " : "") + (c.lastBody || (c.lastSenderId ? "new drop" : "")), lastBy: c.group && by && c.lastSenderId !== ME ? by.name : undefined,
     at: Date.parse(c.lastAt) || 0, unread: c.unread ? 1 : 0, poster: c.posterUrl || undefined, folder: c.folder, readOnly: c.readOnly, season: c.season };
 }
 const cardOpen = (c: ApiCard): Open => ({ id: c.id, name: c.name, by: c.by.name || c.by.username || "", img: c.posterUrl || "/line/seed/featured-afrofuture.jpg", count: c.count, limit: c.limit, privacy: c.privacy, when: c.kind === "community" ? "community" : c.eventId ? "event crew" : "chain", asked: c.myRequest === "requested", member: c.isMember });
 
 type Data = { sample: boolean; env?: ChainsEnv };
 const api = <T,>(d: Data, path: string, init?: RequestInit) => d.env!.api<T>(path, { ...(init || {}), token: d.env!.token });
+/** data:image/...;base64 -> Blob (photos are shrunk on the phone first, then uploaded like videos). */
+function dataUrlBlob(u: string): Blob {
+  const [head, b64] = u.split(","); const type = (/^data:([^;]+)/.exec(head) || [])[1] || "image/jpeg";
+  const bin = atob(b64 || ""); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type });
+}
 /** Upload a photo or video file to the Worker (KV). Returns its https URL. Videos up to 25 MB. */
 async function uploadMedia(d: Data, f: Blob): Promise<string> {
   const type = (f.type || "").toLowerCase() || "video/mp4";
@@ -333,7 +339,12 @@ function Composer({ onSend, disabled, shrink, upload }: { onSend: (t: string, me
       try { const url = await upload(f); setAtt({ url, kind: "video" }); setNote(""); } catch (e) { setAtt(null); setNote((e as Error).message || "couldn't upload that video"); }
       return;
     }
-    try { const url = shrink ? await shrink(f) : await shrinkLocal(f); setAtt({ url, kind: "image" }); } catch { setNote("couldn't read that photo"); }
+    try {
+      const small = shrink ? await shrink(f) : await shrinkLocal(f);
+      if (!upload) { setAtt({ url: small, kind: "image" }); return; }
+      setAtt({ url: small, kind: "image", busy: true }); setNote("uploading…");
+      const url = await upload(new File([dataUrlBlob(small)], "photo.jpg", { type: dataUrlBlob(small).type })); setAtt({ url, kind: "image" }); setNote("");
+    } catch (e) { setAtt(null); setNote((e as Error).message || "couldn't read that photo"); }
   };
   const ready = Boolean(att && !att.busy);
   const submit = (e?: React.FormEvent) => { e?.preventDefault(); if (att && att.busy) return; const media = ready ? att : null; if (!t.trim() && !media) return; onSend(t.trim(), media); setT(""); setAtt(null); setNote(""); };
@@ -473,7 +484,7 @@ function Conversation({ data, row, onBack }: { data: Data; row: Row; onBack: () 
         {msgs.length > 0 && isMine(msgs[msgs.length - 1]) && <div className="cp-delivered">delivered</div>}
         {err && <div className="cp-err">{err}</div>}
       </div>
-      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real ? (f) => uploadMedia(data, f) : undefined} />
+      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real && row.kind !== "line" ? (f) => uploadMedia(data, f) : undefined} />
     </div>
   );
 }
@@ -515,7 +526,7 @@ function GroupChat({ data, row, onBack, seed }: { data: Data; row: Row; onBack: 
         )}
         {err && <div className="cp-err">{err}</div>}
       </div>
-      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real ? (f) => uploadMedia(data, f) : undefined} />
+      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real && row.kind !== "line" ? (f) => uploadMedia(data, f) : undefined} />
     </div>
   );
 }
@@ -576,9 +587,9 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit, real }
   };
   const share = async () => {
     if (!media || busy) return;
-    if (!media.file || !real) { onPost(media.url, media.video, text.trim(), ep); return; }
+    if (!real || (!media.file && !media.url.startsWith("data:"))) { onPost(media.url, media.video, text.trim(), ep); return; }
     setBusy(true); setNote("");
-    try { const url = await uploadMedia(data, media.file); onPost(url, true, text.trim(), ep); }
+    try { const url = await uploadMedia(data, media.file || dataUrlBlob(media.url)); onPost(url, media.video, text.trim(), ep); }
     catch (e) { setNote((e as Error).message || "couldn't post that video"); setBusy(false); }
   };
   const ep = episodes.find((e) => e.n === epN) || null;
@@ -804,7 +815,7 @@ function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edi
         )}
         {(err || ringErr) && <div className="cp-err">{err || ringErr}</div>}
       </div>
-      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real ? (f) => uploadMedia(data, f) : undefined} />
+      <Composer onSend={send} disabled={row.readOnly} shrink={data.env?.shrink} upload={row.real && row.kind !== "line" ? (f) => uploadMedia(data, f) : undefined} />
       {adding && <AddRingStart data={data} real={row.real} chainName={row.name} episodes={eps} startEdit={addView === "edit"} onClose={() => setAdding(false)} onPost={(img, video, text, ep) => {
         const tmp: Msg = { id: "ring" + Date.now(), from: ME, img, video, body: text || undefined, at: Date.now(), ep: ep ? ep.id || ep.startAt || null : null };
         setMsgs((m) => [...m, tmp]);
