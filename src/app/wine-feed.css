@@ -1184,7 +1184,7 @@ body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
 .wmh__win-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none; filter: saturate(1.5) sepia(.35) hue-rotate(-14deg) contrast(1.08); }
 .wmh__win-img.is-hq { transform: scale(1.34); }
 .wmh--focus.is-b .wmh__win-img { filter: grayscale(1) sepia(1) hue-rotate(175deg) saturate(3.2) brightness(.95); }
-.wmh__win { top: 22%; height: 44%; width: 30%; border: 1px solid rgba(255,255,255,.92); box-sizing: border-box; }
+.wmh__win { top: 31%; height: 42%; width: 30%; border: 1px solid rgba(255,255,255,.92); box-sizing: border-box; }
 .wmh__win i { position: absolute; width: 8px; height: 8px; border: 1px solid #fff; box-sizing: border-box; }
 .wmh__win i:nth-child(1) { left: -4.5px; top: -4.5px; } .wmh__win i:nth-child(2) { right: -4.5px; top: -4.5px; }
 .wmh__win i:nth-child(3) { left: -4.5px; bottom: -4.5px; } .wmh__win i:nth-child(4) { right: -4.5px; bottom: -4.5px; }
@@ -1247,4 +1247,46 @@ body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
 .wmh--glow.is-b .wmh__dots i.is-on { background: #f5870d; }
 .wmh--glow.is-b .wmh__credit { color: rgba(29,29,31,.7); }
 @media (prefers-reduced-motion: reduce) { .wmh--props .wmh__duo, .wmh--nrth .wmh__duo, .wmh--nrth .wmh__media { animation: none; } }
+
+
+/* ===== final6 pass: contrast and overlap fixes seen in the 393x852 shots on the a8a9a95 merge ===== */
+/* the credit line sat on top of the big bottom title on every cover: move it to the top-right corner, clear of the slim player */
+.wmh .wmh__credit { left: auto; right: 10px; bottom: auto; top: 7px; max-width: 46%; text-align: right; }
+.wmh--glow .wmh__credit { top: auto; bottom: 7px; right: 10px; }
+
+/* tracklist: the official frames are dark studio shots, so the cream paper never showed and the ink mini player vanished.
+   Lift and flatten the photo before the multiply: cream where the frame is light, ink where it is dark, red wash in the middle. */
+.wmh--tracklist .wmh__media { filter: grayscale(1) brightness(2.5) contrast(.62); }
+.wmh--tracklist .wmh__duo { background: radial-gradient(ellipse 46% 42% at 52% 48%, rgba(193,38,26,.92) 0%, rgba(193,38,26,.72) 45%, rgba(193,38,26,0) 82%); }
+.wmh--tracklist .wmh__tl button { font-size: 9px; line-height: 11px; letter-spacing: .04em; color: #fff; }
+.wmh--tracklist .wmh__tl small { font-size: 7.5px; }
+.wmh--tracklist.is-b .wmh__tl button { color: #2a1210; }
+.wmh--tracklist .wmh__mini, .wmh--tracklist .wmh__ctl button { color: #fff; }
+.wmh--tracklist .wmh__a, .wmh--tracklist .wmh__scrub { color: rgba(255,255,255,.82); }
+.wmh--tracklist .wmh__scrub i { background: rgba(255,255,255,.35); }
+.wmh--tracklist .wmh__scrub em { background: #fff; }
+.wmh--tracklist .wmh__e { background: rgba(255,255,255,.85); color: #371816; }
+.wmh--tracklist.is-b .wmh__mini, .wmh--tracklist.is-b .wmh__ctl button { color: #2a1210; }
+.wmh--tracklist.is-b .wmh__a, .wmh--tracklist.is-b .wmh__scrub { color: rgba(42,18,16,.78); }
+.wmh--tracklist.is-b .wmh__scrub i { background: rgba(42,18,16,.25); }
+.wmh--tracklist.is-b .wmh__scrub em { background: #2a1210; }
+.wmh--tracklist .wmh__credit { color: rgba(255,255,255,.85); }
+.wmh--tracklist.is-b .wmh__credit { color: rgba(42,18,16,.8); }
+.wmh--tracklist .wmh__big { bottom: 3%; }
+
+/* glow-b: multiply turned Tyla's frame muddy and the title sank into it. Show the photo as a light wash on the warm white instead. */
+.wmh--glow.is-b .wmh__media { mix-blend-mode: normal; opacity: .42; filter: grayscale(.3) brightness(1.25) contrast(.9); }
+
+/* props: brighter duotone so the orange and red cuts read like the pin instead of dark brown */
+.wmh--props .wmh__media { filter: grayscale(1) contrast(1.12) brightness(1.4); }
+
+/* focus: the viewfinder window sat on the rewind / forward buttons. Window below the controls, title under the window. */
+.wmh--focus .wmh__ftop { top: 22px; }
+.wmh--focus .wmh__mini { top: 34px; }
+.wmh--focus .wmh__big { bottom: 14%; height: 9%; }
+.wmh__fcols { top: auto; bottom: 9%; }
+
+/* workflow: bigger wordmark, closer to the pin's wide mark, still centred */
+.wmh--workflow .wmh__big { height: 9.5%; left: 6%; right: 6%; width: 88%; }
+.wmh--workflow .wmh__wwe { top: calc(50% - 30px); }
 

@@ -108,7 +108,7 @@ export function WineMusicHero({ pl, title, onTrack, onOpenPlayer, popArtist = fa
       {vk === "focus" && <span className="wmh__tone" aria-hidden />}
       {vk === "focus" && !mv.loop && <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={"wmh__win-img" + (mv.maxres === false ? " is-hq" : "")} src={still} alt="" draggable={false} style={{ ...posStyle, clipPath: "inset(22% " + (100 - winL - 30) + "% 34% " + winL + "%)" }} aria-hidden />
+        <img className={"wmh__win-img" + (mv.maxres === false ? " is-hq" : "")} src={still} alt="" draggable={false} style={{ ...posStyle, clipPath: "inset(31% " + (100 - winL - 30) + "% 27% " + winL + "%)" }} aria-hidden />
         <span className="wmh__win" style={{ left: winL + "%" }} aria-hidden><i /><i /><i /><i /><b /></span>
       </>}
       {!mv.loop && <button type="button" className="wmh__tap" onClick={toggle} aria-label={(playing ? "Pause " : "Play ") + t.title + " by " + t.artist} />}
