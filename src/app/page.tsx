@@ -1,5 +1,6 @@
 import App from "@/fs/App";
+import { PineGate } from "@/fs/pine-gate";
 
 export default function Page() {
-  return <App />;
+  return <PineGate><App /></PineGate>;
 }
