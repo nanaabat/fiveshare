@@ -182,3 +182,25 @@ body.cp-chat-open .ii1-phone-tabs, body.cp-chat-open .ii1-dock, body.cp-chat-ope
 .cp-ep__t { font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem; font-weight: 700; }
 .cp-ep__d { font-size: 0.7rem; color: var(--cp-mute); }
 .cp-next { align-self: center; margin: 1rem 0 0.3rem; font-size: 0.72rem; color: var(--cp-mute); }
+
+/* ---- v2: list heading clear of the Line dock, group chat, show/chat toggle, crew bits (no blur anywhere) */
+/* With a full list, the "open chains" heading starts below the first screen instead of landing under the dock. */
+.cp-rows.is-long { min-height: calc(100svh - 15.5rem); }
+.cp-open { scroll-margin-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
+.cp-tl.is-turn { margin-top: 0.45rem; }
+.cp-chat__stack { display: inline-flex; margin-bottom: 0.1rem; }
+.cp-chat__stack .cp-stack { transform: scale(0.9); }
+.cp-intro--group .cp-stack { transform: scale(1.5); margin: 0.6rem 0 0.9rem; }
+.cp-crewbar { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.9rem; font-size: 0.78rem; font-weight: 600; border-bottom: 1px solid var(--cp-line); background: #fff; }
+.cp-crewbar__dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--cp-orange); flex: 0 0 auto; }
+.cp-crewbar__note { margin-left: auto; font-weight: 400; color: var(--cp-mute); font-size: 0.7rem; }
+.cp-again { align-self: center; margin: 1rem 0 0.4rem; padding: 0.85rem 1rem; width: min(100%, 18.5rem); border: 1px solid var(--cp-line); border-radius: 1.1rem; text-align: center; display: flex; flex-direction: column; gap: 0.25rem; background: #fff; }
+.cp-again strong { font-size: 0.95rem; }
+.cp-again span { font-size: 0.76rem; color: var(--cp-mute); }
+.cp-again__btn { margin-top: 0.4rem; border: 0; border-radius: 999px; padding: 0.55rem 1rem; font-weight: 700; font-size: 0.85rem; background: var(--cp-orange); color: #fff; }
+.cp-again__btn.is-on { background: #1d1d1f; }
+.cp-toggle { display: flex; gap: 0.25rem; margin: 0.15rem auto 0.35rem; padding: 0.2rem; border-radius: 999px; background: #f1f1f3; width: max-content; }
+.cp-toggle button { border: 0; background: transparent; border-radius: 999px; padding: 0.32rem 0.95rem; font-size: 0.8rem; font-weight: 600; color: var(--cp-mute); }
+.cp-toggle button.is-on { background: #1d1d1f; color: #fff; }
+.cp-err { align-self: center; margin: 0.5rem 0; font-size: 0.75rem; color: #b3261e; }
+

@@ -1292,7 +1292,7 @@ const chainIcon = <svg width="28" height="28" viewBox="0 0 24 24" fill="none" ar
 export function ChainsRoom({ env, refreshKey = 0, openId = null }: { env: LineEnv; refreshKey?: number; openId?: string | null }) {
   const [proto, setProto] = useState(false);
   useEffect(() => { setProto(chainProtoOn()); }, []);
-  if (proto) return <ChainsProto />;
+  if (proto) return <ChainsProto env={env} />;
   return <ChainsRoomInner env={env} refreshKey={refreshKey} openId={openId} />;
 }
 
