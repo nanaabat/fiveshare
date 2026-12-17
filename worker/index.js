@@ -9,6 +9,8 @@ import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-s
 import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 import { handleChains } from "./line-chains.mjs";
+import { worldFeed, WORLDS } from "./line-worlds.mjs";
+import worldsSnapshot from "../config/line-worlds-snapshot.json" with { type: "json" };
 import { handleEventChains, attachEventChains, onTapOut } from "./event-chains.mjs";
 import { handleChainMedia } from "./chains-media.mjs";
 import { handleSharedChains } from "./chains-shared.mjs";
@@ -1301,6 +1303,15 @@ async function handle(req, env, ctx) {
     const u = await currentUser(req, env);
     if (!u) return fail(req, 401, "Sign in to drop a Line");
     return dropLine(req, env, u, origin);
+  }
+  if (p === "/api/line/worlds/feed" && req.method === "GET") {
+    // Line Worlds: Sports (live scores + top performers), Sport trending, Entertainment gossip, Explore. Verified sources only (worker/line-worlds.mjs).
+    const world = (url.searchParams.get("world") || "").toLowerCase();
+    if (!WORLDS.includes(world)) return fail(req, 400, "Unknown world");
+    const r = await worldFeed(world, { snapshot: worldsSnapshot, live: env.LINE_WORLDS_LIVE !== "0" });
+    const res = json(req, r);
+    res.headers.set("cache-control", "public, max-age=" + (world === "sports" ? 30 : 120));
+    return res;
   }
   if (p === "/api/line/worlds" && req.method === "GET") {
     const r = await env.DB.prepare("SELECT world, COUNT(*) AS lines, MAX(created_at) AS latest FROM line_posts WHERE (expires_at IS NULL OR expires_at > ?1) GROUP BY world ORDER BY lines DESC LIMIT 80").bind(nowIso()).all();
