@@ -10,17 +10,19 @@ import { useSound } from "./sound";
 import { PlanButtons, PlanSheet, type SheetReq } from "./PlanSheet";
 import { usePlans } from "./plan";
 import { Viewer } from "./Viewer";
+import { SportRowView, useSports, VsSplit, type VsTeam } from "./Sports";
 import type { DirProps } from "./DineScreen";
 import type { DineState } from "./parts";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-type Item = { mp4?: string | null; id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean };
+type Item = { mp4?: string | null; id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean; mode?: "go" | "watch" | null; airs?: string | null; vs?: { a: VsTeam; b: VsTeam } | null };
 
 const ROWS: { row: string; title: string }[] = [
-  { row: "premieres", title: "Premieres" }, { row: "festivals", title: "Festivals" }, { row: "STRIP", title: "Warm picks" }, { row: "onsale", title: "On sale now" }, { row: "popups", title: "Pop-ups" },
+  { row: "premieres", title: "Premieres" }, { row: "matchups", title: "This vs this: college hoops" }, { row: "festivals", title: "Festivals" }, { row: "detty", title: "Detty December: Lagos + Accra" },
+  { row: "bignights", title: "Big nights" }, { row: "world", title: "Around the world" }, { row: "STRIP", title: "Warm picks" }, { row: "onsale", title: "On sale now" }, { row: "popups", title: "Pop-ups" },
   { row: "line", title: "On the Line" }, { row: "sports", title: "Sports" }, { row: "wine", title: "Wine" }, { row: "campus", title: "On campus this week" },
 ];
-const HERO = ["line-avengers", "prem-dune-3", "nfl-xmas-netflix", "prem-harry-potter", "prem-children-blood-bone", "tv-blue-eye-samurai-s2", "cfp-title-2027", "prem-jumanji", "prem-cliff-booth"];
+const HERO = ["line-avengers", "vs-sc-texas-w", "award-golden-globes-2027", "world-nba-paris-2027", "detty-flytime-fest", "prem-dune-3", "nfl-xmas-netflix", "prem-harry-potter", "prem-children-blood-bone", "tv-blue-eye-samurai-s2", "cfp-title-2027", "prem-jumanji", "prem-cliff-booth"];
 const STRIP = ["line-rhode-holidays", "pop-loveshackfancy", "wine-hillwood", "line-kai-collective", "line-land-bar", "pop-glossier-meltdown", "line-ci-siamo", "line-topicals"];
 
 function useItems(events: DEv[], now: number) {
@@ -35,7 +37,7 @@ function useItems(events: DEv[], now: number) {
       const real = it.feed ? byId.get(it.id) : undefined;
       if (it.feed && !real) continue;
       const tags = [...(real?.tags || []), ...(it.feed ? [] : ["synthetic"])];
-      const extra = { mp4: it.mp4, video: it.vids?.[0] || it.video, vids: it.vids, vstart: it.vstart, xs: it.xs, tix: it.tix, when: it.when, pick: it.pick, cta: it.cta, dateonly: it.dateonly };
+      const extra = { mp4: it.mp4, video: it.vids?.[0] || it.video, vids: it.vids, vstart: it.vstart, xs: it.xs, tix: it.tix, when: it.when, pick: it.pick, cta: it.cta, dateonly: it.dateonly, vs: it.vs, mode: it.mode, airs: it.airs };
       const ev: DEv = real ? { ...real, imageUrl: BASE + "/dine/d/p/" + it.id + ".jpg", tags, ...extra } : {
         ...extra,
         id: it.id, title: it.title, school: it.school, start: it.start || new Date(now).toISOString(), end: null, allDay: false, location: it.place,
@@ -81,9 +83,10 @@ function Hero({ set, now, d, header, open, covered, onSheet }: { set: Pick[]; no
         {set.map((p, n) => {
           const rem = d.isReminded(p.ev);
           return (
-            <div className="dh-slide" key={p.ev.id} onClick={() => open(n)} role="button" tabIndex={0} aria-label={p.title} onKeyDown={(e) => { if (e.key === "Enter") open(n); }}>
+            <div className={"dh-slide" + (p.ev.vs ? " dh-slide--vs" : "")} key={p.ev.id} onClick={() => open(n)} role="button" tabIndex={0} aria-label={p.title} onKeyDown={(e) => { if (e.key === "Enter") open(n); }}>
               <Poster ev={p.ev} className="dh-img" />
-              {p.ev.video && Math.abs(n - i) <= 1 && <Trailer id={p.ev.mp4 || p.ev.video} muted={muted} start={p.ev.vstart ?? 32} role={n === i ? "active" : "preload"} paused={n === i && (offscreen || covered)} />}
+              {p.ev.vs && Math.abs(n - i) <= 1 && <VsSplit a={p.ev.vs.a} b={p.ev.vs.b} active={n === i} muted={muted} paused={n !== i || offscreen || covered} />}
+              {!p.ev.vs && p.ev.video && Math.abs(n - i) <= 1 && <Trailer id={p.ev.mp4 || p.ev.video} muted={muted} start={p.ev.vstart ?? 32} role={n === i ? "active" : "preload"} paused={n === i && (offscreen || covered)} />}
               <div className="dh-shade" aria-hidden />
               <div className="dh-copy">
                 <small>{[whenWord(p, now), ROW_LABEL[p.row || ""] || kindLabel(p.kind)].filter(Boolean).join(" \u00b7 ")}</small>
@@ -217,6 +220,7 @@ function Strip({ title, set, open }: { title: string; set: Pick[]; open: (i: num
 
 export function DineD({ d, now, header, events }: Omit<DirProps, "picks"> & { events: DEv[] }) {
   const all = useItems(events, now);
+  const sports = useSports();
   const m = useMemo(() => {
     const byId = new Map(all.map((p) => [p.ev.id, p] as const));
     const hero = HERO.map((id) => byId.get(id)).filter(Boolean) as Pick[];
@@ -235,6 +239,7 @@ export function DineD({ d, now, header, events }: Omit<DirProps, "picks"> & { ev
       <Hero set={m.hero} now={now} d={d} header={header} open={openSet(m.hero)} covered={Boolean(view)} onSheet={setSheet} />
       <TopTen set={m.top} open={openSet(m.top)} />
       {m.rows.map((r) => (r.row === "STRIP" ? <Strip key={r.row} title={r.title} set={r.set} open={openSet(r.set)} /> : <Row key={r.row} title={r.title} set={r.set} now={now} open={openSet(r.set)} covered={Boolean(view)} />))}
+      {sports.map((r) => <SportRowView key={r.id} row={r} covered={Boolean(view) || Boolean(sheet)} />)}
       {view && <Viewer set={view.set} start={view.i} d={d} now={now} onClose={close} onSheet={setSheet} />}
       {sheet && <PlanSheet req={sheet} now={now} onClose={() => setSheet(null)} onOpenPlan={(p) => setSheet({ p, kind: "plan" })} />}
     </main>
