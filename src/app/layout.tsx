@@ -14,6 +14,7 @@ import "./splash.css";
 import "./no-blur.css";
 import "./avatar.css";
 import { TopEdgeFade } from "../fs/top-edge-fade";
+import { DeskChrome } from "../fs/desk-chrome";
 import splashDevices from "../fs/splash-devices.json";
 import { Splash } from "../fs/Splash";
 import { SPLASH_BOOT } from "../fs/splash-boot";
@@ -67,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={inter.variable} data-esi-theme="dark" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /><script dangerouslySetInnerHTML={{ __html: SPLASH_BOOT }} /></head>
-      <body><div className="fs-top-edge" aria-hidden="true" /><TopEdgeFade />{children}<Splash /></body>
+      <body><div className="fs-top-edge" aria-hidden="true" /><TopEdgeFade />{children}<DeskChrome /><Splash /></body>
     </html>
   );
 }
