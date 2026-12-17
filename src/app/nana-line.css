@@ -5921,3 +5921,17 @@ body .ii1-line-feed--public .ii1-line-card__profile { gap: 0.55rem; }
 .ii1-worlds-player__name { width: 100%; font-size: 0.7rem; font-weight: 650; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ii1-worlds-player__stat { width: 100%; font-size: 0.64rem; line-height: 1.2; color: var(--esi-text, var(--ii1-text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ii1-worlds-player__game { width: 100%; font-size: 0.6rem; line-height: 1.2; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Line Worlds > Business (Dec 17 2026): jobs and startup programs ride the score strip's tile (12.75px corners, hairline border). */
+.ii1-worlds__jobs-wrap { margin: 2px 0 4px; }
+.ii1-worlds__jobs, .ii1-worlds__opps { align-items: stretch; }
+.ii1-worlds-job { flex: 0 0 auto; width: 11.6rem; display: flex; flex-direction: column; gap: 4px; padding: 9px 10px 10px; border-radius: 12.75px; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, var(--ii1-card)); color: var(--esi-text, var(--ii1-text)); text-decoration: none; scroll-snap-align: start; }
+.ii1-worlds-job__title { font-size: 0.84rem; font-weight: 650; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
+.ii1-worlds-job__co { font-size: 0.72rem; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: auto; }
+.ii1-worlds-job__place { font-size: 0.66rem; line-height: 1.25; color: var(--esi-text-muted, var(--ii1-muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ii1-worlds-job__when { font-size: 0.7rem; font-weight: 650; line-height: 1.2; color: var(--esi-accent, var(--ii1-text)); margin-top: auto; }
+.ii1-worlds-job.is-opp { width: 12.4rem; }
+.ii1-worlds__chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 var(--ig-pad, 12px) 10px; }
+.ii1-worlds__chips::-webkit-scrollbar { display: none; }
+.ii1-worlds__chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--esi-border-subtle, var(--ii1-border)); background: var(--esi-surface, var(--ii1-card)); color: var(--esi-text, var(--ii1-text)); border-radius: 999px; font: inherit; font-size: 0.68rem; font-weight: 650; padding: 0.22rem 0.6rem; cursor: pointer; white-space: nowrap; }
+.ii1-worlds__chip.is-on { background: var(--esi-text, var(--ii1-text)); color: var(--esi-surface, var(--ii1-card)); border-color: transparent; }
+.ii1-worlds__chip-n { font-size: 0.6rem; font-weight: 600; opacity: 0.6; font-variant-numeric: tabular-nums; }

@@ -19,7 +19,7 @@ import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-r
 import { ChainByline, ChainPage, ChainStrip, LeaveChainConfirm, RequestsSheet, StartChainSheet } from "./line-groupchain-ui";
 import { type GroupChain } from "./line-groupchain";
 import { ChainsProto, chainProtoOn } from "./chains-proto";
-import { WORLD_MODES, WORLD_SOURCE, isWorld, worldPath, scoreStatus, showScore, freshnessLabel, type WorldsMode, type WorldFeed, type WorldsMeta, type Score, type Player } from "./line-worlds";
+import { WORLD_MODES, WORLD_SOURCE, JOB_CHIPS, REGION_CHIPS, isWorld, worldPath, scoreStatus, showScore, freshnessLabel, postedAgo, regionOfLine, type WorldsMode, type WorldFeed, type WorldsMeta, type Score, type Player, type Job, type JobCat, type Opp, type Region } from "./line-worlds";
 import { engagementKind, rowFor, INVITE_LABEL, engPreview, visibleActions, tapIdOf, hintLabels, hintKey, type IgStats, type ActionId, type EngKind } from "./line-engagement";
 
 export type NLine = {
@@ -1272,6 +1272,28 @@ function PlayerChip({ p, mode }: { p: Player; mode: "game" | "trend" }) {
   </>;
   return <li className="ii1-worlds-player">{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer">{inner}</a> : <span>{inner}</span>}</li>;
 }
+/* Business: one job opening on the employer's own board, and one startup program checked on its official page. Both open the source. */
+function JobTile({ j }: { j: Job }) {
+  return <a className="ii1-worlds-job" href={j.url} target="_blank" rel="noopener noreferrer" data-cat={j.category}>
+    <span className="ii1-worlds-score__top"><span className="ii1-worlds-score__league">{j.category}</span><span className="ii1-worlds-score__state">{postedAgo(j.postedAt)}</span></span>
+    <span className="ii1-worlds-job__title">{j.title}</span>
+    <span className="ii1-worlds-job__co">{j.company.toLowerCase()}</span>
+    {j.place ? <span className="ii1-worlds-job__place">{j.place.toLowerCase()}</span> : null}
+  </a>;
+}
+function OppTile({ o }: { o: Opp }) {
+  return <a className="ii1-worlds-job is-opp" href={o.url} target="_blank" rel="noopener noreferrer" data-kind={o.kind}>
+    <span className="ii1-worlds-score__top"><span className="ii1-worlds-score__league">{o.place.toLowerCase()}</span></span>
+    <span className="ii1-worlds-job__title">{o.org.toLowerCase()} · {o.program.toLowerCase()}</span>
+    <span className="ii1-worlds-job__when">{o.when}</span>
+    <span className="ii1-worlds-job__place">{o.detail}</span>
+  </a>;
+}
+function Chips<T extends string>({ items, on, pick, label, counts }: { items: readonly (readonly [T, string])[]; on: T; pick: (v: T) => void; label: string; counts?: Partial<Record<T, number>> }) {
+  return <div className="ii1-worlds__chips" role="tablist" aria-label={label}>
+    {items.filter(([id]) => !counts || id === ("all" as T) || (counts[id] || 0) > 0).map(([id, l]) => <button key={id} type="button" role="tab" data-chip={id} aria-selected={on === id} className={"ii1-worlds__chip" + (on === id ? " is-on" : "")} onClick={() => pick(id)}>{l}{counts && id !== ("all" as T) ? <span className="ii1-worlds__chip-n">{counts[id]}</span> : null}</button>)}
+  </div>;
+}
 export function WorldsFeed({ env, refreshKey = 0 }: { env: LineEnv; refreshKey?: number }) {
   const [lines, setLines] = useState<NLine[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState(""); const [dq, setDq] = useState(""); const [found, setFound] = useState<NLine[]>([]); const [searching, setSearching] = useState(false);
@@ -1279,6 +1301,8 @@ export function WorldsFeed({ env, refreshKey = 0 }: { env: LineEnv; refreshKey?:
   const [openPill, setOpenPill] = useState<string | null>(null);
   const [feeds, setFeeds] = useState<Partial<Record<WorldsMode, WorldFeed<NLine>>>>({});
   const [feedErr, setFeedErr] = useState<Partial<Record<WorldsMode, string>>>({});
+  const [jobCat, setJobCat] = useState<"all" | JobCat>("all");
+  const [region, setRegion] = useState<"all" | Region>("all");
   const load = useCallback(async () => { setLoading(true); setError(null); try { const r = await env.api<{ lines: NLine[] }>("/api/line?scope=all&limit=100", { token: env.token }); setLines(r.lines); } catch (x) { setError((x as Error).message); } setLoading(false); }, [env]);
   useEffect(() => { void load(); }, [load, refreshKey]);
   const loadWorld = useCallback(async (m: WorldsMode, force = false) => {
@@ -1306,12 +1330,16 @@ export function WorldsFeed({ env, refreshKey = 0 }: { env: LineEnv; refreshKey?:
   const open = openPill ? pills.find((l) => l.id === openPill) : null;
   const searchingNow = dq.length > 0; const quiet = !loading && !error && !searchingNow && lines.length === 0;
   const feed = isWorld(mode) ? feeds[mode] : undefined;
+  const jobs = useMemo(() => (feed?.jobs || []).filter((j) => jobCat === "all" || j.category === jobCat), [feed, jobCat]);
+  const jobCounts = useMemo(() => { const c: Partial<Record<"all" | JobCat, number>> = {}; for (const j of feed?.jobs || []) c[j.category] = (c[j.category] || 0) + 1; return c; }, [feed]);
+  const regionCounts = useMemo(() => { const c: Partial<Record<"all" | Region, number>> = {}; if (mode === "explore") for (const l of feed?.lines || []) { const r = regionOfLine(l.worlds); c[r] = (c[r] || 0) + 1; } return c; }, [feed, mode]);
+  const shownLines = useMemo(() => (mode === "explore" && region !== "all" ? (feed?.lines || []).filter((l) => regionOfLine(l.worlds) === region) : feed?.lines || []), [feed, mode, region]);
   const item = (l: NLine, rank?: number) => <li key={l.id} className="ii1-line-feed__item">{rank ? <p className="ii1-line-worlds__rank" aria-hidden>#{rank}</p> : null}<LineCard line={l} env={env} detailEnabled onChanged={() => void load()} /></li>;
   const pick = (m: WorldsMode) => { setMode(m); setOpenPill(null); };
   return (
     <div className="ii1-line-worlds" aria-label="Worlds" data-mode={mode}>
       <header className="ii1-line-worlds__head">
-        <p className="ii1-line-worlds__tag">Scores · Sport trending · Entertainment gossip · Explore · Pills</p>
+        <p className="ii1-line-worlds__tag">Scores · Sport trending · Entertainment gossip · Business · Explore · Pills</p>
         <label className="ii1-line-worlds__search"><span className="sr-only">Search Lines</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search Lines" autoComplete="off" enterKeyHint="search" />
           {query && <button type="button" className="ii1-line-worlds__search-clear" aria-label="Clear search" onClick={() => setQuery("")}>Clear</button>}
@@ -1329,7 +1357,17 @@ export function WorldsFeed({ env, refreshKey = 0 }: { env: LineEnv; refreshKey?:
           {feed?.unavailable && <p className="ii1-line-feed__hint">The sources for this world aren’t answering right now. Pull to refresh in a minute.</p>}
           {feed && mode === "sports" && feed.scores.length > 0 && <div className="ii1-worlds__scores" role="list" aria-label="Scores">{feed.scores.map((s) => <ScoreTile key={s.id} s={s} />)}</div>}
           {feed && feed.players.length > 0 && <div className="ii1-worlds__players-wrap"><p className="ii1-worlds__label">{mode === "sports" ? "top performers" : "trending players"}</p><ul className="ii1-worlds__players">{feed.players.map((p) => <PlayerChip key={p.id} p={p} mode={mode === "sports" ? "game" : "trend"} />)}</ul></div>}
-          {feed && feed.lines.length > 0 && <>{mode === "sports" ? <p className="ii1-worlds__label is-list">recaps</p> : null}<ul className="ii1-line-feed__list">{feed.lines.map((l) => item(l))}</ul></>}
+          {feed && mode === "business" && (feed.jobs || []).length > 0 && <div className="ii1-worlds__jobs-wrap">
+            <p className="ii1-worlds__label">jobs around the world</p>
+            <Chips items={JOB_CHIPS} on={jobCat} pick={setJobCat} label="Job fields" counts={jobCounts} />
+            <div className="ii1-worlds__scores ii1-worlds__jobs" role="list" aria-label="Jobs">{jobs.map((j) => <JobTile key={j.id} j={j} />)}</div>
+          </div>}
+          {feed && mode === "business" && (feed.opps || []).length > 0 && <div className="ii1-worlds__jobs-wrap">
+            <p className="ii1-worlds__label">startup opportunities</p>
+            <div className="ii1-worlds__scores ii1-worlds__opps" role="list" aria-label="Startup opportunities">{(feed.opps || []).map((o) => <OppTile key={o.id} o={o} />)}</div>
+          </div>}
+          {feed && mode === "explore" && feed.lines.length > 0 && <Chips items={REGION_CHIPS} on={region} pick={setRegion} label="Campus regions" counts={regionCounts} />}
+          {feed && shownLines.length > 0 && <>{mode === "sports" ? <p className="ii1-worlds__label is-list">recaps</p> : mode === "business" ? <p className="ii1-worlds__label is-list">news</p> : null}<ul className="ii1-line-feed__list">{shownLines.map((l) => item(l))}</ul></>}
         </section>
       )}
       {!searchingNow && !isWorld(mode) && <>
