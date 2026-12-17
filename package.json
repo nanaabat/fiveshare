@@ -7,9 +7,9 @@
   },
   "description": "Campus events for the Pioneer Valley and Boston, gathered from each school's public calendar.",
   "scripts": {
-    "predev": "tsx scripts/make-splash.ts --only=none",
+    "predev": "node scripts/copy-desktop-css.mjs && tsx scripts/make-splash.ts --only=none",
     "dev": "next dev",
-    "prebuild": "tsx scripts/make-splash.ts",
+    "prebuild": "node scripts/copy-desktop-css.mjs && tsx scripts/make-splash.ts",
     "build": "next build",
     "start": "next start -H 0.0.0.0",
     "ingest": "tsx src/ingest/cli.ts",

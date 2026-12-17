@@ -1,5 +1,6 @@
 // Static export of the Fiveshare Netflix-style app into ./out (Cloudflare Pages).
 import { spawn, spawnSync } from "node:child_process";
+spawnSync(process.execPath, ["scripts/copy-desktop-css.mjs"], { stdio: "inherit" }); // desktop stylesheet -> public/desktop-ipn.css
 import fs from "node:fs";
 import path from "node:path";
 
