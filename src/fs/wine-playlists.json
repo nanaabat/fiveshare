@@ -579,7 +579,8 @@
      ]
     ]
    }
-  ]
+  ],
+  "vibe": "tracklist-b"
  },
  {
   "id": "obama26summer",
@@ -1192,7 +1193,8 @@
      ]
     ]
    }
-  ]
+  ],
+  "vibe": "workflow"
  },
  {
   "id": "roy27",
@@ -1461,7 +1463,8 @@
      ]
     ]
    }
-  ]
+  ],
+  "vibe": "focus"
  },
  {
   "id": "obama25",
@@ -2205,7 +2208,8 @@
     "query": "Not In Surrender | Obongjayar",
     "explicit": false
    }
-  ]
+  ],
+  "vibe": "tracklist"
  },
  {
   "id": "grammys26",
@@ -2496,7 +2500,8 @@
    "avatar": "wine-example/avatar/recording-academy.png",
    "url": "https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/",
    "via": "via the Recording Academy"
-  }
+  },
+  "vibe": "glow"
  },
  {
   "id": "afrobeats",
@@ -2806,7 +2811,8 @@
     "dot": true,
     "explicit": false
    }
-  ]
+  ],
+  "vibe": "props"
  },
  {
   "id": "ghana",
@@ -2993,7 +2999,8 @@
     "album": "True To Self",
     "query": "id 1746784087"
    }
-  ]
+  ],
+  "vibe": "nrth"
  },
  {
   "id": "highlife",
@@ -3138,7 +3145,9 @@
     "album": "Love & Death",
     "query": "Obra | Ebo Taylor"
    }
-  ]
+  ],
+  "vibe": "props-b",
+  "lead": "Things Fall Apart"
  },
  {
   "id": "mobo",
@@ -3180,7 +3189,8 @@
      ]
     ],
     "dot": true,
-    "explicit": false
+    "explicit": false,
+    "hide": true
    },
    {
     "title": "Commas",
@@ -3221,7 +3231,8 @@
       39
      ]
     ],
-    "explicit": false
+    "explicit": false,
+    "hide": true
    },
    {
     "title": "Being Poor is Expensive",
@@ -3358,7 +3369,9 @@
     "album": "For A Good Time...",
     "query": "id 6792506857"
    }
-  ]
+  ],
+  "vibe": "workflow-b",
+  "lead": "Rush"
  },
  {
   "id": "amapiano",
@@ -3570,7 +3583,8 @@
     "album": "Abalele - Single",
     "query": "id 1585843153"
    }
-  ]
+  ],
+  "vibe": "glow-b"
  },
  {
   "id": "rising",
@@ -3821,7 +3835,9 @@
     "album": "For A Good Time...",
     "query": "id 6792506857"
    }
-  ]
+  ],
+  "vibe": "focus-b",
+  "lead": "back to friends"
  },
  {
   "id": "spotify26",
@@ -4215,6 +4231,7 @@
      ]
     ]
    }
-  ]
+  ],
+  "vibe": "nrth-b"
  }
 ]

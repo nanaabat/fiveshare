@@ -145,7 +145,7 @@ export const mockSessionSync: SessionSync = {
 export const EX_JAM_URL = "https://support.spotify.com/article/jam/";
 
 /** What a shared playlist post carries. playlistUrl = what "Join playlist" opens (a plain playlist link, a collaborative invite or a Blend invite); jamUrl = the host's Jam link, if added. */
-export type SharedPlaylist = { id: string; service: MusicServiceId; title: string; cover: string; tracks: MusicTrack[]; host: MusicHost; spotifyId?: string; thumbs: string[]; playlistUrl: string; jamUrl?: string; pasted: boolean; kind?: SharedKind };
+export type SharedPlaylist = { id: string; service: MusicServiceId; title: string; cover: string; tracks: MusicTrack[]; host: MusicHost; spotifyId?: string; thumbs: string[]; playlistUrl: string; jamUrl?: string; pasted: boolean; kind?: SharedKind; /** v12 music cover vibe (wine-music-hero): props | tracklist | focus | nrth | workflow | glow, optional "-b" palette */ vibe?: string };
 const THUMBS = [BASE + "/wine-example/party-2.jpg", BASE + "/wine-example/party-2.jpg", BASE + "/wine-example/party-2.jpg"];
 export function sharedFrom(p: MusicPlaylist, host: MusicHost, jamUrl?: string, kind: SharedKind = "playlist"): SharedPlaylist {
   return { kind, id: p.id, service: p.service, title: p.title, cover: p.cover, tracks: p.tracks, host, spotifyId: p.spotifyId, thumbs: THUMBS, playlistUrl: spotifyPlaylistUrl(p), jamUrl, pasted: false };
