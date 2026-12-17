@@ -23,8 +23,11 @@ const first = (n: string) => (n || "").split(/\s+/)[0] || n;
    a filleted-square photo, a thin gap, and an ink outer ring on the same shape. No photo -> five's default avatar, same shape.
    "You" and people you follow / who follow you wear the ring (the Pine tile's front-tile ring); every stacked face has the light outline. */
 function FaceDot({ f, ring = false, me = false, cls = "dp-face" }: { f: { name: string; avatarUrl: string | null } | null; ring?: boolean; me?: boolean; cls?: string }) {
-  const src = f?.avatarUrl || lineFallbackAv();
-  return <span className={cls + (ring ? " ring" : "") + (me ? " me" : "") + (f?.avatarUrl ? "" : " dflt")} title={me ? "You" : f?.name}><img src={src} alt="" /></span>;
+  // No photo, or a photo that fails to load -> five's default avatar (never a broken-image icon).
+  const [bad, setBad] = useState(false);
+  useEffect(() => { setBad(false); }, [f?.avatarUrl]);
+  const photo = f?.avatarUrl && !bad ? f.avatarUrl : null;
+  return <span className={cls + (ring ? " ring" : "") + (me ? " me" : "") + (photo ? "" : " dflt")} title={me ? "You" : f?.name}><img src={photo || lineFallbackAv()} alt="" onError={() => { if (photo) setBad(true); }} /></span>;
 }
 
 /* Who's pulling up / who tapped in: real people with saved plans (people you follow or who follow you first). Never invented. */

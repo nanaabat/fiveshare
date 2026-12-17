@@ -417,3 +417,6 @@ html.dine-d body, html.dine-d .app { background: #000; }
 .dp-on-light, .dp-on-light .dp-facesrow, .dp-on-light .dp-mini { --dpf-ringc: #111; --dpf-gapc: #fff; --dpf-outline: #fff; }
 .dp-mini .dp-face { border-color: var(--dpf-outline, rgba(255, 255, 255, .88)); } .dp-mini .dp-face.ring { border-color: var(--dpf-gapc, #161618); }
 .dp-mini { --dpf-gapc: #000; }
+
+/* Default avatar fallback drawn by CSS: if the <img> can't load, the filleted square still shows five's default person, never a broken-image icon. */
+.dp-face.dflt { background: #EAEAEC url("data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20256'%3E%3Cdefs%3E%3CclipPath%20id='t'%3E%3Ccircle%20cx='128'%20cy='128'%20r='128'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle%20cx='128'%20cy='128'%20r='128'%20fill='%23EAEAEC'/%3E%3Cg%20clip-path='url(%23t)'%20fill='%23828186'%3E%3Ccircle%20cx='128'%20cy='102'%20r='41'/%3E%3Cellipse%20cx='128'%20cy='240'%20rx='86'%20ry='72'/%3E%3C/g%3E%3C/svg%3E") center bottom / 84% auto no-repeat; }
