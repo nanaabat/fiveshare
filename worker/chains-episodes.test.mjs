@@ -140,3 +140,15 @@ test("routes: a ring tagged with episodeStart saves the episode and keeps the ta
   r = await call("aba", "POST", "/api/chains/" + id + "/messages", { body: "", mediaUrl: "/media/4.jpg", episodeStart: ago(3) }); assert.equal(r.data.message.episodeId, null, "a start that isn't a line is ignored");
 });
 
+
+test("1:1 chains: show mode routes work for the two people, media posts, outsiders get 404", async () => {
+  const { env, call } = harness();
+  const [a, b] = ["id-aba", "id-kofi"].sort();
+  env.db.prepare("INSERT INTO line_chains (id, a_id, b_id, created_by, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'accepted', ?, ?)").run("pair-0001-aaaa", a, b, a, new Date().toISOString(), new Date().toISOString());
+  let r = await call("kofi", "POST", "/api/chains/pair-0001-aaaa/messages", { body: "look", mediaUrl: "/media/ig/bostonu.jpg", mediaKind: "image" }); assert.equal(r.status, 201, JSON.stringify(r.data));
+  r = await call("aba", "GET", "/api/chains/pair-0001-aaaa"); assert.equal(r.data.chain.showMode, true); assert.equal(r.data.messages[0].mediaUrl, "/media/ig/bostonu.jpg"); assert.equal(r.data.people.length, 2);
+  r = await call("aba", "GET", "/api/chains/pair-0001-aaaa/episodes"); assert.equal(r.status, 200); assert.equal(r.data.showMode, true); assert.equal(r.data.eventBased, true);
+  r = await call("aba", "GET", "/api/chains/pair-0001-aaaa/stories"); assert.equal(r.data.cast.length, 2); assert.equal(r.data.cast.find((c) => c.id === "id-kofi").drops.length, 1);
+  r = await call("aba", "GET", "/api/chains/pair-0001-aaaa/recap"); assert.equal(r.status, 200);
+  r = await call("ama", "GET", "/api/chains/pair-0001-aaaa/episodes"); assert.equal(r.status, 404);
+});

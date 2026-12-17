@@ -413,12 +413,19 @@ export async function handleSharedChains(req, env, p, url, h) {
 
   const m = /^\/api\/chains\/([A-Za-z0-9-]{8,64})\/(episodes|recap|messages\/([A-Za-z0-9-]{8,64})\/react|stories)$/.exec(p);
   if (!m || !ID.test(m[1])) return fail(req, 404, "Not found");
-  const row = await memberRow(env, m[1], me);
-  const isMember = row && (row.creator_id === me || row.myStatus === "joined");
+  let row = await memberRow(env, m[1], me);
+  let isMember = row && (row.creator_id === me || row.myStatus === "joined");
+  let direct = null;
+  if (!row) {
+    // 1:1 line chains are private (just you two): show mode is always available there.
+    direct = await env.DB.prepare("SELECT c.id, c.a_id, c.b_id FROM line_chains c WHERE c.id = ?1 AND (c.a_id = ?2 OR c.b_id = ?2)").bind(m[1], me).first();
+    if (direct) { row = { id: direct.id, event_id: null, season: 1, show_mode: 1, kind: "chain", privacy: "invite" }; isMember = true; }
+  }
   if (!isMember) return fail(req, 404, "Chain not found");
 
-  // Show mode (episodes, recap, cast stories) is only for private show-mode chains. Everything else stays chat-first.
-  const showOn = Boolean(row.show_mode);
+  // Show mode (episodes, recap, cast stories) is for every private chain: 1:1, and group chains that aren't public.
+  // Public chains, crews and communities stay chat-first.
+  const showOn = Boolean(direct) || ((row.kind || "chain") === "chain" && row.privacy !== "public") || Boolean(row.show_mode);
 
   if (m[2] === "episodes" && req.method === "GET") {
     const lines = await loadLines(env, row.id);
@@ -475,7 +482,9 @@ export async function handleSharedChains(req, env, p, url, h) {
     if (!showOn) return json(req, { cast: [], showMode: false });
     const lines = await loadLines(env, row.id);
     const since = await viewerSince(env, row.id, me);
-    const ppl = await env.DB.prepare("SELECT u.id, u.name, u.username, u.avatar_url FROM event_chain_members mm JOIN users u ON u.id = mm.user_id WHERE mm.chain_id = ?1 AND mm.status = 'joined' ORDER BY (mm.role = 'creator') DESC, mm.created_at ASC LIMIT 100").bind(row.id).all();
+    let ppl;
+    if (direct) ppl = await env.DB.prepare("SELECT id, name, username, avatar_url FROM users WHERE id IN (?1, ?2) ORDER BY (id = ?3) DESC").bind(direct.a_id, direct.b_id, me).all();
+    else ppl = await env.DB.prepare("SELECT u.id, u.name, u.username, u.avatar_url FROM event_chain_members mm JOIN users u ON u.id = mm.user_id WHERE mm.chain_id = ?1 AND mm.status = 'joined' ORDER BY (mm.role = 'creator') DESC, mm.created_at ASC LIMIT 100").bind(row.id).all();
     const people = (ppl.results || []).map((q) => ({ id: q.id, name: q.name || q.username || "", username: q.username || null, avatarUrl: avatar(q.id, q.avatar_url) }));
     return json(req, { since, cast: castStories(lines, people, since, me) });
   }

@@ -29,7 +29,7 @@ type Folder = "primary" | "general" | "requests";
 type Row = {
   id: string; kind: Kind; name: string; handle?: string; people: Person[]; count?: number; limit?: number | null;
   last: string; lastBy?: string; at: number; unread: number; fresh?: boolean; typing?: boolean; poster?: string; episode?: string; pinned?: boolean; folder?: Folder;
-  event?: string; closesAt?: number; readOnly?: boolean; real?: boolean; season?: number;
+  event?: string; closesAt?: number; readOnly?: boolean; real?: boolean; season?: number; pair?: boolean;
 };
 type Msg = { id: string; from: string; body?: string; img?: string; video?: boolean; at: number; reactions?: Record<string, number>; mine?: Record<string, boolean>; ep?: string | null };
 /** A real video file (uploaded or local blob); sample "videos" are posters with a play badge. */
@@ -204,7 +204,7 @@ function chainRow(c: ApiChain): Row {
   const peer = addP({ id: c.peerUserId || c.id, name: c.peerDisplayName || c.peerHandle, handle: c.peerHandle, av: c.peerAvatarUrl });
   const kind: Kind = !c.group ? "direct" : c.showMode ? "private" : c.chainKind === "crew" ? "crew" : c.chainKind === "community" ? "community" : "group";
   const by = c.lastSenderId ? reg.get(c.lastSenderId) : undefined;
-  return { id: c.id, real: true, kind, name: c.group ? c.peerDisplayName : c.peerDisplayName || c.peerHandle, handle: c.group ? undefined : c.peerHandle, people: faces.length ? faces : [peer],
+  return { id: c.id, real: true, kind: !c.group ? "private" : kind, pair: !c.group, name: c.group ? c.peerDisplayName : c.peerDisplayName || c.peerHandle, handle: c.group ? undefined : c.peerHandle, people: faces.length ? faces : [peer],
     count: c.count, limit: c.limit, last: (c.lastSenderId === ME ? "you: " : "") + (c.lastBody || (c.lastSenderId ? "new drop" : "")), lastBy: c.group && by && c.lastSenderId !== ME ? by.name : undefined,
     at: Date.parse(c.lastAt) || 0, unread: c.unread ? 1 : 0, poster: c.posterUrl || undefined, folder: c.folder, readOnly: c.readOnly, season: c.season };
 }
@@ -333,6 +333,7 @@ function Composer({ onSend, disabled, shrink, upload }: { onSend: (t: string, me
     if (!f) return;
     setNote("");
     if (f.type.startsWith("video/")) {
+      if (!(await clipWithinLimit(f))) { setNote("videos can be up to 1 minute"); return; }
       const local = URL.createObjectURL(f);
       if (!upload) { setAtt({ url: local, kind: "video" }); return; } // sample: local preview
       setAtt({ url: local, kind: "video", busy: true }); setNote("uploading…");
@@ -532,6 +533,19 @@ function GroupChat({ data, row, onBack, seed }: { data: Data; row: Row; onBack: 
 }
 
 /* ------------------------------------------------------------ add a ring: Instagram-stories style camera, then edit + share (monochrome, no blur) */
+const MAX_CLIP_MS = 60_000;
+const VIDEO_MAX_BYTES = 25 * 1024 * 1024 - 65536;
+/** True when a video file is 60 seconds or shorter (or its length can't be read). */
+function clipWithinLimit(f: File): Promise<boolean> {
+  return new Promise((res) => {
+    const u = URL.createObjectURL(f); const v = document.createElement("video");
+    v.preload = "metadata";
+    v.onloadedmetadata = () => { URL.revokeObjectURL(u); res(!(v.duration > 61)); };
+    v.onerror = () => { URL.revokeObjectURL(u); res(true); };
+    v.src = u;
+  });
+}
+const clipClock = (ms: number) => { const t = Math.min(60, Math.floor(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 const ROLL = ["/line/seed/featured-kaicollective.jpg", "/line/seed/seed-landbar-tanaka-open.jpg", "/line/seed/seed-ev-detty-dec-boston.jpg", "/line/seed/featured-thedettyrave.jpg", "/line/seed/featured-afrofuture.jpg", "/line/seed/seed-kith-kithmas-mms.jpg"];
 const icoX = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
 const icoFlip = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 9a8 8 0 0 1 13.5-3.5L20 8M20 4v4h-4M20 15a8 8 0 0 1-13.5 3.5L4 16M4 20v-4h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -544,6 +558,61 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit, real }
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const snap = useRef<HTMLInputElement>(null); // iOS Safari fallback: the system camera (photo or video)
+  // Hands-free video: photo / video switch, tap to start, tap to stop, auto-stop at 60s.
+  const [camMode, setCamMode] = useState<"photo" | "video">("photo");
+  const [rec, setRec] = useState(false);
+  const [recMs, setRecMs] = useState(0);
+  const [demoRec, setDemoRec] = useState(false); // localhost screenshots only: &chainrec=<seconds>
+  const recorder = useRef<MediaRecorder | null>(null);
+  const chunks = useRef<Blob[]>([]);
+  const recStart = useRef(0);
+  const recTimer = useRef<number | null>(null);
+  const audioTrack = useRef<MediaStreamTrack | null>(null);
+  const stopRec = () => { const r = recorder.current; if (r && r.state !== "inactive") { try { r.stop(); } catch { /* already stopped */ } } };
+  useEffect(() => () => { if (recTimer.current) window.clearInterval(recTimer.current); stopRec(); audioTrack.current?.stop(); }, []);
+  useEffect(() => {
+    if (real) return;
+    try { const q = new URLSearchParams(location.search); if (q.get("chainrec")) { setCamMode("video"); setDemoRec(true); setRecMs(Math.min(60, Number(q.get("chainrec")) || 23) * 1000); } if (q.get("chainvid")) setCamMode("video"); } catch {}
+  }, [real]);
+  const startRec = async () => {
+    const s = stream.current;
+    if (!live || !s || typeof MediaRecorder === "undefined") { snap.current?.click(); return; } // no live preview: system camera records
+    if (!audioTrack.current) {
+      try { const a = await navigator.mediaDevices.getUserMedia({ audio: true }); audioTrack.current = a.getAudioTracks()[0] || null; } catch { audioTrack.current = null; } // mic denied: silent clip
+    }
+    const mixed = new MediaStream([...s.getVideoTracks(), ...(audioTrack.current ? [audioTrack.current] : [])]);
+    const pick = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } });
+    let mr: MediaRecorder;
+    try { mr = new MediaRecorder(mixed, { ...(pick ? { mimeType: pick } : {}), videoBitsPerSecond: 2_500_000, audioBitsPerSecond: 128_000 }); }
+    catch { setNote("this browser can't record video here"); return; }
+    chunks.current = [];
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.current.push(e.data); };
+    mr.onstop = () => {
+      if (recTimer.current) window.clearInterval(recTimer.current); recTimer.current = null;
+      setRec(false);
+      const type = (mr.mimeType || pick || "video/webm").split(";")[0];
+      const blob = new Blob(chunks.current, { type });
+      if (!blob.size) { setNote("nothing was recorded"); return; }
+      if (blob.size > VIDEO_MAX_BYTES) { setNote("that clip is too big to post. try a shorter one"); return; }
+      choose(URL.createObjectURL(blob), true, new File([blob], type === "video/mp4" ? "ring.mp4" : "ring.webm", { type }));
+    };
+    recorder.current = mr;
+    mr.start(1000);
+    recStart.current = Date.now(); setRecMs(0); setRec(true); setNote("");
+    recTimer.current = window.setInterval(() => { const el = Date.now() - recStart.current; setRecMs(el); if (el >= MAX_CLIP_MS) stopRec(); }, 200);
+  };
+  const onShutter = () => {
+    if (camMode === "video") { if (rec) stopRec(); else void startRec(); return; }
+    shutter();
+  };
+  /** Picked or system-camera videos: up to 60 seconds. */
+  const videoOk = (f: File) => new Promise<boolean>((res) => {
+    const u = URL.createObjectURL(f); const v = document.createElement("video");
+    v.preload = "metadata";
+    v.onloadedmetadata = () => { URL.revokeObjectURL(u); res(!(v.duration > MAX_CLIP_MS / 1000 + 1)); };
+    v.onerror = () => { URL.revokeObjectURL(u); res(true); };
+    v.src = u;
+  });
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
   const current = episodes[episodes.length - 1] || null;
@@ -582,7 +651,11 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit, real }
   };
   const pickFile = async (f?: File) => {
     if (!f) return;
-    if (f.type.startsWith("video/")) { if (f.size > 25 * 1024 * 1024 - 65536) { setNote("videos can be up to 25 MB. try a shorter clip"); return; } choose(URL.createObjectURL(f), true, f); return; }
+    if (f.type.startsWith("video/")) {
+      if (f.size > VIDEO_MAX_BYTES) { setNote("videos can be up to 25 MB. try a shorter clip"); return; }
+      if (!(await videoOk(f))) { setNote("rings can be up to 1 minute. pick a shorter clip"); return; }
+      choose(URL.createObjectURL(f), true, f); return;
+    }
     try { choose(await toImage(f)); } catch { setNote("couldn't read that photo"); }
   };
   const share = async () => {
@@ -598,13 +671,22 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit, real }
       <div className="cp-cam__view">
         <video ref={video} className={"cp-cam__video" + (live ? " is-live" : "")} playsInline muted />
         {!live && <div className="cp-cam__idle"><span>{real ? "camera" : "camera preview"}</span><small>{real ? "tap the shutter to take a photo or video, or pick one from your camera roll" : "tap the shutter or pick from your camera roll"}</small>{note && <small>{note}</small>}</div>}
-        <div className="cp-cam__top"><button type="button" aria-label="Close" onClick={onClose}>{icoX}</button><button type="button" aria-label="Flash">{icoFlash}</button></div>
+        {(rec || demoRec) && <div className="cp-cam__timer" role="timer" aria-label="Recording time"><i />{clipClock(recMs)} <small>/ 1:00</small></div>}
+        <div className="cp-cam__top"><button type="button" aria-label="Close" onClick={() => { stopRec(); onClose(); }} disabled={rec}>{icoX}</button><button type="button" aria-label="Flash">{icoFlash}</button></div>
       </div>
       <div className="cp-cam__controls">
         <button type="button" className={"cp-cam__thumb" + (real ? " is-roll" : "")} aria-label="Camera roll" onClick={() => file.current?.click()}>{real ? icoRoll : <img src={ROLL[1]} alt="" />}</button>
-        <button type="button" className="cp-cam__shutter" aria-label="Take photo" onClick={shutter}><i /></button>
+        <button type="button" className={"cp-cam__shutter" + (camMode === "video" ? " is-video" : "") + (rec || demoRec ? " is-rec" : "")} aria-label={camMode === "video" ? (rec ? "Stop recording" : "Start recording") : "Take photo"} onClick={onShutter}>
+          {camMode === "video" && <svg className="cp-cam__prog" viewBox="0 0 80 80" aria-hidden><circle cx="40" cy="40" r="37" /><circle className="cp-cam__progfill" cx="40" cy="40" r="37" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - Math.min(100, (recMs / MAX_CLIP_MS) * 100)} /></svg>}
+          <i />
+        </button>
         <button type="button" className="cp-cam__flip" aria-label="Flip camera" onClick={() => setFacing((f) => (f === "environment" ? "user" : "environment"))}>{icoFlip}</button>
       </div>
+      <div className="cp-cam__modes" role="tablist" aria-label="Photo or video">
+        <button type="button" role="tab" aria-selected={camMode === "photo"} className={camMode === "photo" ? "is-on" : ""} disabled={rec} onClick={() => setCamMode("photo")}>photo</button>
+        <button type="button" role="tab" aria-selected={camMode === "video"} className={camMode === "video" ? "is-on" : ""} disabled={rec} onClick={() => setCamMode("video")}>video</button>
+      </div>
+      {camMode === "video" && !rec && !demoRec && <p className="cp-cam__hint">tap to start, tap to stop · up to 1 min · hands-free</p>}
       {real ? (
         <div className="cp-cam__roll cp-cam__roll--real" aria-label="Camera roll"><button type="button" className="cp-cam__rollbtn" onClick={() => file.current?.click()}>{icoRoll}<span>camera roll</span></button></div>
       ) : (
@@ -668,8 +750,8 @@ function CastStory({ story, onClose, onSeen }: { story: Story; onClose: () => vo
   );
 }
 
-function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edit"; data: Data; row: Row; onBack: () => void; start: { mode: "show" | "chat"; top: boolean; story?: string; newEp?: boolean; add?: "camera" | "edit" } }) {
-  const { msgs, send, react, err, setMsgs } = useMessages(data, row, sampleShow);
+function Show({ data, row, onBack, start, addView, pairSample }: { addView?: "camera" | "edit"; data: Data; row: Row; onBack: () => void; start: { mode: "show" | "chat"; top: boolean; story?: string; newEp?: boolean; add?: "camera" | "edit" }; pairSample?: boolean }) {
+  const { msgs, send, react, err, setMsgs } = useMessages(data, row, pairSample ? convo : sampleShow);
   const [ringErr, alertErr] = useState("");
   const [adding, setAdding] = useState(Boolean(addView));
   const [posted, setPosted] = useState(false);
@@ -753,7 +835,7 @@ function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edi
     <div className={"cp cp-chat cp-show" + (mode === "chat" ? " is-chatmode" : "")} ref={root}>
       <header className="cp-chat__head cp-show__head">
         <button type="button" className="cp-chat__back" aria-label="Back to chains" onClick={onBack}>{back}</button>
-        <div className="cp-show__title"><span className="cp-show__name">{row.name}</span><span className="cp-show__season">season {season} · {row.count || people.length}{row.limit ? "/" + row.limit : ""} in the cast</span></div>
+        <div className="cp-show__title"><span className="cp-show__name">{row.name}</span><span className="cp-show__season">{row.pair ? (row.handle ? "@" + row.handle + " · " : "") + "private chain · just you two" : "season " + season + " · " + (row.count || people.length) + (row.limit ? "/" + row.limit : "") + " in the cast"}</span></div>
         {row.poster ? <span className="cp-show__poster"><img src={row.poster} alt="" /></span> : <span className="cp-chat__spacer" />}
       </header>
       <div className="cp-toggle" role="tablist" aria-label="View">
@@ -770,7 +852,7 @@ function Show({ data, row, onBack, start, addView }: { addView?: "camera" | "edi
               <small>{rg.p.id === ME ? "you" : rg.p.name}</small>
             </button>
           ))}
-          <button type="button" className="cp-cast__p cp-cast__p--add" onClick={() => { setInviting((v) => !v); setInviteNote(""); }} aria-label="Invite someone"><span className="cp-cast__ring is-none"><span className="cp-cast__av cp-cast__plus">{plus}</span></span><small>invite</small></button>
+          {!row.pair && <button type="button" className="cp-cast__p cp-cast__p--add" onClick={() => { setInviting((v) => !v); setInviteNote(""); }} aria-label="Invite someone"><span className="cp-cast__ring is-none"><span className="cp-cast__av cp-cast__plus">{plus}</span></span><small>invite</small></button>}
         </div>
       )}
       {mode === "show" && inviting && (
@@ -945,6 +1027,6 @@ export function ChainsProto({ env, openId = null }: { env?: ChainsEnv; openId?: 
   if (!active) return <ChainsList data={data} rows={rows} open={open} empty={empty} onOpen={setActive} onAsk={ask} onNew={() => setCreating(true)} tab0={tab0} />;
   if (active.kind === "private") return <Show data={data} row={active} onBack={close} start={{ ...start, story: storyView, newEp }} addView={addView} />;
   if (active.kind === "line") return <GroupChat data={data} row={active} onBack={close} seed={sampleLines} />;
-  if (active.kind === "direct") return <Conversation data={data} row={active} onBack={close} />;
+  if (active.kind === "direct") return <Show data={data} row={{ ...active, pair: true }} onBack={close} start={{ mode: "chat", top: false }} addView={addView} pairSample={data.sample} />;
   return <GroupChat data={data} row={active} onBack={close} seed={active.real ? [] : crewConvo} />;
 }

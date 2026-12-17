@@ -327,7 +327,7 @@ export function shapeInbox(x, me, avatar) {
     peerUserId: x.creator_id, peerHandle: x.c_username || "", peerDisplayName: x.name, peerAvatarUrl: avatar(x.creator_id, x.c_avatar),
     updatedAt: x.updated_at, lastBody: x.lastBody || (invited ? "invited you to " + x.name : ""), lastAt: x.lastAt || x.updated_at, lastSenderId: x.lastSenderId || null,
     readOnly: isReadOnly({ status: x.ecStatus, event_end_at: x.event_end_at, closes_at: x.closes_at }),
-    chainKind: x.kind || "chain", count: Number(x.cnt || 0), limit: x.member_limit ?? null, showMode: Boolean(x.show_mode), posterUrl: x.poster_url || null, season: Number(x.season || 1),
+    chainKind: x.kind || "chain", count: Number(x.cnt || 0), limit: x.member_limit ?? null, privacy: x.privacy, showMode: Boolean(x.show_mode) || ((x.kind || "chain") === "chain" && x.privacy !== "public"), posterUrl: x.poster_url || null, season: Number(x.season || 1),
     unread: Boolean(x.lastAt && x.lastSenderId && x.lastSenderId !== me && (!x.readAt || x.readAt < x.lastAt)),
   };
 }

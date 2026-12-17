@@ -351,3 +351,19 @@ p.cp-edit__text { margin: 0; }
 .cp-cam__idle { padding: 0 1.4rem; text-align: center; }
 /* a caption under your own photo/video was white on white */
 .cp-bubble.is-media.is-mine { color: #111113; text-align: right; }
+
+/* ---- v4 hands-free video in the ring camera (monochrome, no blur) */
+.cp-cam__shutter { position: relative; }
+.cp-cam__prog { position: absolute; inset: -0.35rem; width: calc(100% + 0.7rem); height: calc(100% + 0.7rem); transform: rotate(-90deg); pointer-events: none; }
+.cp-cam__prog circle { fill: none; stroke: #4a4a50; stroke-width: 3; }
+.cp-cam__prog circle.cp-cam__progfill { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset 0.2s linear; }
+.cp-cam__shutter.is-video i { background: #fff; }
+.cp-cam__shutter.is-rec i { width: 42%; height: 42%; margin: 29%; border-radius: 0.35rem; }
+.cp-cam__timer { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.65rem; border-radius: 999px; background: #111113; color: #fff; font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid #3a3a40; }
+.cp-cam__timer i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #fff; }
+.cp-cam__timer small { color: #b9b9c0; font-weight: 600; }
+.cp-cam__modes { display: flex; justify-content: center; gap: 0.3rem; padding: 0.1rem 0 0.2rem; }
+.cp-cam__modes button { border: 0; background: transparent; color: #8a8a90; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; padding: 0.3rem 0.8rem; border-radius: 999px; }
+.cp-cam__modes button.is-on { background: #fff; color: #000; }
+.cp-cam__modes button:disabled { opacity: 0.5; }
+.cp-cam__hint { margin: 0; text-align: center; color: #8a8a90; font-size: 0.72rem; }

@@ -44,6 +44,25 @@ export function shapeChain(row, me, avatar) {
  * Routes: GET/POST /api/chains, GET /api/chains/:id, POST /api/chains/:id/messages,
  * POST /api/chains/:id/accept, POST /api/chains/:id/hide. Returns null when the path is not a Chains route.
  */
+/** A ring tagged to an episode: { episodeId } of a chain_episodes row, or { episodeStart } of an automatic episode (saved as a row). Null when untagged or before 0010. */
+async function tagEpisode(env, chainId, b, t, season = 1) {
+  if (!b || !(b.episodeId || b.episodeStart)) return null;
+  try {
+    if (typeof b.episodeId === "string" && /^[A-Za-z0-9:-]{8,90}$/.test(b.episodeId)) {
+      const e = await env.DB.prepare("SELECT id FROM chain_episodes WHERE chain_id = ?1 AND id = ?2 AND started_at IS NOT NULL").bind(chainId, b.episodeId).first();
+      if (e) return e.id;
+    }
+    const st = typeof b.episodeStart === "string" && Number.isFinite(Date.parse(b.episodeStart)) ? new Date(b.episodeStart).toISOString() : null;
+    if (!st) return null;
+    const e = await env.DB.prepare("SELECT id FROM chain_episodes WHERE chain_id = ?1 AND started_at = ?2").bind(chainId, st).first();
+    if (e) return e.id;
+    if (!(await env.DB.prepare("SELECT 1 AS ok FROM line_chain_msgs WHERE chain_id = ?1 AND created_at = ?2").bind(chainId, st).first())) return null;
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO chain_episodes (id, chain_id, season, day, title, titled_by, created_at, updated_at, title_source, started_by, started_at, start_reason) VALUES (?1, ?2, ?3, ?4, NULL, NULL, ?5, ?5, 'default', NULL, ?6, 'gap')").bind(id, chainId, season, episodeDay(st), t, st).run();
+    return id;
+  } catch { return null; }
+}
+
 export async function handleChains(req, env, p, h) {
   if (p !== "/api/chains" && !p.startsWith("/api/chains/")) return null;
   const { currentUser, json, fail, body, avatar, now } = h;
@@ -90,20 +109,43 @@ export async function handleChains(req, env, p, h) {
     return eventChainRoute(req, env, ec, action, me, h);
   }
   if (!action && req.method === "GET") {
-    const msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(row.id).all();
+    let msgs;
+    try { msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt, media_url AS mediaUrl, media_kind AS mediaKind, episode_id AS episodeId FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(row.id).all(); }
+    catch { msgs = await env.DB.prepare("SELECT id, user_id AS userId, body, created_at AS createdAt FROM line_chain_msgs WHERE chain_id = ?1 ORDER BY created_at ASC LIMIT 400").bind(row.id).all(); }
     const peerRead = await env.DB.prepare("SELECT last_read_at AS at FROM line_chain_reads WHERE chain_id = ?1 AND user_id = ?2").bind(row.id, row.peerId).first();
-    await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, row.id, now()).run();
-    return json(req, { chain: { ...shapeChain(row, me, avatar), unread: false }, messages: msgs.results, peerReadAt: peerRead ? peerRead.at : null });
+    try { // show mode on 1:1: remember where this viewer was before this visit (personal recap, cast rings)
+      await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at, prev_read_at) VALUES (?1, ?2, ?3, NULL) ON CONFLICT (user_id, chain_id) DO UPDATE SET prev_read_at = last_read_at, last_read_at = excluded.last_read_at").bind(me, row.id, now()).run();
+    } catch { await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, row.id, now()).run(); }
+    const mine = await env.DB.prepare("SELECT id, name, username, avatar_url FROM users WHERE id = ?1").bind(me).first();
+    const people = [{ id: row.peerId, name: row.peerName || row.peerHandle || "", username: row.peerHandle || null, avatarUrl: avatar(row.peerId, row.peerAvatar) }];
+    if (mine) people.push({ id: mine.id, name: mine.name || mine.username || "", username: mine.username || null, avatarUrl: avatar(mine.id, mine.avatar_url) });
+    // Every 1:1 chain is private, so show mode is always available (opens in chat, one tap to show).
+    return json(req, { chain: { ...shapeChain(row, me, avatar), unread: false, showMode: true, direct: true }, messages: msgs.results, people, peerReadAt: peerRead ? peerRead.at : null });
   }
   if (action === "messages" && req.method === "POST") {
     const b = (await body(req)) || {};
     const text = cleanChainText(b.body);
-    if (!text) return fail(req, 400, "Say something first");
+    // Rings and drops in a 1:1 chain: same media rule as group chains (uploaded /api/chains/media URL, https, /media, or a small data URL).
+    const mediaUrl = typeof b.mediaUrl === "string" && (/^(https:\/\/|\/media\/)[^\s]{1,600}$/.test(b.mediaUrl) || (b.mediaUrl.length <= 140000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.mediaUrl))) ? b.mediaUrl : null;
+    if (b.mediaUrl && !mediaUrl) return fail(req, 400, "Photo must be a small JPEG/PNG/WebP or an https link");
+    const mediaKind = mediaUrl ? (b.mediaKind === "video" ? "video" : "image") : null;
+    if (!text && !mediaUrl) return fail(req, 400, "Say something first");
     if (text.length > CHAIN_MSG_MAX) return fail(req, 400, "Keep it under " + CHAIN_MSG_MAX + " characters");
     const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM line_chain_msgs WHERE user_id = ?1 AND created_at > ?2").bind(me, new Date(Date.now() - 60000).toISOString()).first();
     if ((recent && recent.n) >= 30) return fail(req, 429, "Slow down a little");
     // Replying to a request accepts it (nana: continuing the chain moves it into your inbox).
     if (row.status !== "accepted" && row.createdBy !== me) await env.DB.prepare("UPDATE line_chains SET status = 'accepted' WHERE id = ?1").bind(row.id).run();
+    if (mediaUrl) {
+      const t = now();
+      const episodeId = await tagEpisode(env, row.id, b, t);
+      const message = { id: crypto.randomUUID(), userId: me, body: text, createdAt: t, mediaUrl, mediaKind, episodeId };
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO line_chain_msgs (id, chain_id, user_id, body, created_at, media_url, media_kind, episode_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").bind(message.id, row.id, me, text, t, mediaUrl, mediaKind, episodeId),
+        env.DB.prepare("UPDATE line_chains SET updated_at = ?2 WHERE id = ?1").bind(row.id, t),
+        env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, row.id, t),
+      ]);
+      return json(req, { message }, 201);
+    }
     const message = await sendMsg(env, row.id, me, text, now());
     return json(req, { message }, 201);
   }
@@ -140,7 +182,7 @@ async function eventChainRoute(req, env, ec, action, me, h) {
     try { // 0009: remember where this viewer was before this visit, for the personal recap and cast stories
       await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at, prev_read_at) VALUES (?1, ?2, ?3, NULL) ON CONFLICT (user_id, chain_id) DO UPDATE SET prev_read_at = last_read_at, last_read_at = excluded.last_read_at").bind(me, x.id, now()).run();
     } catch { await env.DB.prepare("INSERT INTO line_chain_reads (user_id, chain_id, last_read_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, chain_id) DO UPDATE SET last_read_at = excluded.last_read_at").bind(me, x.id, now()).run(); }
-    return json(req, { chain: { ...summary(), chainKind: x.kind || "chain", showMode: Boolean(x.show_mode), season: Number(x.season || 1), posterUrl: x.poster_url || null }, messages: msgs.results, people, peerReadAt: null });
+    return json(req, { chain: { ...summary(), chainKind: x.kind || "chain", privacy: x.privacy, showMode: Boolean(x.show_mode) || ((x.kind || "chain") === "chain" && x.privacy !== "public"), season: Number(x.season || 1), posterUrl: x.poster_url || null }, messages: msgs.results, people, peerReadAt: null });
   }
   if (action === "messages" && req.method === "POST") {
     if (!ec.canWrite) return fail(req, 403, ec.canRead ? "This chain is read-only now" : "Accept the invite first");
