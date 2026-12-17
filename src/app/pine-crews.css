@@ -113,9 +113,14 @@ button.pc-prof img { display: block; }
 .pc-mine-pines .rooms { padding-left: 0; padding-right: 0; }
 .pc-mine-pines .room-card { width: 100%; margin-left: 0; margin-right: 0; box-sizing: border-box; }
 
-/* Pine mock: Verse bar. One shared black filleted square (30% radius, like the dock ring) that slides to the selected icon. No blur, no shadow. */
+/* Pine mock: Verse bar. One shared black circle that slides to the selected icon. No blur, no shadow. */
 .pc-verse-dock { position: fixed; }
-.pc-verse-ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 30%; background: #1d1d1f; pointer-events: none; transition: transform 250ms ease; will-change: transform; }
+.pc-verse-ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 50%; background: #1d1d1f; box-shadow: none; pointer-events: none; transition: transform 250ms ease; will-change: transform; }
 .pc-verse-dock .ii1-line-dock__icon-btn { position: relative; z-index: 1; }
 .pc-verse-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__icon { background: transparent; color: #fff; }
 .pc-verse-dock .ii1-line-dock__drop { position: relative; z-index: 1; }
+
+/* Pine bar: the selected tab hides its label (fades out as the circle arrives, back in when it leaves); other tabs keep theirs. */
+.pc-verse-dock .ii1-line-dock__label { transition: opacity 250ms ease; }
+.pc-verse-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__label { opacity: 0; }
+.pc-verse-dock .ii1-line-dock__icon-btn.is-on .ii1-line-dock__icon { color: #fff; }
