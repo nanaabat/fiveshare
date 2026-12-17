@@ -1,10 +1,13 @@
 {
- "note": "Photos an editor looked at (Dec 17 2026 contact sheets) and turned down. Keyed by image URL without query, so the same photo stays out when the story comes back live.",
+ "note": "Photos an editor looked at (Dec 17 2026 contact sheets, incl. Business) and turned down. Keyed by image URL without query, so the same photo stays out when the story comes back live.",
  "ids": {},
  "images": {
   "https://www.usmagazine.com/wp-content/uploads/2026/12/Savannah-chrisley-reacts-to-chase-baby-1.jpeg": "G2: Instagram screenshot with an emoji sticker",
   "https://www.usmagazine.com/wp-content/uploads/2026/12/Chloe-Chrisley-.jpg": "G3/G4: a teenager's personal social photo, not press photography",
   "https://akns-images.eonline.com/eol_images/Entire_Site/20261216/87a422c5-4e89-499b-b2ea-f5771e39ff57_1797461437.jpg": "framing: two-photo split collage, no single hero",
-  "https://www.usmagazine.com/wp-content/uploads/2026/12/Khloe-Kardashian-Spills-on-Who-Pays-for-Family-Lavish-Christmas-Eve-Parties-Inline.jpg": "G3: a personal social photo (posed at home), not press photography"
+  "https://www.usmagazine.com/wp-content/uploads/2026/12/Khloe-Kardashian-Spills-on-Who-Pays-for-Family-Lavish-Christmas-Eve-Parties-Inline.jpg": "G3: a personal social photo (posed at home), not press photography",
+  "https://static01.nyt.com/images/2026/12/17/multimedia/17biz-eu-tiktok-01-lkhw/17biz-eu-tiktok-01-lkhw-mediumSquareAt3X.jpg": "G2: the TikTok logo fills the frame; a sign, not a news moment",
+  "https://static01.nyt.com/images/2026/12/17/multimedia/17biz-cancer-vaccine-top-kvbz/17biz-cancer-vaccine-top-kvbz-mediumSquareAt3X.jpg": "G2: a medical scan graphic, not photography",
+  "https://static01.nyt.com/images/2026/12/16/multimedia/16xp-resy/16xp-resy-mediumSquareAt3X.png": "G2: an app error-screen screenshot, text in frame"
  }
 }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseScoreboard, playersFrom, rankPlayers, parseEspnNews, parseRss, photoScore, storyLine, captionFor, buildWorld, worldFeed, trendingPlayers, editorialProblem, mediaFirst, WORLDS, _resetWorldsCache } from "./line-worlds.mjs";
+import { parseScoreboard, playersFrom, rankPlayers, parseEspnNews, parseRss, photoScore, storyLine, captionFor, buildWorld, worldFeed, trendingPlayers, editorialProblem, mediaFirst, WORLDS, _resetWorldsCache, parseGreenhouse, parseLever, parseCoroflot, pickJobs, openOpps, shortPlace, roleCat, JOB_CATS, REGIONS, RSS } from "./line-worlds.mjs";
+import oppConfig from "../config/line-worlds-opportunities.json" with { type: "json" };
 import { mediaCaptionOk, LINE_LIMITS } from "./line-rules.mjs";
 import snapshot from "../config/line-worlds-snapshot.json" with { type: "json" };
 
@@ -140,4 +141,104 @@ test("a wrapped caption never ends on a loose word; that word opens the next lin
   const r = storyLine(n, "explore", { name: "new york times", source: "nytworld" });
   assert.equal(r.line.body, "burnham lays out a 10-year plan");
   assert.equal(r.line.worlds.lines[0], "for Britain.");
+});
+
+/* ---------------------------------------------------------------- Business (Dec 17 2026) */
+const GH = { ats: "greenhouse", slug: "cannondesign", company: "CannonDesign", cats: ["architecture"] };
+test("business jobs: real roles from the employer's own board, by field; store, sales and recruiting roles stay out", () => {
+  const j = { jobs: [
+    { id: 1, title: "Architect II", absolute_url: "http://www.cannondesign.com/careers/?gh_jid=1", location: { name: "Pune, India" }, first_published: "2026-11-30T04:42:53-05:00" },
+    { id: 2, title: "Accounts Payable Specialist", absolute_url: "https://job-boards.greenhouse.io/x/jobs/2", location: { name: "Omaha" }, updated_at: "2026-12-10T00:00:00Z" },
+    { id: 3, title: "Solutions Architect", absolute_url: "https://job-boards.greenhouse.io/x/jobs/3", location: { name: "Remote" }, updated_at: "2026-12-10T00:00:00Z" },
+  ] };
+  const got = parseGreenhouse(j, GH);
+  assert.equal(got.length, 1);
+  assert.deepEqual([got[0].title, got[0].company, got[0].place, got[0].category], ["Architect II", "CannonDesign", "Pune, India", "architecture"]);
+  assert.equal(got[0].url, "https://www.cannondesign.com/careers/?gh_jid=1"); // the employer's own link, on https
+  assert.equal(roleCat("Visual Merchandising Associate, Full-Time - Flatiron", ["fashion"]), null);
+  assert.equal(roleCat("Talent Acquisition Sourcing Specialist", ["fashion"]), null);
+  assert.equal(roleCat("Senior Designer, Bags & Leather Goods", ["fashion"]), "fashion");
+  assert.equal(roleCat("Senior Pre-Sales & Solution Engineer", ["engineering"]), null);
+  assert.equal(roleCat("Senior Backend Engineer", ["engineering"]), "engineering");
+  assert.equal(roleCat("Product Designer, FigJam", ["design"]), "design");
+  assert.equal(shortPlace("San Francisco, CA • New York, NY • United States"), "San Francisco, CA +2");
+  assert.equal(shortPlace("N/A"), null);
+  const lv = parseLever([{ id: "a", text: "Architectural Designer II", hostedUrl: "https://jobs.lever.co/waremalcomb/a", categories: { location: "Irvine, CA" }, createdAt: Date.parse("2026-12-14T00:00:00Z") }], { ats: "lever", slug: "waremalcomb", company: "Ware Malcomb", cats: ["architecture"] });
+  assert.equal(lv[0].category, "architecture"); assert.equal(lv[0].postedAt, "2026-12-14T00:00:00.000Z");
+});
+
+test("coroflot: '<company> is seeking a <role>' with its own link; teaching posts stay out", () => {
+  const xml = '<rss><channel>' +
+    '<item><title><![CDATA[bould design, llc is seeking an Industrial Designer]]></title><link>https://www.coroflot.com/design-jobs/Industrial-Designer-bould-1</link><description><![CDATA[San Mateo, CA]]></description><pubDate>Mon, 07 Dec 2026 17:26:00 GMT</pubDate></item>' +
+    '<item><title><![CDATA[The University of Michigan is seeking an Assistant Professor in 2D/Expanded Media]]></title><link>https://www.coroflot.com/design-jobs/x-2</link><description>Ann Arbor, MI</description><pubDate>Wed, 16 Dec 2026 22:51:00 GMT</pubDate></item>' +
+    '</channel></rss>';
+  const got = parseCoroflot(xml);
+  assert.equal(got.length, 1);
+  assert.deepEqual([got[0].company, got[0].title, got[0].place, got[0].category], ["bould design, llc", "Industrial Designer", "San Mateo, CA", "design"]);
+});
+
+test("jobs strip: fresh roles only, at most 3 per employer, every field in turn", () => {
+  const mk = (i, cat, co, days) => ({ id: "j" + i, category: cat, title: "Role " + i, company: co, place: "X", url: "https://e.com/" + i, source: "greenhouse", postedAt: new Date(NOW - days * 864e5).toISOString() });
+  const jobs = [...Array.from({ length: 6 }, (_, i) => mk(i, "engineering", "Stripe", i)), mk(10, "design", "Figma", 1), mk(11, "architecture", "DLR Group", 2), mk(12, "fashion", "Reformation", 3), mk(13, "fashion", "Alo", 90)];
+  const p = pickJobs(jobs, NOW);
+  assert.deepEqual(p.slice(0, 4).map((j) => j.category).sort(), [...JOB_CATS].sort());
+  assert.equal(p.filter((j) => j.company === "Stripe").length, 3);
+  assert.ok(!p.some((j) => j.id === "j13")); // 90 days old
+});
+
+test("startup opportunities: only verified, open programs; closed ones disappear on their own", () => {
+  const o = [{ id: "a", url: "https://x.org", verifiedAt: "2026-12-17T00:00:00Z", deadline: "2027-01-15T04:00:00Z" }, { id: "b", url: "https://x.org", verifiedAt: "2026-12-17T00:00:00Z", deadline: "2026-12-01T00:00:00Z" }, { id: "c", url: "https://x.org", deadline: null }, { id: "d", url: "https://x.org", verifiedAt: "2026-12-17T00:00:00Z", closesBy: "2027-03-01T00:00:00Z" }];
+  assert.deepEqual(openOpps(o, NOW).map((x) => x.id), ["a", "d"]);
+  assert.deepEqual(openOpps(o, Date.parse("2027-01-20T00:00:00Z")).map((x) => x.id), ["d"]);
+  assert.deepEqual(openOpps(o, Date.parse("2027-02-05T00:00:00Z")).map((x) => x.id), []); // checked 50 days ago: no longer counts
+  for (const it of oppConfig.items) { assert.match(it.url, /^https:\/\//); assert.ok(it.proof.length > 0, it.id + " has no proof"); assert.ok(it.when && it.org && it.program && it.place, it.id); }
+});
+
+test("editorial: newsletter digests and live-blog stubs never run; an abbreviation is not a caption end", () => {
+  assert.ok(editorialProblem({ headline: "\u{1F468}TechCabal Daily \u2013 MNTing new shares" }));
+  assert.ok(editorialProblem({ headline: "Here\u2019s the latest.", url: "https://www.nytimes.com/live/2026/12/17/x/heres-the-latest" }));
+  const n = { id: "s", headline: "States Sue A.I. Companies Over \u2018Ultrahazardous Activity\u2019", summary: "", publishedAt: "2026-12-17T05:00:00Z", url: "https://www.nytimes.com/s.html", image: { url: "https://static01.nyt.com/images/s-mediumSquareAt3X.jpg", width: 1800, height: 1800 } };
+  const r = storyLine(n, "business", { name: "new york times", source: "nyttech" });
+  assert.notEqual(r.line.body, "states sue a.i.");
+  if (r.line.imageUrl) assert.ok(r.line.body.split(/\s+/).length >= 3);
+});
+
+test("atom feeds (ETH, TUM) parse with their own link, date and summary", () => {
+  const xml = '<feed xmlns="http://www.w3.org/2005/Atom"><link rel="self" href="https://ethz.ch/feed"/><entry><title type="html">2026 at ETH Zurich: the year in review</title><link href="https://ethz.ch/en/news/2026/review.html" /><published>2026-12-17T07:00:00Z</published><content type="html">New approaches to treating disease. Catch up on the highlights.</content></entry></feed>';
+  const [it] = parseRss(xml, { id: "eth", world: "explore", tag: "college", region: "europe", name: "eth zurich" });
+  assert.equal(it.url, "https://ethz.ch/en/news/2026/review.html"); assert.equal(it.publishedAt, "2026-12-17T07:00:00.000Z"); assert.equal(it.region, "europe");
+  assert.ok(it.summary.startsWith("New approaches"));
+});
+
+test("explore mixes regions: world first, then a different campus region every story", () => {
+  const items = [];
+  for (const s of RSS.filter((x) => x.world === "explore")) for (let i = 0; i < 3; i++) items.push(...parseRss('<rss><item><title>' + s.id + ' story number ' + i + ' is here</title><link>https://' + s.id + '.example/' + i + '</link><pubDate>' + new Date(NOW - (i + 1) * 36e5).toUTCString() + '</pubDate><description>Whole sentence.</description></item></rss>', s));
+  const e = buildWorld("explore", { rss: items }, NOW);
+  assert.equal(e.lines[0].worlds.region, "world");
+  const first8 = new Set(e.lines.slice(0, 8).map((l) => l.worlds.region));
+  assert.equal(first8.size, 8); // world, us, uk, europe, asia, africa, australia, canada
+});
+
+test("snapshot: Business has real jobs in every field, verified open programs and news; Explore spans the continents", () => {
+  const b = snapshot.worlds.business; assert.ok(b, "business missing");
+  const cats = new Set(b.jobs.map((j) => j.category));
+  for (const c of JOB_CATS) assert.ok(cats.has(c), "no " + c + " jobs");
+  for (const j of b.jobs) { assert.match(j.url, /^https:\/\//); assert.ok(j.company && j.title, j.id); assert.ok(Date.parse(j.postedAt) > 0); }
+  assert.ok(b.opps.length > 0);
+  for (const o of b.opps) { assert.ok(o.verifiedAt); assert.match(o.url, /^https:\/\//); assert.ok(!("proof" in o)); assert.ok(oppConfig.items.some((c) => c.id === o.id)); }
+  assert.ok(b.lines.length > 0);
+  const regions = new Set(snapshot.worlds.explore.lines.map((l) => l.worlds.region));
+  for (const r of ["world", "us", "europe", "asia", "africa", "australia", "canada"]) assert.ok(regions.has(r), "explore has no " + r);
+  assert.ok(regions.size >= 7); assert.ok(REGIONS.length === 8);
+});
+
+test("worldFeed business: snapshot fallback keeps jobs and open programs, live build adds the snapshot's verified programs", async () => {
+  _resetWorldsCache();
+  const down = async () => ({ ok: false, text: async () => "" });
+  const r = await worldFeed("business", { fetchFn: down, snapshot, now: NOW });
+  assert.equal(r.live, false); assert.ok(r.jobs.length > 0); assert.ok(r.opps.length > 0); assert.ok(r.lines.length > 0);
+  _resetWorldsCache();
+  const later = await worldFeed("business", { fetchFn: down, snapshot, now: Date.parse("2028-01-01T00:00:00Z") });
+  assert.equal(later.opps.length, 0); // every program in the snapshot has closed by then
+  _resetWorldsCache();
 });
