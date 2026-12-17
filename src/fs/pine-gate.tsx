@@ -2,9 +2,12 @@
 // Mock gate: ?pinepreview=1 shows the Pine crews mock; anything else is the normal app.
 import { useEffect, useState, type ReactNode } from "react";
 import PineCrewsMock from "./pine-crews-mock";
+import "../app/pine-crews.css";
 
 export function PineGate({ children }: { children: ReactNode }) {
   const [mock, setMock] = useState(false);
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("pinepreview") === "1") setMock(true); }, []);
+  useEffect(() => { // screen=profile shows the REAL app (Mine) instead; MineView adds the Pines section when pinepreview=1.
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("pinepreview") === "1" && q.get("screen") !== "profile") setMock(true); }, []);
   return mock ? <PineCrewsMock /> : <>{children}</>;
 }

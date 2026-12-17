@@ -103,3 +103,9 @@
 .pc-bar { padding-top: 0.95rem; padding-bottom: 0.95rem; }
 .pc-bar .pc-hash { border-radius: 30%; }
 .pc-bar .pc-hash.pc-pop { box-shadow: 0 0 0 1.5px var(--esi-surface, #fff), 0 0 0 calc(1.5px + 2px) #1d1d1f; }
+
+/* v3: Pines section inside the real Mine screen (?pinepreview=1&screen=profile). Only this section is new; Mine itself is untouched. */
+.pc-mine-pines { padding: 0.2rem 1rem 0.4rem; }
+.pc-mine-pines .region-h { margin: 0.6rem 0 0.3rem; }
+.pc-mine-pines .rooms { padding-left: 0; padding-right: 0; }
+.pc-mine-pines .room-card { width: 100%; margin-left: 0; margin-right: 0; box-sizing: border-box; }

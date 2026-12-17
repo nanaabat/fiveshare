@@ -3354,6 +3354,20 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
       {(user.bio || (user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school))) && <div className="five-about">{user.bio && <p>{user.bio}</p>}{user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school) && <p className="mute">{ctx.schoolMap.get(user.school)!.name}</p>}</div>}
       {wrYear != null && token && <WrappedEntry year={wrYear} onOpen={() => openWrapped(wrYear)} />}
       {statsOpen && <div className="five-statbox"><p><b>{lines.length}</b> Lines</p><p><b>{lines.reduce((n, l) => n + l.seals, 0)}</b> seals on your Lines</p><p><b>{ctx.going.size}</b> going</p><p><b>{ctx.saved.size}</b> saved</p><p><b>{data?.hostedEvents?.length ?? 0}</b> events hosted</p></div>}
+      {typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pinepreview") === "1" && (
+        <section className="pc-mine-pines" aria-label="Pines">
+          <p className="region-h">Pines</p>
+          <div className="rooms pc-bars">
+            {([["Maya's Groupchat", true], ["Lavietes crew", true], ["Tango Night crew", false]] as [string, boolean][]).map(([n, pop]) => (
+              <button key={n} className="room-card pc-row pc-bar">
+                <span className={"room-ic pc-hash" + (pop ? " pc-pop" : "")}>#</span>
+                <span><b>{n}</b></span>
+                <i>&#8250;</i>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="ii1-profile ii1-profile--tight five-mine-tabs"><div className="ii1-profile__tabs-row"><nav className="ii1-profile__tabs ii1-profile__tabs--phone" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).map((t) => <button key={t} type="button" className={"ii1-profile__tab" + (tab === t ? " is-active" : "")} aria-label={t} aria-pressed={tab === t} onClick={() => setTab(t)}><span className="ii1-profile__tab--icon">{MINE_ICONS[t]}</span></button>)}</nav></div></div>
       {tab === "grid" && (pins.length ? <div className="ig3">{pins.map((p) => <button key={p.id} className={"g-tile" + (p.img ? "" : " noimg")} onClick={() => open(p)} aria-label={p.title}>{p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="g-type">{p.title}</span>}{p.ev && <span className="g-when">{badge(p.ev)}</span>}</button>)}</div> : <div className="ig3 five-skel" aria-label="Nothing here yet">{[0,1,2,3,4,5,6,7,8].map((i) => <span key={i} className="g-tile sk" />)}</div>)}
       {tab === "masonry" && (<>{pins.length ? <div className="five-masonry">{pins.map((p) => (
