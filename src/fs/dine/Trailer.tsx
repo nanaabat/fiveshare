@@ -51,6 +51,47 @@ export function stillOnly(): boolean {
   return false;
 }
 
+/* Reels-style loading for a row: "near" once it is within ~1.5 screens (clips start loading, preload="auto"),
+   "seen" once it is at least half on screen (the active clip plays). */
+/* Loading order: the hero clip gets the network first. Rows below only start preloading once a clip has actually
+   played (or after 5 s), so on a slow phone connection they never compete with what is on screen. */
+let rowsGo = false;
+const goSubs = new Set<() => void>();
+function releaseRows() { if (rowsGo) return; rowsGo = true; goSubs.forEach((f) => f()); goSubs.clear(); }
+function useRowsGo() {
+  const [go, setGo] = useState(rowsGo);
+  useEffect(() => {
+    if (rowsGo) { setGo(true); return; }
+    const f = () => setGo(true); goSubs.add(f);
+    const t = window.setTimeout(releaseRows, 5000);
+    return () => { goSubs.delete(f); clearTimeout(t); };
+  }, []);
+  return go;
+}
+
+export function useRowView(ref: { current: Element | null }, ratio = 0.5, dep: unknown = 0) {
+  const [near, setNear] = useState(false);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const a = new IntersectionObserver((es) => { for (const e of es) setNear(e.isIntersecting); }, { rootMargin: "150% 0px 150% 0px" });
+    const b = new IntersectionObserver((es) => { for (const e of es) setSeen(e.intersectionRatio >= ratio); }, { threshold: [0, ratio, 0.8] });
+    a.observe(el); b.observe(el);
+    return () => { a.disconnect(); b.disconnect(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dep]);
+  const go = useRowsGo();
+  return { near: (near && go) || seen, seen };
+}
+
+/* Once a hosted clip has been mounted it stays mounted (paused when off screen) so a swipe back or scroll back is instant.
+   YouTube iframes are still unmounted when not near (they are heavy). */
+export function useSticky(on: boolean, keep: boolean) {
+  const [s, setS] = useState(on);
+  useEffect(() => { if (on && !s) setS(true); }, [on, s]);
+  return on || (keep && s);
+}
+
 export const isFile = (s: string | null | undefined) => Boolean(s && (/^https?:\/\//.test(s) || /\.(mp4|m3u8|webm)(\?|$)/i.test(s)));
 
 type Props = {
@@ -60,11 +101,13 @@ type Props = {
   mode?: "cover" | "fit";
   role?: "active" | "preload";
   paused?: boolean;           // e.g. hero scrolled off screen, or the viewer is open on top
+  onLive?: (live: boolean) => void;
+  poster?: string;            // hosted clip: its own first frame, shown until it plays (no black flash) // true while the clip is actually showing and playing (cards fade their words then)
 };
 
 const CHROME_MS = 4600;
 
-export function Trailer({ id, muted, start = 0, mode = "cover", role = "active", paused = false }: Props) {
+export function Trailer({ id, muted, start = 0, mode = "cover", role = "active", paused = false, onLive, poster }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const yt = useRef<YTPlayer | null>(null);
   const vid = useRef<HTMLVideoElement>(null);
@@ -188,10 +231,15 @@ export function Trailer({ id, muted, start = 0, mode = "cover", role = "active",
   }, [muted, role, skip]);
 
   const visible = on && role === "active" && (file || clean);
+  const live = visible && !paused;
+  useEffect(() => { if (live) releaseRows(); }, [live]);
+  const liveCb = useRef(onLive); liveCb.current = onLive;
+  useEffect(() => { liveCb.current?.(live); }, [live]);
+  useEffect(() => () => liveCb.current?.(false), []);
   if (skip) return null;
   return (
     <div ref={host} className={"dd-trailer " + mode + (visible ? " on" : "")} data-role={role} data-vid={id} aria-hidden>
-      {file && <video ref={vid} src={id} muted autoPlay={role === "active"} loop playsInline preload="auto" />}
+      {file && <video ref={vid} src={id} poster={poster || id.replace(/\.mp4(\?.*)?$/i, ".jpg")} muted autoPlay={role === "active"} loop playsInline preload="auto" />}
     </div>
   );
 }

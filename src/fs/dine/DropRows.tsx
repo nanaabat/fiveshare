@@ -4,7 +4,7 @@
    Already-released drops (nodate) show Get it only. No orange, no blur. */
 import { useEffect, useRef, useState } from "react";
 import { Poster } from "./parts";
-import { Trailer } from "./Trailer";
+import { Trailer, useRowView, useSticky } from "./Trailer";
 import { useSoundOwner } from "./sound";
 import { Ic } from "./parts";
 import { PlanButtons, type SheetReq } from "./PlanSheet";
@@ -46,15 +46,16 @@ function Actions({ p, onSheet }: { p: Pick; onSheet: (r: SheetReq) => void }) {
   );
 }
 
-function Card({ p, active, covered, open, onSheet }: { p: Pick; active: boolean; covered: boolean; open: () => void; onSheet: (r: SheetReq) => void }) {
+function Card({ p, active, near, covered, open, onSheet }: { p: Pick; active: boolean; near: boolean; covered: boolean; open: () => void; onSheet: (r: SheetReq) => void }) {
   const x = p.ev as typeof p.ev & Extra;
-  const vid = p.ev.video;
+  const vid = p.ev.mp4 || p.ev.video;
+  const mount = useSticky(active || near, Boolean(p.ev.mp4));
   const own = useSoundOwner("drop:" + p.ev.id, Boolean(vid) && active && !covered);
   return (
     <article className="dx-card" aria-label={p.title}>
       <div className="dx-media" role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === "Enter") open(); }} aria-label={"Open " + p.title}>
         <Poster ev={p.ev} size="p" />
-        {vid && active && <Trailer id={vid} muted={!own} start={4} role="active" paused={covered} />}
+        {vid && mount && <Trailer id={vid} muted={!own} start={p.ev.mp4 ? 0 : 4} role={active ? "active" : "preload"} paused={covered} />}
         {x.status === "soldout" && <span className="dx-badge">Sold out for now</span>}
       </div>
       <div className="dx-copy">
@@ -70,19 +71,15 @@ function Card({ p, active, covered, open, onSheet }: { p: Pick; active: boolean;
 export function DropRow({ title, set, covered, open, onSheet }: { title: string; set: Pick[]; covered: boolean; open: (i: number) => void; onSheet: (r: SheetReq) => void }) {
   const sec = useRef<HTMLElement>(null);
   const sc = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
   const [i, setI] = useState(0);
-  useEffect(() => {
-    const el = sec.current; if (!el) return;
-    const io = new IntersectionObserver((es) => { for (const e of es) setSeen(e.intersectionRatio > 0.45); }, { threshold: [0, 0.45, 0.8] });
-    io.observe(el); return () => io.disconnect();
-  }, []);
+  const view = useRowView(sec, 0.45, set.length);
+  const seen = view.seen;
   if (!set.length) return null;
   return (
     <section className="dd-row dx-row" aria-label={title} ref={sec}>
       <h2 className="dd-h">{title}</h2>
       <div className="dx-scroll" ref={sc} onScroll={() => { const el = sc.current; if (!el) return; const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || 1; setI(Math.round(el.scrollLeft / (w + 10))); }}>
-        {set.map((p, n) => <Card key={p.ev.id} p={p} active={seen && n === i} covered={covered} open={() => open(n)} onSheet={onSheet} />)}
+        {set.map((p, n) => <Card key={p.ev.id} p={p} active={seen && n === i} near={view.seen ? Math.abs(n - i) <= 2 : view.near && n === i} covered={covered} open={() => open(n)} onSheet={onSheet} />)}
       </div>
     </section>
   );

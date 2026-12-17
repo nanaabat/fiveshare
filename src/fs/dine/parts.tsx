@@ -117,7 +117,7 @@ export function Poster({ ev, size = "h", className = "", children }: { ev: DEv; 
   const src = posterUrl(ev, small ? "p" : size);
   return (
     <div className={"dn-poster " + className}>
-      {src && !bad ? <img src={src} alt="" decoding="async" onError={() => (size === "h" && !small ? setSmall(true) : setBad(true))} /> : <span className="dn-ph" aria-hidden>{ev.title.slice(0, 1)}</span>}
+      {src && !bad ? <img src={src} alt="" decoding="async" loading={size === "p" ? "lazy" : undefined} onError={() => (size === "h" && !small ? setSmall(true) : setBad(true))} /> : <span className="dn-ph" aria-hidden>{ev.title.slice(0, 1)}</span>}
       {children}
     </div>
   );
