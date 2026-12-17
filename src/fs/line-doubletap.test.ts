@@ -30,3 +30,10 @@ test("the Ladder card wires double tap to the existing OMG toggle", () => {
   assert.match(s, /onPointerUp=\{onCardTap\}/);
   assert.match(s, /if \(doubleTapTurnsOn\(eng\.omgByMe\)\) void toggle\("omg"\)/);
 });
+
+test("the video hero (role=button for sound) counts as media, but its sound pill button does not", () => {
+  const hero = { hasAttribute: (n: string) => n === "data-line-vid" };
+  const pill = { hasAttribute: () => false };
+  assert.equal(isInteractiveTarget({ closest: () => hero }), false);
+  assert.equal(isInteractiveTarget({ closest: () => pill }), true);
+});

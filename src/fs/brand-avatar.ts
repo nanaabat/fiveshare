@@ -40,21 +40,61 @@ export function fillWhitePadding(d: Uint8ClampedArray, w: number, h: number): bo
   const bins = new Map<string, number[]>();
   for (const c of samples) { const k = (c[0] >> 4) + "," + (c[1] >> 4) + "," + (c[2] >> 4); const b = bins.get(k) || [0, 0, 0, 0]; b[0]++; b[1] += c[0]; b[2] += c[1]; b[3] += c[2]; bins.set(k, b); }
   let best: number[] = [0, 0, 0, 0]; for (const b of bins.values()) if (b[0] > best[0]) best = b;
-  if (best[0] / samples.length < 0.4) return false; // no single background colour: leave the image alone
+  // A gradient disc (Disney on Broadway) has no single background colour; it is still a disc on white corners, and the
+  // seam removal below continues its own colours outward instead of painting one colour.
+  const flatColour = best[0] / samples.length >= 0.4;
   const col = [Math.round(best[1] / best[0]), Math.round(best[2] / best[0]), Math.round(best[3] / best[0])];
   if (Math.min(...col) >= 232) return false;
   for (const p of queue) { d[p * 4] = col[0]; d[p * 4 + 1] = col[1]; d[p * 4 + 2] = col[2]; d[p * 4 + 3] = 255; }
-  // Soften the anti-aliased rim: near-white pixels touching the replaced region take the colour too.
-  const rim: number[] = [];
+  // Seam removal (Jesse, Dec 16 2026, 8:25 PM: "It should feel as one"). The old circle edge is a 2-3 px anti-aliased
+  // transition between the white corners and the disc, and a 1 px rim pass left a faint ring. Everything from 5 px inside the
+  // circle edge outward is repainted, so no transition pixel survives. The disc edge radius is the median distance of the
+  // boundary pixels of the white padding from the image centre.
+  const cx = (w - 1) / 2, cy = (h - 1) / 2;
+  const radii: number[] = [];
   for (const p of queue) {
     const x = p % w, y = (p - x) / w;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-      const np = ny * w + nx; const i = np * 4;
-      if (!region[np] && Math.min(d[i], d[i + 1], d[i + 2]) >= 200) rim.push(np);
+      if (!region[ny * w + nx]) radii.push(Math.hypot(nx - cx, ny - cy));
     }
   }
-  for (const np of rim) { const i = np * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; }
+  if (radii.length) {
+    radii.sort((m, n) => m - n);
+    const R = radii[radii.length >> 1];
+    const inner = R - 5;
+    const at = (x: number, y: number) => (Math.round(y) * w + Math.round(x)) * 4;
+    // Is the disc background one flat colour (Prime) or a gradient (Disney on Broadway)?
+    let near = 0, tot = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const r = Math.hypot(x - cx, y - cy); if (r < inner - 3 || r >= inner) continue;
+      const i = (y * w + x) * 4; tot++;
+      if (Math.max(Math.abs(d[i] - col[0]), Math.abs(d[i + 1] - col[1]), Math.abs(d[i + 2] - col[2])) <= 24) near++;
+    }
+    const flat = flatColour && tot > 0 && near / tot >= 0.7;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const r = Math.hypot(x - cx, y - cy);
+      const i = (y * w + x) * 4;
+      if (flat) {
+        // Flat disc: the outer band becomes the exact fill colour, and background pixels just inside it are snapped to the
+        // same colour so the boundary difference is 0. Logo artwork (far from the fill colour) is left alone.
+        if (r >= inner) { d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255; }
+        else if (r >= inner - 4 && Math.max(Math.abs(d[i] - col[0]), Math.abs(d[i + 1] - col[1]), Math.abs(d[i + 2] - col[2])) <= 32) { d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; }
+      } else if (r >= inner && r > 0) {
+        // Gradient disc: continue the disc outward by copying the pixel on the same ray just inside the band.
+        const k = (inner - 1) / r;
+        const sx = Math.min(w - 1, Math.max(0, cx + (x - cx) * k)), sy = Math.min(h - 1, Math.max(0, cy + (y - cy) * k));
+        // Bilinear sample so neighbouring rays don't repeat the same source pixel (that left streaks in the corners).
+        const x0 = Math.floor(sx), y0 = Math.floor(sy), x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
+        const fx = sx - x0, fy = sy - y0;
+        for (let c = 0; c < 3; c++) {
+          const v = d[(y0 * w + x0) * 4 + c] * (1 - fx) * (1 - fy) + d[(y0 * w + x1) * 4 + c] * fx * (1 - fy) + d[(y1 * w + x0) * 4 + c] * (1 - fx) * fy + d[(y1 * w + x1) * 4 + c] * fx * fy;
+          d[i + c] = Math.round(v);
+        }
+        d[i + 3] = 255;
+      }
+    }
+  }
   return true;
 }
 
