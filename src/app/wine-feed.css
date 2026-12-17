@@ -1312,3 +1312,13 @@ body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
 /* glow-b: Tyla's frame multiplied after a lift keeps her face clear on the warm white, not a faded wash */
 .wmh--glow.is-b .wmh__media { mix-blend-mode: multiply; opacity: 1; filter: grayscale(.15) brightness(1.9) contrast(.8); }
 
+
+/* ===== final6 pass 3 ===== */
+/* tracklist: the inverted print still left dark patches (the lit jacket) where the ink entries vanished.
+   Lay the inverted frame over the cream at 55% opacity instead of multiplying it, so every patch stays light enough for ink type. */
+.wmh--tracklist .wmh__media { mix-blend-mode: normal; opacity: .55; }
+/* tracklist entries: let each entry take its natural width (no ellipsis), and anchor the right-hand column (3, 7) to the right edge so long names stay inside the cover. */
+.wmh--tracklist .wmh__tl li { max-width: none; }
+.wmh--tracklist .wmh__tl li:nth-child(3), .wmh--tracklist .wmh__tl li:nth-child(7) { left: auto !important; right: 3%; }
+.wmh--tracklist .wmh__tl li:nth-child(3) button, .wmh--tracklist .wmh__tl li:nth-child(7) button { text-align: right; justify-items: end; }
+.wmh--tracklist .wmh__tl li:nth-child(3) em, .wmh--tracklist .wmh__tl li:nth-child(7) em { padding-left: 0; padding-right: 12px; }

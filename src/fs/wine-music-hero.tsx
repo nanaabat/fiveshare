@@ -88,7 +88,7 @@ export function WineMusicHero({ pl, title, onTrack, onOpenPlayer, popArtist = fa
   const winL = Math.max(6, Math.min(64, pos0 - 15)); // focus window (30% wide) centred on the frame's focal point: with object-fit cover the focal x lands at pos% of the card
   const posStyle = { objectPosition: pos0 + "% 35%" };
   const n = tracks.length;
-  const big = vk === "tracklist" ? <BigTitle text={t.title} mode="dot" fill={isB ? "#371816" : "#7a1410"} />
+  const big = vk === "tracklist" ? <BigTitle text={t.title} mode="dot" fill="#371816" />
     : vk === "nrth" ? <BigTitle text={t.title} mode="dot" />
     : vk === "focus" || vk === "glow" ? <BigTitle text={t.title} mode="light" fill={vk === "glow" && isB ? "#1d1d1f" : "#fff"} />
     : vk === "workflow" ? <BigTitle text={t.title} mode="wide" grad={isB ? ["#f08a3c", "#f7c9a0", "#f08a3c"] : ["#c9d3dc", "#3e78b2", "#9fb6cc"]} />
