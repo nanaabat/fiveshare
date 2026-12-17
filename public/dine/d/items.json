@@ -2005,5 +2005,119 @@
     "title": "AfroFuture Detroit 2026 | Official Recap"
    }
   ]
+ },
+ {
+  "tix": null,
+  "when": "Dec 27\u201328",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "Two days this year. Clip: the official Detty Rave 2024 ad.",
+  "url": "https://dettyrave.com/",
+  "tier": "photo",
+  "src": "https://dettyrave.com/",
+  "top": null,
+  "nodate": false,
+  "color": null,
+  "xs": 0,
+  "vstart": 5,
+  "id": "detty-detty-rave",
+  "row": "detty",
+  "kind": "fest",
+  "title": "Detty Rave",
+  "start": "2026-12-27T05:00:00Z",
+  "dateonly": true,
+  "place": "Accra, Ghana \u00b7 location drops soon",
+  "host": "Mr Eazi / Detty Rave",
+  "vids": [
+   "i9sCrPyJ-WQ"
+  ],
+  "mode": "go",
+  "video": "i9sCrPyJ-WQ",
+  "credits": [
+   {
+    "vid": "i9sCrPyJ-WQ",
+    "ch": "The Detty Rave",
+    "title": "Detty Rave 2024 Ad"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": "Date TBA",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "No 2026 date announced yet. Clip: the official Afro Nation Ghana 2022 line-up announcement.",
+  "url": "https://www.afronationghana.com",
+  "tier": "photo",
+  "src": "https://www.afronationghana.com",
+  "top": null,
+  "nodate": true,
+  "color": null,
+  "xs": 0,
+  "vstart": 5,
+  "id": "detty-afronation-ghana",
+  "row": "detty",
+  "kind": "fest",
+  "title": "Afro Nation Ghana",
+  "start": "2099-12-31T00:00:00Z",
+  "dateonly": true,
+  "place": "Ghana",
+  "host": "Afro Nation",
+  "vids": [
+   "V1GL8h8UdFQ"
+  ],
+  "mode": "go",
+  "video": "V1GL8h8UdFQ",
+  "credits": [
+   {
+    "vid": "V1GL8h8UdFQ",
+    "ch": "Afro Nation",
+    "title": "#ANG2022 Phase 1 Line-up Announced!"
+   }
+  ]
+ },
+ {
+  "tix": null,
+  "when": "Date TBA",
+  "pick": null,
+  "cta": null,
+  "feed": false,
+  "school": "line",
+  "city": true,
+  "snippet": "No 2026 date announced yet. Clip: the official Gidi Fest 2019 highlight.",
+  "url": "https://gidiculturefestival.com/",
+  "tier": "photo",
+  "src": "https://gidiculturefestival.com/",
+  "top": null,
+  "nodate": true,
+  "color": null,
+  "xs": 0,
+  "vstart": 10,
+  "id": "detty-gidifest",
+  "row": "detty",
+  "kind": "fest",
+  "title": "Gidifest",
+  "start": "2099-12-31T00:00:00Z",
+  "dateonly": true,
+  "place": "Lagos",
+  "host": "Gidi Culture Festival",
+  "vids": [
+   "b8eITMdTXtk"
+  ],
+  "mode": "go",
+  "video": "b8eITMdTXtk",
+  "credits": [
+   {
+    "vid": "b8eITMdTXtk",
+    "ch": "Gidifest",
+    "title": "Gidi Fest 2019 Highlight"
+   }
+  ]
  }
 ]
