@@ -518,6 +518,7 @@ export default function App() {
     const e = q.get("event") || q.get("e"); if (e) { const hit = feed.events.find((x) => x.id === e); if (hit) setOpen(hit); }
     const tq = q.get("tap"); if (tq) { const hit = feed.events.find((x) => x.id === tq); const fr = (q.get("from") || "").replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20); if (hit) { setTap({ ev: hit, from: fr || null }); tel("tap_open", { targetId: hit.id, value: fr }); } }
     const fromQ = (q.get("from") || "").replace(/^@+/, "").toLowerCase() || null;
+    const prq = (q.get("profile") || "").replace(/^@+/, "").toLowerCase(); if (/^[a-z0-9_.]{1,40}$/.test(prq)) PROFILE(prq);
     const pq = q.get("u"); if (pq) setInvite({ kind: "profile", id: pq.replace(/^@/, "").toLowerCase(), from: fromQ });
     const plq = q.get("place"); if (plq) { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.get("ll") || ""); setInvite({ kind: "place", from: fromQ, place: { name: plq.slice(0, 80), ll: m ? [Number(m[1]), Number(m[2])] : null, type: (q.get("t") || "").slice(0, 40), address: (q.get("a") || "").slice(0, 120) } }); setTab("dine"); }
     if (q.get("signin")) setOverlay("signin");
@@ -3272,10 +3273,12 @@ function SessionPanel({ ev, onChain, flash }: { ev: Ev; onChain: () => void; fla
 
 /* ====================================================== Mine: nana's profile / Mine feed style */
 type PinItem = { id: string; title: string; img: string; ev?: Ev; line?: Line; sub: string };
-type MineTab = "grid" | "masonry" | "feed" | "list" | "branch";
+type MineTab = "grid" | "masonry" | "feed" | "list" | "branch" | "pines";
 type PeopleRow = { id: string; name: string; username: string; school: string; avatarUrl: string | null; iFollow: boolean; followsMe: boolean };
 const IC = (children: React.ReactNode) => <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden>{children}</svg>;
 const MINE_ICONS: Record<MineTab, React.ReactNode> = {
+  /* Pine mock only (?pinepreview=1): a Pines tab, same icon slot and style as the others. */
+  pines: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9 3.5v17M15 3.5v17M4 9h16M4 15h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
   /* Tab icons ported from nanaabat/nana new/esi/components/feed/Ii1ProfileView.tsx (ProfileTabIcon): feed, lines, pulse, forks. */
   grid: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="2" y="2" width="12.9" height="12.9" rx="0.4" /><rect x="16.1" y="2" width="5.9" height="5.9" rx="0.4" /><rect x="16.1" y="9.1" width="5.9" height="5.9" rx="0.4" /><rect x="2" y="16.1" width="5.9" height="5.9" rx="0.4" /><rect x="9.1" y="16.1" width="12.9" height="5.9" rx="0.4" /></svg>,
   masonry: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="7.6" cy="7.6" r="3.1" /><circle cx="16.4" cy="7.6" r="3.1" /><circle cx="7.6" cy="16.4" r="3.1" /><circle cx="16.4" cy="16.4" r="3.1" /></svg>,
@@ -3285,6 +3288,8 @@ const MINE_ICONS: Record<MineTab, React.ReactNode> = {
 };
 function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, onEdit, onCreateEvent, onSession, onLine }: { ctx: Ctx; env: LineEnv; user: User | null; token: string | null; tick: number; onSignIn: () => void; onDrop: (c: DropCtx) => void; onSettings: () => void; onEdit: () => void; onCreateEvent: () => void; onSession: (k: "music" | "game") => void; onLine: () => void }) {
   const [tab, setTab] = useState<MineTab>("masonry");
+  // Pine mock: ?minetab=pines opens the Pines tab (only with ?pinepreview=1).
+  useEffect(() => { const q = new URLSearchParams(window.location.search); if (q.get("pinepreview") === "1" && q.get("minetab") === "pines") setTab("pines"); }, []);
   const [data, setData] = useState<PublicProfile | null>(null);
   const [people, setPeople] = useState<PeopleRow[]>([]);
   const [fol, setFol] = useState<{ followers: number; following: number }>({ followers: 0, following: 0 });
@@ -3354,21 +3359,7 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
       {(user.bio || (user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school))) && <div className="five-about">{user.bio && <p>{user.bio}</p>}{user.eduConfirmed && user.showSchool && ctx.schoolMap.get(user.school) && <p className="mute">{ctx.schoolMap.get(user.school)!.name}</p>}</div>}
       {wrYear != null && token && <WrappedEntry year={wrYear} onOpen={() => openWrapped(wrYear)} />}
       {statsOpen && <div className="five-statbox"><p><b>{lines.length}</b> Lines</p><p><b>{lines.reduce((n, l) => n + l.seals, 0)}</b> seals on your Lines</p><p><b>{ctx.going.size}</b> going</p><p><b>{ctx.saved.size}</b> saved</p><p><b>{data?.hostedEvents?.length ?? 0}</b> events hosted</p></div>}
-      {typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pinepreview") === "1" && (
-        <section className="pc-mine-pines" aria-label="Pines">
-          <p className="region-h">Pines</p>
-          <div className="rooms pc-bars">
-            {([["Maya's Groupchat", true], ["Lavietes crew", true], ["Tango Night crew", false]] as [string, boolean][]).map(([n, pop]) => (
-              <button key={n} className="room-card pc-row pc-bar">
-                <span className={"room-ic pc-hash" + (pop ? " pc-pop" : "")}>#</span>
-                <span><b>{n}</b></span>
-                <i>&#8250;</i>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-      <div className="ii1-profile ii1-profile--tight five-mine-tabs"><div className="ii1-profile__tabs-row"><nav className="ii1-profile__tabs ii1-profile__tabs--phone" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).map((t) => <button key={t} type="button" className={"ii1-profile__tab" + (tab === t ? " is-active" : "")} aria-label={t} aria-pressed={tab === t} onClick={() => setTab(t)}><span className="ii1-profile__tab--icon">{MINE_ICONS[t]}</span></button>)}</nav></div></div>
+      <div className="ii1-profile ii1-profile--tight five-mine-tabs"><div className="ii1-profile__tabs-row"><nav className="ii1-profile__tabs ii1-profile__tabs--phone" aria-label="Mine views">{(Object.keys(MINE_ICONS) as MineTab[]).filter((t) => t !== "pines" || (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pinepreview") === "1")).map((t) => <button key={t} type="button" className={"ii1-profile__tab" + (tab === t ? " is-active" : "")} aria-label={t} aria-pressed={tab === t} onClick={() => setTab(t)}><span className="ii1-profile__tab--icon">{MINE_ICONS[t]}</span></button>)}</nav></div></div>
       {tab === "grid" && (pins.length ? <div className="ig3">{pins.map((p) => <button key={p.id} className={"g-tile" + (p.img ? "" : " noimg")} onClick={() => open(p)} aria-label={p.title}>{p.img ? <img src={p.img} alt="" loading="lazy" /> : <span className="g-type">{p.title}</span>}{p.ev && <span className="g-when">{badge(p.ev)}</span>}</button>)}</div> : <div className="ig3 five-skel" aria-label="Nothing here yet">{[0,1,2,3,4,5,6,7,8].map((i) => <span key={i} className="g-tile sk" />)}</div>)}
       {tab === "masonry" && (<>{pins.length ? <div className="five-masonry">{pins.map((p) => (
         <div key={p.id} className="five-pin"><button className="five-pin-img" onClick={() => open(p)}><Thumb p={p} /></button>
@@ -3389,6 +3380,19 @@ function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, o
         </article>))}</div> : <p className="empty">Nothing in your feed yet.</p>)}
       {tab === "list" && (pins.length ? <ul className="five-list">{pins.map((p) => <li key={p.id}><button onClick={() => open(p)}><Thumb p={p} cls="five-lt" /><span><b>{p.title}</b><small>{p.sub}</small></span>{p.ev && ctx.going.has(p.ev.id) && <i className="ev-tile-going">{I.check}</i>}</button></li>)}</ul> : <p className="empty">Your list is empty.</p>)}
       {tab === "branch" && (lines.filter((l) => l.forkFromId).length ? <ul className="five-list">{lines.filter((l) => l.forkFromId).map((l) => <li key={l.id}><button onClick={onLine}><span className="five-lt five-ph">{Ico.fork}</span><span><b>{l.body}</b><small>Forked{l.forkHandle ? " from @" + l.forkHandle : ""} · {ago(l.createdAt)}</small></span></button></li>)}</ul> : <p className="empty">Forks you make from other people's Lines show up here.</p>)}
+      {tab === "pines" && (
+        <div className="pc-mine-pines">
+          <div className="rooms pc-bars">
+            {([["Maya's Groupchat", true], ["Lavietes crew", true], ["Tango Night crew", false]] as [string, boolean][]).map(([n, pop]) => (
+              <button key={n} className="room-card pc-row pc-bar">
+                <span className={"room-ic pc-hash" + (pop ? " pc-pop" : "")}>#</span>
+                <span><b>{n}</b></span>
+                <i>&#8250;</i>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {menu && <div className="sheet-back" onClick={() => setMenu(false)}><div className="sheet five-opt-sheet" role="dialog" aria-modal="true" aria-label="Create" onClick={(e) => e.stopPropagation()}>
         <i className="five-grab" aria-hidden /><h2 className="five-opt-h">Create</h2>
         <ul className="five-opts">

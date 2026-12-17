@@ -10,9 +10,11 @@ import { defAv } from "./avatar";
 import "../app/pine-crews.css";
 
 type Ev = { id: string; title: string; start: string; school: string; location?: string | null; img?: string | null; imageUrl?: string | null };
-const SCREENS = ["home", "crew", "community", "profile", "again", "feed"] as const;
+const SCREENS = ["home", "crew", "community", "again", "feed"] as const;
 type Screen = (typeof SCREENS)[number];
 
+/** Profile tap: opens that person's profile the way the app does today (their profile sheet). */
+const openProfile = (handle: string) => { window.location.href = "/?pinepreview=1&screen=profile&tab=mine&who=" + encodeURIComponent(handle.replace(/^@/, "")); };
 const img = (e?: Ev) => (e ? e.imageUrl || (e.img ? "/media/fs/p/" + e.img + ".jpg" : "") : "");
 const dec = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'");
 const TZ = "America/New_York";
@@ -95,9 +97,9 @@ function Lines({ msgs, placeholder }: { msgs: Msg[]; placeholder: string }) {
       <div className="pc-lines">
         {msgs.map((m, i) => (
           <div key={i} className="pc-line">
-            <img src={defAv()} alt="" />
+            <button className="pc-prof" onClick={() => openProfile(m.handle)} aria-label={"@" + m.handle}><img src={defAv()} alt="" /></button>
             <div>
-              <p className="pc-line-hd"><b>{m.name}</b><small>@{m.handle}</small>{m.tag && <em>{m.tag}</em>}<time>{m.time}</time></p>
+              <p className="pc-line-hd"><button className="pc-prof" onClick={() => openProfile(m.handle)}><b>{m.name}</b> <small>@{m.handle}</small></button>{m.tag && <em>{m.tag}</em>}<time>{m.time}</time></p>
               <p className="pc-line-tx">{m.text}</p>
             </div>
           </div>
@@ -138,7 +140,7 @@ function Crew({ ev }: { ev: Record<string, Ev | undefined> }) {
             <p className="region-h">Crew · 2 of 4</p>
             <div className="pc-card pc-seats">
               {seats.map((s, i) => (
-                <div key={i} className={"pc-seat" + (s.name ? "" : " open")}>
+                <div key={i} className={"pc-seat" + (s.name ? "" : " open")} role={s.name ? "button" : undefined} onClick={() => s.name && openProfile(s.name.toLowerCase())}>
                   {s.name ? <img src={defAv()} alt="" /> : <span className="pc-open">+</span>}
                   <b>{s.name || "Open spot"}</b>
                   <small>{s.role || (s.name ? "Member" : "Ask to join")}</small>
@@ -183,7 +185,7 @@ function Community(_props: { ev: Record<string, Ev | undefined> }) {
             <header className="pc-hd pc-comm-hd">
               <span className="room-ic pc-glyph pc-big">G</span>
               <h1 className="page-title">Groupchat</h1>
-              <button className="pc-creator"><img src={defAv()} alt="" /><span>Run by <b>Groupchat</b> <small>@groupchat</small></span><i>›</i></button>
+              <button className="pc-creator" onClick={() => openProfile("groupchat")}><img src={defAv()} alt="" /><span>Run by <b>Groupchat</b> <small>@groupchat</small></span><i>›</i></button>
               <p className="page-sub">We've outgrown the IG chat. Come hang where the plans actually happen.</p>
             </header>
 
@@ -343,7 +345,7 @@ export default function PineCrewsMock() {
   }, []);
   if (screen === "crew") return <Crew ev={ev} />;
   if (screen === "community") return <Community ev={ev} />;
-  if (screen === "profile") return <Profile ev={ev} />;
+  
   if (screen === "again") return <Again ev={ev} />;
   if (screen === "feed") return <Feed ev={ev} />;
   return <Home ev={ev} />;
