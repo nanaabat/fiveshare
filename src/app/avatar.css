@@ -7,7 +7,7 @@
 .ii1-line-yours__avatar, .ii1-line-yours__avatar.is-fallback,
 .ii1-line-share__avatar, .ii1-line-share__avatar.is-fallback,
 .wf-av, .wf-stack img, .wp__av, .wpf__av, .wq__by-av, .wsp__av, .verse-who__av,
-.inv-av,
+.inv-av, .ii1-worlds-player__av,
 .ii1-profile__avatar,
 img.ii1-line-dock__avatar, img.ii1-line-dock__avatar.is-fallback {
   border-radius: 50% !important;

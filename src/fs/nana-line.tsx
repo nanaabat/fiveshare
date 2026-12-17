@@ -19,6 +19,7 @@ import { LINE_LIMITS, mediaCaptionOk, splitIntoLines } from "../../worker/line-r
 import { ChainByline, ChainPage, ChainStrip, LeaveChainConfirm, RequestsSheet, StartChainSheet } from "./line-groupchain-ui";
 import { type GroupChain } from "./line-groupchain";
 import { ChainsProto, chainProtoOn } from "./chains-proto";
+import { WORLD_MODES, WORLD_SOURCE, isWorld, worldPath, scoreStatus, showScore, freshnessLabel, type WorldsMode, type WorldFeed, type WorldsMeta, type Score, type Player } from "./line-worlds";
 import { engagementKind, rowFor, INVITE_LABEL, engPreview, visibleActions, tapIdOf, hintLabels, hintKey, type IgStats, type ActionId, type EngKind } from "./line-engagement";
 
 export type NLine = {
@@ -36,6 +37,8 @@ export type NLine = {
   seeded?: boolean; featured?: number | null; tint?: string | null; tone?: string | null; card?: LineCardData | null; handle?: string | null;
   /** Event chain this feed row is a repost of (see SPEC.md, line-groupchain.ts). Absent on every real row until the Worker returns it. */
   chain?: GroupChain | null;
+  /** Line Worlds story or recap (worker/line-worlds.mjs): source, headline, and the lines a long headline continues into. */
+  worlds?: WorldsMeta | null;
 };
 type Eng = { loves: number; omg: number; reposts: number; views: number; saves: number; seals: number; lovedByMe: boolean; omgByMe: boolean; repostedByMe: boolean; savedByMe: boolean };
 type EvLite = { id: string; title: string; when: string; img: string | null };
@@ -83,9 +86,6 @@ const isActive = (l: { expiresAt: string | null }) => !l.expiresAt || new Date(l
 const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 const heat = (l: NLine) => { const age = Math.max(0.25, (Date.now() - Date.parse(l.createdAt)) / 3600000); return (l.likes * 3 + l.omg * 4 + l.reposts * 5 + l.seals * 2 + Math.min(l.views, 200) * 0.02) / Math.pow(age + 2, 1.15); };
 const byHeat = (ls: NLine[]) => [...ls].sort((a, b) => heat(b) - heat(a));
-const SPORTS = ["sport", "nba", "nfl", "soccer", "football", "basketball", "tennis", "golf", "game", "match", "hockey", "team", "beanpot", "playoff"];
-const ENT = ["movie", "film", "music", "concert", "album", "show", "comedy", "festival", "podcast", "party", "dj", "play", "theater", "dance"];
-const topic = (l: NLine, kws: string[]) => { const h = (l.body + " " + (l.username || "") + " " + l.name).toLowerCase(); return kws.some((k) => h.includes(k)); };
 const viewed = new Set<string>();
 
 function Avatar({ src, name, liveFallback = false }: { src: string | null; name: string; liveFallback?: boolean }) {
@@ -582,6 +582,11 @@ function ContLines({ lines, env, showAll = false }: { lines: NLine[]; env: LineE
   );
 }
 
+/** A Worlds story's continuing lines (the rest of a long headline and the source's own whole sentences), drawn with the Ladder's lines connector. */
+function worldCont(line: NLine): NLine[] {
+  return (line.worlds?.lines || []).map((t, i) => ({ ...line, id: line.id + "-l" + (i + 1), body: t, imageUrl: null, card: null, worlds: null, permalink: null, parentId: line.id, rootId: line.id }));
+}
+
 /** Removal for seeded posts: anyone shown or credited can ask, through the existing takedown queue. */
 /** Quiet overflow menu on a seeded card. Its one item, Request removal, files a takedown (claim/takedown backend unchanged). */
 function CardMore({ line, env }: { line: NLine; env: LineEnv }) {
@@ -932,8 +937,10 @@ export function LineCard({ line, env, detailEnabled = false, inChain = false, ro
       {!line.seeded && line.permalink && /^https:\/\/(www\.)?instagram\.com\//i.test(line.permalink) ? <a className="ii1-line-card__credit" href={line.permalink} target="_blank" rel="noopener noreferrer">View on Instagram</a> : null}
       {card && !inChain && <CardMedia line={line} card={card} />}
       {!(card && !inChain) && line.imageUrl && <ul className="ii1-line-card__media" aria-label="Attached media"><li className="ii1-line-card__media-item"><img src={line.imageUrl} alt="" loading="lazy" onError={(e) => { const li = e.currentTarget.closest("ul"); if (li) (li as HTMLElement).style.display = "none"; }} /></li></ul>}
+
       {ev && <button type="button" className="ii1-line-embed ii1-line-embed--link" onClick={(e) => { e.stopPropagation(); env.openEvent(ev.id); }} style={{ textAlign: "left", width: "100%" }}><span className="ii1-line-embed__link-body"><span className="ii1-line-embed__pill">Event</span><span className="ii1-line-embed__title">{ev.title}</span><span className="ii1-line-embed__cta">{ev.when} · Tap In ›</span></span></button>}
       {gc && !inChain && <ChainStrip chain={gc} busy={gcBusy} onRequest={() => void requestJoin()} onCancel={() => void cancelRequest()} onReview={() => setReqOpen(true)} onOpen={() => setGcPage(true)} />}
+      {!inChain && !detailOpen && line.worlds?.lines?.length ? <ContLines lines={worldCont(line)} env={env} showAll /> : null}
       {isActive(line) && !inChain && (
         <Rail eng={eng} sealCount={eng.seals} sealVerb={addonMode ? "Add to line" : "Seal"} kind={kind}
           onLove={() => void toggle("like")} onOmg={() => void toggle("omg")} onRepost={() => void toggle("repost")} onSave={() => void toggle("save")}
@@ -1236,13 +1243,54 @@ export function LineFeed({ env, scope, handle, active = true, focusId, refreshKe
   );
 }
 
+/* Worlds pills: Sports (live scores + top performers + recaps), Sport trending, Entertainment gossip, Explore (college + world
+   news), then the community's own Trending and Pills. World pills read /api/line/worlds/feed (verified sources only,
+   worker/line-worlds.mjs); each pill keeps what it loaded, so switching back is instant. */
+function ScoreTile({ s }: { s: Score }) {
+  const row = (t: Score["home"], other: Score["home"]) => (
+    <span className={"ii1-worlds-score__team" + (s.state === "post" && t.winner ? " is-win" : "") + (s.state === "post" && !t.winner && other.winner ? " is-loss" : "")}>
+      <span className="ii1-worlds-score__logo">{t.logo ? <img src={t.logo} alt="" loading="lazy" /> : null}</span>
+      <span className="ii1-worlds-score__abbr">{t.abbr.toLowerCase()}</span>
+      {showScore(s, t) ? <span className="ii1-worlds-score__pts">{t.score}</span> : null}
+    </span>
+  );
+  const body = <>
+    <span className="ii1-worlds-score__top"><span className="ii1-worlds-score__league">{s.leagueLabel.toLowerCase()}</span><span className={"ii1-worlds-score__state" + (s.state === "in" ? " is-live" : "")}>{scoreStatus(s)}</span></span>
+    {row(s.away, s.home)}{row(s.home, s.away)}
+    {s.note ? <span className="ii1-worlds-score__note">{s.note.toLowerCase()}</span> : null}
+  </>;
+  return s.url ? <a className="ii1-worlds-score" href={s.url} target="_blank" rel="noopener noreferrer" data-state={s.state}>{body}</a> : <span className="ii1-worlds-score" data-state={s.state}>{body}</span>;
+}
+function PlayerChip({ p, mode }: { p: Player; mode: "game" | "trend" }) {
+  const sub = mode === "game" ? p.stat : (p.stories || 0) + (p.stories === 1 ? " story" : " stories") + " · " + p.leagueLabel.toLowerCase();
+  const under = mode === "game" ? p.game : null;
+  const inner = <>
+    <span className={"ii1-msgs__avatar ii1-worlds-player__av" + (p.headshot ? "" : " is-fallback")} aria-hidden><img src={p.headshot || lineFallbackAv()} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = lineFallbackAv(); e.currentTarget.parentElement?.classList.add("is-fallback"); }} /></span>
+    <span className="ii1-worlds-player__name">{p.name.toLowerCase()}</span>
+    {sub ? <span className="ii1-worlds-player__stat">{sub}</span> : null}
+    {under ? <span className="ii1-worlds-player__game">{under}</span> : null}
+  </>;
+  return <li className="ii1-worlds-player">{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer">{inner}</a> : <span>{inner}</span>}</li>;
+}
 export function WorldsFeed({ env, refreshKey = 0 }: { env: LineEnv; refreshKey?: number }) {
   const [lines, setLines] = useState<NLine[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState(""); const [dq, setDq] = useState(""); const [found, setFound] = useState<NLine[]>([]); const [searching, setSearching] = useState(false);
-  const [mode, setMode] = useState<"explore" | "trending" | "pills" | "sports" | "entertainment">("explore");
+  const [mode, setMode] = useState<WorldsMode>("sports");
   const [openPill, setOpenPill] = useState<string | null>(null);
+  const [feeds, setFeeds] = useState<Partial<Record<WorldsMode, WorldFeed<NLine>>>>({});
+  const [feedErr, setFeedErr] = useState<Partial<Record<WorldsMode, string>>>({});
   const load = useCallback(async () => { setLoading(true); setError(null); try { const r = await env.api<{ lines: NLine[] }>("/api/line?scope=all&limit=100", { token: env.token }); setLines(r.lines); } catch (x) { setError((x as Error).message); } setLoading(false); }, [env]);
   useEffect(() => { void load(); }, [load, refreshKey]);
+  const loadWorld = useCallback(async (m: WorldsMode, force = false) => {
+    const path = worldPath(m); if (!path) return;
+    if (!force && feeds[m]) return;
+    try { const r = await env.api<WorldFeed<NLine>>(path, { token: env.token }); setFeeds((f) => ({ ...f, [m]: r })); setFeedErr((e) => ({ ...e, [m]: undefined })); }
+    catch (x) { setFeedErr((e) => ({ ...e, [m]: (x as Error).message })); }
+  }, [env, feeds]);
+  useEffect(() => { void loadWorld(mode); }, [mode, loadWorld]);
+  useEffect(() => { if (refreshKey) { setFeeds({}); } }, [refreshKey]);
+  // Scores move: the Sports pill refreshes every minute while it is open.
+  useEffect(() => { if (mode !== "sports") return; const t = window.setInterval(() => void loadWorld("sports", true), 60000); return () => window.clearInterval(t); }, [mode, loadWorld]);
   useEffect(() => { const t = window.setTimeout(() => setDq(query.trim()), 280); return () => window.clearTimeout(t); }, [query]);
   useEffect(() => {
     if (!dq) { setFound([]); setSearching(false); return; }
@@ -1251,42 +1299,52 @@ export function WorldsFeed({ env, refreshKey = 0 }: { env: LineEnv; refreshKey?:
     return () => { on = false; };
   }, [dq, env]);
   const trending = useMemo(() => byHeat(lines).slice(0, 24), [lines]);
-  const sports = useMemo(() => byHeat(lines.filter((l) => topic(l, SPORTS))).slice(0, 24), [lines]);
-  const ent = useMemo(() => byHeat(lines.filter((l) => topic(l, ENT))).slice(0, 24), [lines]);
   const pills = useMemo(() => byHeat(lines).slice(0, 48), [lines]);
   const maxHeat = useMemo(() => Math.max(1e-6, ...pills.map(heat)), [pills]);
   const weight = (l: NLine) => { const r = heat(l) / maxHeat; return r >= 0.72 ? 4 : r >= 0.42 ? 3 : r >= 0.18 ? 2 : 1; };
   const snippet = (b: string, w: number) => { const t = b.trim() || "Line"; const cap = w >= 4 ? 72 : w >= 3 ? 56 : w >= 2 ? 42 : 28; return t.length <= cap ? t : t.slice(0, cap).trimEnd() + "…"; };
-  const modeLines = mode === "trending" ? trending : mode === "sports" ? sports : mode === "entertainment" ? ent : lines.slice(0, 32);
   const open = openPill ? pills.find((l) => l.id === openPill) : null;
   const searchingNow = dq.length > 0; const quiet = !loading && !error && !searchingNow && lines.length === 0;
-  const MODES = [["explore", "Explore"], ["trending", "Trending"], ["pills", "Pills"], ["sports", "Sports"], ["entertainment", "Entertainment"]] as const;
+  const feed = isWorld(mode) ? feeds[mode] : undefined;
   const item = (l: NLine, rank?: number) => <li key={l.id} className="ii1-line-feed__item">{rank ? <p className="ii1-line-worlds__rank" aria-hidden>#{rank}</p> : null}<LineCard line={l} env={env} detailEnabled onChanged={() => void load()} /></li>;
+  const pick = (m: WorldsMode) => { setMode(m); setOpenPill(null); };
   return (
-    <div className="ii1-line-worlds" aria-label="Worlds">
+    <div className="ii1-line-worlds" aria-label="Worlds" data-mode={mode}>
       <header className="ii1-line-worlds__head">
-        <p className="ii1-line-worlds__tag">Search Lines · Explore · Trending · Pills</p>
+        <p className="ii1-line-worlds__tag">Scores · Sport trending · Entertainment gossip · Explore · Pills</p>
         <label className="ii1-line-worlds__search"><span className="sr-only">Search Lines</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search Lines" autoComplete="off" enterKeyHint="search" />
           {query && <button type="button" className="ii1-line-worlds__search-clear" aria-label="Clear search" onClick={() => setQuery("")}>Clear</button>}
         </label>
-        <div className="ii1-line-worlds__modes" role="tablist" aria-label="Worlds mode">
-          {MODES.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={mode === id} className={"ii1-line-worlds__mode" + (mode === id ? " is-on" : "")} onClick={() => setMode(id)}>{label}</button>)}
+        <div className="ii1-line-worlds__modes" role="tablist" aria-label="Worlds">
+          {WORLD_MODES.map(([id, label]) => <button key={id} type="button" role="tab" data-pill={id} aria-selected={mode === id} className={"ii1-line-worlds__mode" + (mode === id ? " is-on" : "")} onClick={() => pick(id)}>{label}</button>)}
         </div>
       </header>
-      {loading && lines.length === 0 && <p className="ii1-line-feed__hint">Loading…</p>}
-      {error && <p className="ii1-line-feed__error" role="alert">{error}</p>}
-      {quiet && <p className="ii1-line-feed__hint">Worlds is quiet. Drop a Line and Explore, Trending, and Pills start filling.</p>}
-      {!searchingNow && !loading && !error && (mode === "sports" || mode === "entertainment") && modeLines.length === 0 && !quiet && <p className="ii1-line-feed__hint">No {mode === "sports" ? "Sports" : "Entertainment"} Lines yet. Try Explore or search.</p>}
       {searchingNow && <>{searching && <p className="ii1-line-feed__hint">Searching…</p>}{!searching && found.length === 0 && <p className="ii1-line-feed__hint">No Lines match “{dq}”.</p>}{found.length > 0 && <ul className="ii1-line-feed__list">{found.map((l) => item(l))}</ul>}</>}
-      {!searchingNow && mode !== "pills" && modeLines.length > 0 && <ul className="ii1-line-feed__list">{modeLines.map((l, i) => item(l, mode === "trending" ? i + 1 : undefined))}</ul>}
-      {!searchingNow && mode === "pills" && !quiet && (
-        <section className={"ii1-line-worlds__pills is-ready" + (open ? " has-focus" : "")} aria-label="Pills">
-          <p className="ii1-line-worlds__pills-lede">Pills of text. Heat lifts the loud ones.</p>
-          <ul className="ii1-line-worlds__pill-cloud">{pills.map((l, i) => { const w = weight(l); const on = openPill === l.id; return <li key={l.id} className={"ii1-line-worlds__pill-item is-w" + w + (on ? " is-open" : "")} style={{ ["--pill-i" as string]: i }}><button type="button" className={"ii1-line-worlds__pill is-w" + w + (on ? " is-on" : "")} aria-expanded={on} onClick={() => setOpenPill(on ? null : l.id)} title={l.body}><span className="ii1-line-worlds__pill-text">{snippet(l.body, w)}</span></button></li>; })}</ul>
-          {open && <div className="ii1-line-worlds__pill-sheet" key={open.id}><div className="ii1-line-worlds__pill-sheet-rail" aria-hidden /><LineCard line={open} env={env} detailEnabled onChanged={() => void load()} /></div>}
+      {!searchingNow && isWorld(mode) && (
+        <section className="ii1-worlds" data-world={mode} aria-label={WORLD_MODES.find(([id]) => id === mode)?.[1]}>
+          {!feed && !feedErr[mode] && <p className="ii1-line-feed__hint">Loading…</p>}
+          {!feed && feedErr[mode] && <p className="ii1-line-feed__error" role="alert">{feedErr[mode]}</p>}
+          {feed && <p className="ii1-worlds__source">{feed.live ? <span className="ii1-worlds__live-dot" aria-hidden /> : null}{WORLD_SOURCE[mode]}{freshnessLabel(feed) ? " · " + freshnessLabel(feed) : ""}</p>}
+          {feed?.unavailable && <p className="ii1-line-feed__hint">The sources for this world aren’t answering right now. Pull to refresh in a minute.</p>}
+          {feed && mode === "sports" && feed.scores.length > 0 && <div className="ii1-worlds__scores" role="list" aria-label="Scores">{feed.scores.map((s) => <ScoreTile key={s.id} s={s} />)}</div>}
+          {feed && feed.players.length > 0 && <div className="ii1-worlds__players-wrap"><p className="ii1-worlds__label">{mode === "sports" ? "top performers" : "trending players"}</p><ul className="ii1-worlds__players">{feed.players.map((p) => <PlayerChip key={p.id} p={p} mode={mode === "sports" ? "game" : "trend"} />)}</ul></div>}
+          {feed && feed.lines.length > 0 && <>{mode === "sports" ? <p className="ii1-worlds__label is-list">recaps</p> : null}<ul className="ii1-line-feed__list">{feed.lines.map((l) => item(l))}</ul></>}
         </section>
       )}
+      {!searchingNow && !isWorld(mode) && <>
+        {loading && lines.length === 0 && <p className="ii1-line-feed__hint">Loading…</p>}
+        {error && <p className="ii1-line-feed__error" role="alert">{error}</p>}
+        {quiet && <p className="ii1-line-feed__hint">Worlds is quiet. Drop a Line and Trending and Pills start filling.</p>}
+        {mode === "trending" && trending.length > 0 && <ul className="ii1-line-feed__list">{trending.map((l, i) => item(l, i + 1))}</ul>}
+        {mode === "pills" && !quiet && (
+          <section className={"ii1-line-worlds__pills is-ready" + (open ? " has-focus" : "")} aria-label="Pills">
+            <p className="ii1-line-worlds__pills-lede">Pills of text. Heat lifts the loud ones.</p>
+            <ul className="ii1-line-worlds__pill-cloud">{pills.map((l, i) => { const w = weight(l); const on = openPill === l.id; return <li key={l.id} className={"ii1-line-worlds__pill-item is-w" + w + (on ? " is-open" : "")} style={{ ["--pill-i" as string]: i }}><button type="button" className={"ii1-line-worlds__pill is-w" + w + (on ? " is-on" : "")} aria-expanded={on} onClick={() => setOpenPill(on ? null : l.id)} title={l.body}><span className="ii1-line-worlds__pill-text">{snippet(l.body, w)}</span></button></li>; })}</ul>
+            {open && <div className="ii1-line-worlds__pill-sheet" key={open.id}><div className="ii1-line-worlds__pill-sheet-rail" aria-hidden /><LineCard line={open} env={env} detailEnabled onChanged={() => void load()} /></div>}
+          </section>
+        )}
+      </>}
     </div>
   );
 }
