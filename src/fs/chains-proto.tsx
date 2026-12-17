@@ -671,7 +671,7 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit, real }
   if (step === "camera") return (
     <div className="cp-cam" role="dialog" aria-label="Add a ring">
       <div className="cp-cam__view">
-        <video ref={video} className={"cp-cam__video" + (live ? " is-live" : "")} playsInline muted />
+        <video key="live" ref={video} className={"cp-cam__video" + (live ? " is-live" : "")} playsInline muted />
         {!live && <div className="cp-cam__idle"><span>{real ? "camera" : "camera preview"}</span><small>{real ? "tap the shutter to take a photo or video, or pick one from your camera roll" : "tap the shutter or pick from your camera roll"}</small>{note && <small>{note}</small>}</div>}
         {(rec || demoRec) && <div className="cp-cam__timer" role="timer" aria-label="Recording time"><i />{clipClock(recMs)} <small>/ 1:00</small></div>}
         <div className="cp-cam__top"><button type="button" aria-label="Close" onClick={() => { stopRec(); onClose(); }} disabled={rec}>{icoX}</button><button type="button" aria-label="Flash">{icoFlash}</button></div>
@@ -703,7 +703,7 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit, real }
   return (
     <div className="cp-cam cp-edit" role="dialog" aria-label="Edit your ring">
       <div className="cp-cam__view cp-edit__view">
-        {media && (media.video ? <video className="cp-cam__video is-live" src={media.url} playsInline muted autoPlay loop preload="auto" onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.currentTime === 0) { try { v.currentTime = 0.1; } catch { /* ignore */ } } }} /> : <img className="cp-edit__img" src={media.url} alt="" />)}
+        {media && (media.video ? <video key="edit" className="cp-cam__video is-live" src={media.url} playsInline muted autoPlay loop preload="auto" onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.currentTime === 0) { try { v.currentTime = 0.1; } catch { /* ignore */ } } }} /> : <img className="cp-edit__img" src={media.url} alt="" />)}
         <div className="cp-cam__top">
           <button type="button" aria-label="Back to camera" onClick={() => { setStep("camera"); setTyping(false); }}>{back}</button>
           <button type="button" className={"cp-edit__aa" + (typing ? " is-on" : "")} aria-label="Add text" onClick={() => setTyping((v) => !v)}>Aa</button>
