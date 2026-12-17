@@ -703,7 +703,7 @@ function AddRing({ data, chainName, episodes, onClose, onPost, startEdit, real }
   return (
     <div className="cp-cam cp-edit" role="dialog" aria-label="Edit your ring">
       <div className="cp-cam__view cp-edit__view">
-        {media && (media.video ? <video className="cp-cam__video is-live" src={media.url} playsInline muted autoPlay loop /> : <img className="cp-edit__img" src={media.url} alt="" />)}
+        {media && (media.video ? <video className="cp-cam__video is-live" src={media.url.includes("#") ? media.url : media.url + "#t=0.1"} playsInline muted autoPlay loop preload="auto" onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.currentTime === 0) { try { v.currentTime = 0.1; } catch { /* ignore */ } } }} /> : <img className="cp-edit__img" src={media.url} alt="" />)}
         <div className="cp-cam__top">
           <button type="button" aria-label="Back to camera" onClick={() => { setStep("camera"); setTyping(false); }}>{back}</button>
           <button type="button" className={"cp-edit__aa" + (typing ? " is-on" : "")} aria-label="Add text" onClick={() => setTyping((v) => !v)}>Aa</button>
@@ -757,7 +757,7 @@ function Show({ data, row, onBack, start, addView, pairSample }: { addView?: "ca
   const [ringErr, alertErr] = useState("");
   const [adding, setAdding] = useState(Boolean(addView));
   const [posted, setPosted] = useState(false);
-  const [mode, setMode] = useState<"show" | "chat">(start.mode);
+  const [mode, setMode] = useState<"show" | "chat">(row.pair && !pairSample ? "chat" : start.mode); // 1:1 stays chat-first, with show one tap away
   const [markers, setMarkers] = useState<Marker[]>(row.real ? [] : sampleMarkers());
   type ServerEp = { id: string | null; number: number; title: string; dateLabel: string; startAt: string; lines: { id: string }[] };
   const [serverEps, setServerEps] = useState<ServerEp[] | null>(null);
