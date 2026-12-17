@@ -521,3 +521,162 @@ html.dine-d body, html.dine-d .app { background: #000; }
 .tr-btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
 .tr-btn.done { background: #2c2c2e; color: #fff; }
 .tr-btn span, .tr-btn svg { color: inherit; }
+
+/* ---- Round 3 (Dec 17): poster fixes against the Ohio State reference ---- */
+.st-tag .st-circle { color: #D50F1E; } /* true red marker ellipse (the only red on the page), never orange */
+.st-card--dark .st-tag b { color: #fff; }
+.st-card--light .st-tag b { color: #111; }
+/* the numeral's top pokes above the cream card: a cream edge keeps it readable on the black page */
+.st-card--light .st-num--solid { -webkit-text-stroke: 5px #f7f6f3; paint-order: stroke fill; }
+.st-stats { width: 116px; right: 4px; gap: 16px; }
+.st-card.two .st-stats { width: 112px; }
+.st-stats b { font-size: 18px; }
+.st-stats small { font-size: 11.5px; line-height: 1.22; white-space: nowrap; }
+.st-stats small span { display: block; font-size: 10.5px; }
+
+/* ---- Soccer: Nebraska "Preseason Rankings" (pitch). Light = off-white, dark = near-black. ---- */
+.st-row--pitch .st-scroll, .st-row--turf .st-scroll, .st-row--iowa .st-scroll { padding-top: 14px; }
+.sp { overflow: hidden; border-radius: 6px; background: #eeece7; color: #2b2b2b; }
+.sp--dark { background: #121212; color: #ececec; }
+.sp-kick { position: absolute; left: 14px; top: 12px; z-index: 3; font: 600 13px/1 "Fraunces", Georgia, serif; letter-spacing: .01em; color: inherit; }
+.sp-rule { position: absolute; z-index: 1; background: currentColor; opacity: .14; }
+.sp-rule--a { left: 10px; right: 10px; top: 32px; height: 1px; }
+.sp-rule--b { left: 16px; top: 22px; bottom: 120px; width: 1px; }
+.sp-title { position: absolute; z-index: 3; left: 0; right: 0; top: 46px; text-align: center; line-height: 1; }
+.sp-title b { display: block; font: 800 50px/0.95 var(--esi-font-sans); letter-spacing: -.045em; color: inherit; }
+.sp-title i { display: block; margin-top: -10px; font: italic 500 34px/1 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: inherit; opacity: .92; }
+.sp-num { position: absolute; z-index: 2; left: 14px; top: 132px; font-family: var(--esi-font-sans); font-weight: 900; font-size: 210px; line-height: .8; letter-spacing: -.07em; color: #3a3a3a; white-space: nowrap; }
+.sp--dark .sp-num { color: #d9d9d9; }
+.sp.two .sp-num { font-size: 170px; top: 150px; letter-spacing: -.09em; }
+.sp-num em { font-style: normal; font-size: .36em; vertical-align: top; margin-right: 2px; position: relative; top: .55em; letter-spacing: 0; }
+/* the clip stands in front of the numeral; multiply on cream / screen on black lets the numeral read through the bright/dark parts */
+.sp-media { position: absolute; z-index: 3; right: -6px; top: 128px; width: 66%; height: 198px; overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 64% 60% at 52% 48%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 64% 60% at 52% 48%, #000 58%, transparent 100%); mix-blend-mode: multiply; }
+.sp--dark .sp-media { mix-blend-mode: screen; }
+.sp-media > img, .sp-media .dd-trailer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.35) brightness(1.12); }
+.sp--dark .sp-media > img, .sp--dark .sp-media .dd-trailer { filter: grayscale(1) contrast(1.5) brightness(.85); }
+.sp-slab { position: absolute; z-index: 2; left: 14px; right: 14px; top: 296px; height: 64px; transform: perspective(380px) rotateX(52deg); transform-origin: center bottom;
+  background: repeating-linear-gradient(90deg, #3d3d3d 0 22px, #353535 22px 44px); border-bottom: 6px solid #1e1e1e; }
+.sp--dark .sp-slab { background: repeating-linear-gradient(90deg, #2e2e2e 0 22px, #272727 22px 44px); border-bottom-color: #000; outline: 1px solid #3a3a3a; }
+.sp-slab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -18px; height: 12px; background: linear-gradient(to bottom, rgba(0,0,0,.18), rgba(0,0,0,0)); transform: rotateX(-52deg); }
+.sp-slab i { position: absolute; inset: 6px 8px; border: 1.5px solid rgba(255,255,255,.85); }
+.sp-slab i::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: rgba(255,255,255,.85); }
+.sp-slab i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 1.5px solid rgba(255,255,255,.85); border-radius: 50%; }
+.sp-stats { position: absolute; z-index: 4; left: 14px; right: 14px; top: 370px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sp-stats li { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sp-stats small { font: 700 9px/1.2 "Space Mono", monospace; letter-spacing: .04em; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-stats b { font: 800 16px/1.1 var(--esi-font-sans); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-foot { position: absolute; z-index: 4; left: 14px; right: 14px; top: 252px; display: flex; flex-direction: column; align-items: flex-end; text-align: right; pointer-events: none; }
+.sp-foot strong { font: 800 22px/1 var(--esi-font-sans); letter-spacing: -.03em; max-width: 60%; }
+.sp-foot a { pointer-events: auto; position: absolute; right: 0; top: 154px; font: 500 10px/1.3 var(--esi-font-sans); color: inherit; opacity: .6; text-decoration: none; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- College football: USC, the team name painted on the turf ---- */
+.su { overflow: hidden; border-radius: 6px; color: #fff;
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 3px, rgba(0,0,0,.035) 3px 6px), repeating-linear-gradient(90deg, #3f6a2c 0 42px, #3a6328 42px 84px); }
+.su-media { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 58%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
+.su-media > img, .su-media .dd-trailer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.su-yard { position: absolute; z-index: 2; width: 7px; height: 160%; top: -30%; background: rgba(255,255,255,.82); transform: rotate(-28deg); }
+.su-yard--a { left: 6%; } .su-yard--b { left: 96%; }
+.su-paint { position: absolute; z-index: 3; left: 22px; right: 8px; top: 166px; transform: rotate(-14deg) skewX(-6deg); transform-origin: left top; display: flex; flex-direction: column; pointer-events: none;
+  -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0,0,0,.78) 2px 3px); mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0,0,0,.78) 2px 3px); }
+.su-paint b { font-family: "Anton", sans-serif; font-weight: 400; font-size: 64px; line-height: .9; letter-spacing: .02em; text-transform: uppercase; color: rgba(255,255,255,.9); -webkit-text-stroke: 1px rgba(255,255,255,.4); white-space: nowrap; }
+.su.long .su-paint b { font-size: 50px; }
+.su-rank { font-family: "Anton", sans-serif; font-size: 30px; line-height: 1; letter-spacing: .04em; color: #FFCC00; margin-bottom: 4px; }
+.su-paint em { margin-top: 6px; font: 700 15px/1 "Space Mono", monospace; font-style: normal; letter-spacing: .12em; color: #FFCC00; }
+.su-stats { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: 44px; margin: 0; padding: 0; list-style: none; display: flex; gap: 14px; }
+.su-stats li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.su-stats small { font: 700 9px/1.1 "Space Mono", monospace; letter-spacing: .06em; color: #FFCC00; white-space: nowrap; }
+.su-stats b { font-family: "Anton", sans-serif; font-weight: 400; font-size: 17px; line-height: 1.05; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.su-foot { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.su-foot strong { display: none; }
+.su-foot a { display: inline-flex; align-items: center; gap: 6px; font: 600 10.5px/1.3 var(--esi-font-sans); color: #fff; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.su-foot a::before { content: "CFP"; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #9d1c20; font: 700 7.5px/1 "Space Mono", monospace; color: #fff; }
+
+/* ---- NFL: Iowa, tall yellow numeral, the clip stepping in front ---- */
+.si { overflow: hidden; border-radius: 6px; color: #FFD100;
+  background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.05), rgba(255,255,255,0) 60%), repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 1px, rgba(0,0,0,0) 1px 3px), repeating-linear-gradient(-45deg, rgba(0,0,0,.18) 0 1px, rgba(0,0,0,0) 1px 3px), #262626; }
+.si-badge { position: absolute; z-index: 3; left: 50%; top: 14px; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid #FFD100; display: grid; place-items: center; text-align: center;
+  font-family: "Anton", sans-serif; font-size: 12px; line-height: .95; letter-spacing: .04em; color: #FFD100; }
+.si-art { position: absolute; z-index: 1; left: 10%; top: 120px; width: 80%; height: auto; color: rgba(255,255,255,.22); }
+.si-num { position: absolute; z-index: 2; left: 50%; top: 66px; transform: translateX(-50%) scaleX(.58); transform-origin: center top; font-family: "Anton", sans-serif; font-size: 330px; line-height: .8; color: #FFD100; white-space: nowrap; }
+.si.two .si-num { transform: translateX(-50%) scaleX(.4); letter-spacing: -.03em; }
+.si-media { position: absolute; z-index: 3; left: 4%; right: 4%; top: 170px; height: 160px; overflow: hidden; mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 60% 58% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 60% 58% at 50% 50%, #000 55%, transparent 100%); }
+.si-media > img, .si-media .dd-trailer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(.9) contrast(1.8); } /* dark field, bright players: with "lighten" the players read in front of the numeral */
+.si-word { position: absolute; z-index: 4; left: 50%; top: 300px; transform: translateX(-60%); font: 400 20px/1 var(--esi-font-sans); letter-spacing: .1em; color: rgba(255,209,0,.85); }
+.si-copy { position: absolute; z-index: 4; left: 14px; right: 14px; top: 336px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
+.si-copy strong { font: 800 13px/1.1 var(--esi-font-sans); letter-spacing: .06em; text-transform: uppercase; color: #FFD100; }
+.si-copy span { font: 500 11px/1.25 var(--esi-font-sans); letter-spacing: .08em; text-transform: uppercase; color: #FFD100; }
+.si-foot { position: absolute; z-index: 4; left: 14px; right: 14px; bottom: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.si-foot span { font: 700 13px/1 var(--esi-font-sans); letter-spacing: .5em; color: #FFD100; }
+.si-foot a { font: 500 9.5px/1.3 var(--esi-font-sans); color: rgba(255,209,0,.7); text-decoration: none; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- F1: the number pops off the race clip, timing tower stats ---- */
+.st-row--f1 .st-scroll, .st-row--tennis .st-scroll { padding-top: 40px; }
+.sf { background: #000; color: #fff; }
+.sf-media { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 6px; }
+.sf-media > img, .sf-media .dd-trailer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sf-media::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0,0,0,.82) 0, rgba(0,0,0,0) 46%), linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,0) 30%); pointer-events: none; }
+.sf-num { position: absolute; z-index: 3; left: 6px; top: -34px; font-family: "Anton", sans-serif; font-size: 190px; line-height: .86; font-style: italic; transform: skewX(-10deg); color: #fff; -webkit-text-stroke: 0; white-space: nowrap; letter-spacing: -.02em; }
+.sf-num em { font-style: normal; font-size: .38em; margin-right: 2px; vertical-align: top; position: relative; top: .25em; }
+.sf--light .sf-num { color: transparent; -webkit-text-stroke: 3px #fff; }
+.sf-tower { position: absolute; z-index: 3; right: 10px; top: 14px; width: 132px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.sf-tower li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: rgba(12,12,12,.9); font: 700 11px/1.1 "Space Mono", monospace; color: #fff; white-space: nowrap; overflow: hidden; }
+.sf-tower li span { overflow: hidden; text-overflow: ellipsis; }
+.sf-tower li small { font: 700 9px/1 "Space Mono", monospace; opacity: .62; letter-spacing: .06em; }
+.sf-tower .sf-tower-h { justify-content: center; background: #fff; color: #000; font-size: 10px; letter-spacing: .12em; }
+.sf-me { background: #fff !important; color: #000 !important; }
+.sf-me i { font-style: normal; display: grid; place-items: center; min-width: 20px; height: 18px; background: #000; color: #fff; }
+.sf-me b { font: 700 14px/1 var(--esi-font-sans); letter-spacing: .04em; }
+.sf--light .sf-tower li { background: rgba(255,255,255,.92); color: #000; }
+.sf--light .sf-tower .sf-tower-h, .sf--light .sf-me { background: #000 !important; color: #fff !important; }
+.sf--light .sf-me i { background: #fff; color: #000; }
+.sf-foot { position: absolute; z-index: 3; left: 14px; right: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 3px; }
+.sf-foot strong { font: italic 900 30px/1 var(--esi-font-sans); letter-spacing: -.03em; text-transform: uppercase; }
+.sf-foot a { font: 500 10.5px/1.3 var(--esi-font-sans); color: rgba(255,255,255,.82); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Tennis: the number pops off the clip inside court lines, score-bug stats ---- */
+.sn { background: #000; color: #fff; }
+.sn--light { background: #fff; color: #111; }
+.sn-media { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 6px; }
+.sn--light .sn-media { inset: 10px 10px 118px; border-radius: 2px; }
+.sn-media > img, .sn-media .dd-trailer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sn--dark .sn-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.85) 0, rgba(0,0,0,0) 45%); pointer-events: none; }
+.sn-court { position: absolute; z-index: 2; inset: 18px 18px 132px; border: 2px solid rgba(255,255,255,.88); pointer-events: none; }
+.sn--light .sn-court { inset: 22px 22px 130px; }
+.sn-court i { position: absolute; background: rgba(255,255,255,.88); }
+.sn-court i:nth-child(1) { left: 14%; top: 0; bottom: 0; width: 2px; }
+.sn-court i:nth-child(2) { right: 14%; top: 0; bottom: 0; width: 2px; }
+.sn-court i:nth-child(3) { left: 14%; right: 14%; top: 56%; height: 2px; }
+.sn-num { position: absolute; z-index: 3; right: 8px; top: -40px; font-family: "Anton", sans-serif; font-size: 220px; line-height: .86; color: #fff; white-space: nowrap; letter-spacing: -.02em; }
+.sn--light .sn-num { color: #111; -webkit-text-stroke: 5px #fff; paint-order: stroke fill; }
+.sn-bug { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 30px; background: #0d0d0d; color: #fff; border-radius: 3px; overflow: hidden; }
+.sn--light .sn-bug { background: #111; }
+.sn-bug-h { display: flex; justify-content: space-between; padding: 5px 10px; background: #fff; color: #000; font: 700 9.5px/1 "Space Mono", monospace; letter-spacing: .1em; }
+.sn-bug strong { display: block; padding: 7px 10px 2px; font: 800 20px/1.05 var(--esi-font-sans); letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-bug ul { margin: 0; padding: 4px 10px 8px; list-style: none; display: flex; gap: 14px; }
+.sn-bug li { display: flex; flex-direction: column; gap: 1px; }
+.sn-bug small { font: 700 8.5px/1.1 "Space Mono", monospace; letter-spacing: .06em; opacity: .6; white-space: nowrap; }
+.sn-bug b { font: 700 14px/1.1 "Space Mono", monospace; white-space: nowrap; }
+.sn-foot { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 9px; }
+.sn-foot a { font: 500 10.5px/1.3 var(--esi-font-sans); color: inherit; opacity: .75; text-decoration: none; white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; }
+
+
+/* ---- Round 3 tune-ups after the side-by-sides ---- */
+.st-card--light .st-stats, .st-card--dark .st-stats { top: 112px; gap: 9px; }
+.st-card.two .st-stats { top: 118px; }
+.st-stats li { padding-bottom: 6px; }
+.sp-num { font-size: 250px; top: 112px; }
+.sp.two .sp-num { font-size: 196px; top: 136px; }
+.sp-media { top: 118px; height: 214px; }
+.sp-slab { top: 282px; height: 70px; }
+.sp-foot { top: 262px; }
+.sp-foot a { top: 150px; }
+.sp-stats { top: 368px; }
+.si-num { top: 78px; font-size: 300px; transform: translateX(-50%) scaleX(.86); }
+.si.two .si-num { transform: translateX(-50%) scaleX(.5); }
+.si-media { top: 196px; height: 146px; }
+.si-copy { top: 340px; gap: 2px; }
+.si-foot { bottom: 6px; gap: 3px; }
+

@@ -72,12 +72,15 @@ export function Trailer({ id, muted, start = 0, mode = "cover", role = "active",
   const [skip, setSkip] = useState(true);
   const [clean, setClean] = useState(false); // YouTube's own centre controls have faded
   const hideT = useRef(0);
-  const st = useRef({ role, paused, muted, playedOnce: false, ready: false, shown: false });
+  const st = useRef({ role, paused, muted, playedOnce: false, ready: false, shown: false, unmutedAt: 0, forced: false });
   st.current.role = role; st.current.paused = paused; st.current.muted = muted;
   const file = isFile(id);
 
   useEffect(() => { setSkip(stillOnly()); }, []);
 
+  /* YouTube flashes its own centre controls for ~3 s when a video is unmuted: keep the poster frame up meanwhile (sound already plays), so no
+     play/pause button ever shows. */
+  const veil = () => { if (!st.current.shown) return; setClean(false); if (hideT.current) clearTimeout(hideT.current); hideT.current = window.setTimeout(() => { hideT.current = 0; setClean(true); }, CHROME_MS); };
   const kb = (yes: boolean) => { const p = host.current?.parentElement; if (p) p.classList.toggle("kb", yes); };
 
   /* --- hosted file --- */
@@ -118,7 +121,7 @@ export function Trailer({ id, muted, start = 0, mode = "cover", role = "active",
               if (st.current.role !== "active" || st.current.paused) { try { p.pauseVideo(); } catch {} return; } // preload: buffered, hold
               st.current.playedOnce = true; kb(false);
               if (stallT) { clearTimeout(stallT); stallT = 0; }
-              if (!st.current.muted) { try { p.unMute(); } catch {} }
+              if (!st.current.muted && !st.current.forced) { try { if (p.isMuted()) { st.current.unmutedAt = Date.now(); veil(); p.unMute(); } } catch {} }
               if (!revealT) revealT = window.setTimeout(() => {
                 revealT = 0; setOn(true);
                 // First reveal waits for YouTube's centre play/pause overlay to fade (~3 s), so no play button ever shows.
@@ -128,8 +131,11 @@ export function Trailer({ id, muted, start = 0, mode = "cover", role = "active",
               if (st.current.role === "active" && !st.current.paused) { try { p.seekTo(Math.max(0, start), true); p.playVideo(); } catch {} }
             } else if (s === 2) { // paused
               if (st.current.role === "active" && !st.current.paused) {
-                // unexpected pause (buffering hiccup, system): try to resume; keep the frame meanwhile
+                // The browser refused sound (it pauses a video that unmutes without a tap inside it, e.g. iOS): keep playing muted, Netflix style,
+                // and try sound again on the next tap. Never leave YouTube's paused overlay (play button) on screen.
+                if (!st.current.muted && Date.now() - st.current.unmutedAt < 4000) { st.current.forced = true; try { p.mute(); } catch {} }
                 try { p.playVideo(); } catch {}
+                window.setTimeout(() => { try { if (p.getPlayerState() === 2 && st.current.role === "active" && !st.current.paused) setOn(false); } catch {} }, 900);
               } else setOn(false);
             } else if (s === 3) { // buffering: keep showing the video unless it stalls long
               if (!stallT) stallT = window.setTimeout(() => { stallT = 0; try { if (p.getPlayerState() === 3) setOn(false); } catch {} }, 2500);
@@ -159,16 +165,25 @@ export function Trailer({ id, muted, start = 0, mode = "cover", role = "active",
       return;
     }
     const p = yt.current; if (!p || !st.current.ready) return;
-    try { if (wantPlay) { p.mute(); if (!muted) p.unMute(); p.playVideo(); } else p.pauseVideo(); } catch {}
+    try { if (wantPlay) { p.mute(); if (!muted && !st.current.forced) { st.current.unmutedAt = Date.now(); veil(); p.unMute(); } p.playVideo(); } else p.pauseVideo(); } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role, paused, skip]);
+
+  /* after the browser forced a mute, the next tap anywhere tries sound again (the tap is the permission) */
+  useEffect(() => {
+    if (skip || file) return;
+    const retry = () => { const p = yt.current; if (!p || !st.current.forced || st.current.muted || st.current.role !== "active") return; st.current.forced = false; st.current.unmutedAt = Date.now(); veil(); try { p.unMute(); p.playVideo(); } catch {} };
+    window.addEventListener("pointerup", retry, true); window.addEventListener("touchend", retry, true);
+    return () => { window.removeEventListener("pointerup", retry, true); window.removeEventListener("touchend", retry, true); };
+  }, [skip, file]);
 
   /* sound */
   useEffect(() => {
     if (skip || role !== "active") return;
     if (file) { const v = vid.current; if (v) { v.muted = muted; if (!muted) v.play().catch(() => {}); } return; }
     const p = yt.current; if (!p || !st.current.ready) return;
-    try { if (muted) p.mute(); else { p.unMute(); p.playVideo(); } } catch {}
+    st.current.forced = false;
+    try { if (muted) p.mute(); else { st.current.unmutedAt = Date.now(); veil(); p.unMute(); p.playVideo(); } } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [muted, role, skip]);
 

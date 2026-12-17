@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Poster } from "./parts";
 import { Trailer } from "./Trailer";
+import { useSoundOwner } from "./sound";
 import { Ic } from "./parts";
 import { PlanButtons, type SheetReq } from "./PlanSheet";
 import { askSignIn, planMode, setReminder, usePlans } from "./plan";
@@ -48,11 +49,12 @@ function Actions({ p, onSheet }: { p: Pick; onSheet: (r: SheetReq) => void }) {
 function Card({ p, active, covered, open, onSheet }: { p: Pick; active: boolean; covered: boolean; open: () => void; onSheet: (r: SheetReq) => void }) {
   const x = p.ev as typeof p.ev & Extra;
   const vid = p.ev.video;
+  const own = useSoundOwner("drop:" + p.ev.id, Boolean(vid) && active && !covered);
   return (
     <article className="dx-card" aria-label={p.title}>
       <div className="dx-media" role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === "Enter") open(); }} aria-label={"Open " + p.title}>
         <Poster ev={p.ev} size="p" />
-        {vid && active && <Trailer id={vid} muted start={4} role="active" paused={covered} />}
+        {vid && active && <Trailer id={vid} muted={!own} start={4} role="active" paused={covered} />}
         {x.status === "soldout" && <span className="dx-badge">Sold out for now</span>}
       </div>
       <div className="dx-copy">

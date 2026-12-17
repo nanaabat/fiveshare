@@ -4,6 +4,7 @@
    Look follows Jesse's pin https://pin.it/14UKj3E87: athletes in motion on a flat studio field. The pin's field is orange, so the field here is black. No blur. */
 import { useEffect, useRef, useState } from "react";
 import { Trailer } from "./Trailer";
+import { useSoundOwner } from "./sound";
 import { PlanButtons, type SheetReq } from "./PlanSheet";
 import type { Pick } from "./curate";
 
@@ -29,10 +30,11 @@ function toPick(it: TourItem): Pick {
 
 function Card({ it, active, covered, onSheet }: { it: TourItem; active: boolean; covered: boolean; onSheet: (r: SheetReq) => void }) {
   const p = toPick(it);
+  const own = useSoundOwner("tour:" + it.id, active && !covered);
   return (
     <article className="tr-card" aria-label={it.title + ", " + it.when}>
       <img className="tr-still" src={BASE + "/dine/d/t/" + it.vid + ".jpg"} alt="" decoding="async" loading="lazy" />
-      {active && <Trailer id={it.vid} muted start={3} role="active" paused={covered} />}
+      {active && <Trailer id={it.vid} muted={!own} start={3} role="active" paused={covered} />}
       <div className="tr-shade" aria-hidden />
       <div className="tr-copy">
         <small>{it.when}</small>

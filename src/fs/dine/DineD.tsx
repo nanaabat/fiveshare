@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Ic, Poster } from "./parts";
 import { kindLabel, whenWord, ROW_LABEL, type DEv, type Kind, type Pick } from "./curate";
 import { Trailer, warmYouTube } from "./Trailer";
-import { useSound } from "./sound";
+import { useSound, useSoundOwner } from "./sound";
 import { InboxSheet, PlanButtons, PlanSheet, type SheetReq } from "./PlanSheet";
 import { DINE_SIGNIN_EVENT, usePlans } from "./plan";
 import type { LineEnv } from "../nana-line";
@@ -70,9 +70,11 @@ function Hero({ set, now, d, header, open, covered, onSheet, onInbox }: { set: P
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const [soundOn, toggleSound] = useSound();
-  const muted = !soundOn;
   const sec = useRef<HTMLElement>(null);
   const [offscreen, setOff] = useState(false);
+  /* Netflix style: the hero is heard while it is on screen, until the speaker is tapped to X; a card that starts playing lower down takes the sound over. */
+  const heroOwns = useSoundOwner("hero", !offscreen && !covered);
+  const muted = !heroOwns;
   useEffect(() => { warmYouTube(); }, []);
   useEffect(() => {
     const el = sec.current; if (!el) return;
@@ -107,7 +109,7 @@ function Hero({ set, now, d, header, open, covered, onSheet, onInbox }: { set: P
       </div>
       <div className="dh-bar">{header}</div>
       <button type="button" className={"dh-inbox" + (cur.ev.video ? "" : " solo")} aria-label={unseen ? "Reminders, " + unseen + " new" : "Reminders"} onClick={onInbox}>{Ic.bell(false)}{unseen > 0 && <i className="dh-inbox-dot">{unseen}</i>}</button>
-      {cur.ev.video && <button type="button" className="dh-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={toggleSound}>{muted ? Mute : Sound}</button>}
+      {cur.ev.video && <button type="button" className="dh-mute" data-sound-toggle aria-label={soundOn ? "Mute" : "Unmute"} aria-pressed={soundOn} onClick={(e) => { e.stopPropagation(); toggleSound(); }}>{soundOn ? Sound : Mute}</button>}
       <div className="dh-dots" aria-hidden>{set.map((p, n) => <i key={p.ev.id} className={n === i ? "on" : ""} />)}</div>
     </section>
   );

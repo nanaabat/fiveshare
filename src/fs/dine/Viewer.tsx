@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Ic, Poster, type DineState } from "./parts";
 import { Trailer } from "./Trailer";
-import { useSound } from "./sound";
+import { useSound, useSoundOwner } from "./sound";
 import { PlanButtons, FacesRow, type SheetReq } from "./PlanSheet";
 import { planMode } from "./plan";
 import { decode, ROW_LABEL, whenWord, kindLabel, type Pick } from "./curate";
@@ -14,7 +14,7 @@ export function Viewer({ set, start, d, now, onClose, onSheet }: { set: Pick[]; 
   const ref = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(start);
   const [soundOn, toggleSound] = useSound();
-  const muted = !soundOn;
+  const muted = !useSoundOwner("viewer", true);
   useEffect(() => {
     const h = document.documentElement; h.classList.add("dd-lock");
     const el = ref.current; if (el) el.scrollTop = start * el.clientHeight;
@@ -32,7 +32,7 @@ export function Viewer({ set, start, d, now, onClose, onSheet }: { set: Pick[]; 
   return (
     <div className="ddv" role="dialog" aria-modal="true" aria-label="Event">
       <button type="button" className="ddv-x" aria-label="Close" onClick={onClose}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg></button>
-      {hasVid && <button type="button" className="ddv-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={toggleSound}>{muted ? Ic.muted : Ic.sound}</button>}
+      {hasVid && <button type="button" className="ddv-mute" data-sound-toggle aria-label={soundOn ? "Mute" : "Unmute"} aria-pressed={soundOn} onClick={toggleSound}>{soundOn ? Ic.sound : Ic.muted}</button>}
       <div className="ddv-scroll" ref={ref}>
         {set.map((p, i) => {
           const ev = p.ev;
