@@ -243,6 +243,8 @@
   html .five-pine .rooms > .room-card:hover { box-shadow: 0 6px 22px rgba(0,0,0,.1); transform: translateY(-2px); }
   html .five-pine .loc-cta { max-width: 520px; margin: 0 !important; }
   html .five-mine, html main.page { max-width: 1100px; margin-inline: auto; }
+  /* Mine signed out: keep the Sign in button a sensible width (phone: full width) */
+  html .five-mine .five-empty > .btn-primary.big { max-width: 320px; justify-self: center; }
 }
 
 /* Netflix card scale steps (zoom on rail cards) */
