@@ -46,10 +46,11 @@ function Bar({ name, pop, local }: { name: string; pop?: boolean; local?: boolea
 }
 
 function Dock({ pill = "Add a friend" }: { pill?: string }) {
-  const items = [{ id: "groups", label: "Groups", icon: Ico.people }, { id: "friends", label: "Friends", icon: Ico.user }, { id: "followers", label: "Followers", icon: Ico.heart(false) }, { id: "find", label: "Find", icon: Ico.search }];
+  const [active, setActive] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("bar")) || "groups");
+  const items = [{ id: "groups", label: "Verse", icon: Ico.people }, { id: "friends", label: "Vaurs", icon: Ico.user }, { id: "followers", label: "Vous", icon: Ico.heart(false) }, { id: "find", label: "Vault", icon: Ico.search }];
   return (
     <>
-      <FloatDock items={items} active="groups" onSelect={() => {}} pill={pill} onPill={() => {}} ariaLabel="Pine navigation" />
+      <FloatDock items={items} active={active} onSelect={(id) => setActive(id)} pill={pill} onPill={() => {}} ariaLabel="Pine navigation" squareSlide />
       <PhoneTabs active="pine" onSelect={() => {}} />
     </>
   );

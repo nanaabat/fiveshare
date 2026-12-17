@@ -3283,9 +3283,9 @@ const MINE_ICONS: Record<MineTab, React.ReactNode> = {
   feed: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 7.5h14M5 12h10M5 16.5h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>,
   list: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 6.5h16M4 12h10M4 17.5h13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="18.2" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.6" /></svg>,
   branch: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="6" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /><circle cx="18" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /><circle cx="6" cy="18" r="2" stroke="currentColor" strokeWidth="1.5" /><path d="M6 8v8M18 8v1.25A5 5 0 0 1 13 14.25H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+};
 const PINE_PREVIEW = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pinepreview") === "1";
 const PINE_TAB_ICON = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M9 3.5v17M15 3.5v17M4 9h16M4 15h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
-};
 function MineView({ ctx, env, user, token, tick, onSignIn, onDrop, onSettings, onEdit, onCreateEvent, onSession, onLine }: { ctx: Ctx; env: LineEnv; user: User | null; token: string | null; tick: number; onSignIn: () => void; onDrop: (c: DropCtx) => void; onSettings: () => void; onEdit: () => void; onCreateEvent: () => void; onSession: (k: "music" | "game") => void; onLine: () => void }) {
   const [tab, setTab] = useState<MineTab>("masonry");
   // Pine mock: ?minetab=pine opens the repurposed Pine tab (only with ?pinepreview=1).
@@ -3432,7 +3432,8 @@ function PineView({ ctx, env, user, token, mySchool, onSignIn, onLocation }: { c
     if (!token) { onSignIn(); return; }
     try { const r = await api<{ following: boolean }>("/api/users/" + p.username + "/follow", { method: "POST", token }); setRows((x) => x.map((y) => y.id === p.id ? { ...y, iFollow: r.following } : y)); env.flash(r.following ? "Following @" + p.username : "Unfollowed"); } catch (x) { env.flash((x as Error).message); }
   };
-  const items = [{ id: "groups", label: "Groups", icon: Ico.people }, { id: "friends", label: "Friends", icon: Ico.user }, { id: "followers", label: "Followers", icon: Ico.heart(false) }, { id: "find", label: "Find", icon: Ico.search }];
+  const pinePreviewBar = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pinepreview") === "1";
+  const items = pinePreviewBar ? [{ id: "groups", label: "Verse", icon: Ico.people }, { id: "friends", label: "Vaurs", icon: Ico.user }, { id: "followers", label: "Vous", icon: Ico.heart(false) }, { id: "find", label: "Vault", icon: Ico.search }] : [{ id: "groups", label: "Groups", icon: Ico.people }, { id: "friends", label: "Friends", icon: Ico.user }, { id: "followers", label: "Followers", icon: Ico.heart(false) }, { id: "find", label: "Find", icon: Ico.search }];
   return (
     <section className="five-pine ii1-line-surface">
       <FiveBar center={<h1 className="fs-bar__title">{room === "groups" ? "Groups" : room === "friends" ? "Friends" : room === "followers" ? "Followers" : "Find people"}</h1>} right={<ShareIconButton label="Share Pine" onClick={() => sharePage("pine", SITE, user?.username)} />} />
@@ -3448,7 +3449,7 @@ function PineView({ ctx, env, user, token, mySchool, onSignIn, onLocation }: { c
               <button className={"chip-btn" + (p.iFollow ? " on" : "")} onClick={() => void follow(p)}>{p.iFollow ? "Following" : "Follow"}</button></li>))}</ul>
         </div>
       )}
-      <FloatDock items={items} active={room} onSelect={(id) => { setRows([]); setRoom(id as typeof room); window.scrollTo(0, 0); }} pill="Add a friend" onPill={() => { setRows([]); setRoom("find"); }} ariaLabel="Pine navigation" />
+      <FloatDock items={items} active={room} onSelect={(id) => { setRows([]); setRoom(id as typeof room); window.scrollTo(0, 0); }} pill="Add a friend" onPill={() => { setRows([]); setRoom("find"); }} ariaLabel="Pine navigation" squareSlide={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pinepreview") === "1"} />
     </section>
   );
 }

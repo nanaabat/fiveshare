@@ -78,7 +78,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTil
 export type DockItem = { id: string; label: string; icon: ReactNode };
 /** nana Line floating dock: two icons, a wide pill, two icons. Used on every tab as the upper dock. */
 const DOCK_DOUBLE_TAP_MS = 320;
-export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "Section navigation", pillDoubleTap = false, hintKey = "fs_dock_drop_hint" }: { items: DockItem[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; ariaLabel?: string; pillDoubleTap?: boolean; hintKey?: string }) {
+export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "Section navigation", pillDoubleTap = false, hintKey = "fs_dock_drop_hint", squareSlide = false }: { items: DockItem[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; ariaLabel?: string; pillDoubleTap?: boolean; hintKey?: string; squareSlide?: boolean }) {
   const lastTap = useRef<number | null>(null); const armTimer = useRef<number | undefined>(undefined);
   const [armed, setArmed] = useState(false); const [hint, setHint] = useState(false);
   const needDouble = () => pillDoubleTap && !(typeof window !== "undefined" && window.matchMedia?.("(min-width: 821px)").matches);
@@ -91,6 +91,21 @@ export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "
     lastTap.current = now; setArmed(true); window.clearTimeout(armTimer.current); armTimer.current = window.setTimeout(() => { setArmed(false); lastTap.current = null; }, DOCK_DOUBLE_TAP_MS);
   };
   const pillLabel = pillDoubleTap ? pill + ", double tap to drop" : pill;
+  /* Pine mock (squareSlide): ONE shared black filleted-square indicator that slides to the selected icon. */
+  const navRef = useRef<HTMLElement>(null);
+  const [ind, setInd] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  useEffect(() => {
+    if (!squareSlide) return;
+    const place = () => {
+      const nav = navRef.current; const ic = nav?.querySelector<HTMLElement>(".ii1-line-dock__icon-btn.is-on .ii1-line-dock__icon");
+      if (!nav || !ic) { setInd(null); return; }
+      const a = nav.getBoundingClientRect(), b = ic.getBoundingClientRect();
+      setInd({ x: b.left - a.left - 3, y: b.top - a.top - 3, w: b.width + 6, h: b.height + 6 });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [squareSlide, active]);
   const btn = (it: DockItem) => (
     <button key={it.id} type="button" className={"ii1-line-dock__icon-btn" + (active === it.id ? " is-on" : "")} aria-current={active === it.id ? "page" : undefined} aria-label={it.label} title={it.label} onClick={() => onSelect(it.id)}>
       <span className="ii1-line-dock__icon" aria-hidden>{it.icon}</span>
@@ -98,7 +113,8 @@ export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "
     </button>
   );
   return (
-    <nav className="ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked" aria-label={ariaLabel}>
+    <nav ref={navRef} className={"ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked" + (squareSlide ? " pc-verse-dock" : "")} aria-label={ariaLabel}>
+      {squareSlide && ind && <span className="pc-verse-ind" aria-hidden style={{ width: ind.w, height: ind.h, transform: "translate(" + ind.x + "px, " + ind.y + "px)" }} />}
       {items.slice(0, 2).map(btn)}
       <button type="button" className={"ii1-line-dock__drop" + (armed ? " is-compose-armed" : "")} aria-label={pillLabel} title={pillDoubleTap ? "Double tap to drop" : pill} onClick={tapPill}>{pill}{hint ? <span className="ii1-line-dock__action-hint" aria-hidden>Double tap</span> : null}</button>
       {items.slice(2, 4).map(btn)}
