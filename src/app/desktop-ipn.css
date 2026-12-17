@@ -37,63 +37,101 @@
   }
   html :is(button, a, [role="button"], [role="tab"]) { cursor: pointer; }
 
-  /* ================= Instagram-style left sidebar (from the existing tab bar) ================= */
+  /* ================= Instagram desktop sidebar (matched to Instagram's logged-in left nav) ================= */
+  html {
+    --ipn-ig-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --ipn-side-bg: #fff;
+    --ipn-side-fg: #000;
+    --ipn-side-line: #dbdbdb;
+    --ipn-hover: rgba(0, 0, 0, .05);
+  }
+  html[data-esi-theme="dark"]:not(:has(.dn-d)):not(:has(.wf-feed)) { --ipn-side-bg: #000; --ipn-side-fg: #f5f5f5; --ipn-side-line: #262626; --ipn-hover: rgba(255,255,255,.1); }
+  html:has(.dn-d) { --ipn-side-bg: #000; --ipn-side-fg: #f5f5f5; --ipn-side-line: #262626; --ipn-hover: rgba(255,255,255,.1); }
+  html:has(.wf-feed[data-wine-theme="dark"]) { --ipn-side-bg: #161616; --ipn-side-fg: #f5f5f5; --ipn-side-line: #262626; --ipn-hover: rgba(255,255,255,.1); }
+  html #ipn-side-host { display: contents; }
+  /* the app's own tab bar stays in the DOM (phone layout) but is hidden on desktop; the sidebar copy is in #ipn-side-host */
+  html body > :not(#ipn-side-host) .ii1-phone-tabs { display: none !important; }
+
   html .ii1-phone-tabs {
     position: fixed !important; left: 0 !important; top: 0 !important; bottom: 0 !important; right: auto !important;
     width: var(--ipn-side) !important; max-width: none !important; height: 100vh;
     transform: none !important; -webkit-transform: none !important;
-    display: flex !important; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px;
-    padding: 96px 12px 84px; margin: 0;
+    display: flex !important; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0;
+    padding: 8px 12px 84px; margin: 0; box-sizing: border-box;
     border: 0 !important; border-right: 1px solid var(--ipn-side-line) !important; border-radius: 0 !important;
     background: var(--ipn-side-bg) !important; color: var(--ipn-side-fg) !important; box-shadow: none !important;
     z-index: 95; contain: none;
-    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;   /* Wine hides the phone bar at scroll; the sidebar always shows */
+    font-family: var(--ipn-ig-font);
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
   }
-  html .ii1-phone-tabs::before {          /* collapsed rail: five app mark */
-    content: ""; position: absolute; top: 30px; left: 50%; width: 28px; height: 28px; transform: translateX(-50%);
-    background: url("/icon.svg") center / contain no-repeat; border-radius: 8px;
+  /* rail (1024-1263): five app icon where Instagram shows its camera glyph */
+  html .ii1-phone-tabs::before {
+    content: ""; display: block; flex: none; height: 92px; box-sizing: border-box; margin: 0 -12px 16px;
+    background: url("/icon.svg") center 32px / 24px 24px no-repeat;
   }
-  html .ii1-phone-tabs__item {
-    position: relative; flex-direction: row; justify-content: center; align-items: center; gap: 16px;
-    min-height: 48px; padding: 12px; margin: 0; border-radius: 8px;
+  html .ii1-phone-tabs__item, html #ipn-search {
+    position: relative; display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 16px;
+    height: 48px; min-height: 48px; padding: 12px; margin: 4px 0; box-sizing: border-box;
+    border: 0; border-radius: 8px; width: 100%;
     color: var(--ipn-side-fg) !important; background: transparent;
-    transition: background-color .15s ease, transform .15s ease;
+    font: 400 16px/20px var(--ipn-ig-font); text-align: left;
+    transition: background-color .1s ease;
   }
-  html .ii1-phone-tabs__item:active { transform: scale(.96); }
-  html .ii1-phone-tabs__item:hover { background: var(--ipn-hover); }
-  html .ii1-phone-tabs__item:hover .ii1-phone-tabs__icon { transform: scale(1.06); }
-  html .ii1-phone-tabs__icon { width: 28px; height: 28px; flex: none; }
-  html .ii1-phone-tabs__label { display: none; font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 20px; opacity: 1 !important; color: inherit !important; }
-  html .ii1-phone-tabs__item.is-active .ii1-phone-tabs__label { font-weight: 700; }
+  html #ipn-search { order: 0; cursor: pointer; }
+  html .ii1-phone-tabs__item:active, html #ipn-search:active { transform: none; }
+  html .ii1-phone-tabs__item:active svg, html #ipn-search:active svg { transform: scale(.95); }
+  html .ii1-phone-tabs__item:hover, html #ipn-search:hover { background: var(--ipn-hover); }
+  html .ii1-phone-tabs__item:hover .ii1-phone-tabs__icon { transform: none; }
+  html .ii1-phone-tabs__icon, html #ipn-search svg { width: 24px !important; height: 24px !important; flex: none; display: grid; place-items: center; }
+  html .ii1-phone-tabs__icon > svg { width: 24px !important; height: 24px !important; }
+  html #ipn-search svg { width: 24px; height: 24px; }
+  html .ii1-phone-tabs__avatar { width: 24px !important; height: 24px !important; border-radius: 50%; object-fit: cover; }
+  html .ii1-phone-tabs__label, html #ipn-search span { display: none; font: 400 16px/20px var(--ipn-ig-font); letter-spacing: 0; opacity: 1 !important; color: inherit !important; }
+  /* active: bold label + heavier icon, like Instagram */
+  html .ii1-phone-tabs__item.is-active .ii1-phone-tabs__label, html #ipn-search.is-active span { font-weight: 700; }
+  html .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon svg { stroke-width: 2.6; }
+  html .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon svg :is(rect, path, circle) { stroke-width: 2.6; }
+  html .ii1-phone-tabs__item--avatar.is-active .ii1-phone-tabs__avatar { outline: 2px solid var(--ipn-side-fg); outline-offset: 1px; }
   html:has(.dn-d) .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon,
-  html:has(.wf-feed[data-wine-theme="dark"]) .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { background: #fff; color: #000; }
-  /* Mine (profile) sits low, above "More", like Instagram's Profile */
-  html .ii1-phone-tabs__item--avatar { order: 9; margin-top: auto; }
-  html .ii1-phone-tabs__dot { top: 10px; right: auto; left: 34px; }
-  /* tooltips on the collapsed rail (Pinterest) */
-  html .ii1-phone-tabs__item::after {
+  html:has(.wf-feed[data-wine-theme="dark"]) .ii1-phone-tabs__item.is-active .ii1-phone-tabs__icon { background: none; color: inherit; }
+  /* Mine (profile avatar) sits last in the list, above "More" */
+  /* Mine (profile avatar) follows the list, like Instagram's Profile (not pinned to the bottom) */
+  html .ii1-phone-tabs__item--avatar { order: 9; margin-top: 4px; }
+  /* signed-out default avatar is dark grey; keep it visible on the dark sidebars */
+  html:has(.dn-d) .ipn-side .ii1-phone-tabs__avatar.is-fallback,
+  html:has(.wf-feed[data-wine-theme="dark"]) .ipn-side .ii1-phone-tabs__avatar.is-fallback,
+  html[data-esi-theme="dark"]:not(:has(.dn-d)):not(:has(.wf-feed)) .ipn-side .ii1-phone-tabs__avatar.is-fallback { filter: invert(1) brightness(1.6); }
+  html .ii1-phone-tabs__dot { top: 8px; right: auto; left: 30px; }
+  /* keyboard focus: Instagram-like ring inside the rounded item */
+  html .ii1-phone-tabs__item:focus-visible, html #ipn-search:focus-visible, html #ipn-more > button:focus-visible, html #ipn-brand:focus-visible {
+    outline: 2px solid var(--ipn-side-fg) !important; outline-offset: -2px;
+  }
+  /* tooltips on the collapsed rail */
+  html .ii1-phone-tabs__item::after, html #ipn-search::after {
     content: attr(aria-label); position: absolute; left: calc(100% + 14px); top: 50%; transform: translate(-4px, -50%);
-    padding: 6px 10px; border-radius: 8px; background: #111; color: #fff; font: 600 13px/16px var(--esi-font-inter), Inter, system-ui, sans-serif;
+    padding: 6px 10px; border-radius: 8px; background: #111; color: #fff; font: 600 13px/16px var(--ipn-ig-font);
     white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s ease, transform .12s ease; z-index: 3;
     box-shadow: 0 4px 14px rgba(0,0,0,.18);
   }
-  html .ii1-phone-tabs__item:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(0, -50%); }
+  html .ii1-phone-tabs__item:is(:hover, :focus-visible)::after, html #ipn-search:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(0, -50%); }
 
-  /* injected by desk-ipn.js: brand link + More */
-  html #ipn-brand { position: fixed; z-index: 96; top: 22px; left: 12px; width: 48px; height: 44px; border-radius: 8px; display: block; }
-  html #ipn-brand:hover { background: var(--ipn-hover); }
+  /* brand link over the logo area */
+  html #ipn-brand { position: fixed; z-index: 96; top: 25px; left: 12px; width: 48px; height: 40px; border-radius: 8px; display: block; }
+  html #ipn-brand:hover { background: transparent; }
   html #ipn-brand span { display: none; }
+  /* More, pinned at the bottom */
   html #ipn-more { position: fixed; z-index: 96; left: 12px; bottom: 20px; width: 48px; }
   html #ipn-more > button {
-    display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; min-height: 48px; padding: 12px; border: 0; border-radius: 8px;
-    background: transparent; color: var(--ipn-side-fg); font: 400 16px/20px var(--esi-font-inter), Inter, system-ui, sans-serif; position: relative;
+    display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; height: 48px; min-height: 48px; padding: 12px; margin: 4px 0; box-sizing: border-box;
+    border: 0; border-radius: 8px;
+    background: transparent; color: var(--ipn-side-fg); font: 400 16px/20px var(--ipn-ig-font); position: relative;
   }
   html #ipn-more > button:hover, html #ipn-more.open > button { background: var(--ipn-hover); }
-  html #ipn-more > button svg { width: 26px; height: 26px; flex: none; }
+  html #ipn-more > button svg { width: 24px; height: 24px; flex: none; }
   html #ipn-more > button span { display: none; }
   html #ipn-more > button::after {
     content: "More"; position: absolute; left: calc(100% + 14px); top: 50%; transform: translate(-4px, -50%); padding: 6px 10px; border-radius: 8px;
-    background: #111; color: #fff; font: 600 13px/16px var(--esi-font-inter), Inter, sans-serif; opacity: 0; pointer-events: none; transition: opacity .12s, transform .12s;
+    background: #111; color: #fff; font: 600 13px/16px var(--ipn-ig-font); opacity: 0; pointer-events: none; transition: opacity .12s, transform .12s;
   }
   html #ipn-more > button:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(0, -50%); }
   html #ipn-more .ipn-menu {
@@ -101,7 +139,7 @@
     background: var(--esi-surface, #fff); color: var(--esi-text); box-shadow: 0 4px 24px rgba(0,0,0,.16), 0 0 0 1px var(--esi-border-subtle);
   }
   html #ipn-more.open .ipn-menu { display: block; }
-  html #ipn-more .ipn-menu a { display: block; padding: 14px 16px; border-radius: 8px; color: inherit; text-decoration: none; font: 400 15px/18px var(--esi-font-inter), Inter, sans-serif; }
+  html #ipn-more .ipn-menu a { display: block; padding: 14px 16px; border-radius: 8px; color: inherit; text-decoration: none; font: 400 15px/18px var(--ipn-ig-font); }
   html #ipn-more .ipn-menu a:hover { background: color-mix(in srgb, var(--esi-text) 6%, transparent); }
 
   /* ================= Pinterest-style sticky search bar ================= */
@@ -254,12 +292,16 @@
 /* Instagram full sidebar from 1264px: 244px, labelled, wordmark */
 @media (min-width: 1264px) {
   html { --ipn-side: 244px; }
-  html .ii1-phone-tabs { padding: 96px 12px 84px; }
-  html .ii1-phone-tabs::before { left: 24px; top: 34px; transform: none; width: 84px; height: 30px; border-radius: 0; background: var(--ipn-side-fg); -webkit-mask: var(--ipn-wm) left center / contain no-repeat; mask: var(--ipn-wm) left center / contain no-repeat; }
-  html .ii1-phone-tabs__item { justify-content: flex-start; }
-  html .ii1-phone-tabs__label { display: block; }
-  html .ii1-phone-tabs__item::after, html #ipn-more > button::after { display: none; }
-  html #ipn-brand { width: 120px; left: 12px; }
+  html .ii1-phone-tabs { padding: 8px 12px 84px; }
+  html .ii1-phone-tabs::before {
+    height: 92px; margin: 0 -12px 16px;
+    background: var(--ipn-side-fg); -webkit-mask: var(--ipn-wm) left center / 103px auto no-repeat; mask: var(--ipn-wm) left center / 103px auto no-repeat;
+    -webkit-mask-position: 24px 33px; mask-position: 24px 33px;
+  }
+  html .ii1-phone-tabs__item, html #ipn-search { justify-content: flex-start; }
+  html .ii1-phone-tabs__label, html #ipn-search span { display: block; }
+  html .ii1-phone-tabs__item::after, html #ipn-search::after, html #ipn-more > button::after { display: none; }
+  html #ipn-brand { width: 140px; left: 12px; }
   html #ipn-more { width: 220px; }
   html #ipn-more > button { justify-content: flex-start; }
   html #ipn-more > button span { display: inline; }

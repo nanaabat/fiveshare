@@ -3,6 +3,7 @@
    and Netflix-style arrows + arrow-key scrolling on the Dine rows. Ported from the local mock's desk-ipn.js into React.
    Below 1024px nothing is rendered and no class, attribute or listener is added, so phone views are untouched. */
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 /* desktop-ipn.css is loaded by the effect below as a <link> appended at the END of <head>, so it wins the cascade over the Dine/Wine CSS chunks that components import (those are emitted after layout CSS). */
 
 const DESK = "(min-width: 1024px)";
@@ -55,6 +56,58 @@ function fillPendingSearch(): () => void {
   return () => window.clearTimeout(timer);
 }
 
+
+/* Desktop sidebar tab list. The app renders its phone tab bar (nav.ii1-phone-tabs) AFTER the page content, so on desktop
+   a copy is rendered through a portal at the start of <body> (keyboard order: sidebar first) and the original is hidden
+   with desktop CSS. The app's own DOM is never moved, so React updates and the phone view are untouched. Each copied
+   button forwards activation to the real button. */
+type SideItem = { key: string; label: string; cls: string; html: string; current: boolean };
+function SideTabs() {
+  const [items, setItems] = useState<SideItem[]>([]);
+  const [search, setSearch] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      const nav = document.querySelector("nav.ii1-phone-tabs:not(.ipn-side)");
+      const next: SideItem[] = nav ? Array.from(nav.querySelectorAll<HTMLButtonElement>(":scope > button.ii1-phone-tabs__item")).map((b, i) => ({
+        key: b.getAttribute("aria-label") || String(i), label: b.getAttribute("aria-label") || "", cls: b.className,
+        html: b.innerHTML, current: b.getAttribute("aria-current") === "page",
+      })) : [];
+      setItems((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+      setSearch(new URLSearchParams(location.search).get("tab") === "search");
+    };
+    read();
+    let raf = 0;
+    const mo = new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(read); });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-current", "src"] });
+    const iv = window.setInterval(read, 700);
+    return () => { mo.disconnect(); cancelAnimationFrame(raf); window.clearInterval(iv); };
+  }, []);
+  const activate = (label: string) => {
+    const b = Array.from(document.querySelectorAll<HTMLButtonElement>("nav.ii1-phone-tabs:not(.ipn-side) > button.ii1-phone-tabs__item")).find((x) => x.getAttribute("aria-label") === label);
+    b?.click();
+  };
+  const order = (it: SideItem) => (it.label === "Mine" ? 9 : 0);
+  const sorted = [...items].sort((a, b) => order(a) - order(b));
+  const first = sorted.filter((i) => i.label !== "Mine");
+  const mine = sorted.filter((i) => i.label === "Mine");
+  const btn = (it: SideItem) => (
+    <button key={it.key} type="button" className={(search ? it.cls.replace(" is-active", "") : it.cls).replace("ii1-phone-tabs__item", "ii1-phone-tabs__item ipn-side-item")} aria-label={it.label}
+      aria-current={it.current && !search ? "page" : undefined} onClick={() => activate(it.label)} dangerouslySetInnerHTML={{ __html: it.html }} />
+  );
+  // Keep the copied active state in sync: on the Search view the app marks Dine active, so drop it there.
+  return (
+    <nav className="ii1-phone-tabs ipn-side" aria-label="five tabs">
+      {first.slice(0, 1).map(btn)}
+      <button type="button" id="ipn-search" aria-label="Search" aria-current={search ? "page" : undefined} className={search ? "is-active" : undefined}
+        onClick={() => { location.href = (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/?tab=search"; }}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M16 16l5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><span>Search</span>
+      </button>
+      {first.slice(1).map(btn)}
+      {mine.map(btn)}
+    </nav>
+  );
+}
+
 function SearchIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3a7 7 0 1 0 4.2 12.6l4.6 4.6 1.4-1.4-4.6-4.6A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z" /></svg>;
 }
@@ -66,6 +119,14 @@ export function DeskChrome() {
   const desk = useDesktop();
   const [ph, setPh] = useState("Search five");
   const [more, setMore] = useState(false);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!desk) { setHost(null); return; }
+    let h = document.getElementById("ipn-side-host");
+    if (!h) { h = document.createElement("div"); h.id = "ipn-side-host"; document.body.insertBefore(h, document.body.firstChild); }
+    setHost(h);
+    return () => { h?.remove(); };
+  }, [desk]);
   useEffect(() => fillPendingSearch(), []);
 
   useEffect(() => {
@@ -162,16 +223,10 @@ export function DeskChrome() {
     const cur = document.documentElement.getAttribute("data-esi-theme");
     const u = new URL(location.href); u.searchParams.set("theme", cur === "dark" ? "light" : "dark"); location.href = u.toString();
   };
-  return (
+  const sidebar = (
     <>
-      <div id="ipn-top" role="search">
-        <form autoComplete="off" onSubmit={(e) => { e.preventDefault(); const q = (e.currentTarget.elements.namedItem("q") as HTMLInputElement)?.value.trim() || ""; goSearch(q); }}>
-          <SearchIcon />
-          <input type="search" name="q" aria-label="Search five" placeholder={ph} />
-          <kbd aria-hidden="true">/</kbd>
-        </form>
-      </div>
       <a id="ipn-brand" href={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/"} aria-label="five home"><span>five</span></a>
+      <SideTabs />
       <div id="ipn-more" className={more ? "open" : undefined}>
         <button type="button" aria-haspopup="menu" aria-expanded={more} onClick={() => setMore((m) => !m)}><MoreIcon /><span>More</span></button>
         <div className="ipn-menu" role="menu">
@@ -180,6 +235,18 @@ export function DeskChrome() {
           <a role="menuitem" href="?tab=mine">Settings</a>
           <a role="menuitem" href="?tab=mine">Sign in / Switch account</a>
         </div>
+      </div>
+    </>
+  );
+  return (
+    <>
+      {host && createPortal(sidebar, host)}
+      <div id="ipn-top" role="search">
+        <form autoComplete="off" onSubmit={(e) => { e.preventDefault(); const q = (e.currentTarget.elements.namedItem("q") as HTMLInputElement)?.value.trim() || ""; goSearch(q); }}>
+          <SearchIcon />
+          <input type="search" name="q" aria-label="Search five" placeholder={ph} />
+          <kbd aria-hidden="true">/</kbd>
+        </form>
       </div>
     </>
   );
