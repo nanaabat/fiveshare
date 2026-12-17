@@ -56,7 +56,8 @@ export function reminderPlan(it, plan, now) {
   const start = ms(plan && plan.slot_at) ?? ms(it.start);
   if (start == null) return { error: "This one doesn't have a date yet, so there's nothing to remind you about" };
   const dateonly = Boolean(it.dateonly);
-  let fire = dateonly ? elevenEt(start) : start - 3600e3;
+  const lead = it.drop ? 15 * 60e3 : 3600e3;
+  let fire = dateonly ? elevenEt(start) : start - lead;
   if (fire < now + 6e4) {
     if ((dateonly ? start + 864e5 : start) <= now) return { error: "This already started" };
     fire = now + 6e4;
@@ -65,9 +66,9 @@ export function reminderPlan(it, plan, now) {
   const when = dateonly ? fmtDay(start) : fmtDay(start) + " · " + fmtTime(start) + " ET";
   const where = go ? (plan && plan.venue) || it.place || "" : it.airs || it.place || "";
   const body = go
-    ? (dateonly ? "It's today" : "Starts in 1 hour") + (plan ? ": you're pulling up" : "") + (where ? " · " + where : "") + ". Tap for your plan and tickets."
-    : (dateonly ? "It's on today" : "Starts in 1 hour") + (where ? " on " + where : "") + ". Tap to join the watch party.";
-  return { fire, start, when, body, cta: go ? "Pull up" : "Join the watch party", text: (dateonly ? "We'll ping you that morning (11 AM ET)" : "We'll ping you 1 hour before") + (go ? " with your plan and the tickets link" : " with the watch party") };
+    ? (dateonly ? "It's today" : it.drop ? "Drops in 15 min" : "Starts in 1 hour") + (plan ? ": you're pulling up" : "") + (where ? " · " + where : "") + ". Tap for your plan and tickets."
+    : (dateonly ? "It's on today" : it.drop ? "Drops in 15 min" : "Starts in 1 hour") + (where ? " on " + where : "") + ". Tap to join the watch party.";
+  return { fire, start, when, body, cta: go ? "Pull up" : "Join the watch party", text: (dateonly ? "We'll ping you that morning (11 AM ET)" : it.drop ? "We'll ping you 15 min before it drops" : "We'll ping you 1 hour before") + (go ? " with your plan and the tickets link" : " with the watch party") };
 }
 
 const shapePlan = (r) => ({ itemId: r.item_id, mode: r.mode, slot: r.slot || null, slotAt: r.slot_at || null, venue: r.venue || null, party: r.party || null, partyPlace: r.party_place || null, chainId: r.chain_id || null, createdAt: r.created_at, updatedAt: r.updated_at });

@@ -233,7 +233,13 @@ export function DineD({ d, now, header, events, env }: Omit<DirProps, "picks"> &
     const hero = HERO.map((id) => byId.get(id)).filter(Boolean) as Pick[];
     const top = all.filter((p) => p.top).sort((a, b) => (a.top! - b.top!)).slice(0, 10);
     const strip = STRIP.map((id) => byId.get(id)).filter(Boolean) as Pick[];
-    const rows = ROWS.map((r) => ({ ...r, set: r.row === "STRIP" ? strip : all.filter((p) => p.row === r.row).sort((a, b) => (a.tier === b.tier ? a.t - b.t : a.tier === "photo" ? -1 : 1)) }));
+    const rows = ROWS.map((r) => ({ ...r, set: r.row === "STRIP" ? strip : all.filter((p) => p.row === r.row).sort((a, b) => {
+      if (r.row === "drops") {
+        const ap = a.t < now - 3 * 36e5 ? 1 : 0, bp = b.t < now - 3 * 36e5 ? 1 : 0;
+        if (ap !== bp) return ap - bp;
+      }
+      return a.tier === b.tier ? a.t - b.t : a.tier === "photo" ? -1 : 1;
+    }) }));
     return { hero, top, rows };
   }, [all]);
   const [view, setView] = useState<{ set: Pick[]; i: number } | null>(null);

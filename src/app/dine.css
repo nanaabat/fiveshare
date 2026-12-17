@@ -435,13 +435,13 @@ html.dine-d body, html.dine-d .app { background: #000; }
 .st-h { font-family: "Anton", var(--esi-font-sans); font-weight: 400; font-size: 24px; line-height: 28px; letter-spacing: .01em; text-transform: uppercase; }
 .st-src { display: block; padding: 2px 16px 0; font: 500 11px/15px var(--esi-font-sans); color: var(--d-mute); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.st-scroll { list-style: none; margin: 0; padding: 22px 16px 6px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-left: 16px; }
+.st-scroll { list-style: none; margin: 0; padding: 48px 16px 6px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-left: 16px; }
 .st-scroll::-webkit-scrollbar { display: none; }
-.st-card { position: relative; flex: none; width: min(78vw, 312px); height: 430px; border-radius: 6px; overflow: visible; background: #000; color: #fff; scroll-snap-align: start; isolation: isolate; }
-.st-num { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); z-index: 1; font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 392px; line-height: .82; letter-spacing: -.02em; pointer-events: none; user-select: none; white-space: nowrap; }
-.st-card.two .st-num { font-size: 340px; letter-spacing: -.045em; top: -10px; }
+.st-card { position: relative; flex: none; width: min(86vw, 336px); height: 430px; border-radius: 6px; overflow: visible; background: #000; color: #fff; scroll-snap-align: start; isolation: isolate; }
+.st-num { position: absolute; left: 50%; top: -18px; transform: translateX(-50%) scaleX(.62); transform-origin: center top; z-index: 1; font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 430px; line-height: .82; letter-spacing: -.02em; pointer-events: none; user-select: none; white-space: nowrap; }
+.st-card.two .st-num { font-size: 400px; letter-spacing: -.045em; top: -12px; transform: translateX(-50%) scaleX(.40); }
 .st-num--solid { color: #fff; -webkit-text-stroke: 0; } /* men's black poster: solid white numeral, no outline */
-.st-media { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 2; overflow: hidden; border-radius: 0 0 6px 6px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28%); mask-image: linear-gradient(to bottom, transparent 0, #000 28%); }
+.st-media { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; z-index: 2; overflow: hidden; border-radius: 0 0 6px 6px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28%); mask-image: linear-gradient(to bottom, transparent 0, #000 28%); }
 .st-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: grayscale(1) contrast(1.08); }
 .st-media .dd-trailer { filter: grayscale(1) contrast(1.08); }
 .st-media::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); z-index: 1; pointer-events: none; }
@@ -449,12 +449,12 @@ html.dine-d body, html.dine-d .app { background: #000; }
 .st-card.two .st-tag { top: 84px; }
 .st-tag b { position: relative; z-index: 1; font-family: "Anton", sans-serif; font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .02em; color: inherit; background: transparent; padding: 0; }
 .st-circle { position: absolute; inset: -6px -8px; width: calc(100% + 16px); height: calc(100% + 12px); overflow: visible; }
-.st-stats { position: absolute; z-index: 4; right: 12px; top: 118px; width: 42%; margin: 0; padding: 0 0 0 11px; list-style: none; display: flex; flex-direction: column; gap: 18px; color: #fff;
+.st-stats { position: absolute; z-index: 4; right: 8px; top: 132px; width: 92px; margin: 0; padding: 0 0 0 11px; list-style: none; display: flex; flex-direction: column; gap: 18px; color: #fff;
   background: repeating-linear-gradient(to bottom, currentColor 0 1.5px, transparent 1.5px 8px) left top / 5px 100% no-repeat; border-left: 1.5px solid currentColor; }
-.st-card.two .st-stats { top: 122px; width: 40%; }
+.st-card.two .st-stats { top: 136px; width: 88px; }
 .st-stats li { position: relative; display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 0; box-shadow: 0 7px 8px -7px rgba(255,255,255,.55); }
 .st-stats li::before { content: ""; position: absolute; left: -16px; top: 8px; width: 10px; height: 2px; background: currentColor; }
-.st-stats b { font-family: "Anton", sans-serif; font-weight: 400; font-size: 16px; line-height: 1.02; letter-spacing: .01em; text-transform: uppercase; }
+.st-stats b { font-family: "Anton", sans-serif; font-weight: 400; font-size: 15px; line-height: 1.02; letter-spacing: .01em; text-transform: uppercase; }
 .st-stats small { font: 700 9.5px/1.25 "Space Mono", ui-monospace, monospace; color: #e5e5ea; }
 .st-foot { position: absolute; z-index: 4; left: 14px; right: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; color: #fff; }
 .st-foot strong { font-family: "Anton", sans-serif; font-weight: 400; font-size: 27px; line-height: 1.04; letter-spacing: .01em; text-transform: uppercase; }
@@ -520,3 +520,4 @@ html.dine-d body, html.dine-d .app { background: #000; }
 .tr-btn { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #fff; color: #111; font: 650 13px/1 var(--esi-font-sans); }
 .tr-btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
 .tr-btn.done { background: #2c2c2e; color: #fff; }
+.tr-btn span, .tr-btn svg { color: inherit; }
