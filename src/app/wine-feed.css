@@ -1115,3 +1115,9 @@ body:has(.wf-feed[data-wine-theme="light"]) { background: #F5F4F7; }
 .wf-stage .wf-side.is-on .wf-side-kind { left: 7px; bottom: 7px; min-width: 12px; height: 12px; padding: 0 2px; border-radius: 3px 3px 3px 6px; font-size: 8px; line-height: 12px; }
 /* final4: the older .wf-side.is-on rule still scaled the selected thumbnail up 3%; keep it the same size as the others */
 .wf-stage .wf-side.is-on { transform: none; }
+
+/* Wine v12 fix after the 1f08d47 release merge: Five's app-wide src/app/avatar.css (loaded last) forces every
+   .wf-av and .wf-av > img to border-radius 50% !important. Jesse's Wine rule is the rounded-square header avatar
+   (nana/Line layout, 34px, 10px radius), so restore it for Wine header avatars only, with higher specificity. */
+.wf-feed .wf-people .wf-av, .wf-feed .wf-people .wf-author--btn .wf-av { border-radius: 10px !important; }
+.wf-feed .wf-people .wf-av > img { border-radius: 10px !important; }
