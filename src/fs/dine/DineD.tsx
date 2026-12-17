@@ -5,19 +5,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Ic, Poster } from "./parts";
 import { kindLabel, whenWord, ROW_LABEL, type DEv, type Kind, type Pick } from "./curate";
-import { Trailer } from "./Trailer";
+import { Trailer, warmYouTube } from "./Trailer";
+import { useSound } from "./sound";
+import { InboxSheet, PlanButtons, PlanSheet, type SheetReq } from "./PlanSheet";
+import { DINE_SIGNIN_EVENT, usePlans } from "./plan";
+import type { LineEnv } from "../nana-line";
 import { Viewer } from "./Viewer";
+import { SportRowView, useSports, VsSplit, type VsTeam } from "./Sports";
+import { DropRow } from "./DropRows";
+import { TournamentRow, useTournaments } from "./Tournaments";
 import type { DirProps } from "./DineScreen";
 import type { DineState } from "./parts";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
-type Item = { id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean };
+type Item = { mp4?: string | null; id: string; feed: boolean; row: string; kind: Kind; title: string; start: string | null; place: string; host: string; school: string; snippet: string; url: string | null; tier: "photo" | "poster"; top?: number | null; nodate?: boolean; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean; mode?: "go" | "watch" | null; airs?: string | null; vs?: { a: VsTeam; b: VsTeam } | null; until?: string | null };
 
 const ROWS: { row: string; title: string }[] = [
-  { row: "premieres", title: "Premieres" }, { row: "festivals", title: "Festivals" }, { row: "STRIP", title: "Warm picks" }, { row: "onsale", title: "On sale now" }, { row: "popups", title: "Pop-ups" },
+  { row: "premieres", title: "Premieres" }, { row: "matchups", title: "This vs this: college hoops" }, { row: "festivals", title: "Festivals" }, { row: "detty", title: "Detty December: Lagos + Accra" },
+  { row: "bignights", title: "Big nights" }, { row: "instore", title: "Pull up: in store & on campus" }, { row: "drops", title: "Drops" }, { row: "runways", title: "Runways" }, { row: "world", title: "Around the world" }, { row: "STRIP", title: "Warm picks" }, { row: "onsale", title: "On sale now" }, { row: "popups", title: "Pop-ups" },
   { row: "line", title: "On the Line" }, { row: "sports", title: "Sports" }, { row: "wine", title: "Wine" }, { row: "campus", title: "On campus this week" },
 ];
-const HERO = ["line-avengers", "prem-harry-potter", "prem-dune-3", "prem-cliff-booth", "prem-frisco-king", "prem-jumanji"];
+const HERO = ["line-avengers", "vs-sc-texas-w", "award-golden-globes-2027", "world-nba-paris-2027", "detty-flytime-fest", "prem-dune-3", "nfl-xmas-netflix", "prem-harry-potter", "prem-children-blood-bone", "tv-blue-eye-samurai-s2", "cfp-title-2027", "prem-jumanji", "prem-cliff-booth"];
 const STRIP = ["line-rhode-holidays", "pop-loveshackfancy", "wine-hillwood", "line-kai-collective", "line-land-bar", "pop-glossier-meltdown", "line-ci-siamo", "line-topicals"];
 
 function useItems(events: DEv[], now: number) {
@@ -28,11 +36,12 @@ function useItems(events: DEv[], now: number) {
     const out: Pick[] = [];
     for (const it of items) {
       const t = it.start ? Date.parse(it.start) : 0;
-      if (it.start && t < now - 3 * 36e5) continue; // already over
+      const until = it.until ? Date.parse(it.until) : NaN;
+      if (it.start && t < now - 3 * 36e5 && !(Number.isFinite(until) && until > now)) continue; // already over, unless an ongoing run is still open
       const real = it.feed ? byId.get(it.id) : undefined;
       if (it.feed && !real) continue;
       const tags = [...(real?.tags || []), ...(it.feed ? [] : ["synthetic"])];
-      const extra = { video: it.vids?.[0] || it.video, vids: it.vids, vstart: it.vstart, xs: it.xs, tix: it.tix, when: it.when, pick: it.pick, cta: it.cta, dateonly: it.dateonly };
+      const extra = { mp4: it.mp4, video: it.vids?.[0] || it.video, vids: it.vids, vstart: it.vstart, xs: it.xs, tix: it.tix, when: it.when, pick: it.pick, cta: it.cta, dateonly: it.dateonly, vs: it.vs, mode: it.mode, airs: it.airs, until: it.until, rsvp: (it as Item & { rsvp?: string | null }).rsvp, linkLabel: (it as Item & { linkLabel?: string | null }).linkLabel, status: (it as Item & { status?: string | null }).status, brand: (it as Item & { brand?: string | null }).brand };
       const ev: DEv = real ? { ...real, imageUrl: BASE + "/dine/d/p/" + it.id + ".jpg", tags, ...extra } : {
         ...extra,
         id: it.id, title: it.title, school: it.school, start: it.start || new Date(now).toISOString(), end: null, allDay: false, location: it.place,
@@ -56,30 +65,40 @@ function Primary({ p, d, cls }: { p: Pick; d: DineState; cls: string }) {
   return <button type="button" className={cls + (done ? " done" : "")} aria-pressed={done} onClick={(e) => { stop(e); if (done) d.unreserve(ev); else d.reserve(ev); }}>{done ? <>{Ic.check}<span>{"You\u2019re in"}</span></> : <span>Tap in</span>}</button>;
 }
 
-function Hero({ set, now, d, header, open }: { set: Pick[]; now: number; d: DineState; header: React.ReactNode; open: (i: number) => void }) {
+function Hero({ set, now, d, header, open, covered, onSheet, onInbox }: { set: Pick[]; now: number; d: DineState; header: React.ReactNode; open: (i: number) => void; covered: boolean; onSheet: (r: SheetReq) => void; onInbox: () => void }) {
+  const { unseen } = usePlans();
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
-  const [muted, setMuted] = useState(true);
+  const [soundOn, toggleSound] = useSound();
+  const muted = !soundOn;
+  const sec = useRef<HTMLElement>(null);
+  const [offscreen, setOff] = useState(false);
+  useEffect(() => { warmYouTube(); }, []);
+  useEffect(() => {
+    const el = sec.current; if (!el) return;
+    const io = new IntersectionObserver((es) => { for (const e of es) setOff(e.intersectionRatio < 0.35); }, { threshold: [0, 0.35, 0.6] });
+    io.observe(el); return () => io.disconnect();
+  }, [set.length]);
   const onScroll = useCallback(() => { const el = ref.current; if (el) setI(Math.round(el.scrollLeft / el.clientWidth)); }, []);
   if (!set.length) return <div className="dh-bar dh-bar--solid">{header}</div>;
   const cur = set[i] || set[0];
   return (
-    <section className="dh" aria-label="Featured">
+    <section className="dh" aria-label="Featured" ref={sec} data-covered={covered ? "1" : undefined}>
       <div className="dh-scroll" ref={ref} onScroll={onScroll}>
         {set.map((p, n) => {
           const rem = d.isReminded(p.ev);
           return (
-            <div className="dh-slide" key={p.ev.id} onClick={() => open(n)} role="button" tabIndex={0} aria-label={p.title} onKeyDown={(e) => { if (e.key === "Enter") open(n); }}>
+            <div className={"dh-slide" + (p.ev.vs ? " dh-slide--vs" : "")} key={p.ev.id} onClick={() => open(n)} role="button" tabIndex={0} aria-label={p.title} onKeyDown={(e) => { if (e.key === "Enter") open(n); }}>
               <Poster ev={p.ev} className="dh-img" />
-              {n === i && p.ev.video && <Trailer id={p.ev.video} muted={muted} start={p.ev.vstart ?? 32} />}
+              {p.ev.vs && Math.abs(n - i) <= 1 && <VsSplit a={p.ev.vs.a} b={p.ev.vs.b} active={n === i} muted={muted} paused={n !== i || offscreen || covered} />}
+              {!p.ev.vs && p.ev.video && Math.abs(n - i) <= 1 && <Trailer id={p.ev.mp4 || p.ev.video} muted={muted} start={p.ev.vstart ?? 32} role={n === i ? "active" : "preload"} paused={n === i && (offscreen || covered)} />}
               <div className="dh-shade" aria-hidden />
               <div className="dh-copy">
                 <small>{[whenWord(p, now), ROW_LABEL[p.row || ""] || kindLabel(p.kind)].filter(Boolean).join(" \u00b7 ")}</small>
                 <h1>{p.title}</h1>
                 {p.ev.snippet && <p>{p.ev.snippet}</p>}
                 <div className="dh-ctas">
-                  <Primary p={p} d={d} cls="dh-btn" />
-                  {!p.nodate && <button type="button" className={"dh-btn ghost" + (rem ? " done" : "")} aria-pressed={rem} onClick={(e) => { stop(e); d.remind(p.ev); }}>{Ic.bell(rem)}<span>{rem ? "Reminder set" : "Remind me"}</span></button>}
+                  {p.ev.tix && !p.ev.video ? <Primary p={p} d={d} cls="dh-btn" /> : <PlanButtons p={p} cls="dh-btn" ghost="dh-btn ghost" stop={stop} onSheet={onSheet} />}
                 </div>
               </div>
             </div>
@@ -87,7 +106,8 @@ function Hero({ set, now, d, header, open }: { set: Pick[]; now: number; d: Dine
         })}
       </div>
       <div className="dh-bar">{header}</div>
-      {cur.ev.video && <button type="button" className="dh-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>{muted ? Mute : Sound}</button>}
+      <button type="button" className={"dh-inbox" + (cur.ev.video ? "" : " solo")} aria-label={unseen ? "Reminders, " + unseen + " new" : "Reminders"} onClick={onInbox}>{Ic.bell(false)}{unseen > 0 && <i className="dh-inbox-dot">{unseen}</i>}</button>
+      {cur.ev.video && <button type="button" className="dh-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={toggleSound}>{muted ? Mute : Sound}</button>}
       <div className="dh-dots" aria-hidden>{set.map((p, n) => <i key={p.ev.id} className={n === i ? "on" : ""} />)}</div>
     </section>
   );
@@ -130,7 +150,7 @@ function slidesOf(p: Pick): Slide[] {
   return out;
 }
 
-function Tile({ p, on, toggle, openFull, now }: { p: Pick; on: boolean; toggle: () => void; openFull: () => void; now: number }) {
+function Tile({ p, on, toggle, openFull, now, covered }: { p: Pick; on: boolean; toggle: () => void; openFull: () => void; now: number; covered: boolean }) {
   const slides = useMemo(() => (on ? slidesOf(p) : []), [on, p]);
   const [k, setK] = useState(0);
   const sc = useRef<HTMLDivElement>(null);
@@ -144,7 +164,7 @@ function Tile({ p, on, toggle, openFull, now }: { p: Pick; on: boolean; toggle: 
             {slides.length === 0 && <div className="dr-slide"><Poster ev={p.ev} size="h" /></div>}
             {slides.map((s, n) => (
               <div className="dr-slide" key={n}>
-                {s.k === "v" ? (<><Poster ev={p.ev} size="p" />{n === k && <Trailer id={s.id} muted start={p.ev.vstart ?? 32} />}</>) : <img src={s.src} alt="" decoding="async" />}
+                {s.k === "v" ? (<><Poster ev={p.ev} size="p" />{Math.abs(n - k) <= 1 && s.k === "v" && <Trailer id={s.id} muted start={p.ev.vstart ?? 32} role={n === k ? "active" : "preload"} paused={covered} />}</>) : <img src={s.src} alt="" decoding="async" />}
               </div>
             ))}
           </div>
@@ -163,7 +183,7 @@ function Tile({ p, on, toggle, openFull, now }: { p: Pick; on: boolean; toggle: 
   );
 }
 
-function Row({ title, set, now, open }: { title: string; set: Pick[]; now: number; open: (i: number) => void }) {
+function Row({ title, set, now, open, covered }: { title: string; set: Pick[]; now: number; open: (i: number) => void; covered: boolean }) {
   const [ex, setEx] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   if (!set.length) return null;
@@ -175,7 +195,7 @@ function Row({ title, set, now, open }: { title: string; set: Pick[]; now: numbe
     <section className="dd-row" aria-label={title}>
       <h2 className="dd-h">{title}</h2>
       <div className="dd-rowscroll" ref={scroller}>
-        {set.map((p, n) => <Tile key={p.ev.id} p={p} on={ex === p.ev.id} toggle={toggle(p)} openFull={() => open(n)} now={now} />)}
+        {set.map((p, n) => <Tile key={p.ev.id} p={p} on={ex === p.ev.id} toggle={toggle(p)} openFull={() => open(n)} now={now} covered={covered} />)}
       </div>
     </section>
   );
@@ -204,26 +224,54 @@ function Strip({ title, set, open }: { title: string; set: Pick[]; open: (i: num
   );
 }
 
-export function DineD({ d, now, header, events }: Omit<DirProps, "picks"> & { events: DEv[] }) {
+export function DineD({ d, now, header, events, env }: Omit<DirProps, "picks"> & { events: DEv[]; env?: LineEnv | null }) {
   const all = useItems(events, now);
+  const sports = useSports();
+  const tournaments = useTournaments();
   const m = useMemo(() => {
     const byId = new Map(all.map((p) => [p.ev.id, p] as const));
     const hero = HERO.map((id) => byId.get(id)).filter(Boolean) as Pick[];
     const top = all.filter((p) => p.top).sort((a, b) => (a.top! - b.top!)).slice(0, 10);
     const strip = STRIP.map((id) => byId.get(id)).filter(Boolean) as Pick[];
-    const rows = ROWS.map((r) => ({ ...r, set: r.row === "STRIP" ? strip : all.filter((p) => p.row === r.row).sort((a, b) => (a.tier === b.tier ? a.t - b.t : a.tier === "photo" ? -1 : 1)) }));
+    const rows = ROWS.map((r) => ({ ...r, set: r.row === "STRIP" ? strip : all.filter((p) => p.row === r.row).sort((a, b) => {
+      if (r.row === "drops") {
+        const ap = a.t < now - 3 * 36e5 ? 1 : 0, bp = b.t < now - 3 * 36e5 ? 1 : 0;
+        if (ap !== bp) return ap - bp;
+      }
+      return a.tier === b.tier ? a.t - b.t : a.tier === "photo" ? -1 : 1;
+    }) }));
     return { hero, top, rows };
   }, [all]);
   const [view, setView] = useState<{ set: Pick[]; i: number } | null>(null);
   const openSet = (set: Pick[]) => (i: number) => setView({ set, i });
   const close = useCallback(() => setView(null), []);
+  const [sheet, setSheet] = useState<SheetReq | null>(null);
+  const [inbox, setInbox] = useState(false);
+  const byId = useMemo(() => new Map(all.map((p) => [p.ev.id, p] as const)), [all]);
+  const pick = useCallback((id: string) => byId.get(id) || null, [byId]);
+  // Deep link from a notification or an invite: /?dine=d&plan=<item> opens that plan (or its Pull up / Tap in sheet).
+  const linked = useRef(false);
+  useEffect(() => { const f = () => { setSheet(null); setInbox(false); }; window.addEventListener(DINE_SIGNIN_EVENT, f); return () => window.removeEventListener(DINE_SIGNIN_EVENT, f); }, []);
+  useEffect(() => {
+    if (linked.current || !all.length) return;
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get("plan"); const box = q.get("inbox");
+    if (box) { linked.current = true; setInbox(true); return; }
+    if (!id) return;
+    const p = byId.get(id); if (!p) return;
+    linked.current = true; setSheet({ p, kind: "follow" });
+  }, [all, byId]);
+  useEffect(() => { const f = (e: MessageEvent) => { const u = (e.data && e.data.type === "five-open" && typeof e.data.url === "string") ? new URL(e.data.url, location.href) : null; const id = u?.searchParams.get("plan"); const p = id ? byId.get(id) : null; if (p) setSheet({ p, kind: "follow" }); }; navigator.serviceWorker?.addEventListener("message", f); return () => navigator.serviceWorker?.removeEventListener("message", f); }, [byId]);
   useEffect(() => { if (view) { const y = window.scrollY; return () => window.scrollTo(0, y); } }, [view]);
   return (
     <main className="dd dd--net">
-      <Hero set={m.hero} now={now} d={d} header={header} open={openSet(m.hero)} />
+      <Hero set={m.hero} now={now} d={d} header={header} open={openSet(m.hero)} covered={Boolean(view) || Boolean(sheet) || inbox} onSheet={setSheet} onInbox={() => setInbox(true)} />
       <TopTen set={m.top} open={openSet(m.top)} />
-      {m.rows.map((r) => (r.row === "STRIP" ? <Strip key={r.row} title={r.title} set={r.set} open={openSet(r.set)} /> : <Row key={r.row} title={r.title} set={r.set} now={now} open={openSet(r.set)} />))}
-      {view && <Viewer set={view.set} start={view.i} d={d} now={now} onClose={close} />}
+      {m.rows.map((r) => (r.row === "STRIP" ? <Strip key={r.row} title={r.title} set={r.set} open={openSet(r.set)} /> : r.row === "instore" || r.row === "drops" || r.row === "runways" ? <DropRow key={r.row} title={r.title} set={r.set} covered={Boolean(view) || Boolean(sheet)} open={openSet(r.set)} onSheet={setSheet} /> : <Row key={r.row} title={r.title} set={r.set} now={now} open={openSet(r.set)} covered={Boolean(view)} />))}
+      {sports.map((r) => { const tr = tournaments.find((x) => x.after === r.id); return <div key={r.id}><SportRowView row={r} covered={Boolean(view) || Boolean(sheet)} />{tr && <TournamentRow row={tr} now={now} covered={Boolean(view) || Boolean(sheet)} onSheet={setSheet} />}</div>; })}
+      {view && <Viewer set={view.set} start={view.i} d={d} now={now} onClose={close} onSheet={setSheet} />}
+      {sheet && <PlanSheet key={sheet.p.ev.id + sheet.kind} req={sheet} now={now} env={env ?? null} onClose={() => setSheet(null)} onInbox={() => { setSheet(null); setInbox(true); }} />}
+      {inbox && <InboxSheet pick={pick} onClose={() => setInbox(false)} onOpen={(p) => { setInbox(false); setSheet({ p, kind: "follow" }); }} />}
     </main>
   );
 }

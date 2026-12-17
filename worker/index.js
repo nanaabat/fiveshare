@@ -1,3 +1,4 @@
+import { handleDine, sendDueReminders, dineEventEnd } from "./dine-plans.mjs";
 import { pageOf, pageParams } from "./line-page.mjs";
 import { curateLadder } from "./line-curate.mjs";
 import { attachSourceAvatars } from "./line-avatars.mjs";
@@ -1407,13 +1408,17 @@ async function handle(req, env, ctx) {
     if (!u) return fail(req, 401, "Sign in first");
     return json(req, { items: await pineRecent(env, u, origin) });
   }
+  if (p.startsWith("/api/dine/") || p.startsWith("/api/push/")) {
+    const r = await handleDine(req, env, p, url, { currentUser, json, fail, body, limited, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw) });
+    if (r) return r;
+  }
   // Shared chains / crews / community pines + show mode (worker/chains-shared.mjs). Before event-chains and chains so its paths win.
   {
     const r = await handleSharedChains(req, env, p, url, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, limited, tapIn });
     if (r) return r;
   }
   if (p === "/api/event-chains" || p.startsWith("/api/event-chains/")) {
-    const r = await handleEventChains(req, env, p, url, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, limited, tapIn, isSeedId, seedById, hiddenSeeds });
+    const r = await handleEventChains(req, env, p, url, { currentUser, json, fail, body, avatar: (id, raw) => imgUrl(origin, "avatar", id, raw), now: nowIso, limited, tapIn, isSeedId, seedById, hiddenSeeds, eventEndHint: dineEventEnd });
     if (r) return r;
   }
   if (p === "/api/chains" || p.startsWith("/api/chains/")) {
@@ -1528,5 +1533,9 @@ export default {
   async fetch(req, env, ctx) {
     try { return await handle(req, env, ctx); }
     catch (e) { return fail(req, 500, "Server error"); }
+  },
+  // Cron Trigger (wrangler config: [triggers] crons = ["*/5 * * * *"]): sends due Dine reminders by Web Push.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sendDueReminders(env).then((r) => { if (r.due) console.log("dine reminders", JSON.stringify(r)); }).catch((e) => console.log("dine reminders failed", String(e && e.message))));
   },
 };

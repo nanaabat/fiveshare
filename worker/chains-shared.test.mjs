@@ -71,7 +71,7 @@ function d1(relax = true) {
     "CREATE TABLE line_chain_msgs (id TEXT PRIMARY KEY, chain_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL);" +
     "CREATE TABLE line_chain_reads (user_id TEXT NOT NULL, chain_id TEXT NOT NULL, last_read_at TEXT NOT NULL, PRIMARY KEY (user_id, chain_id));");
   const mig = (f) => db.exec(readFileSync(new URL("./migrations/" + f, import.meta.url), "utf8"));
-  mig("0004_event_chains.sql"); mig("0007_chains_shared.sql"); if (relax) mig("0008_chains_relax.sql");
+  mig("0004_event_chains.sql"); mig("0008_chains_shared.sql"); if (relax) mig("0009_chains_relax.sql");
   const stmt = (sql, args = []) => ({
     sql, args, bind: (...a) => stmt(sql, a),
     first: async () => db.prepare(sql).get(...args) ?? null,

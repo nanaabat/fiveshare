@@ -5,12 +5,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Ic, Poster, type DineState } from "./parts";
 import { Trailer } from "./Trailer";
+import { useSound } from "./sound";
+import { PlanButtons, FacesRow, type SheetReq } from "./PlanSheet";
+import { planMode } from "./plan";
 import { decode, ROW_LABEL, whenWord, kindLabel, type Pick } from "./curate";
 
-export function Viewer({ set, start, d, now, onClose }: { set: Pick[]; start: number; d: DineState; now: number; onClose: () => void }) {
+export function Viewer({ set, start, d, now, onClose, onSheet }: { set: Pick[]; start: number; d: DineState; now: number; onClose: () => void; onSheet?: (r: SheetReq) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(start);
-  const [muted, setMuted] = useState(true);
+  const [soundOn, toggleSound] = useSound();
+  const muted = !soundOn;
   useEffect(() => {
     const h = document.documentElement; h.classList.add("dd-lock");
     const el = ref.current; if (el) el.scrollTop = start * el.clientHeight;
@@ -28,7 +32,7 @@ export function Viewer({ set, start, d, now, onClose }: { set: Pick[]; start: nu
   return (
     <div className="ddv" role="dialog" aria-modal="true" aria-label="Event">
       <button type="button" className="ddv-x" aria-label="Close" onClick={onClose}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg></button>
-      {hasVid && <button type="button" className="ddv-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>{muted ? Ic.muted : Ic.sound}</button>}
+      {hasVid && <button type="button" className="ddv-mute" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={!muted} onClick={toggleSound}>{muted ? Ic.muted : Ic.sound}</button>}
       <div className="ddv-scroll" ref={ref}>
         {set.map((p, i) => {
           const ev = p.ev;
@@ -40,7 +44,7 @@ export function Viewer({ set, start, d, now, onClose }: { set: Pick[]; start: nu
           return (
             <section key={ev.id} className="ddv-slide" data-i={i} aria-label={p.title}>
               <Poster ev={ev} className="ddv-img" />
-              {i === cur && ev.video && <Trailer id={ev.video} muted={muted} start={ev.vstart ?? 32} />}
+              {ev.video && Math.abs(i - cur) <= 1 && <Trailer id={ev.mp4 || ev.video} muted={muted} start={ev.vstart ?? 32} role={i === cur ? "active" : "preload"} />}
               <div className="ddv-shade" aria-hidden />
               <div className="ddv-rail" role="group" aria-label="Engage">
                 <button type="button" className={"ddv-act" + (liked ? " like" : "")} aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked} onClick={() => d.like(ev)}>{Ic.heart(liked)}</button>
@@ -64,12 +68,9 @@ export function Viewer({ set, start, d, now, onClose }: { set: Pick[]; start: nu
                     )}
                   </div>
                 )}
+                <FacesRow id={ev.id} mode={planMode(p)} />
                 <div className="ddv-ctas">
-                  {ev.tix ? <a className="ddv-cta" href={ev.tix} target="_blank" rel="noopener noreferrer"><span>Get tickets</span>{Ic.out}</a>
-                    : p.nodate ? (ev.url && ev.cta ? <a className="ddv-cta" href={ev.url} target="_blank" rel="noopener noreferrer"><span>{ev.cta}</span>{Ic.out}</a> : null)
-                    : <button type="button" className={"ddv-cta" + (done ? " done" : "")} aria-pressed={done} onClick={() => (done ? d.unreserve(ev) : d.reserve(ev))}>{done ? <>{Ic.check}<span>{"You\u2019re in"}</span></> : <span>Tap in</span>}</button>}
-                  {!p.nodate && <button type="button" className={"ddv-cta ghost" + (rem ? " done" : "")} aria-pressed={rem} onClick={() => d.remind(ev)}>{Ic.bell(rem)}<span>{rem ? "Reminder set" : "Remind me"}</span></button>}
-                  {ev.tix && !p.nodate && !done && null}
+                  {onSheet ? <PlanButtons p={p} cls="ddv-cta" ghost="ddv-cta ghost" onSheet={onSheet} /> : null}
                 </div>
               </div>
             </section>

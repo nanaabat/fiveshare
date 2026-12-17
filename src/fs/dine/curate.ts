@@ -10,7 +10,8 @@
 export type DEv = {
   id: string; title: string; school: string; start: string; end: string | null; allDay: boolean; location: string | null;
   category: string | null; snippet: string; url: string | null; img: string | null; own: boolean; tags?: string[]; imageUrl?: string | null;
-  video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean;
+  mp4?: string | null; mode?: "go" | "watch" | null; airs?: string | null; video?: string | null; vids?: string[] | null; vstart?: number | null; xs?: number | null; tix?: string | null; when?: string | null; pick?: [string, string] | null; cta?: string | null; dateonly?: boolean;
+  vs?: { a: { name: string; vid: string; rank: number | null; ig: string | null; credit: string }; b: { name: string; vid: string; rank: number | null; ig: string | null; credit: string } } | null;
 };
 export type Kind = "music" | "food" | "party" | "stage" | "film" | "fest" | "game";
 export type Pick = { ev: DEv; t: number; kind: Kind; title: string; venue: string; host: string; score: number; row?: string; top?: number; nodate?: boolean; tier?: "photo" | "poster" };
@@ -95,7 +96,7 @@ export const monthShort = (t: number) => new Intl.DateTimeFormat("en-US", { time
 export const timeWord = (t: number) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date(t)).replace(":00", "");
 export const fullDate = (t: number) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }).format(new Date(t));
 
-export const ROW_LABEL: Record<string, string> = { premieres: "Premiere", festivals: "Festival", onsale: "On sale now", popups: "Pop-up", sports: "Game day", line: "On the Line", wine: "Wine" };
+export const ROW_LABEL: Record<string, string> = { premieres: "Premiere", festivals: "Festival", onsale: "On sale now", popups: "Pop-up", sports: "Game day", line: "On the Line", wine: "Wine", matchups: "This vs this", detty: "Detty December", bignights: "Big night", world: "Around the world" };
 const monthDay = (t: number) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric" }).format(new Date(t));
 /* "Fri 7 PM" style for timed items, a plain date for date-only items, the printed range (or nothing) for undated ones. */
 export const whenWord = (p: Pick, now: number) => (p.nodate ? p.ev.when || "" : p.ev.dateonly ? p.ev.when || monthDay(p.t) : dayWord(p.t, now) + " · " + timeWord(p.t));

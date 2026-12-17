@@ -2,6 +2,7 @@
 /* Shared bits for the Dine directions: icons, engagement row (icon only), reserve state, poster image. */
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { posterUrl, type DEv } from "./curate";
+import type { LineEnv } from "../nana-line";
 
 export type DineCtx = {
   now: number;
@@ -9,7 +10,7 @@ export type DineCtx = {
   going: Set<string>; saved: Set<string>;
   toggleSave: (e: never) => void; tapIn?: (e: never) => void; share?: (e: never) => void; openLine?: (e: never) => void;
 };
-export type DineApi = { ctx: DineCtx; signedIn: boolean; flash: (m: string) => void };
+export type DineApi = { ctx: DineCtx; signedIn: boolean; flash: (m: string) => void; token?: string | null; lineEnv?: LineEnv | null; signIn?: (note?: string) => void };
 
 const SAVE_KEY = "five.dine.saved";
 const synth = (e: DEv) => Boolean(e.tags?.includes("synthetic"));

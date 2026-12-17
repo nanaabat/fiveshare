@@ -1,5 +1,2213 @@
 [
  {
+  "id": "obama26year",
+  "title": "President Obama's favorite music of 2026",
+  "blurb": "Posted by Barack Obama on X on Dec 9, 2026 (37 songs; songs without an official music video are left out)",
+  "color": "#1a2a44",
+  "src": {
+   "label": "USA Today: Barack Obama's favorite movies, books and music of 2026 (Dec 9, 2026)",
+   "url": "https://www.usatoday.com/story/entertainment/movies/2026/12/09/barack-obama-list-favorite-movies-books-music-2026/93157554007/"
+  },
+  "maker": {
+   "name": "Barack Obama",
+   "avatar": "wine-example/avatar/obama-foundation.jpg",
+   "via": "via Barack Obama",
+   "url": "https://x.com/BarackObama"
+  },
+  "tracks": [
+   {
+    "title": "Mi Gran Amor",
+    "artist": "Santana & Becky G",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 6773365775,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/15/73/99/15739952-1f1b-c5b9-9bae-fbfefe34fa5e/196874434970.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/mi-gran-amor/6773365236?i=6773365775&uo=4",
+    "album": "Mi Gran Amor - Single",
+    "query": "Mi Gran Amor | Santana & Becky G",
+    "explicit": false,
+    "mv": {
+     "id": "VW3VSFy-dgw",
+     "channel": "SantanaVEVO",
+     "title": "Santana, Becky G - Mi Gran Amor (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 9
+    },
+    "grade": [
+     [
+      158,
+      0,
+      37
+     ],
+     [
+      41,
+      11,
+      14
+     ]
+    ]
+   },
+   {
+    "title": "So Easy (To Fall In Love)",
+    "artist": "Olivia Dean",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1817609507,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/e2/21/08e22164-7c0b-1522-818f-e0e74f62dc49/25UMGIM69703.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/so-easy-to-fall-in-love/1817609404?i=1817609507&uo=4",
+    "album": "The Art of Loving",
+    "query": "So Easy (To Fall In Love) | Olivia Dean",
+    "explicit": false,
+    "mv": {
+     "id": "3sur4BmjQt8",
+     "channel": "OliviaDeanVEVO",
+     "title": "Olivia Dean - So Easy (To Fall In Love)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 55
+    },
+    "grade": [
+     [
+      158,
+      78,
+      64
+     ],
+     [
+      31,
+      39,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Hit the Wall",
+    "artist": "Gracie Abrams",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 6766750846,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/4f/13/47/4f1347cf-9564-e8b6-523a-386202f4d265/26UMGIM54147.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/hit-the-wall/6766750836?i=6766750846&uo=4",
+    "album": "Daughter from Hell",
+    "query": "Hit the Wall | Gracie Abrams",
+    "explicit": false,
+    "mv": {
+     "id": "jFCTQ68gxoY",
+     "channel": "GracieAbramsVEVO",
+     "title": "Gracie Abrams - Hit the Wall (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 73
+    },
+    "grade": [
+     [
+      158,
+      0,
+      25
+     ],
+     [
+      41,
+      27,
+      32
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Sleepless in a Hotel Room",
+    "artist": "Luke Combs",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1862634798,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/4c/b6/e5/4cb6e5b1-2db0-88c0-f025-b79cad3b8fab/196873832111.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/sleepless-in-a-hotel-room/1862634688?i=1862634798&uo=4",
+    "album": "The Way I Am",
+    "query": "Sleepless in a Hotel Room | Luke Combs",
+    "explicit": false,
+    "mv": {
+     "id": "qCbFhjLU-aM",
+     "channel": "LukeCombsVEVO",
+     "title": "Luke Combs - Sleepless in a Hotel Room (Official Studio Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 27
+    },
+    "grade": [
+     [
+      4,
+      158,
+      158
+     ],
+     [
+      41,
+      24,
+      15
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "I Know!",
+    "artist": "Swapmeet",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1880091921,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/01/fa/bc/01fabcf2-d6fe-a523-17df-16dc847de3c0/64086.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/i-know/1880091919?i=1880091921&uo=4",
+    "album": "Mount Zero",
+    "query": "I Know! | Swapmeet",
+    "explicit": false,
+    "mv": {
+     "id": "lkA9hWpqNKw",
+     "channel": "SwapmeetVEVO",
+     "title": "Swapmeet - I Know! (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 23
+    },
+    "grade": [
+     [
+      158,
+      40,
+      24
+     ],
+     [
+      41,
+      33,
+      26
+     ]
+    ]
+   },
+   {
+    "title": "Stampede",
+    "artist": "Genesis Owusu",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 6808672297,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b4/d7/ba/b4d7bad5-e33a-fc80-d1ba-cdcb5bace840/cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/stampede/6808671987?i=6808672297&uo=4",
+    "album": "STAMPEDE - Single",
+    "query": "Stampede | Genesis Owusu",
+    "explicit": false,
+    "mv": {
+     "id": "69nnHQVl40g",
+     "channel": "Genesis Owusu",
+     "title": "Genesis Owusu - STAMPEDE (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      40,
+      32
+     ],
+     [
+      31,
+      41,
+      31
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "I'll Change for You",
+    "artist": "Mitski",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1860622841,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/49/55/e4/4955e4d7-f47b-cc11-d8bc-12755a6427a3/61012.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/ill-change-for-you/1860622550?i=1860622841&uo=4",
+    "album": "Nothing's About to Happen to Me",
+    "query": "I'll Change for You | Mitski",
+    "explicit": false,
+    "mv": {
+     "id": "BPy1NIiKKW0",
+     "channel": "MitskiVEVO",
+     "title": "Mitski - I'll Change for You",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      0,
+      23
+     ],
+     [
+      41,
+      29,
+      33
+     ]
+    ]
+   },
+   {
+    "title": "Back of a Truck",
+    "artist": "Rostam",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1876952753,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/34/1a/9b/341a9b69-3b1f-aa42-a384-3992e6bd8139/62463.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/back-of-a-truck/1876952750?i=1876952753&uo=4",
+    "album": "American Stories",
+    "query": "Back of a Truck | Rostam",
+    "explicit": false,
+    "mv": {
+     "id": "94DTnl44Y1g",
+     "channel": "Rostam",
+     "title": "Rostam - 'Back of a Truck' (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 59
+    },
+    "grade": [
+     [
+      8,
+      120,
+      158
+     ],
+     [
+      24,
+      40,
+      41
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "All I Did Was Dream of You",
+    "artist": "Beabadoobee",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1882245797,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/98/86/1e/98861ea4-35dd-2f48-eb2d-97234755864d/198704875601_Cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/all-i-did-was-dream-of-you-feat-the-mar%C3%ADas/1882245651?i=1882245797&uo=4",
+    "album": "All I Did Was Dream of You (feat. The Marías) - Single",
+    "query": "All I Did Was Dream of You | Beabadoobee",
+    "explicit": false,
+    "mv": {
+     "id": "qV91x2YT9zI",
+     "channel": "beabadoobeeVEVO",
+     "title": "beabadoobee - All I Did Was Dream Of You (Official Video) ft. The Marías",
+     "frame": 2,
+     "maxres": true,
+     "pos": 14
+    },
+    "grade": [
+     [
+      13,
+      107,
+      158
+     ],
+     [
+      29,
+      39,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Motion Party",
+    "artist": "BossMan Dlow",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1890311591,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/74/33/38/74333810-2685-67f9-6a9d-728b0faedf26/196874261774.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/motion-party/1890311345?i=1890311591&uo=4",
+    "album": "Chicken Talkin Bastard",
+    "query": "Motion Party | BossMan Dlow",
+    "explicit": false,
+    "mv": {
+     "id": "fEl_ug9VfvQ",
+     "channel": "BossMan Dlow",
+     "title": "BossMan Dlow - Motion Party (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 100
+    },
+    "grade": [
+     [
+      158,
+      42,
+      41
+     ],
+     [
+      41,
+      39,
+      30
+     ]
+    ]
+   },
+   {
+    "title": "Raindance",
+    "artist": "Dave & Tems",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1847992612,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/99/49/24/9949241c-e52c-3018-eae8-c686013a7474/25UM1IM68216.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/raindance/1847992481?i=1847992612&uo=4",
+    "album": "The Boy Who Played the Harp",
+    "query": "Raindance | Dave & Tems",
+    "explicit": false,
+    "mv": {
+     "id": "SOJpE1KMUbo",
+     "channel": "Santan Dave",
+     "title": "Dave - Raindance (ft. Tems)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 16
+    },
+    "grade": [
+     [
+      158,
+      33,
+      40
+     ],
+     [
+      41,
+      31,
+      25
+     ]
+    ]
+   },
+   {
+    "title": "Self Aware",
+    "artist": "Temper City",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1877803360,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ba/63/6e/ba636e4b-5c9a-e89c-87d3-1a9ab7773644/1084252.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/self-aware/1877803357?i=1877803360&uo=4",
+    "album": "Self Aware - Single",
+    "query": "Self Aware | Temper City",
+    "explicit": false,
+    "mv": {
+     "id": "mh4AQkw4Jjc",
+     "channel": "Temper City",
+     "title": "Temper City - Self Aware (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 61
+    },
+    "grade": [
+     [
+      158,
+      142,
+      142
+     ],
+     [
+      41,
+      35,
+      35
+     ]
+    ]
+   },
+   {
+    "title": "Fiesta",
+    "artist": "Gvrden Boy",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 6771561662,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b2/4b/e5/b24be58a-ee8c-a7a6-62dc-5540104aa7bd/827425570433.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/fiesta/6771561661?i=6771561662&uo=4",
+    "album": "Fiesta - Single",
+    "query": "Fiesta | Gvrden Boy",
+    "explicit": false,
+    "mv": {
+     "id": "8GNE79_cNPU",
+     "channel": "Gvrden Boy",
+     "title": "GvrdenBoy - Fiesta (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      81,
+      54
+     ],
+     [
+      41,
+      33,
+      30
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "SHE DID IT AGAIN",
+    "artist": "Tyla",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1893706107,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/94/9f/77/949f77a1-873d-d782-1fc8-b1b61eadd0b8/196874268940.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/she-did-it-again-feat-zara-larsson/1893706104?i=1893706107&uo=4",
+    "album": "SHE DID IT AGAIN (feat. Zara Larsson) - Single",
+    "query": "SHE DID IT AGAIN | Tyla",
+    "explicit": false,
+    "mv": {
+     "id": "rtwpk9rb1Dc",
+     "channel": "TylaVEVO",
+     "title": "Tyla - SHE DID IT AGAIN (Official Music Video) ft. Zara Larsson",
+     "frame": 2,
+     "maxres": true,
+     "pos": 52
+    },
+    "grade": [
+     [
+      158,
+      74,
+      91
+     ],
+     [
+      33,
+      36,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Friends Again",
+    "artist": "Baby Rose",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1871211171,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d7/8d/05/d78d0593-2673-2fbb-b446-4f4f232bc7a9/62177.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/friends-again/1871211170?i=1871211171&uo=4",
+    "album": "Friends Again - Single",
+    "query": "Friends Again | Baby Rose",
+    "explicit": false,
+    "mv": {
+     "id": "cqZQasgbaJQ",
+     "channel": "BabyRoseVEVO",
+     "title": "Baby Rose - Friends Again (feat. Leon Thomas) [Official Video]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      158,
+      82,
+      40
+     ],
+     [
+      26,
+      38,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "idea 1",
+    "artist": "Kelela",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1884060944,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/46/b2/69/46b269ef-96e5-4ae6-a3f1-a948e47204c7/5056818808487.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/idea-1/1884060943?i=1884060944&uo=4",
+    "album": "idea 1 - Single",
+    "query": "idea 1 | Kelela",
+    "explicit": false,
+    "mv": {
+     "id": "U2IpeDPmjFo",
+     "channel": "Kelela",
+     "title": "Kelela - idea 1 (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 100
+    },
+    "grade": [
+     [
+      71,
+      158,
+      158
+     ],
+     [
+      29,
+      41,
+      37
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Going Shopping",
+    "artist": "The Strokes",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1891161450,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8c/b5/73/8cb573b1-f77f-6962-a5fd-6d714440498a/196874161005.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/going-shopping/1891161441?i=1891161450&uo=4",
+    "album": "Reality Awaits",
+    "query": "Going Shopping | The Strokes",
+    "explicit": false,
+    "mv": {
+     "id": "4u3iI1WuU0k",
+     "channel": "thestrokesVEVO",
+     "title": "The Strokes - Going Shopping (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 43
+    },
+    "grade": [
+     [
+      158,
+      75,
+      24
+     ],
+     [
+      41,
+      27,
+      22
+     ]
+    ]
+   },
+   {
+    "title": "Rubber Band Man",
+    "artist": "Mumford & Sons",
+    "award": "President Obama's favorite music of 2026",
+    "itunesId": 1847730054,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f6/6d/59/f66d595f-e964-b392-f5a7-a4b056ffd124/199806223000.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/rubber-band-man/1847730051?i=1847730054&uo=4",
+    "album": "Rubber Band Man - Single",
+    "query": "Rubber Band Man | Mumford & Sons",
+    "explicit": false,
+    "mv": {
+     "id": "vLTwLkqPSAE",
+     "channel": "MumfordAndSonsVEVO",
+     "title": "Mumford & Sons, Hozier - Rubber Band Man",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      158,
+      142,
+      142
+     ],
+     [
+      41,
+      35,
+      35
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "obama26summer",
+  "title": "President Obama's 2026 summer playlist",
+  "blurb": "Published by Barack Obama (Obama Foundation), summer 2026 (46 songs; songs without an official music video are left out)",
+  "color": "#1a2a44",
+  "src": {
+   "label": "Obama Foundation: President Obama's 2026 summer favorites",
+   "url": "https://www.obama.org/stories/president-obama-summer-favorites-2026/"
+  },
+  "maker": {
+   "name": "Barack Obama",
+   "avatar": "wine-example/avatar/obama-foundation.jpg",
+   "via": "via Barack Obama",
+   "url": "https://www.obama.org/stories/president-obama-summer-favorites-2026/"
+  },
+  "tracks": [
+   {
+    "title": "the one",
+    "artist": "Gabriel Jacoby",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1838013724,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/45/b3/44/45b34490-b27f-f40f-2dc8-6ca1d04b50f5/25CRGIM51322.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/the-one/1838013723?i=1838013724&uo=4",
+    "album": "the one - Single",
+    "query": "the one | Gabriel Jacoby",
+    "explicit": false,
+    "mv": {
+     "id": "JWr6m8xXqhk",
+     "channel": "GabrielJacobyVEVO",
+     "title": "Gabriel Jacoby - the one",
+     "frame": 2,
+     "maxres": true,
+     "pos": 57
+    },
+    "grade": [
+     [
+      158,
+      127,
+      32
+     ],
+     [
+      41,
+      30,
+      40
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "girl, get up.",
+    "artist": "Doechii & SZA",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1865289047,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/31/16/24/311624ec-6e38-eb42-d55b-cd0318a61a7a/25UMGIM72063.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/girl-get-up/1865289044?i=1865289047&uo=4",
+    "album": "girl, get up. - Single",
+    "query": "girl, get up. | Doechii & SZA",
+    "explicit": false,
+    "mv": {
+     "id": "jBKJbedSrA0",
+     "channel": "IamdoechiiVEVO",
+     "title": "Doechii, SZA - girl, get up.",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      92,
+      50
+     ],
+     [
+      41,
+      40,
+      19
+     ]
+    ]
+   },
+   {
+    "title": "Going Shopping",
+    "artist": "The Strokes",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1891161450,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8c/b5/73/8cb573b1-f77f-6962-a5fd-6d714440498a/196874161005.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/going-shopping/1891161441?i=1891161450&uo=4",
+    "album": "Reality Awaits",
+    "query": "Going Shopping | The Strokes",
+    "explicit": false,
+    "mv": {
+     "id": "4u3iI1WuU0k",
+     "channel": "thestrokesVEVO",
+     "title": "The Strokes - Going Shopping (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 43
+    },
+    "grade": [
+     [
+      158,
+      75,
+      24
+     ],
+     [
+      41,
+      27,
+      22
+     ]
+    ]
+   },
+   {
+    "title": "idea 1",
+    "artist": "Kelela",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1884060944,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/46/b2/69/46b269ef-96e5-4ae6-a3f1-a948e47204c7/5056818808487.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/idea-1/1884060943?i=1884060944&uo=4",
+    "album": "idea 1 - Single",
+    "query": "idea 1 | Kelela",
+    "explicit": false,
+    "mv": {
+     "id": "U2IpeDPmjFo",
+     "channel": "Kelela",
+     "title": "Kelela - idea 1 (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 100
+    },
+    "grade": [
+     [
+      71,
+      158,
+      158
+     ],
+     [
+      29,
+      41,
+      37
+     ]
+    ]
+   },
+   {
+    "title": "Rubber Band Man",
+    "artist": "Mumford & Sons",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1847730054,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f6/6d/59/f66d595f-e964-b392-f5a7-a4b056ffd124/199806223000.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/rubber-band-man/1847730051?i=1847730054&uo=4",
+    "album": "Rubber Band Man - Single",
+    "query": "Rubber Band Man | Mumford & Sons",
+    "explicit": false,
+    "mv": {
+     "id": "vLTwLkqPSAE",
+     "channel": "MumfordAndSonsVEVO",
+     "title": "Mumford & Sons, Hozier - Rubber Band Man",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      158,
+      142,
+      142
+     ],
+     [
+      41,
+      35,
+      35
+     ]
+    ]
+   },
+   {
+    "title": "Motion Party",
+    "artist": "BossMan Dlow",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1890311591,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/74/33/38/74333810-2685-67f9-6a9d-728b0faedf26/196874261774.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/motion-party/1890311345?i=1890311591&uo=4",
+    "album": "Chicken Talkin Bastard",
+    "query": "Motion Party | BossMan Dlow",
+    "explicit": false,
+    "mv": {
+     "id": "fEl_ug9VfvQ",
+     "channel": "BossMan Dlow",
+     "title": "BossMan Dlow - Motion Party (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 100
+    },
+    "grade": [
+     [
+      158,
+      42,
+      41
+     ],
+     [
+      41,
+      39,
+      30
+     ]
+    ]
+   },
+   {
+    "title": "Fiesta",
+    "artist": "Gvrden Boy",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 6771561662,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b2/4b/e5/b24be58a-ee8c-a7a6-62dc-5540104aa7bd/827425570433.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/fiesta/6771561661?i=6771561662&uo=4",
+    "album": "Fiesta - Single",
+    "query": "Fiesta | Gvrden Boy",
+    "explicit": false,
+    "mv": {
+     "id": "8GNE79_cNPU",
+     "channel": "Gvrden Boy",
+     "title": "GvrdenBoy - Fiesta (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      81,
+      54
+     ],
+     [
+      41,
+      33,
+      30
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Self Aware",
+    "artist": "Temper City",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1877803360,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ba/63/6e/ba636e4b-5c9a-e89c-87d3-1a9ab7773644/1084252.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/self-aware/1877803357?i=1877803360&uo=4",
+    "album": "Self Aware - Single",
+    "query": "Self Aware | Temper City",
+    "explicit": false,
+    "mv": {
+     "id": "mh4AQkw4Jjc",
+     "channel": "Temper City",
+     "title": "Temper City - Self Aware (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 61
+    },
+    "grade": [
+     [
+      158,
+      142,
+      142
+     ],
+     [
+      41,
+      35,
+      35
+     ]
+    ]
+   },
+   {
+    "title": "SHE DID IT AGAIN",
+    "artist": "Tyla",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1893706107,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/94/9f/77/949f77a1-873d-d782-1fc8-b1b61eadd0b8/196874268940.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/she-did-it-again-feat-zara-larsson/1893706104?i=1893706107&uo=4",
+    "album": "SHE DID IT AGAIN (feat. Zara Larsson) - Single",
+    "query": "SHE DID IT AGAIN | Tyla",
+    "explicit": false,
+    "mv": {
+     "id": "rtwpk9rb1Dc",
+     "channel": "TylaVEVO",
+     "title": "Tyla - SHE DID IT AGAIN (Official Music Video) ft. Zara Larsson",
+     "frame": 2,
+     "maxres": true,
+     "pos": 52
+    },
+    "grade": [
+     [
+      158,
+      74,
+      91
+     ],
+     [
+      33,
+      36,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Friends Again",
+    "artist": "Baby Rose",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1871211171,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d7/8d/05/d78d0593-2673-2fbb-b446-4f4f232bc7a9/62177.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/friends-again/1871211170?i=1871211171&uo=4",
+    "album": "Friends Again - Single",
+    "query": "Friends Again | Baby Rose",
+    "explicit": false,
+    "mv": {
+     "id": "cqZQasgbaJQ",
+     "channel": "BabyRoseVEVO",
+     "title": "Baby Rose - Friends Again (feat. Leon Thomas) [Official Video]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      158,
+      82,
+      40
+     ],
+     [
+      26,
+      38,
+      41
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Ain't Nobody",
+    "artist": "Chaka Khan",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 266611666,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/13/55/fb/1355fbb0-60f1-d15e-12cb-ad0008b99524/mzi.zqdpvvdq.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/aint-nobody/266611641?i=266611666&uo=4",
+    "album": "Epiphany: The Best of Chaka Khan, Vol. 1",
+    "query": "Ain't Nobody | Chaka Khan",
+    "explicit": false,
+    "mv": {
+     "id": "BNirQXe8HOA",
+     "channel": "Chaka Khan",
+     "title": "Rufus and Chaka Khan - Ain't Nobody [HD Remaster] (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      0,
+      0,
+      158
+     ],
+     [
+      40,
+      41,
+      34
+     ]
+    ]
+   },
+   {
+    "title": "Message in a Bottle",
+    "artist": "The Police",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1440744163,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/74/2a/da/742ada22-9a00-1620-b72e-6667745b010a/16UMGIM60881.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/message-in-a-bottle-remastered-2003/1440744161?i=1440744163&uo=4",
+    "album": "Reggatta De Blanc (Remastered 2003)",
+    "query": "Message in a Bottle | The Police",
+    "explicit": false,
+    "mv": {
+     "id": "MbXWrmQW-OE",
+     "channel": "ThePoliceVEVO",
+     "title": "The Police - Message In A Bottle (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 20
+    },
+    "grade": [
+     [
+      55,
+      119,
+      158
+     ],
+     [
+      41,
+      39,
+      31
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Modern Love",
+    "artist": "David Bowie",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1475002921,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bd/df/9d/bddf9d26-d45a-278f-26c1-e5274094cb27/190295671600.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/modern-love/1475002920?i=1475002921&uo=4",
+    "album": "Let's Dance (2018 Remaster)",
+    "query": "Modern Love | David Bowie",
+    "explicit": false,
+    "mv": {
+     "id": "HivQqTtiHVw",
+     "channel": "David Bowie",
+     "title": "David Bowie - Modern Love (Official Video) [HD]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      146,
+      14,
+      158
+     ],
+     [
+      41,
+      17,
+      40
+     ]
+    ]
+   },
+   {
+    "title": "Award Tour",
+    "artist": "A Tribe Called Quest",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 266768502,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/28/e9/f828e985-7724-112e-1658-80f9dea61952/dj.zpkqadnl.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/award-tour-lp-version/266768420?i=266768502&uo=4",
+    "album": "The Anthology",
+    "query": "Award Tour | A Tribe Called Quest",
+    "explicit": false,
+    "mv": {
+     "id": "P800UWoE9xs",
+     "channel": "TribeCalledQuestVEVO",
+     "title": "A Tribe Called Quest - Award Tour (Official HD Video) ft. Trugoy The Dove",
+     "frame": 2,
+     "maxres": true,
+     "pos": 25
+    },
+    "grade": [
+     [
+      158,
+      87,
+      14
+     ],
+     [
+      41,
+      22,
+      9
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Revolution",
+    "artist": "The Beatles",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1441133279,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a6/8b/65/a68b657c-cac6-68e6-3bde-b79d58fbc795/18UMGIM30762.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/revolution/1441133100?i=1441133279&uo=4",
+    "album": "The Beatles 1967-1970 (The Blue Album)",
+    "query": "Revolution | The Beatles",
+    "explicit": false,
+    "mv": {
+     "id": "BGLGzRXY5Bw",
+     "channel": "TheBeatlesVEVO",
+     "title": "The Beatles - The Beatles - Revolution (Official Music Video) [Mono / 2009 Remaster]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 55
+    },
+    "grade": [
+     [
+      158,
+      75,
+      18
+     ],
+     [
+      41,
+      30,
+      24
+     ]
+    ]
+   },
+   {
+    "title": "Charlie Brown",
+    "artist": "Coldplay",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 726373150,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/fa/41/1c/fa411c37-7a65-8a3e-71c9-4b566c49617c/5099967983858_1562x1562_300dpi.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/charlie-brown/726372830?i=726373150&uo=4",
+    "album": "Mylo Xyloto",
+    "query": "Charlie Brown | Coldplay",
+    "explicit": false,
+    "mv": {
+     "id": "zTFBJgnNgU4",
+     "channel": "Coldplay",
+     "title": "Coldplay - Charlie Brown (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      16,
+      139,
+      158
+     ],
+     [
+      21,
+      38,
+      41
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Let's Get It On",
+    "artist": "Marvin Gaye",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1701654443,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e5/65/db/e565db27-c3fd-e972-4010-1bfa2d918f10/23UMGIM49775.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/lets-get-it-on/1701654441?i=1701654443&uo=4",
+    "album": "Let's Get It On (Deluxe Edition)",
+    "query": "Let's Get It On | Marvin Gaye",
+    "explicit": false,
+    "mv": {
+     "id": "AqPBfbLoF_M",
+     "channel": "MarvinGayeVEVO",
+     "title": "Marvin Gaye - Let's Get It On (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 0
+    },
+    "grade": [
+     [
+      158,
+      114,
+      34
+     ],
+     [
+      41,
+      33,
+      22
+     ]
+    ]
+   },
+   {
+    "title": "WHERE IS MY HUSBAND!",
+    "artist": "RAYE",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 1838737598,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/69/10/8a/69108a18-55ec-d774-a653-90b2242733db/199538765458.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/where-is-my-husband/1838737596?i=1838737598&uo=4",
+    "album": "WHERE IS MY HUSBAND! - Single",
+    "query": "WHERE IS MY HUSBAND! | RAYE",
+    "explicit": false,
+    "mv": {
+     "id": "rK5TyISxZ_M",
+     "channel": "RAYE",
+     "title": "RAYE - WHERE IS MY HUSBAND! (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 61
+    },
+    "grade": [
+     [
+      158,
+      16,
+      13
+     ],
+     [
+      41,
+      19,
+      13
+     ]
+    ]
+   },
+   {
+    "title": "Ran to Atlanta",
+    "artist": "Drake",
+    "award": "President Obama's 2026 summer playlist",
+    "itunesId": 6769649577,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7f/39/61/7f396123-be56-bc11-eaab-976441808e58/26UMGIM63622.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/ran-to-atlanta/6769649287?i=6769649577&uo=4",
+    "album": "ICEMAN",
+    "query": "Ran to Atlanta | Drake",
+    "explicit": false,
+    "mv": {
+     "id": "ipOSrQNrp1U",
+     "channel": "DrakeVEVO",
+     "title": "Drake, Future, Molly Santana - Ran To Atlanta",
+     "frame": 2,
+     "maxres": true,
+     "pos": 80
+    },
+    "grade": [
+     [
+      67,
+      123,
+      158
+     ],
+     [
+      17,
+      33,
+      41
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "roy27",
+  "title": "Record of the Year nominees · 2027 Grammys",
+  "blurb": "The eight Record of the Year nominees for the 69th Grammy Awards (announced Nov 2026)",
+  "color": "#b8860b",
+  "src": {
+   "label": "Recording Academy: 69th Grammy Awards nominations",
+   "url": "https://www.grammy.com/awards/69th-annual-grammy-awards-2027/"
+  },
+  "maker": {
+   "name": "Recording Academy",
+   "avatar": "wine-example/avatar/recording-academy.png",
+   "url": "https://www.grammy.com/awards/69th-annual-grammy-awards-2027/",
+   "via": "via the Recording Academy"
+  },
+  "tracks": [
+   {
+    "title": "Man I Need",
+    "artist": "Olivia Dean",
+    "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+    "itunesId": 1817609509,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/e2/21/08e22164-7c0b-1522-818f-e0e74f62dc49/25UMGIM69703.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/man-i-need/1817609404?i=1817609509&uo=4",
+    "album": "The Art of Loving",
+    "query": "Man I Need | Olivia Dean",
+    "explicit": false,
+    "mv": {
+     "id": "oIv_Y2RPQ_A",
+     "channel": "OliviaDeanVEVO",
+     "title": "Olivia Dean - Man I Need",
+     "frame": 2,
+     "maxres": true,
+     "pos": 32
+    },
+    "grade": [
+     [
+      158,
+      135,
+      14
+     ],
+     [
+      35,
+      41,
+      26
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Choosin' Texas",
+    "artist": "Ella Langley",
+    "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+    "itunesId": 1844932150,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e2/91/4d/e2914d0a-7f1d-f04c-fbf4-c50b38548838/196873638690.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/choosin-texas/1844932149?i=1844932150&uo=4",
+    "album": "Choosin' Texas - Single",
+    "query": "Choosin' Texas | Ella Langley",
+    "explicit": false,
+    "mv": {
+     "id": "nUsrYVxrDwI",
+     "channel": "EllaLangleyVEVO",
+     "title": "Ella Langley - Choosin' Texas (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 32
+    },
+    "grade": [
+     [
+      158,
+      114,
+      69
+     ],
+     [
+      32,
+      41,
+      26
+     ]
+    ]
+   },
+   {
+    "title": "I Just Might",
+    "artist": "Bruno Mars",
+    "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+    "itunesId": 1866732800,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ed/46/bf/ed46bf4e-7cb9-965a-54f3-03059977fe6c/075679589293.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/i-just-might/1866732792?i=1866732800&uo=4",
+    "album": "The Romantic",
+    "query": "I Just Might | Bruno Mars",
+    "explicit": false,
+    "mv": {
+     "id": "mrV8kK5t0V8",
+     "channel": "Bruno Mars",
+     "title": "Bruno Mars - I Just Might [Official Music Video]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      82,
+      38
+     ],
+     [
+      41,
+      32,
+      19
+     ]
+    ]
+   },
+   {
+    "title": "WHERE IS MY HUSBAND!",
+    "artist": "RAYE",
+    "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+    "itunesId": 1838737598,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/69/10/8a/69108a18-55ec-d774-a653-90b2242733db/199538765458.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/where-is-my-husband/1838737596?i=1838737598&uo=4",
+    "album": "WHERE IS MY HUSBAND! - Single",
+    "query": "WHERE IS MY HUSBAND! | RAYE",
+    "explicit": false,
+    "mv": {
+     "id": "rK5TyISxZ_M",
+     "channel": "RAYE",
+     "title": "RAYE - WHERE IS MY HUSBAND! (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 61
+    },
+    "grade": [
+     [
+      158,
+      16,
+      13
+     ],
+     [
+      41,
+      19,
+      13
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "the cure",
+    "artist": "Olivia Rodrigo",
+    "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+    "itunesId": 6779097756,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/92/51/b9925128-dac6-2cef-5674-d5ebbe1a4e83/26UMGIM75556.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/the-cure/6779097512?i=6779097756&uo=4",
+    "album": "you seem pretty sad for a girl so in love",
+    "query": "the cure | Olivia Rodrigo",
+    "explicit": false,
+    "mv": {
+     "id": "B402rKl4bUg",
+     "channel": "OliviaRodrigoVEVO",
+     "title": "Olivia Rodrigo - the cure (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 95
+    },
+    "grade": [
+     [
+      158,
+      28,
+      43
+     ],
+     [
+      41,
+      31,
+      36
+     ]
+    ]
+   },
+   {
+    "title": "Berghain",
+    "artist": "ROSALÍA",
+    "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+    "itunesId": 1851819563,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/43/aa/e2/43aae2b3-d1b8-6079-3b00-c54ae9778a68/4657843579673.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/berghain/1851819550?i=1851819563&uo=4",
+    "album": "berghain - Single",
+    "query": "Berghain | ROSALÍA",
+    "explicit": false,
+    "mv": {
+     "id": "htQBS2Ikz6c",
+     "channel": "RosaliaVEVO",
+     "title": "ROSALÍA - Berghain (Official Video) feat. Björk & Yves Tumor",
+     "frame": 2,
+     "maxres": true,
+     "pos": 95
+    },
+    "grade": [
+     [
+      158,
+      65,
+      22
+     ],
+     [
+      41,
+      28,
+      22
+     ]
+    ]
+   },
+   {
+    "title": "The Fate of Ophelia",
+    "artist": "Taylor Swift",
+    "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+    "itunesId": 1856301586,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a3/f4/e8/a3f4e86d-b574-ae74-7b92-fe582ceefc73/25UM1IM98397.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/the-fate-of-ophelia-the-chainsmokers-remix/1856301585?i=1856301586&uo=4",
+    "album": "The Fate of Ophelia (The Chainsmokers Remix) - Single",
+    "query": "The Fate of Ophelia | Taylor Swift",
+    "explicit": false,
+    "mv": {
+     "id": "ko70cExuzZM",
+     "channel": "Taylor Swift",
+     "title": "Taylor Swift - The Fate of Ophelia (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      22,
+      144,
+      158
+     ],
+     [
+      18,
+      37,
+      41
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Dracula",
+    "artist": "Tame Impala",
+    "award": "Record of the Year nominee, 69th Grammy Awards (2027)",
+    "itunesId": 1842444457,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/36/be/b4/36beb41f-c644-55cb-9fbb-bf0622a66653/196873644783.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/dracula/1842444456?i=1842444457&uo=4",
+    "album": "Dracula - Single",
+    "query": "Dracula | Tame Impala",
+    "explicit": false,
+    "mv": {
+     "id": "xnP7qKxwzjg",
+     "channel": "tameimpalaVEVO",
+     "title": "Tame Impala - Dracula (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 84
+    },
+    "grade": [
+     [
+      158,
+      0,
+      105
+     ],
+     [
+      28,
+      32,
+      41
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "obama25",
+  "title": "President Obama's favorite music of 2025",
+  "blurb": "Published by Barack Obama on Dec 19, 2025 (Obama Foundation)",
+  "color": "#1a2a44",
+  "src": {
+   "label": "Obama Foundation: President Obama's favorite films, books, and music of 2025",
+   "url": "https://www.obama.org/stories/favorites-2025/"
+  },
+  "maker": {
+   "name": "Barack Obama",
+   "avatar": "wine-example/avatar/obama-foundation.jpg",
+   "url": "https://www.obama.org/stories/favorites-2025/",
+   "via": "via Barack Obama"
+  },
+  "tracks": [
+   {
+    "title": "Nice to Each Other",
+    "artist": "Olivia Dean",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1814620247,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/80/03/27/800327cf-1563-c72e-d20e-0281ae33defa/25UMGIM60342.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/nice-to-each-other/1814620245?i=1814620247&uo=4",
+    "album": "Nice To Each Other - Single",
+    "query": "Nice to Each Other | Olivia Dean",
+    "explicit": false,
+    "mv": {
+     "id": "VI0NDsh2b8k",
+     "channel": "OliviaDeanVEVO",
+     "title": "Olivia Dean - Nice To Each Other",
+     "frame": 2,
+     "maxres": true,
+     "pos": 59
+    },
+    "grade": [
+     [
+      158,
+      111,
+      0
+     ],
+     [
+      37,
+      41,
+      32
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Luther",
+    "artist": "Kendrick Lamar & SZA",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1781270323,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/c2/cc/50c2cc95-3658-9417-0d4b-831abde44ba1/24UM1IM28978.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/luther/1781270319?i=1781270323&uo=4",
+    "album": "GNX",
+    "query": "Luther | Kendrick Lamar & SZA",
+    "explicit": false,
+    "mv": {
+     "id": "sNY_2TEmzho",
+     "channel": "KendrickLamarVEVO",
+     "title": "Kendrick Lamar, SZA - luther",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      158,
+      142,
+      142
+     ],
+     [
+      41,
+      35,
+      35
+     ]
+    ]
+   },
+   {
+    "title": "TaTaTa",
+    "artist": "Burna Boy ft. Travis Scott",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1815620835,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/a5/b6/25a5b6bf-c1ef-81de-4ddf-e5a8bfd1383d/075679623539.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/tatata-feat-travis-scott/1815620619?i=1815620835&uo=4",
+    "album": "No Sign of Weakness",
+    "query": "TaTaTa | Burna Boy ft. Travis Scott",
+    "explicit": false,
+    "mv": {
+     "id": "Uj1g5oumzWY",
+     "channel": "Burna Boy",
+     "title": "Burna Boy - TaTaTa (feat. Travis Scott) [Official Video]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      48,
+      158,
+      117
+     ],
+     [
+      21,
+      41,
+      37
+     ]
+    ]
+   },
+   {
+    "title": "JUMP",
+    "artist": "BLACKPINK",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1824672652,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ee/5e/74/ee5e747e-52e5-458c-e850-0ed3d703b184/8809519880736.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/jump/1824672650?i=1824672652&uo=4",
+    "album": "JUMP - Single",
+    "query": "JUMP | BLACKPINK",
+    "explicit": false,
+    "mv": {
+     "id": "CgCVZdcKcqY",
+     "channel": "BLACKPINK",
+     "title": "BLACKPINK - ‘뛰어(JUMP)’ M/V",
+     "frame": 2,
+     "maxres": true,
+     "pos": 18
+    },
+    "grade": [
+     [
+      158,
+      131,
+      41
+     ],
+     [
+      29,
+      41,
+      39
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Faithless",
+    "artist": "Bruce Springsteen",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1804689912,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c5/6f/eb/c56feb9d-b333-a761-41ae-2dffe517eef2/196873001647.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/faithless/1804688733?i=1804689912&uo=4",
+    "album": "Tracks II: The Lost Albums",
+    "query": "Faithless | Bruce Springsteen",
+    "explicit": false
+   },
+   {
+    "title": "Pasayadan",
+    "artist": "Ganavya",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 6826241641,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cc/9b/d2/cc9bd28c-00f9-dfca-8a52-100525dc07d1/4069472014362_3000.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/pasayadan/6826240674?i=6826241641&uo=4",
+    "album": "Nilam",
+    "query": "Pasayadan | Ganavya",
+    "explicit": false,
+    "mv": {
+     "id": "qulNjYAd69A",
+     "channel": "LEITER",
+     "title": "ganavya - Pasayadan (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      74,
+      124,
+      158
+     ],
+     [
+      28,
+      38,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "99",
+    "artist": "Olamide",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1811180157,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ba/6d/fb/ba6dfb0f-3eb5-d02a-79f6-6a4483231e13/199316074352_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/99-feat-daecolm/1811179601?i=1811180157&uo=4",
+    "album": "Olamidé",
+    "query": "99 | Olamide",
+    "explicit": false,
+    "mv": {
+     "id": "AKdFb0ljCJ0",
+     "channel": "OlamideVEVO",
+     "title": "Olamide, Seyi Vibez, Asake, Young John - 99 (Official Video) ft. Daecolm",
+     "frame": 2,
+     "maxres": true,
+     "pos": 36
+    },
+    "grade": [
+     [
+      158,
+      116,
+      2
+     ],
+     [
+      41,
+      36,
+      20
+     ]
+    ]
+   },
+   {
+    "title": "Pending",
+    "artist": "Lil Naay & Myke Towers",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1858330845,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/ed/2a/41ed2a4d-a354-d7eb-b13c-2d8ef2045123/25UM2IM01441.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/pending/1858330844?i=1858330845&uo=4",
+    "album": "PENDING - Single",
+    "query": "Pending | Lil Naay & Myke Towers",
+    "explicit": false,
+    "mv": {
+     "id": "lKs7492mPEo",
+     "channel": "Lil Naay",
+     "title": "LIL NAAY X MYKE TOWERS - PENDING (VIDEO OFICIAL)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 32
+    },
+    "grade": [
+     [
+      154,
+      158,
+      40
+     ],
+     [
+      33,
+      38,
+      41
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Sexo, Violencia y Llantas",
+    "artist": "ROSALÍA",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1848167520,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/95/ae/80/95ae8046-a6b9-e493-0def-5ae33d63f43a/196873722672.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/sexo-violencia-y-llantas/1848167516?i=1848167520&uo=4",
+    "album": "LUX",
+    "query": "Sexo, Violencia y Llantas | ROSALÍA",
+    "explicit": false
+   },
+   {
+    "title": "Metal",
+    "artist": "The Beths",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1807092000,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/00/49/67/00496753-a362-21b4-cf2c-f324ca3521a2/0045778813100.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/metal/1807091999?i=1807092000&uo=4",
+    "album": "Metal - Single",
+    "query": "Metal | The Beths",
+    "explicit": false,
+    "mv": {
+     "id": "YrVEgP0LkDA",
+     "channel": "The Beths",
+     "title": "The Beths - \"Metal\" (Official)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 52
+    },
+    "grade": [
+     [
+      158,
+      49,
+      12
+     ],
+     [
+      41,
+      34,
+      29
+     ]
+    ]
+   },
+   {
+    "title": "Abracadabra",
+    "artist": "Lady Gaga",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1808047423,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/29/96/b4/2996b402-38eb-4c14-9a79-5fe255c14b25/25UMGIM55567.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/abracadabra-gesaffelstein-remix/1808047420?i=1808047423&uo=4",
+    "album": "Abracadabra (Gesaffelstein Remix) - Single",
+    "query": "Abracadabra | Lady Gaga",
+    "explicit": false,
+    "mv": {
+     "id": "vBynw9Isr28",
+     "channel": "LadyGagaVEVO",
+     "title": "Lady Gaga - Abracadabra (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 59
+    },
+    "grade": [
+     [
+      158,
+      51,
+      80
+     ],
+     [
+      33,
+      32,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "just say dat",
+    "artist": "Gunna",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1831834625,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/21/63/4121634b-1efc-95d4-7902-ff7b7a763e8f/075679606365.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/just-say-dat/1831834622?i=1831834625&uo=4",
+    "album": "The Last Wun",
+    "query": "just say dat | Gunna",
+    "explicit": false,
+    "mv": {
+     "id": "8gy-Y9tWK6M",
+     "channel": "Gunna",
+     "title": "Gunna - just say dat [Official Video]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 61
+    },
+    "grade": [
+     [
+      0,
+      88,
+      158
+     ],
+     [
+      26,
+      35,
+      41
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "The Giver",
+    "artist": "Chappell Roan",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1801197851,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/16/27/33/16273329-753a-df6e-6c40-7a843f9bbe5d/25UMGIM41700.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/the-giver/1801197841?i=1801197851&uo=4",
+    "album": "The Giver - Single",
+    "query": "The Giver | Chappell Roan",
+    "explicit": false
+   },
+   {
+    "title": "AURORA",
+    "artist": "Mora & De La Rose",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1416711128,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/67/bf/6e/67bf6e80-01d7-6c7f-b6ba-b44ae3ff6418/8429006255078.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/aurora/1416710771?i=1416711128&uo=4",
+    "album": "Bonita",
+    "query": "AURORA | Mora & De La Rose",
+    "explicit": false
+   },
+   {
+    "title": "Silver Lining",
+    "artist": "Laufey",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1802075065,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f1/4e/37/f14e373e-2199-d463-1e4b-5c5e5092eb8b/199350129001.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/silver-lining/1802075060?i=1802075065&uo=4",
+    "album": "Silver Lining - Single",
+    "query": "Silver Lining | Laufey",
+    "explicit": false,
+    "mv": {
+     "id": "wbzJB36Z1F4",
+     "channel": "Laufey",
+     "title": "Laufey - Silver Lining (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      14,
+      140,
+      158
+     ],
+     [
+      29,
+      40,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "No More Old Men",
+    "artist": "Chance the Rapper & Jamila Woods",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1853938306,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/51/43/a5/5143a558-9031-8449-563f-2aa9f5a091b0/5063858349382_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/no-more-old-men-live-at-apple-music-radio/1853938060?i=1853938306&uo=4",
+    "album": "Live at Apple Music Radio",
+    "query": "No More Old Men | Chance the Rapper & Jamila Woods",
+    "explicit": false,
+    "mv": {
+     "id": "4FaXrAhcJ5M",
+     "channel": "Chance The Rapper - Topic",
+     "title": "No More Old Men (feat. Jamila Woods)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 52
+    },
+    "grade": [
+     [
+      33,
+      158,
+      84
+     ],
+     [
+      14,
+      28,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Bury Me",
+    "artist": "Jason Isbell",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1790456399,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c7/78/9d/c7789d58-674c-5e75-fac5-81606c952f82/199066511251.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/bury-me/1790456398?i=1790456399&uo=4",
+    "album": "Foxes in the Snow",
+    "query": "Bury Me | Jason Isbell",
+    "explicit": false
+   },
+   {
+    "title": "I Wish I Could Go Travelling Again",
+    "artist": "Stacey Kent",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1532375623,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/40/b3/9b/40b39bdd-ab20-c6ec-e333-171d1cf28922/cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/i-wish-i-could-go-travelling-again/1532375619?i=1532375623&uo=4",
+    "album": "Breakfast on the Morning Tram (Bonus Edition)",
+    "query": "I Wish I Could Go Travelling Again | Stacey Kent",
+    "explicit": false
+   },
+   {
+    "title": "Never Felt Better",
+    "artist": "Everything Is Recorded",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1794109771,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/64/11/cb/6411cb0e-c1ff-b0c5-4c19-846f988c9666/191404154274.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/never-felt-better/1794109769?i=1794109771&uo=4",
+    "album": "Never Felt Better - Single",
+    "query": "Never Felt Better | Everything Is Recorded",
+    "explicit": false,
+    "mv": {
+     "id": "HRz_C1LVhCU",
+     "channel": "Everything Is Recorded",
+     "title": "Everything Is Recorded - Never Felt Better (ft. Florence Welch & Sampha)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 5
+    },
+    "grade": [
+     [
+      46,
+      64,
+      158
+     ],
+     [
+      26,
+      33,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Please Don't Cry",
+    "artist": "Kacy Hill",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1806530779,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7f/c6/09/7fc60963-2a07-13a0-2082-352c0ef12cf1/067003980869.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/please-dont-cry/1806530775?i=1806530779&uo=4",
+    "album": "Please Don’t Cry - Single",
+    "query": "Please Don't Cry | Kacy Hill",
+    "explicit": false,
+    "mv": {
+     "id": "QGSObGtXE1c",
+     "channel": "Kacy Hill",
+     "title": "Kacy Hill - Please Don't Cry (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 0
+    },
+    "grade": [
+     [
+      158,
+      0,
+      0
+     ],
+     [
+      34,
+      41,
+      20
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "In the Name of Love",
+    "artist": "Victoria Noelle",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1822029101,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f5/2f/ec/f52fecc7-3059-766d-e5c0-0321953ea722/artwork.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/in-the-name-of-love/1822029100?i=1822029101&uo=4",
+    "album": "In the Name of Love - Single",
+    "query": "In the Name of Love | Victoria Noelle",
+    "explicit": false,
+    "mv": {
+     "id": "xMhM_am0rWA",
+     "channel": "Victoria Noelle",
+     "title": "Victoria Noelle - In the Name of Love (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 39
+    },
+    "grade": [
+     [
+      158,
+      77,
+      31
+     ],
+     [
+      41,
+      36,
+      22
+     ]
+    ]
+   },
+   {
+    "title": "Ancient Light",
+    "artist": "I'm With Her",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1872182306,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/68/0c/bf/680cbf7b-1cd7-6720-197f-9042d404384a/25CRGIM53092.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/ancient-light-atlanta/1872182303?i=1872182306&uo=4",
+    "album": "Sing Me Alive",
+    "query": "Ancient Light | I'm With Her",
+    "explicit": false,
+    "mv": {
+     "id": "3xIh2j1Gq0s",
+     "channel": "ImWithHerVEVO",
+     "title": "I’m With Her - Ancient Light (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 66
+    },
+    "grade": [
+     [
+      158,
+      82,
+      18
+     ],
+     [
+      41,
+      28,
+      20
+     ]
+    ]
+   },
+   {
+    "title": "Vitamina",
+    "artist": "Jombriel",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1797187190,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/16/35/a5/1635a550-01d5-ce4f-5a6c-1f36275723e9/5021732721099.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/vitamina/1797187189?i=1797187190&uo=4",
+    "album": "VITAMINA - Single",
+    "query": "Vitamina | Jombriel",
+    "explicit": false
+   },
+   {
+    "title": "Float",
+    "artist": "Jay Som",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1817546716,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/30/c9/65/30c965fb-8987-1f52-5051-4b214c370205/644110051752.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/float-feat-jim-adkins/1817546712?i=1817546716&uo=4",
+    "album": "What You Need - EP",
+    "query": "Float | Jay Som",
+    "explicit": false,
+    "mv": {
+     "id": "L8zILRiE5wk",
+     "channel": "Jay Som",
+     "title": "Jay Som - Float [OFFICIAL MUSIC VIDEO]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      158,
+      134,
+      40
+     ],
+     [
+      23,
+      41,
+      38
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Ordinary",
+    "artist": "Alex Warren",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1793663645,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/46/78/fb/4678fb84-d19e-f11b-93ff-4dc17660bff8/075679619075.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/ordinary/1793663382?i=1793663645&uo=4",
+    "album": "Ordinary - Single",
+    "query": "Ordinary | Alex Warren",
+    "explicit": false,
+    "mv": {
+     "id": "u2ah9tWTkmk",
+     "channel": "Alex Warren",
+     "title": "Alex Warren - Ordinary (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 43
+    },
+    "grade": [
+     [
+      158,
+      107,
+      75
+     ],
+     [
+      41,
+      40,
+      28
+     ]
+    ]
+   },
+   {
+    "title": "Sycamore Tree",
+    "artist": "Khamari",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1819511899,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/6e/b0/71/6eb071e2-fd5f-b94d-88cd-c1aabe96fd97/199350911125.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/sycamore-tree/1819511565?i=1819511899&uo=4",
+    "album": "Sycamore Tree - Single",
+    "query": "Sycamore Tree | Khamari",
+    "explicit": false
+   },
+   {
+    "title": "NOKIA",
+    "artist": "Drake",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 6814098030,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/65/a1/d8/65a1d809-dede-adf4-d85e-964070e77f58/808391285897.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/nokia/6814097810?i=6814098030&uo=4",
+    "album": "$ome $exy $ongs 4 U",
+    "query": "NOKIA | Drake",
+    "explicit": false,
+    "mv": {
+     "id": "8ekJMC8OtGU",
+     "channel": "DrakeVEVO",
+     "title": "Drake - NOKIA (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 82
+    },
+    "grade": [
+     [
+      158,
+      142,
+      142
+     ],
+     [
+      41,
+      35,
+      35
+     ]
+    ]
+   },
+   {
+    "title": "En Privado",
+    "artist": "Xavi & Manuel Turizo",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1794249206,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0b/f4/45/0bf4453c-1cc2-dd13-6c88-18aa74ccd37e/198704345081_Cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/en-privado/1794249204?i=1794249206&uo=4",
+    "album": "En Privado - Single",
+    "query": "En Privado | Xavi & Manuel Turizo",
+    "explicit": false,
+    "mv": {
+     "id": "kE1-O0tU-UU",
+     "channel": "Xavi Oficial",
+     "title": "Xavi, Manuel Turizo - En Privado (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 61
+    },
+    "grade": [
+     [
+      158,
+      21,
+      16
+     ],
+     [
+      41,
+      31,
+      32
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Not In Surrender",
+    "artist": "Obongjayar",
+    "award": "President Obama's favorite music of 2025",
+    "itunesId": 1792524312,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b4/a1/f0/b4a1f0f3-7524-0210-1e85-bc785b885dda/196872839487.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/not-in-surrender/1792524311?i=1792524312&uo=4",
+    "album": "Not In Surrender - Single",
+    "query": "Not In Surrender | Obongjayar",
+    "explicit": false
+   }
+  ]
+ },
+ {
   "id": "grammys26",
   "title": "Grammys 2026 winners",
   "blurb": "Winners from the 68th Grammy Awards (Feb 1, 2026)",
@@ -17,7 +2225,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/c2/cc/50c2cc95-3658-9417-0d4b-831abde44ba1/24UM1IM28978.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/luther/1781270319?i=1781270323&uo=4",
     "album": "GNX",
-    "query": "luther | Kendrick Lamar SZA"
+    "query": "luther | Kendrick Lamar SZA",
+    "mv": {
+     "id": "sNY_2TEmzho",
+     "channel": "KendrickLamarVEVO",
+     "title": "Kendrick Lamar, SZA - luther",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      158,
+      142,
+      142
+     ],
+     [
+      41,
+      35,
+      35
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "WILDFLOWER",
@@ -27,7 +2257,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/9f/69/929f69f1-9977-3a44-d674-11f70c852d1b/24UMGIM36186.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/wildflower/1739659134?i=1739659144&uo=4",
     "album": "HIT ME HARD AND SOFT",
-    "query": "WILDFLOWER | Billie Eilish"
+    "query": "WILDFLOWER | Billie Eilish",
+    "mv": {
+     "id": "IWKyykQBRKo",
+     "channel": "BillieEilishVEVO",
+     "title": "Billie Eilish - WILDFLOWER (BILLIE BY FINNEAS)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      51,
+      94,
+      158
+     ],
+     [
+      14,
+      22,
+      41
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Messy",
@@ -37,7 +2288,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5a/c6/b1/5ac6b183-8ff1-55e3-fa59-8cce5db3fc87/24UMGIM52751.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/messy/1746041954?i=1746042186&uo=4",
     "album": "This Wasn't Meant For You Anyway",
-    "query": "Messy | Lola Young"
+    "query": "Messy | Lola Young",
+    "mv": {
+     "id": "k-k2_Liofy8",
+     "channel": "LolaYoungVEVO",
+     "title": "Lola Young - Messy (Official Video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      158,
+      4,
+      16
+     ],
+     [
+      41,
+      18,
+      16
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Defying Gravity",
@@ -57,7 +2329,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/be/11/d1/be11d187-1aeb-99f3-01c5-597ed65cdb6a/25UMGIM07433.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/abracadabra/1792666546?i=1792667005&uo=4",
     "album": "MAYHEM",
-    "query": "Abracadabra | Lady Gaga"
+    "query": "Abracadabra | Lady Gaga",
+    "mv": {
+     "id": "vBynw9Isr28",
+     "channel": "LadyGagaVEVO",
+     "title": "Lady Gaga - Abracadabra (Official Music Video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 66
+    },
+    "grade": [
+     [
+      158,
+      5,
+      31
+     ],
+     [
+      41,
+      21,
+      28
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "Folded",
@@ -67,7 +2361,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/da/ea/6c/daea6c92-0990-d691-3283-6f019c4c8529/075679584670.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/folded/1885055310?i=1885055409&uo=4",
     "album": "Kehlani",
-    "query": "Folded | Kehlani"
+    "query": "Folded | Kehlani",
+    "mv": {
+     "id": "KFMYx1TibeQ",
+     "channel": "Kehlani",
+     "title": "Kehlani - Folded [Official Music Video]",
+     "frame": 2,
+     "maxres": true,
+     "pos": 39
+    },
+    "grade": [
+     [
+      158,
+      101,
+      69
+     ],
+     [
+      41,
+      29,
+      25
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "VIBES DON'T LIE",
@@ -87,7 +2402,31 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2a/cc/48/2acc48c7-e092-6b83-ce65-ff80ac6eb51c/196872520118.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/push-2-start/1772394609?i=1772394889&uo=4",
     "album": "TYLA +",
-    "query": "PUSH 2 START | Tyla"
+    "query": "PUSH 2 START | Tyla",
+    "mv": {
+     "id": "uLK2r3sG4lE",
+     "channel": "TylaVEVO",
+     "title": "Tyla - PUSH 2 START (Official Music Video)",
+     "loop": true,
+     "from": 52,
+     "to": 60,
+     "frame": 2,
+     "maxres": true,
+     "pos": 0
+    },
+    "grade": [
+     [
+      158,
+      93,
+      8
+     ],
+     [
+      41,
+      33,
+      17
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Chains & Whips",
@@ -97,7 +2436,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3b/a4/97/3ba497f7-a590-6e1a-01ae-7f34169018ed/1625.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/chains-whips/1825917340?i=1825917637&uo=4",
     "album": "Let God Sort Em Out",
-    "query": "Chains & Whips | Clipse Kendrick Lamar Pharrell"
+    "query": "Chains & Whips | Clipse Kendrick Lamar Pharrell",
+    "mv": {
+     "id": "ecIH-4RbbOk",
+     "channel": "clipseVEVO",
+     "title": "Clipse, Kendrick Lamar, Pusha T, Malice - Chains & Whips (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      55,
+      37
+     ],
+     [
+      39,
+      32,
+      41
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "tv off",
@@ -129,7 +2490,13 @@
     "album": "Songs Of A Lost World",
     "query": "Alone | The Cure"
    }
-  ]
+  ],
+  "maker": {
+   "name": "Recording Academy",
+   "avatar": "wine-example/avatar/recording-academy.png",
+   "url": "https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/",
+   "via": "via the Recording Academy"
+  }
  },
  {
   "id": "afrobeats",
@@ -149,7 +2516,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/cc/23/83/cc2383d9-eecc-f974-5f5b-d445c583acdb/197342233958_cover.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/lonely-at-the-top/1688641478?i=1688642838&uo=4",
     "album": "Work Of Art",
-    "query": "Lonely at the Top | Asake"
+    "query": "Lonely at the Top | Asake",
+    "mv": {
+     "id": "bbVZo4Yw7pI",
+     "channel": "AsakeVEVO",
+     "title": "Asake - Lonely At The Top (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 84
+    },
+    "grade": [
+     [
+      158,
+      110,
+      41
+     ],
+     [
+      33,
+      41,
+      33
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Burning",
@@ -159,7 +2547,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/d4/91/11d4914d-4d97-91e8-e9db-690e0951f11c/196871994477.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/burning/1750361972?i=1750361980&uo=4",
     "album": "Born in the Wild",
-    "query": "Burning | Tems"
+    "query": "Burning | Tems",
+    "mv": {
+     "id": "_T94j4P8_nk",
+     "channel": "TemsVEVO",
+     "title": "Tems - Burning (Official Video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 91
+    },
+    "grade": [
+     [
+      0,
+      115,
+      158
+     ],
+     [
+      27,
+      38,
+      41
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Egwu",
@@ -169,7 +2578,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8d/45/c4/8d45c4fc-7ca5-955a-a9f4-12d30e133ab0/0.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/egwu/1749070431?i=1749070433&uo=4",
     "album": "Son of Chike",
-    "query": "Egwu | Chike Mohbad"
+    "query": "Egwu | Chike Mohbad",
+    "mv": {
+     "id": "scK6RRYEiUY",
+     "channel": "Chike",
+     "title": "Chiké & Mohbad - Egwu (Official Video)",
+     "frame": 3,
+     "maxres": true,
+     "pos": 45
+    },
+    "grade": [
+     [
+      158,
+      2,
+      36
+     ],
+     [
+      41,
+      23,
+      18
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "OZEBA",
@@ -179,7 +2610,31 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/43/67/cd/4367cd08-da60-dbd5-783d-edf824fd5710/24UMGIM73107.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/ozeba/1755408609?i=1755408907&uo=4",
     "album": "HEIS",
-    "query": "Ozeba | Rema"
+    "query": "Ozeba | Rema",
+    "mv": {
+     "id": "UzswywOA1qU",
+     "channel": "Rema",
+     "title": "Rema - OZEBA (Official Music Video)",
+     "loop": true,
+     "from": 40,
+     "to": 48,
+     "frame": 2,
+     "maxres": true,
+     "pos": 34
+    },
+    "grade": [
+     [
+      0,
+      132,
+      158
+     ],
+     [
+      21,
+      36,
+      41
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Commas",
@@ -199,7 +2654,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/90/6a/00/906a00ed-e947-8a99-c5f5-b8ecf5cdb98c/197342533546_cover.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/showa/1734308060?i=1734308074&uo=4",
     "album": "TZA - EP",
-    "query": "Showa | Kizz Daniel"
+    "query": "Showa | Kizz Daniel",
+    "mv": {
+     "id": "uzvlQWBRBWQ",
+     "channel": "KizzDanielVEVO",
+     "title": "Kizz Daniel - Showa (Official Video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 84
+    },
+    "grade": [
+     [
+      158,
+      0,
+      11
+     ],
+     [
+      41,
+      31,
+      28
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Love Me JeJe",
@@ -209,7 +2685,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/d4/91/11d4914d-4d97-91e8-e9db-690e0951f11c/196871994477.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/love-me-jeje/1750361972?i=1750361983&uo=4",
     "album": "Born in the Wild",
-    "query": "Love Me JeJe | Tems"
+    "query": "Love Me JeJe | Tems",
+    "mv": {
+     "id": "Y_NTooezadU",
+     "channel": "TemsVEVO",
+     "title": "Tems - Love Me JeJe (Official Video)",
+     "frame": 3,
+     "maxres": true,
+     "pos": 39
+    },
+    "grade": [
+     [
+      158,
+      27,
+      41
+     ],
+     [
+      41,
+      11,
+      14
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "PUSH 2 START",
@@ -219,7 +2717,31 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2a/cc/48/2acc48c7-e092-6b83-ce65-ff80ac6eb51c/196872520118.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/push-2-start/1772394609?i=1772394889&uo=4",
     "album": "TYLA +",
-    "query": "PUSH 2 START | Tyla"
+    "query": "PUSH 2 START | Tyla",
+    "mv": {
+     "id": "uLK2r3sG4lE",
+     "channel": "TylaVEVO",
+     "title": "Tyla - PUSH 2 START (Official Music Video)",
+     "loop": true,
+     "from": 52,
+     "to": 60,
+     "frame": 2,
+     "maxres": true,
+     "pos": 0
+    },
+    "grade": [
+     [
+      158,
+      93,
+      8
+     ],
+     [
+      41,
+      33,
+      17
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Big Baller",
@@ -229,7 +2751,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/18/92/ae/1892aecc-ff18-6fe9-ffd6-30aa921a20e8/704260661819.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/big-baller/1833343538?i=1833343540&uo=4",
     "album": "African Royalty",
-    "query": "Big Baller | Flavour"
+    "query": "Big Baller | Flavour",
+    "mv": {
+     "id": "ME5NX6J6zaw",
+     "channel": "Official Flavour",
+     "title": "Flavour - Big Baller (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 55
+    },
+    "grade": [
+     [
+      158,
+      47,
+      28
+     ],
+     [
+      41,
+      41,
+      31
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "You are",
@@ -239,7 +2782,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/4b/59/e9/4b59e9f0-0fdc-5e22-ab75-d30adc34cc48/cover.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/you-are/1801324005?i=1801324259&uo=4",
     "album": "You are - Single",
-    "query": "You Are | Yemi Alade"
+    "query": "You Are | Yemi Alade",
+    "mv": {
+     "id": "5rRAkWAMp-c",
+     "channel": "Yemi Alade",
+     "title": "Yemi Alade - You Are (Iyanu) - Official video",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      27,
+      158,
+      126
+     ],
+     [
+      33,
+      41,
+      36
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    }
   ]
  },
@@ -261,7 +2826,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/b5/17/8eb51759-7e90-4f7e-c3d0-be57874c9a14/0.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/aseda/1787051223?i=1787051236&uo=4",
     "album": "Give Time Some Time",
-    "query": "Aseda | King Paluta"
+    "query": "Aseda | King Paluta",
+    "mv": {
+     "id": "nj2bU-z07p8",
+     "channel": "King Paluta",
+     "title": "King Paluta - ASEDA (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      158,
+      75,
+      48
+     ],
+     [
+      41,
+      26,
+      23
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Can I Live",
@@ -281,7 +2867,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/12/98/b5/1298b59a-bd77-a90c-cdfd-ccf9ba2785bc/197342688000_cover.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/lomo-lomo/1756635354?i=1756635356&uo=4",
     "album": "Lomo Lomo - Single",
-    "query": "Lomo Lomo | KiDi Black Sherif"
+    "query": "Lomo Lomo | KiDi Black Sherif",
+    "mv": {
+     "id": "YYscVuYDOPg",
+     "channel": "KiDiVEVO",
+     "title": "KiDi, Black Sherif - Lomo Lomo (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 45
+    },
+    "grade": [
+     [
+      158,
+      28,
+      5
+     ],
+     [
+      41,
+      19,
+      22
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Psalm 23",
@@ -311,7 +2918,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/37/a2/71/37a27196-479c-cbf8-ad82-ab041f1d56ab/196872675269.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/terminator/1780899824?i=1780900333&uo=4",
     "album": "True To Self (Deluxe)",
-    "query": "Terminator | King Promise"
+    "query": "Terminator | King Promise",
+    "mv": {
+     "id": "NPCC02SaJVg",
+     "channel": "KingPromiseVEVO",
+     "title": "King Promise - Terminator feat. Young Jonn (Official Video)",
+     "frame": 3,
+     "maxres": true,
+     "pos": 68
+    },
+    "grade": [
+     [
+      14,
+      96,
+      158
+     ],
+     [
+      41,
+      28,
+      37
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "Mad Oh",
@@ -331,7 +2960,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7e/ec/e9/7eece967-e84f-5550-03e0-787eff34cb1b/196872118834.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/paris/1746783643?i=1746784073&uo=4",
     "album": "True To Self",
-    "query": "id 1746784073"
+    "query": "id 1746784073",
+    "mv": {
+     "id": "VzgkY78sh0I",
+     "channel": "KingPromiseVEVO",
+     "title": "King Promise - Paris (Official Video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 30
+    },
+    "grade": [
+     [
+      158,
+      157,
+      51
+     ],
+     [
+      30,
+      41,
+      38
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Own It",
@@ -363,7 +3013,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/b5/17/8eb51759-7e90-4f7e-c3d0-be57874c9a14/0.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/aseda/1787051223?i=1787051236&uo=4",
     "album": "Give Time Some Time",
-    "query": "Aseda | King Paluta"
+    "query": "Aseda | King Paluta",
+    "mv": {
+     "id": "nj2bU-z07p8",
+     "channel": "King Paluta",
+     "title": "King Paluta - ASEDA (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      158,
+      75,
+      48
+     ],
+     [
+      41,
+      26,
+      23
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Moses",
@@ -393,7 +3064,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/4b/c9/0b/4bc90b90-b6e1-5544-6b9a-5cc8d9986d1c/859735132957_cover.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/things-fall-apart/1483302936?i=1483302938&uo=4",
     "album": "Things Fall Apart - Single",
-    "query": "Things Fall Apart | Kofi Kinaata"
+    "query": "Things Fall Apart | Kofi Kinaata",
+    "mv": {
+     "id": "OTAFC8aAQ5g",
+     "channel": "Kofi Kinaata",
+     "title": "Kofi Kinaata - Things Fall Apart (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 66
+    },
+    "grade": [
+     [
+      158,
+      128,
+      46
+     ],
+     [
+      40,
+      41,
+      33
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "Angela",
@@ -465,7 +3158,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c4/89/45/c4894530-59a8-117c-72dc-2d05cd5913ae/5063483370959_cover.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/favourite-girl/1741057928?i=1741057932&uo=4",
     "album": "Favourite Girl - Single",
-    "query": "Favourite Girl | Darkoo Dess Dior"
+    "query": "Favourite Girl | Darkoo Dess Dior",
+    "mv": {
+     "id": "xSaBe60hBLU",
+     "channel": "Darkoo",
+     "title": "Darkoo ft Dess Dior -  Favourite Girl (Official video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 64
+    },
+    "grade": [
+     [
+      58,
+      130,
+      158
+     ],
+     [
+      22,
+      39,
+      41
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "Commas",
@@ -485,7 +3200,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c9/e6/b7/c9e6b723-aaeb-56e8-3a09-47e3cf9e1ad3/196872835496.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/band4band/1792328688?i=1792329114&uo=4",
     "album": "CAN'T RUSH GREATNESS",
-    "query": "Band4Band | Central Cee Lil Baby"
+    "query": "Band4Band | Central Cee Lil Baby",
+    "mv": {
+     "id": "pDddlvCfTiw",
+     "channel": "Central Cee",
+     "title": "CENTRAL CEE FT. LIL BABY - BAND4BAND (MUSIC VIDEO)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 45
+    },
+    "grade": [
+     [
+      8,
+      158,
+      158
+     ],
+     [
+      27,
+      41,
+      39
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Being Poor is Expensive",
@@ -495,7 +3231,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/99/ba/ff/99baff4e-f357-dad6-f14b-ecea739a2ffd/5051083204088_cover.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/being-poor-is-expensive/1738053344?i=1738053866&uo=4",
     "album": "Being Poor is Expensive",
-    "query": "Being Poor Is Expensive | Bashy"
+    "query": "Being Poor Is Expensive | Bashy",
+    "mv": {
+     "id": "A43fsssSrt4",
+     "channel": "Steeze Factory 🏭",
+     "title": "Bashy - Being Poor is Expensive",
+     "frame": 2,
+     "maxres": true,
+     "pos": 68
+    },
+    "grade": [
+     [
+      158,
+      88,
+      58
+     ],
+     [
+      41,
+      30,
+      24
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "God Gave Me Feet For Dancing",
@@ -505,7 +3262,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/86/fd/10/86fd10b2-6f73-3c7a-9b9c-0c761a337541/0720841304906_Cover.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/god-gave-me-feet-for-dancing-feat-yazmin-lacey/1783201685?i=1783201933&uo=4",
     "album": "Dance, No One's Watching",
-    "query": "God Gave Me Feet for Dancing | Ezra Collective Yazmin Lacey"
+    "query": "God Gave Me Feet for Dancing | Ezra Collective Yazmin Lacey",
+    "mv": {
+     "id": "5JUjFN9AuFU",
+     "channel": "EzracollectiveVEVO",
+     "title": "Ezra Collective - God Gave Me Feet For Dancing (ft. Yazmin Lacey)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      47,
+      85,
+      158
+     ],
+     [
+      23,
+      33,
+      41
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "Rush",
@@ -515,7 +3294,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/93/c1/9293c1af-2881-bcb7-439f-99a516e5d715/5059449090122.png/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/rush/1642898371?i=1642898573&uo=4",
     "album": "19 & Dangerous (Deluxe)",
-    "query": "Rush | Ayra Starr"
+    "query": "Rush | Ayra Starr",
+    "mv": {
+     "id": "crtQSTYWtqE",
+     "channel": "AyraStarrVEVO",
+     "title": "Ayra Starr - Rush (Official Music Video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 23
+    },
+    "grade": [
+     [
+      158,
+      91,
+      63
+     ],
+     [
+      39,
+      41,
+      31
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Nights In The Sun",
@@ -525,7 +3325,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/75/99/43/75994342-124a-7f4a-8e45-70fdc0ea6967/199806425541.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/nights-in-the-sun/1852308438?i=1852308611&uo=4",
     "album": "The Fall That Saved Us",
-    "query": "Nights In The Sun | Odeal"
+    "query": "Nights In The Sun | Odeal",
+    "mv": {
+     "id": "LUEojiBiW1w",
+     "channel": "OdealVEVO",
+     "title": "Odeal - Nights In The Sun (feat. Wizkid)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 52
+    },
+    "grade": [
+     [
+      158,
+      85,
+      30
+     ],
+     [
+      31,
+      41,
+      38
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "After The Club",
@@ -557,7 +3378,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6f/e3/09/6fe30938-89fb-e4ae-d67a-648746c26db1/196871668248.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/water/1717680174?i=1717680248&uo=4",
     "album": "TYLA",
-    "query": "Water | Tyla"
+    "query": "Water | Tyla",
+    "mv": {
+     "id": "XoiOOiuH8iI",
+     "channel": "TylaVEVO",
+     "title": "Tyla - Water (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 61
+    },
+    "grade": [
+     [
+      14,
+      158,
+      143
+     ],
+     [
+      41,
+      34,
+      25
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "PUSH 2 START",
@@ -567,7 +3410,31 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2a/cc/48/2acc48c7-e092-6b83-ce65-ff80ac6eb51c/196872520118.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/push-2-start/1772394609?i=1772394889&uo=4",
     "album": "TYLA +",
-    "query": "PUSH 2 START | Tyla"
+    "query": "PUSH 2 START | Tyla",
+    "mv": {
+     "id": "uLK2r3sG4lE",
+     "channel": "TylaVEVO",
+     "title": "Tyla - PUSH 2 START (Official Music Video)",
+     "loop": true,
+     "from": 52,
+     "to": 60,
+     "frame": 2,
+     "maxres": true,
+     "pos": 0
+    },
+    "grade": [
+     [
+      158,
+      93,
+      8
+     ],
+     [
+      41,
+      33,
+      17
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Tshwala Bam",
@@ -577,7 +3444,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1a/57/43/1a57439a-4e22-27f0-420c-6c803f6ed538/766214668183.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/tshwala-bam-feat-s-n-e-eeque/1817717845?i=1817717855&uo=4",
     "album": "Tshwala Bam",
-    "query": "Tshwala Bam | TitoM Yuppe"
+    "query": "Tshwala Bam | TitoM Yuppe",
+    "mv": {
+     "id": "KK4dC7rASYs",
+     "channel": "TitoM",
+     "title": "TitoM & Yuppe - Tshwala Bam [Ft. S.N.E & EeQue] (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 68
+    },
+    "grade": [
+     [
+      158,
+      104,
+      31
+     ],
+     [
+      34,
+      41,
+      30
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Mnike",
@@ -607,7 +3495,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/df/fe/54/dffe545f-716a-2b46-8ee8-c5aeaeb68db7/757572933495.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/tanzania-feat-sino-msolo-and-boibizza/1639130921?i=1639130924&uo=4",
     "album": "Red Dragon - EP",
-    "query": "Tanzania | Uncle Waffles"
+    "query": "Tanzania | Uncle Waffles",
+    "mv": {
+     "id": "WvxADzZMkEI",
+     "channel": "Uncle Waffles",
+     "title": "Uncle Waffles and Tony Duardo - Tanzania [Feat. Sino Msolo & Boibizza] (Official Music Video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 61
+    },
+    "grade": [
+     [
+      158,
+      106,
+      57
+     ],
+     [
+      27,
+      40,
+      41
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Adiwele",
@@ -617,7 +3526,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/08/08/9b/08089b68-24d4-de9d-4bc4-2b87c2c09a61/886449668403.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/adiwele-feat-kabza-de-small-dj-maphorisa/1590848404?i=1590848587&uo=4",
     "album": "Notumato",
-    "query": "Adiwele | Young Stunna Kabza De Small"
+    "query": "Adiwele | Young Stunna Kabza De Small",
+    "mv": {
+     "id": "kjgzYp1Cm4Y",
+     "channel": "Young Stunna",
+     "title": "Young Stunna - Adiwele (Official Video) ft. Kabza De Small & DJ Maphorisa",
+     "frame": 3,
+     "maxres": true,
+     "pos": 66
+    },
+    "grade": [
+     [
+      158,
+      136,
+      46
+     ],
+     [
+      28,
+      41,
+      37
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "Sponono",
@@ -659,7 +3590,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/e2/21/08e22164-7c0b-1522-818f-e0e74f62dc49/25UMGIM69703.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/man-i-need/1817609404?i=1817609509&uo=4",
     "album": "The Art of Loving",
-    "query": "Man I Need | Olivia Dean"
+    "query": "Man I Need | Olivia Dean",
+    "mv": {
+     "id": "oIv_Y2RPQ_A",
+     "channel": "OliviaDeanVEVO",
+     "title": "Olivia Dean - Man I Need",
+     "frame": 2,
+     "maxres": true,
+     "pos": 32
+    },
+    "grade": [
+     [
+      158,
+      135,
+      14
+     ],
+     [
+      35,
+      41,
+      26
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "back to friends",
@@ -669,7 +3621,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/79/87/33/798733c3-e926-b1ef-435b-6a2dd7993171/093624827795.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/back-to-friends/1832087626?i=1832087996&uo=4",
     "album": "I Barely Know Her",
-    "query": "Back to Friends | sombr"
+    "query": "Back to Friends | sombr",
+    "mv": {
+     "id": "c8zq4kAn_O0",
+     "channel": "sombr",
+     "title": "sombr - back to friends (official video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 43
+    },
+    "grade": [
+     [
+      158,
+      74,
+      87
+     ],
+     [
+      41,
+      33,
+      26
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "Messy",
@@ -679,7 +3653,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5a/c6/b1/5ac6b183-8ff1-55e3-fa59-8cce5db3fc87/24UMGIM52751.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/messy/1746041954?i=1746042186&uo=4",
     "album": "This Wasn't Meant For You Anyway",
-    "query": "Messy | Lola Young"
+    "query": "Messy | Lola Young",
+    "mv": {
+     "id": "k-k2_Liofy8",
+     "channel": "LolaYoungVEVO",
+     "title": "Lola Young - Messy (Official Video)",
+     "frame": 1,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      158,
+      4,
+      16
+     ],
+     [
+      41,
+      18,
+      16
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "MUTT",
@@ -689,7 +3684,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/ca/fb/fecafba2-eadc-75df-2758-28baa11b9f59/24UMGIM84760.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/mutt/1770204463?i=1770205275&uo=4",
     "album": "MUTT",
-    "query": "Mutt | Leon Thomas"
+    "query": "Mutt | Leon Thomas",
+    "mv": {
+     "id": "U0C1UrO91B8",
+     "channel": "LeonThomasVEVO",
+     "title": "Leon Thomas, Freddie Gibbs - MUTT (REMIX) Official Video",
+     "frame": 3,
+     "maxres": true,
+     "pos": 55
+    },
+    "grade": [
+     [
+      158,
+      142,
+      142
+     ],
+     [
+      41,
+      35,
+      35
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Aseda",
@@ -699,7 +3715,29 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/b5/17/8eb51759-7e90-4f7e-c3d0-be57874c9a14/0.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/aseda/1787051223?i=1787051236&uo=4",
     "album": "Give Time Some Time",
-    "query": "Aseda | King Paluta"
+    "query": "Aseda | King Paluta",
+    "mv": {
+     "id": "nj2bU-z07p8",
+     "channel": "King Paluta",
+     "title": "King Paluta - ASEDA (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      158,
+      75,
+      48
+     ],
+     [
+      41,
+      26,
+      23
+     ]
+    ],
+    "dot": true,
+    "explicit": false
    },
    {
     "title": "So Easy (To Fall In Love)",
@@ -709,7 +3747,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/e2/21/08e22164-7c0b-1522-818f-e0e74f62dc49/25UMGIM69703.rgb.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/so-easy-to-fall-in-love/1817609404?i=1817609507&uo=4",
     "album": "The Art of Loving",
-    "query": "id 1817609507"
+    "query": "id 1817609507",
+    "mv": {
+     "id": "3sur4BmjQt8",
+     "channel": "OliviaDeanVEVO",
+     "title": "Olivia Dean - So Easy (To Fall In Love)",
+     "frame": 3,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      158,
+      36,
+      90
+     ],
+     [
+      32,
+      41,
+      39
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "Peace Of Mind",
@@ -729,7 +3788,28 @@
     "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5c/68/73/5c68735f-576f-ab8a-cc3c-4ccbbe9ac4d1/9361713243148.jpg/1000x1000bb.jpg",
     "url": "https://music.apple.com/us/album/bang-bang-bang/1802917440?i=1802917456&uo=4",
     "album": "BANG BANG BANG - Single",
-    "query": "id 1802917456"
+    "query": "id 1802917456",
+    "mv": {
+     "id": "sXuAaEjHRQg",
+     "channel": "Beeztrap KOTM",
+     "title": "Beeztrap KOTM - BANG BANG BANG (ft. Kwesi Arthur & Sarkodie)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      131,
+      6
+     ],
+     [
+      41,
+      20,
+      13
+     ]
+    ],
+    "explicit": false
    },
    {
     "title": "After The Club",
@@ -740,6 +3820,400 @@
     "url": "https://music.apple.com/us/album/after-the-club/6792506836?i=6792506857&uo=4",
     "album": "For A Good Time...",
     "query": "id 6792506857"
+   }
+  ]
+ },
+ {
+  "id": "spotify26",
+  "title": "Spotify editors: best songs of 2026",
+  "blurb": "From Spotify's editors' 100 Best Songs of 2026 (Dec 9, 2026): the top 20, songs with an official music video",
+  "color": "#121212",
+  "src": {
+   "label": "Spotify Newsroom: the 100 best songs of 2026",
+   "url": "https://newsroom.spotify.com/2026-12-09/best-songs-of-the-year/"
+  },
+  "maker": {
+   "name": "Spotify",
+   "avatar": "wine-example/avatar/spotify.png",
+   "url": "https://newsroom.spotify.com/2026-12-09/best-songs-of-the-year/",
+   "via": "via Spotify Newsroom"
+  },
+  "tracks": [
+   {
+    "title": "linknb",
+    "artist": "Kelela",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 1888561848,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7a/a8/9e/7aa89e2c-ebb2-f4c4-fc20-42b17b465601/5056818808807.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/linknb/1888561538?i=1888561848&uo=4",
+    "album": "new avatar",
+    "query": "linknb | Kelela",
+    "explicit": false,
+    "mv": {
+     "id": "DrjRQyQFGh4",
+     "channel": "Kelela",
+     "title": "Kelela - linknb (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 45
+    },
+    "grade": [
+     [
+      43,
+      133,
+      158
+     ],
+     [
+      26,
+      38,
+      41
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "the cure",
+    "artist": "Olivia Rodrigo",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 6779097756,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/92/51/b9925128-dac6-2cef-5674-d5ebbe1a4e83/26UMGIM75556.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/the-cure/6779097512?i=6779097756&uo=4",
+    "album": "you seem pretty sad for a girl so in love",
+    "query": "the cure | Olivia Rodrigo",
+    "explicit": false,
+    "mv": {
+     "id": "B402rKl4bUg",
+     "channel": "OliviaRodrigoVEVO",
+     "title": "Olivia Rodrigo - the cure (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 95
+    },
+    "grade": [
+     [
+      158,
+      28,
+      43
+     ],
+     [
+      41,
+      31,
+      36
+     ]
+    ]
+   },
+   {
+    "title": "Tell Me (U Want It)",
+    "artist": "underscores",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 1879508535,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8c/a4/b1/8ca4b15b-9ea9-b43a-0c1e-0748f0f3bb80/810090098739_Cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/tell-me-u-want-it/1879508534?i=1879508535&uo=4",
+    "album": "Tell Me (U Want It) - Single",
+    "query": "Tell Me (U Want It) | underscores",
+    "explicit": false,
+    "mv": {
+     "id": "i_gkcxgNCM8",
+     "channel": "underscores",
+     "title": "underscores — Tell Me (U Want It)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 91
+    },
+    "grade": [
+     [
+      158,
+      89,
+      74
+     ],
+     [
+      41,
+      30,
+      28
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "National Treasures",
+    "artist": "Drake",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 6769649582,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7f/39/61/7f396123-be56-bc11-eaab-976441808e58/26UMGIM63622.rgb.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/national-treasures/6769649287?i=6769649582&uo=4",
+    "album": "ICEMAN",
+    "query": "National Treasures | Drake",
+    "explicit": false,
+    "mv": {
+     "id": "JffHTWti1es",
+     "channel": "DrakeVEVO",
+     "title": "Drake - National Treasures",
+     "frame": 2,
+     "maxres": true,
+     "pos": 52
+    },
+    "grade": [
+     [
+      91,
+      137,
+      158
+     ],
+     [
+      30,
+      38,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Marianne",
+    "artist": "Fontaines D.C.",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 6792085056,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/24/10/8c/24108c9c-845b-40f3-6175-9effb95e1d5c/191404167373.png/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/marianne/6792085051?i=6792085056&uo=4",
+    "album": "Dopamine Chamber",
+    "query": "Marianne | Fontaines D.C.",
+    "explicit": false,
+    "mv": {
+     "id": "lWNxWy012Ro",
+     "channel": "Fontaines DC",
+     "title": "Fontaines D.C. - Marianne (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 2
+    },
+    "grade": [
+     [
+      24,
+      80,
+      158
+     ],
+     [
+      23,
+      27,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Packed Up",
+    "artist": "AZ Chike",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 6781015954,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c9/39/69/c939695b-5b8b-5859-4c16-8047bb4d17b7/054391215680.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/packed-up/6781015953?i=6781015954&uo=4",
+    "album": "Packed Up - Single",
+    "query": "Packed Up | AZ Chike",
+    "explicit": false,
+    "mv": {
+     "id": "scu9G5KZ0uU",
+     "channel": "AZ Chike",
+     "title": "AZ Chike - Packed Up (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      97,
+      64
+     ],
+     [
+      28,
+      41,
+      37
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Lucky Again",
+    "artist": "Lykke Li",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 1857952264,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/84/a4/c6/84a4c65d-db62-65ed-9aed-cdb0a875c408/198704887093_Cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/lucky-again/1857952252?i=1857952264&uo=4",
+    "album": "The Afterparty",
+    "query": "Lucky Again | Lykke Li",
+    "explicit": false,
+    "mv": {
+     "id": "6OO49j8nSZ8",
+     "channel": "Lykke Li",
+     "title": "Lykke Li - Lucky Again",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      135,
+      158,
+      68
+     ],
+     [
+      41,
+      38,
+      28
+     ]
+    ]
+   },
+   {
+    "title": "I Believe In You",
+    "artist": "Heathers",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 6803802571,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e9/c6/5d/e9c65df4-ce8a-4e3e-eac0-8b76f0d0ba77/093624815266.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/i-believe-in-you/6803802280?i=6803802571&uo=4",
+    "album": "Awesome",
+    "query": "I Believe In You | Heathers",
+    "explicit": false,
+    "mv": {
+     "id": "Olelys_UCmY",
+     "channel": "Heathers Music",
+     "title": "Heathers - I Believe In You (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 23
+    },
+    "grade": [
+     [
+      158,
+      0,
+      1
+     ],
+     [
+      41,
+      11,
+      12
+     ]
+    ]
+   },
+   {
+    "title": "Blood",
+    "artist": "mary in the junkyard",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 1880080316,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/15/eb/81/15eb819d-bdf1-4456-86e6-30ab051a2e27/823375027874_Cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/blood/1880080253?i=1880080316&uo=4",
+    "album": "Role Model Hermit",
+    "query": "Blood | mary in the junkyard",
+    "explicit": false,
+    "mv": {
+     "id": "hOKLWpMOaU4",
+     "channel": "mary in the junkyard",
+     "title": "Blood (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 48
+    },
+    "grade": [
+     [
+      158,
+      7,
+      27
+     ],
+     [
+      31,
+      39,
+      41
+     ]
+    ]
+   },
+   {
+    "title": "Trying Times",
+    "artist": "James Blake",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 1880811688,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c5/00/19/c500197f-a99c-c3aa-65f2-2a3a78b90630/00198704897481_Cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/trying-times/1880811313?i=1880811688&uo=4",
+    "album": "Trying Times",
+    "query": "Trying Times | James Blake",
+    "explicit": false,
+    "mv": {
+     "id": "Jg6ngjH2tCc",
+     "channel": "James Blake",
+     "title": "James Blake - Trying Times",
+     "frame": 2,
+     "maxres": true,
+     "pos": 50
+    },
+    "grade": [
+     [
+      158,
+      107,
+      92
+     ],
+     [
+      26,
+      41,
+      31
+     ]
+    ]
+   },
+   {
+    "title": "lao shi",
+    "artist": "Helena Gao",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 6765672002,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/83/46/56/83465658-27ef-723f-0eb0-a5fd34caed75/859737190924_cover.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/lao-shi/6765672000?i=6765672002&uo=4",
+    "album": "lao shi - Single",
+    "query": "lao shi | Helena Gao",
+    "explicit": false,
+    "mv": {
+     "id": "E4KnFFMEPaU",
+     "channel": "Helena Gao",
+     "title": "Helena Gao - lao shi 老师 (Official Music Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 77
+    },
+    "grade": [
+     [
+      158,
+      120,
+      74
+     ],
+     [
+      38,
+      41,
+      31
+     ]
+    ],
+    "dot": true
+   },
+   {
+    "title": "Over country",
+    "artist": "Lizzy McAlpine",
+    "award": "Spotify editors: the 100 best songs of 2026",
+    "itunesId": 6791793750,
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/6b/76/cb/6b76cbb0-8e53-d69a-0fa0-706360ab96e3/196874588840.jpg/1000x1000bb.jpg",
+    "url": "https://music.apple.com/us/album/over-country/6791793736?i=6791793750&uo=4",
+    "album": "Angel",
+    "query": "Over country | Lizzy McAlpine",
+    "explicit": false,
+    "mv": {
+     "id": "SLWpsblcVNs",
+     "channel": "LizzyMcAlpineVEVO",
+     "title": "Lizzy McAlpine - Over country (Official Video)",
+     "frame": 2,
+     "maxres": true,
+     "pos": 25
+    },
+    "grade": [
+     [
+      158,
+      101,
+      37
+     ],
+     [
+      41,
+      27,
+      19
+     ]
+    ]
    }
   ]
  }

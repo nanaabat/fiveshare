@@ -64,7 +64,7 @@ export function WineTripSheet({ post, from, st, going, inCart, onTap, onVis, onR
           {row("cart", <CartI />, inCart ? "In your cart" : "Add to cart", inCart ? "Tap to remove it" : "Collect it into a Trip plan list", { act: onCart })}
           {row("sh", <UploadI />, "Share", "Send this trip or copy its link", { act: onShare })}
         </ul>
-        <NotesInfo notes={[{ text: "Dates and prices are examples · est. $" + t.estTotal.toLocaleString("en-US") + " total" }, ...(post.clips[0]?.credit ? [{ text: "Image by " + post.clips[0].credit.creator + " on " + post.clips[0].credit.site + (post.clips[0].credit.mood ? ", not this trip's own" : ""), url: post.clips[0].credit.pageUrl }] : []), { text: "Example post" }]} />
+        <NotesInfo notes={[{ text: "Dates and prices are examples · est. $" + t.estTotal.toLocaleString("en-US") + " total" }, ...(post.clips[0]?.credit ? [{ text: "Image by " + post.clips[0].credit.creator + " on " + post.clips[0].credit.site + (post.clips[0].credit.mood ? ", not this trip's own" : ""), url: post.clips[0].credit.pageUrl }] : []), ...post.clips.filter((c) => c.short && c.yt).map((c) => ({ text: "Video: " + (c.creator?.handle || c.yt!.channel) + " on YouTube, played in YouTube's own player", url: c.creator?.url || "https://www.youtube.com/shorts/" + c.yt!.id })), { text: "Example post" }]} />
       </div>
       {pos && <button type="button" className="wjs__x" aria-label="Close" style={{ left: pos.cx - 20, top: pos.cy - 20 }} onClick={onClose}><XI /></button>}
     </div>

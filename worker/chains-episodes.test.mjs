@@ -58,8 +58,8 @@ function d1(v9 = true) {
     "CREATE TABLE line_chain_msgs (id TEXT PRIMARY KEY, chain_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL);" +
     "CREATE TABLE line_chain_reads (user_id TEXT NOT NULL, chain_id TEXT NOT NULL, last_read_at TEXT NOT NULL, PRIMARY KEY (user_id, chain_id));");
   const mig = (f) => db.exec(readFileSync(new URL("./migrations/" + f, import.meta.url), "utf8"));
-  for (const f of ["0004_event_chains.sql", "0007_chains_shared.sql", "0008_chains_relax.sql"]) mig(f);
-  if (v9) mig("0009_chain_event_episodes.sql");
+  for (const f of ["0004_event_chains.sql", "0008_chains_shared.sql", "0009_chains_relax.sql"]) mig(f);
+  if (v9) mig("0010_chain_event_episodes.sql");
   const stmt = (sql, args = []) => ({
     sql, args, bind: (...a) => stmt(sql, a),
     first: async () => db.prepare(sql).get(...args) ?? null,

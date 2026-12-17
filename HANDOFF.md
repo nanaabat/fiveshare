@@ -83,6 +83,15 @@ Goal: Line feed runs on Dine's data. Pool of 1,000+ real posts, 20 per page, inf
 - worker/line-seed.mjs: seedRow() + author fallback (sourceOf). Old request-time feed.json fetch in index.js was removed (index.js back to 8ab2cac).
 Next: scripts/build-line-pool.mjs -> config/line-pool.json; line-seed serves pool; /api/line cursor+seed pagination (engagement only for the page); nana-line infinite scroll (IntersectionObserver sentinel) + pull-to-refresh; tests; previews in /workspace/five-line-preview/line-dine-feed/.
 
+## release-dec16b live (Dec 16, 2026, 4:24 PM ET) — new Dine feed
+- Branch release-dec16b: 44fee61 = merge dine-feed 6015583 into release-dec16 (8b64020); 9e47ac6 = merge line-dine-ship 4e6e98b (the Line Dine-pool build that was actually live as Pages c62eafbe since 3:37 PM ET, after release-dec16). Only conflict: App.tsx (kept Wine import + Dine's DineScreen wiring, kept the Dine share button on the old TopBar which now only shows for ?dine=old); HANDOFF.md kept both sections.
+- App.tsx: internal tab "wine" = dock label Dine shows DineScreen (default ?dine=d, ?dine=old keeps old Home/Top 10). Internal tab "dine" = dock label Wine keeps WineFeed.
+- no-blur.css unchanged: exempts .wf-glass and .wp-glass; Wine Cart, city picker and list builder all carry .wf-glass, so they keep blur(20px) saturate(1.3). Verified live.
+- Pages 01e5cf61-8213-429f-b446-564ce176c3a6 (production, alias five.omanano.com). Upload dir /workspace/five-ship/deploy-dec16b (out + _worker.js/_routes.json from the line-dine build + /media and /data from deploy-splash + public/dine/d + public/line/dine). Worker NOT redeployed (Dine needs no worker change; live worker stays the line-dine one).
+- Deployed through the Cloudflare API (wrangler has no CLOUDFLARE_API_TOKEN in this shell): uploaded the 75 missing assets, then created the deployment with the manifest.
+- Rollback: Pages c62eafbe-f3e6-468f-9b88-f58d21d40dd3 (line-dine-feed, the deploy live just before this one). 8e37162c is older and would also drop the Line Dine pool.
+- Shots: /workspace/five-mine-preview/live10/ (contact-sheet.png).
+
 ## line-dine-feed (Dec 16, 2026, ~3:40 PM ET) — LIVE
 - Pages c62eafbe-f3e6-468f-9b88-f58d21d40dd3 (preview twin 798663b6), Worker fiveshare-api c25f4cb6-4fef-4131-bdba-6576851ad2f0. Rollback: Pages cf1c0c33-fd8f-44da-811f-fcde04e8cd70, Worker 39c72bf3-b710-4d79-b7e9-3a6e6cb76237 (see /workspace/five-line-preview/line-dine-feed/ROLLBACK.md).
 - Code: branch line-dine-ship (worktree /workspace/fiveshare-line-dinefeed-ship) = release-dec16 1d4d30e + line-dine-feed. D1 untouched.
@@ -91,3 +100,13 @@ Next: scripts/build-line-pool.mjs -> config/line-pool.json; line-seed serves poo
 - Bundle: /workspace/five-line-ship-deploy/dinefeed/pages (+ .manifest/.meta), worker /workspace/five-line-ship-deploy/dinefeed/worker. Media union (incl. 304 Dec 15 photos) in /workspace/five-line-ship-deploy/media-dinefeed. Note: cf1c0c33 shipped without media/fs (Dine hero grey); this bundle restores it.
 - Shots: /workspace/five-line-preview/line-dine-feed/final/ (01-03 pages, 04 pull, 05/06 refresh; live-*; preview/; regress*/).
 
+
+## Follow-up: real likers only + circle avatars — LIVE (Dec 16, 5:27 PM ET)
+- Jesse [pt68u]: no repeated/fabricated likers; profile pictures always the chosen shape (circle).
+- Likers: src/fs/wine-feed.tsx had a hard-coded AVATARS = [ama, jo, kofi] going/liker stack (same three example faces + count on every Dine/Wine card). Removed; the stack now renders realFaces(engagement.faces) only, and with no real faces it renders nothing (src/fs/social-proof.ts). Line going faces (CardActions, tap.attendees from D1) are filtered through realFaces too. Wine letter-initial fallbacks in .wf-av now use the grey placeholder.
+- Avatars: src/app/avatar.css (loaded last in layout.tsx) is the one shared circle rule: border-radius 50%, overflow hidden, object-fit cover, aspect-ratio 1/1. It covers .ii1-msgs__avatar (+is-fallback), .ii1-eng-faces__av, .ii1-line-yours__avatar, .ii1-line-share__avatar, .ii1-line-dock__avatar, .wf-av, .wf-stack img, .wp__av, .wpf__av, .wq__by-av, .wsp__av, .verse-who__av, .inv-av, .ii1-profile__avatar, and the signed-in tab-bar profile picture. Line placeholders now use the grey #EAEAEC/#828186 person everywhere (liveLineFallbackAv no longer used in nana-line.tsx).
+- Left alone on purpose: dock/tab-bar Pine faces (.ii1-phone-tabs__pine-face, 30% squircle; these are post photos) and the signed-out tab-bar person glyph (a tab icon).
+- Tests: src/fs/social-proof.test.ts (no fake likers, adjacent cards distinct) and src/fs/avatar-shape.test.ts. tsc clean; 69 + 114 pass.
+- Base: merged release-dec16b 9e47ac6 (live Pages 01e5cf61, new Dine feed) as bcf270b. Head cdbdca9.
+- Deployed Pages: preview 4cd9eb8e, production 39ae648e-9c8f-4916-af9f-672ff5d71907. Worker unchanged (c25f4cb6). Rollback Pages: 01e5cf61-8213-429f-b446-564ce176c3a6.
+- Evidence: /workspace/five-line-preview/line-dine-feed/avatars/ (PROGRESS.md).
