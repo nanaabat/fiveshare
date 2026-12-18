@@ -1368,6 +1368,8 @@ async function handle(req, env, ctx) {
   if (lm && req.method === "POST") {
     const u = await currentUser(req, env);
     if (lm[2] === "view") {
+      // Live Ladder posts (fresh NYC festivals, live Dine posts) live in this isolate's memory only: sync first so a cold isolate finds them.
+      if (isSeedId(lm[1]) && !seedById(lm[1])) await syncLiveLadder(env).catch(() => null);
       const exists = isSeedId(lm[1]) ? seedById(lm[1]) : await env.DB.prepare("SELECT id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
       if (!exists) return fail(req, 404, "That Line is gone");
       const viewer = u ? "u:" + u.id : "a:" + (await sha((req.headers.get("CF-Connecting-IP") || "") + "|" + (req.headers.get("User-Agent") || ""))).slice(0, 20);
@@ -1375,6 +1377,7 @@ async function handle(req, env, ctx) {
       return json(req, { engagement: await lineEngagement(env, lm[1], u) });
     }
     if (!u) return fail(req, 401, "Sign in first");
+    if (isSeedId(lm[1]) && !seedById(lm[1])) await syncLiveLadder(env).catch(() => null);
     const seed = isSeedId(lm[1]) ? seedById(lm[1]) : null;
     const post = seed ? { id: seed.id, user_id: seed.userId, seeded: true } : await env.DB.prepare("SELECT id, user_id FROM line_posts WHERE id = ?1").bind(lm[1]).first();
     if (!post) return fail(req, 404, "That Line is gone");

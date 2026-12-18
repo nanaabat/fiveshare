@@ -85,7 +85,6 @@ test("Instagram numbers on a seed are the recorded real ones, and missing ones s
   assert.equal(knicks.card.ig.postComments, 92);
   const landbar = lines.find((l) => l.id === "seed-landbar-tanaka-open");
   assert.equal(landbar.card.ig.postLikes, null);
-  const afro = lines.find((l) => l.id === "seed-featured-afrofuture-dezemba");
-  assert.equal(afro.card.ig.followers, 164000);
-  assert.equal(afro.card.ig.postLikes, null);
+  // AfroFuture (Accra) is an out-of-town festival, removed from the Ladder on Dec 18.
+  assert.equal(lines.find((l) => l.id === "seed-featured-afrofuture-dezemba"), undefined);
 });
