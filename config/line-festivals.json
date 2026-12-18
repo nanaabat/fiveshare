@@ -1,7 +1,55 @@
 {
-  "note": "Verified official festivals & events happening around town (primary metro: New York City). Every item has a verified official URL, dates, venue, and high-res official photo.",
+  "note": "Verified official festivals & events happening around town (primary metro: New York City). Every item has a verified official URL, dates, venue, official logo avatar, and high-res official photo.",
   "enabled": true,
   "posts": [
+    {
+      "id": "seed-fest-nybg-train-show",
+      "source": "nybg",
+      "author": {
+        "id": "nybg",
+        "type": "company",
+        "name": "ny botanical garden",
+        "ig": "nybg",
+        "avatar": "/line/avatars/nybg.jpg",
+        "verified": true,
+        "claimed": false,
+        "adult": false
+      },
+      "kind": "event",
+      "seedKind": "event",
+      "category": "festival",
+      "festivalEvent": true,
+      "eventId": null,
+      "caption": "holiday train show at nybg.",
+      "thread": [
+        "Model trains wind through nearly 200 New York landmarks crafted from natural materials in the Enid A. Haupt Conservatory.",
+        "Runs Nov 14, 2026 through Jan 10, 2027 in the Bronx, New York."
+      ],
+      "startsAt": "2026-12-18T15:00:00.000Z",
+      "endsAt": "2027-01-11T04:59:00.000Z",
+      "expiresAt": "2027-01-11T04:59:00.000Z",
+      "place": "New York Botanical Garden, Bronx, NY",
+      "city": "nyc",
+      "sourceUrl": "https://www.nybg.org/event/holiday-train-show/",
+      "imageUrl": "https://www.nybg.org/content/uploads/2026/07/MCO-DSC06298-3.1-scaled.jpg",
+      "image": null,
+      "actions": [
+        "tapin"
+      ],
+      "cardExtra": {
+        "title": "Holiday Train Show at NYBG",
+        "festivalEvent": true,
+        "imageCredit": {
+          "label": "photo via nybg.org",
+          "url": "https://www.nybg.org/event/holiday-train-show/"
+        },
+        "together": {
+          "kind": "event",
+          "refId": "seed-fest-nybg-train-show",
+          "label": "Go together"
+        }
+      }
+    },
     {
       "id": "seed-fest-bbg-lightscape",
       "source": "bbg",
@@ -10,7 +58,7 @@
         "type": "company",
         "name": "brooklyn botanic garden",
         "ig": "brooklynbotanic",
-        "avatar": null,
+        "avatar": "/line/avatars/bbg.jpg",
         "verified": true,
         "claimed": false,
         "adult": false
@@ -51,14 +99,14 @@
       }
     },
     {
-      "id": "seed-fest-nybg-train-show",
-      "source": "nybg",
+      "id": "seed-fest-bryant-winter-village",
+      "source": "bryantpark",
       "author": {
-        "id": "nybg",
+        "id": "bryantpark",
         "type": "company",
-        "name": "ny botanical garden",
-        "ig": "nybg",
-        "avatar": null,
+        "name": "bryant park",
+        "ig": "bryantparknyc",
+        "avatar": "/line/avatars/bryantpark.jpg",
         "verified": true,
         "claimed": false,
         "adult": false
@@ -68,32 +116,32 @@
       "category": "festival",
       "festivalEvent": true,
       "eventId": null,
-      "caption": "holiday train show at nybg.",
+      "caption": "winter village at bryant park.",
       "thread": [
-        "Model trains wind through nearly 200 New York landmarks crafted from natural materials in the Enid A. Haupt Conservatory.",
-        "Runs Nov 14, 2026 through Jan 10, 2027 in the Bronx, New York."
+        "Open-air holiday shops, free-admission ice skating rink, and The Lodge food hall in Midtown Manhattan.",
+        "Runs Oct 28, 2026 through Feb 28, 2027 at Bryant Park, New York."
       ],
-      "startsAt": "2026-12-18T15:00:00.000Z",
-      "endsAt": "2027-01-11T04:59:00.000Z",
-      "expiresAt": "2027-01-11T04:59:00.000Z",
-      "place": "New York Botanical Garden, Bronx, NY",
+      "startsAt": "2026-12-18T13:00:00.000Z",
+      "endsAt": "2027-03-01T04:59:00.000Z",
+      "expiresAt": "2027-03-01T04:59:00.000Z",
+      "place": "Bryant Park, Midtown Manhattan, NY",
       "city": "nyc",
-      "sourceUrl": "https://www.nybg.org/event/holiday-train-show/",
-      "imageUrl": "https://www.nybg.org/content/uploads/2026/07/MCO-DSC06298-3.1-scaled.jpg",
+      "sourceUrl": "https://bryantpark.org/activities/bank-of-america-winter-village-at-bryant-park",
+      "imageUrl": "https://bryantpark.org/images/cache/assets/uploads/images/meta/WinterVillage_-_2021-12-15_-_ColinMiller_66_fbook-1200x627.jpg",
       "image": null,
       "actions": [
         "tapin"
       ],
       "cardExtra": {
-        "title": "Holiday Train Show at NYBG",
+        "title": "Bank of America Winter Village at Bryant Park",
         "festivalEvent": true,
         "imageCredit": {
-          "label": "photo via nybg.org",
-          "url": "https://www.nybg.org/event/holiday-train-show/"
+          "label": "photo via bryantpark.org",
+          "url": "https://bryantpark.org/activities/bank-of-america-winter-village-at-bryant-park"
         },
         "together": {
           "kind": "event",
-          "refId": "seed-fest-nybg-train-show",
+          "refId": "seed-fest-bryant-winter-village",
           "label": "Go together"
         }
       }

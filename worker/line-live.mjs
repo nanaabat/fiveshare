@@ -1,9 +1,10 @@
 /**
- * Live auto-refreshing Line Ladder feed (Dine live items.json + verified around-town festivals).
+ * Live auto-refreshing Line Ladder feed (Dine live items.json + verified around-town NYC festivals).
  * Follows the same TTL-cached Worker fetch pattern as worker/line-worlds.mjs:
  *   - Caches live results in memory for 10 minutes (refreshed on demand by GET /api/line and every 5 minutes by scheduled()).
- *   - Pulls live Dine items from https://five.omanano.com/dine/d/items.json (auto-picking up new festivals, concerts, videos, pop-ups).
- *   - Merges verified around-town festivals (config/line-festivals.json) and live NYC Parks cultural events with verified photos.
+ *   - Pulls live Dine items from https://five.omanano.com/dine/d/items.json (auto-picking up new NYC pop-ups, events, videos, premieres).
+ *   - Merges verified around-town NYC festivals (config/line-festivals.json) and live NYC Parks cultural events with verified photos and official logos.
+ *   - Keeps out-of-town festivals (e.g. Rhythm & Vines in New Zealand, Accra/Lagos Detty December) out of the around-town NYC festival tier.
  *   - Never throws: on network failure, falls back cleanly to the last cached result or bundled config/line-pool.json.
  */
 import festivalsFile from "../config/line-festivals.json" with { type: "json" };
@@ -15,19 +16,30 @@ export const DINE_IMAGE_BASE = "https://five.omanano.com/dine/d/h/";
 export const NYC_PARKS_RSS_URL = "https://www.nycgovparks.org/xml/events_300_rss.xml";
 export const LIVE_TTL_MS = 10 * 60e3;
 
-const FESTIVAL_ROWS = new Set(["festivals", "detty", "world", "bignights", "popups", "runways"]);
+const OUT_OF_TOWN_FEST_ROWS = new Set(["festivals", "detty", "world"]);
+const LOCAL_EVENT_ROWS = new Set(["festivals", "popups", "line"]);
+const SOURCE_AVATARS = {
+  nybg: "/line/avatars/nybg.jpg",
+  bbg: "/line/avatars/bbg.jpg",
+  bryantpark: "/line/avatars/bryantpark.jpg",
+  nycparks: "/line/avatars/nycparks.jpg",
+  loveshackfancy: "/line/avatars/loveshackfancy.jpg",
+};
+
 const CITY_PATTERNS = [
-  [/\b(new york|nyc|manhattan|brooklyn|soho|bronx|queens|msg|madison square garden)\b/i, "nyc"],
+  [/\b(new york|nyc|manhattan|brooklyn|soho|bronx|queens|staten island|tribeca|chelsea|midtown|harlem|bryant park|central park|wave hill|snug harbor|msg|madison square garden|barclays center|gotham hall|fifth ave|5th ave|broome st|spring st)\b/i, "nyc"],
+  [/\b(new zealand|gisborne)\b/i, "gisborne"],
+  [/\b(australia|victoria|melbourne|sydney)\b/i, "melbourne"],
   [/\b(boston|cambridge|seaport|fenway|td garden)\b/i, "boston"],
   [/\b(washington,?\s*d\.?c\.?|\bdc\b)\b/i, "dc"],
   [/\b(los angeles|\bla\b|hollywood|inglewood)\b/i, "la"],
   [/\b(london|manchester|uk)\b/i, "london"],
   [/\b(lagos|nigeria)\b/i, "lagos"],
   [/\b(accra|ghana)\b/i, "accra"],
-  [/\b(miami|atlanta|chicago|providence|philadelphia)\b/i, null],
+  [/\b(paris|dublin|hanoi|rio|boulder|miami|atlanta|chicago|providence|philadelphia)\b/i, null],
 ];
 
-function inferCity(place) {
+export function inferCity(place) {
   const s = String(place || "");
   if (!s) return null;
   for (const [re, code] of CITY_PATTERNS) {
@@ -35,6 +47,12 @@ function inferCity(place) {
     if (m) return code || m[1].toLowerCase();
   }
   return null;
+}
+
+export function isNycLocation(city, place) {
+  const c = String(city || "").toLowerCase();
+  if (c) return c === "nyc";
+  return inferCity(place) === "nyc";
 }
 
 async function fetchWithTimeout(fetchFn, url, opts = {}, timeoutMs = 4500) {
@@ -105,7 +123,7 @@ export async function fetchNycParksFestivals(fetchFn, now = Date.now()) {
     out.push({
       id,
       source: "nycparks",
-      author: { id: "nycparks", type: "company", name: "nyc parks", ig: "nycparks", avatar: null, verified: true, claimed: false, adult: false },
+      author: { id: "nycparks", type: "company", name: "nyc parks", ig: "nycparks", avatar: SOURCE_AVATARS.nycparks, verified: true, claimed: false, adult: false },
       kind: "event",
       seedKind: "event",
       category: "festival",
@@ -116,7 +134,7 @@ export async function fetchNycParksFestivals(fetchFn, now = Date.now()) {
       startsAt: startIso,
       endsAt: endIso,
       expiresAt: endIso,
-      place: c.loc,
+      place: c.loc + (/,\s*ny\b|new york/i.test(c.loc) ? "" : ", New York, NY"),
       city: "nyc",
       sourceUrl: c.link,
       imageUrl: c.imgUrl,
@@ -134,16 +152,25 @@ export async function fetchNycParksFestivals(fetchFn, now = Date.now()) {
   return out;
 }
 
-/** Curated verified around-town festivals (config/line-festivals.json) that have not expired. */
+/** Curated verified around-town NYC festivals (config/line-festivals.json) that have not expired. */
 export function curatedFestivals(now = Date.now(), config = festivalsFile) {
   if (!config || config.enabled === false || !Array.isArray(config.posts)) return [];
   const stampedAt = new Date(now).toISOString();
   return config.posts
     .filter((p) => !p.expiresAt || Date.parse(p.expiresAt) > now)
-    .map((p) => ({ ...p, festivalEvent: true, postedAt: p.postedAt || stampedAt }));
+    .map((p) => {
+      const avatar = p.author?.avatar || SOURCE_AVATARS[p.source] || null;
+      return {
+        ...p,
+        city: p.city || "nyc",
+        festivalEvent: true,
+        postedAt: p.postedAt || stampedAt,
+        author: p.author ? { ...p.author, avatar } : p.author,
+      };
+    });
 }
 
-/** Fetch live Dine items.json and convert qualifying items into Line posts. */
+/** Fetch live Dine items.json and convert qualifying items into Line posts (only NYC events get around-town festivalEvent). */
 export async function fetchLiveDinePosts(fetchFn, { url = DINE_ITEMS_URL, imageBase = DINE_IMAGE_BASE, now = Date.now() } = {}) {
   const r = await fetchWithTimeout(fetchFn, url, {}, 4500);
   if (!r || !r.ok) return { posts: [], ok: false, etag: null };
@@ -161,17 +188,29 @@ export async function fetchLiveDinePosts(fetchFn, { url = DINE_ITEMS_URL, imageB
     })),
   };
   const built = dineItemPosts(snap, { now, existing: seedIndex() });
-  const posts = built.posts.map((p) => {
-    const isOnline = /^online$/i.test(String(p.place || "").trim());
-    const isFest = !isOnline && (FESTIVAL_ROWS.has(p.dine?.row) || p.kind === "popup" || /fest|carnival|gala|concert|residency|market|holiday|nye|new year/i.test(p.cardExtra?.title || p.caption || ""));
+  const posts = [];
+  for (const p of built.posts) {
     const city = p.city || inferCity(p.place);
-    return {
+    const inNyc = isNycLocation(city, p.place);
+    const row = p.dine?.row || "";
+    // Never pull out-of-town festivals (Rhythm & Vines, Beyond The Valley, Detty December Accra/Lagos, etc.) into the NYC around-town feed.
+    if (OUT_OF_TOWN_FEST_ROWS.has(row) && !inNyc) continue;
+    const isOnline = /^online$/i.test(String(p.place || "").trim());
+    const isLocalFest = inNyc && !isOnline && (
+      LOCAL_EVENT_ROWS.has(row) ||
+      p.kind === "popup" ||
+      /fest|carnival|gala|concert|residency|market|holiday|nye|new year|winter/i.test(p.cardExtra?.title || p.caption || "")
+    );
+    const knownAvatar = SOURCE_AVATARS[p.source] || null;
+    const author = p.author && knownAvatar && !p.author.avatar ? { ...p.author, avatar: knownAvatar } : p.author;
+    posts.push({
       ...p,
+      author,
       city,
-      festivalEvent: isFest,
-      cardExtra: { ...(p.cardExtra || {}), ...(isFest ? { festivalEvent: true } : {}) },
-    };
-  });
+      festivalEvent: isLocalFest,
+      cardExtra: { ...(p.cardExtra || {}), ...(isLocalFest ? { festivalEvent: true } : {}) },
+    });
+  }
   return { posts, ok: true, etag, skipped: built.skipped.length };
 }
 
