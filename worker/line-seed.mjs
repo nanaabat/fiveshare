@@ -28,7 +28,7 @@ function listed(config) {
  */
 function posts(config = file) {
   if (config !== file) return listed(config);
-  return [...curatedPosts(), ...poolPosts(), ...extraPosts];
+  return [...curatedPosts(), ...extraPosts, ...poolPosts()];
 }
 
 function curatedPosts() {
@@ -145,17 +145,37 @@ export function seedRow(post, now = Date.now()) {
     permalink: post.sourceUrl || null,
     feed: post.category,
     seedKind: post.seedKind || post.kind,
+    festivalEvent: Boolean(post.festivalEvent || (post.cardExtra && post.cardExtra.festivalEvent)),
     card: post.textOnly ? null : seedCard(post, source),
   };
 }
 
 /** Root seed Lines that are live now, minus anything taken down or claimed. */
+/**
+ * Out-of-town festivals (Jesse, Dec 18: the Line feed is festivals and events happening around town, New York City).
+ * Dropped from the Ladder, including the static pool copies bundled Dec 16. Other older content stays.
+ */
+export const OUT_OF_TOWN_FESTIVALS = new Set([
+  "seed-dn-fest-rhythm-vines",        // Rhythm & Vines, Gisborne, New Zealand (static pool copy)
+  "seed-dn-runway-accra",             // Accra Fashion Week, Accra
+  "seed-dn-sale-rolling-loud-ca",     // Rolling Loud California, San Bernardino
+  "seed-featured-afrofuture-dezemba", // AfroFuture, Future Club, Accra (pinned)
+  "seed-featured-thedettyrave-spinall", // Detty Rave, Accra (pinned)
+  "seed-ev-soundatopia-joburg",       // Soundatopia, Johannesburg (pinned)
+  "seed-ev-detty-december-boston",    // Detty December at VENU, Boston (pinned)
+  "seed-dn-runway-r-rw-14",           // Lagos Fashion Week, Lagos
+]);
+export const isOutOfTownFestivalId = (id) => OUT_OF_TOWN_FESTIVALS.has(String(id || ""));
+
 export function seedLines(opts = {}) {
   const now = opts.now ?? Date.now();
   const hidden = opts.hidden || new Set();
   const out = [];
+  const seen = new Set();
   for (const post of posts(opts.config)) {
-    if (!isSeedId(post.id)) continue;
+    if (isOutOfTownFestivalId(post.id)) continue;
+    if (!isSeedId(post.id) || seen.has(post.id)) continue;
+    seen.add(post.id);
     if (post.expiresAt && Date.parse(post.expiresAt) <= now) continue;
     if (post.hold) continue; // parked until it has an image good enough to run
     if (hidden.has(post.id) || hidden.has("src:" + post.source)) continue;

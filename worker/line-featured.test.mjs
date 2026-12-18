@@ -30,8 +30,8 @@ test("every Ladder post: media caption one sentence and 42 characters or fewer, 
 
 test("only dated events carry a window; example posts carry no link or removal text", () => {
   const byId = Object.fromEntries(seedLines({ now: NOW }).map((l) => [l.id, l]));
-  assert.equal(byId["seed-featured-afrofuture-dezemba"].card.place, "Future Club, 1 Shiashie, Accra");
+  // AfroFuture (Accra) is an out-of-town festival, removed from the Ladder on Dec 18.
+  assert.equal(byId["seed-featured-afrofuture-dezemba"], undefined);
   assert.equal(byId["seed-featured-rhode-holidays"].expiresAt, null);
   assert.equal(byId["seed-featured-rhode-holidays"].permalink, null);
-  assert.equal(byId["seed-featured-afrofuture-dezemba"].addons, 3);
 });
