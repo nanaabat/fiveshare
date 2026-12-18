@@ -28,7 +28,7 @@ function listed(config) {
  */
 function posts(config = file) {
   if (config !== file) return listed(config);
-  return [...curatedPosts(), ...poolPosts(), ...extraPosts];
+  return [...curatedPosts(), ...extraPosts, ...poolPosts()];
 }
 
 function curatedPosts() {
@@ -145,6 +145,7 @@ export function seedRow(post, now = Date.now()) {
     permalink: post.sourceUrl || null,
     feed: post.category,
     seedKind: post.seedKind || post.kind,
+    festivalEvent: Boolean(post.festivalEvent || (post.cardExtra && post.cardExtra.festivalEvent)),
     card: post.textOnly ? null : seedCard(post, source),
   };
 }
@@ -154,8 +155,10 @@ export function seedLines(opts = {}) {
   const now = opts.now ?? Date.now();
   const hidden = opts.hidden || new Set();
   const out = [];
+  const seen = new Set();
   for (const post of posts(opts.config)) {
-    if (!isSeedId(post.id)) continue;
+    if (!isSeedId(post.id) || seen.has(post.id)) continue;
+    seen.add(post.id);
     if (post.expiresAt && Date.parse(post.expiresAt) <= now) continue;
     if (post.hold) continue; // parked until it has an image good enough to run
     if (hidden.has(post.id) || hidden.has("src:" + post.source)) continue;

@@ -1,0 +1,102 @@
+{
+  "note": "Verified official festivals & events happening around town (primary metro: New York City). Every item has a verified official URL, dates, venue, and high-res official photo.",
+  "enabled": true,
+  "posts": [
+    {
+      "id": "seed-fest-bbg-lightscape",
+      "source": "bbg",
+      "author": {
+        "id": "bbg",
+        "type": "company",
+        "name": "brooklyn botanic garden",
+        "ig": "brooklynbotanic",
+        "avatar": null,
+        "verified": true,
+        "claimed": false,
+        "adult": false
+      },
+      "kind": "event",
+      "seedKind": "event",
+      "category": "festival",
+      "festivalEvent": true,
+      "eventId": null,
+      "caption": "lightscape lights up brooklyn botanic.",
+      "thread": [
+        "Illuminated winter light trail across Brooklyn Botanic Garden with sound and art installations.",
+        "Runs Nov 20, 2026 through Jan 3, 2027 in Crown Heights, Brooklyn."
+      ],
+      "startsAt": "2026-12-18T22:00:00.000Z",
+      "endsAt": "2027-01-04T04:59:00.000Z",
+      "expiresAt": "2027-01-04T04:59:00.000Z",
+      "place": "Brooklyn Botanic Garden, Brooklyn, NY",
+      "city": "nyc",
+      "sourceUrl": "https://www.bbg.org/lightscape",
+      "imageUrl": "https://www.bbg.org/img/uploads/lightscape/social_fb.jpg",
+      "image": null,
+      "actions": [
+        "tapin"
+      ],
+      "cardExtra": {
+        "title": "Lightscape at Brooklyn Botanic Garden",
+        "festivalEvent": true,
+        "imageCredit": {
+          "label": "photo via bbg.org",
+          "url": "https://www.bbg.org/lightscape"
+        },
+        "together": {
+          "kind": "event",
+          "refId": "seed-fest-bbg-lightscape",
+          "label": "Go together"
+        }
+      }
+    },
+    {
+      "id": "seed-fest-nybg-train-show",
+      "source": "nybg",
+      "author": {
+        "id": "nybg",
+        "type": "company",
+        "name": "ny botanical garden",
+        "ig": "nybg",
+        "avatar": null,
+        "verified": true,
+        "claimed": false,
+        "adult": false
+      },
+      "kind": "event",
+      "seedKind": "event",
+      "category": "festival",
+      "festivalEvent": true,
+      "eventId": null,
+      "caption": "holiday train show at nybg.",
+      "thread": [
+        "Model trains wind through nearly 200 New York landmarks crafted from natural materials in the Enid A. Haupt Conservatory.",
+        "Runs Nov 14, 2026 through Jan 10, 2027 in the Bronx, New York."
+      ],
+      "startsAt": "2026-12-18T15:00:00.000Z",
+      "endsAt": "2027-01-11T04:59:00.000Z",
+      "expiresAt": "2027-01-11T04:59:00.000Z",
+      "place": "New York Botanical Garden, Bronx, NY",
+      "city": "nyc",
+      "sourceUrl": "https://www.nybg.org/event/holiday-train-show/",
+      "imageUrl": "https://www.nybg.org/content/uploads/2026/07/MCO-DSC06298-3.1-scaled.jpg",
+      "image": null,
+      "actions": [
+        "tapin"
+      ],
+      "cardExtra": {
+        "title": "Holiday Train Show at NYBG",
+        "festivalEvent": true,
+        "imageCredit": {
+          "label": "photo via nybg.org",
+          "url": "https://www.nybg.org/event/holiday-train-show/"
+        },
+        "together": {
+          "kind": "event",
+          "refId": "seed-fest-nybg-train-show",
+          "label": "Go together"
+        }
+      }
+    }
+  ]
+}

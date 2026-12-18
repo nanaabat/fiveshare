@@ -36,6 +36,7 @@ export function mixWithSeed(items, seed, windowSize = 12) {
 }
 
 export const isVideoLine = (line) => Boolean(line && ((line.card && line.card.video) || line.video));
+export const isFestivalEvent = (line) => Boolean(line && (line.festivalEvent || (line.card && line.card.festivalEvent) || line.feed === "festival" || line.seedKind === "popup"));
 
 /**
  * Freshness (Jesse, Dec 16 evening: "line ladder feed to be popping with the latest and the videos").
@@ -52,6 +53,10 @@ export function freshScore(line, now = Date.now()) {
     const days = (start - now) / D;
     if (days >= -1) s += 8 * Math.exp(-Math.max(0, days) / 10); // coming up soonest
     else s -= 2;
+  }
+  if (isFestivalEvent(line)) {
+    const upcoming = !Number.isFinite(start) || (start - now) / D <= 21;
+    s += upcoming ? 6 : 3;
   }
   if (isVideoLine(line)) s += 12;
   return s;
@@ -127,8 +132,10 @@ export function spreadVideos(items, page = PAGE_SIZE, area = null) {
 export function freshLadder(items, seed, now = Date.now(), area = null) {
   const pinned = items.filter((it) => it.line.featured), rest = items.filter((it) => !it.line.featured);
   const top = pinned.slice(0, PINNED_FIXED);
-  let more = orderFresh(pinned.slice(PINNED_FIXED), now);
-  let body = orderFresh(rest, now);
+  const liveFests = rest.filter((it) => isFestivalEvent(it.line));
+  const nonFests = rest.filter((it) => !isFestivalEvent(it.line));
+  let more = orderFresh([...liveFests, ...pinned.slice(PINNED_FIXED)], now);
+  let body = orderFresh(nonFests, now);
   if (seed) {
     const rnd = rng(seed);
     more = shuffleWindows(more, 6, rnd);

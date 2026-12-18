@@ -6,6 +6,7 @@ import { mirrorPosts, attachEmbeds, mirrorEnabled } from "./line-mirror.mjs";
 import { adminSourceBoard, approvedClaim, buildClaim, buildOutreachClaim, buildTakedown, reviewRequest, saveRequest, sourceForRoute } from "./line-claims.mjs";
 import { sourceById } from "./line-sources.mjs";
 import { seedLines, seedById, seedThread, hiddenSeeds, isSeedId } from "./line-seed.mjs";
+import { syncLiveLadder } from "./line-live.mjs";
 import { cleanAttach, saveAttach, withAttachments } from "./line-attach.mjs";
 import { LINE_LIMITS, mediaCaptionOk } from "./line-rules.mjs";
 import { handleChains } from "./line-chains.mjs";
@@ -358,6 +359,7 @@ async function listLines(env, url, user, origin) {
     const r = await env.DB.prepare(LINE_SELECT + "AND (p.id = ?3 OR p.root_id = ?3) ORDER BY p.created_at ASC LIMIT 200").bind(me, nowIso(), root).all();
     let chain = r.results;
     if (isSeedId(root)) {
+      await syncLiveLadder(env).catch(() => null);
       const hidden = await hiddenSeeds(env);
       const head = seedById(root, { hidden });
       if (!head) return { view, lines: [] };
@@ -400,11 +402,17 @@ async function listLines(env, url, user, origin) {
   const pool = curate ? 200 : limit;
   const r = await env.DB.prepare(LINE_SELECT + where + "ORDER BY p.created_at DESC LIMIT " + pool).bind(...binds).all();
   let rows = r.results;
-  let hidden = null, nextCursor = null, total = null;
+  let hidden = null, nextCursor = null, total = null, refreshedAt = null, liveCount = 0;
   if (curate) {
-    const mirrored = await mirrorPosts(env).catch(() => []);
-    // Seeded posts (config/line-seed.json + the Dine pool, config/line-pool.json): only on the full ladder, not "since" polls or Following.
-    const seeds = url.searchParams.get("since") || (url.searchParams.get("tip") || "") === "following" ? [] : seedLines({ hidden: await hiddenSeeds(env) });
+    const wantSeeds = !url.searchParams.get("since") && (url.searchParams.get("tip") || "") !== "following";
+    const [mirrored, liveState, hiddenSet] = await Promise.all([
+      mirrorPosts(env).catch(() => []),
+      wantSeeds ? syncLiveLadder(env).catch(() => null) : Promise.resolve(null),
+      wantSeeds ? hiddenSeeds(env) : Promise.resolve(new Set()),
+    ]);
+    if (liveState) { refreshedAt = liveState.refreshedAt; liveCount = liveState.posts ? liveState.posts.length : 0; }
+    // Seeded + live posts (config/line-seed.json + live Dine & around-town festivals + config/line-pool.json): only on the full ladder.
+    const seeds = wantSeeds ? seedLines({ hidden: hiddenSet }) : [];
     const ranked = curateLadder(rows.concat(mirrored, seeds), { viewer: user, rank: !url.searchParams.get("since") });
     // Pages: ?cursor=<offset>&seed=<n>. The order is fixed for a given seed, so pages never repeat; pull-to-refresh sends a new seed for a fresh mix.
     const pg = pageOf(ranked.kept, { ...pageParams(url.searchParams), area: viewerArea(user) });
@@ -429,7 +437,7 @@ async function listLines(env, url, user, origin) {
     delete shaped.unclaimed;
     return curation ? { ...shaped, curation } : shaped;
   });
-  const page = total == null ? {} : { nextCursor, total };
+  const page = total == null ? {} : { nextCursor, total, ...(refreshedAt ? { refreshedAt, liveCount } : {}) };
   return hidden ? { view, scope, lines, hidden, ...page } : { view, scope, lines, ...page };
 }
 
@@ -1553,6 +1561,9 @@ export default {
   },
   // Cron Trigger (wrangler config: [triggers] crons = ["*/5 * * * *"]): sends due Dine reminders by Web Push.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(sendDueReminders(env).then((r) => { if (r.due) console.log("dine reminders", JSON.stringify(r)); }).catch((e) => console.log("dine reminders failed", String(e && e.message))));
+    ctx.waitUntil(Promise.all([
+      sendDueReminders(env).then((r) => { if (r.due) console.log("dine reminders", JSON.stringify(r)); }).catch((e) => console.log("dine reminders failed", String(e && e.message))),
+      syncLiveLadder(env, { force: true }).then((r) => { if (r) console.log("line ladder refreshed", JSON.stringify(r.counts)); }).catch((e) => console.log("line ladder refresh failed", String(e && e.message))),
+    ]));
   },
 };
