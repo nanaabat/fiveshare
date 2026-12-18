@@ -31,6 +31,28 @@ async function proxy(req, env, path) {
   if (loc && loc.startsWith(base)) h.set("Location", loc.slice(base.length) || "/");
   return new Response(req.method === "HEAD" ? null : r.body, { status: r.status, headers: h });
 }
+// Dine clips (/dine/m/<id>_<start>.mp4 + its first-frame .jpg): the names never change, so they cache for a year,
+// and video gets real byte ranges (206). Pages static assets answer Range with a full 200, which makes iOS Safari
+// stall or refuse <video>, so the worker slices the asset itself.
+const CLIP = /^\/dine\/m\/[A-Za-z0-9_-]{1,80}\.(?:mp4|jpg)$/;
+async function clip(req, env) {
+  const r = await env.ASSETS.fetch(new Request(req.url, { method: "GET" }));
+  if (!r.ok) return r;
+  const h = new Headers(r.headers);
+  h.set("Cache-Control", "public, max-age=31536000, immutable");
+  h.set("Accept-Ranges", "bytes");
+  const m = /^bytes=(\d*)-(\d*)$/.exec((req.headers.get("Range") || "").trim());
+  if (!m || (m[1] === "" && m[2] === "")) return new Response(req.method === "HEAD" ? null : r.body, { status: 200, headers: h });
+  const buf = await r.arrayBuffer(), size = buf.byteLength;
+  let s, e;
+  if (m[1] === "") { s = Math.max(0, size - Number(m[2])); e = size - 1; } else { s = Number(m[1]); e = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (s >= size || s > e) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size, "Cache-Control": "no-store" } });
+  h.delete("Content-Encoding");
+  h.set("Content-Range", "bytes " + s + "-" + e + "/" + size);
+  h.set("Content-Length", String(e - s + 1));
+  return new Response(req.method === "HEAD" ? null : buf.slice(s, e + 1), { status: 206, headers: h });
+}
+
 const go = (url, path) => new Response(null, { status: 302, headers: { Location: new URL(path, url).toString(), "Cache-Control": "no-store", "Vary": "User-Agent" } });
 const from = (url) => { const f = (url.searchParams.get("from") || "").replace(/^@+/, ""); return HANDLE.test(f) ? f : ""; };
 
@@ -40,6 +62,7 @@ export default {
     if (REDIRECT_OLD_HOST && url.hostname === OLD_HOST && !(env && env.OLD_HOST_REDIRECT === "off") && (req.method === "GET" || req.method === "HEAD") && !SERVER_PATHS.test(url.pathname)) {
       return new Response(null, { status: 301, headers: { Location: CANON + url.pathname + url.search, "Cache-Control": "public, max-age=3600" } });
     }
+    if ((req.method === "GET" || req.method === "HEAD") && CLIP.test(url.pathname)) return clip(req, env);
     const p = url.pathname.replace(/\/+$/, "") || "/";
     const bot = BOT_UA.test(req.headers.get("User-Agent") || "");
     if (req.method !== "GET" && req.method !== "HEAD") return env.ASSETS.fetch(req);

@@ -32,6 +32,11 @@ export const Ico = {
   plus: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
   bookmark: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.2L6 20V5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" /></svg>,
   user: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="8.6" r="3.6" stroke="currentColor" strokeWidth="1.65" /><path d="M4.6 19.6c1.7-2.8 4.1-4.2 7.4-4.2s5.7 1.4 7.4 4.2" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" /></svg>,
+  /* Pine bar (Verse mock): custom icons in the Line dock stroke language */
+  pineVerse: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="8.7" y="3.2" width="6.6" height="10.2" rx="3.3" stroke="currentColor" strokeWidth="2.0" fill="none" /><rect x="3.4" y="11.2" width="6.6" height="9.6" rx="3.3" stroke="currentColor" strokeWidth="2.0" fill="none" /><rect x="14.0" y="11.2" width="6.6" height="9.6" rx="3.3" stroke="currentColor" strokeWidth="2.0" fill="none" /></svg>,
+  pineVaurs: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4.5 6v6.5a4 4 0 0 0 8 0V11" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /><path d="M19.5 18v-6.5a4 4 0 0 0-8 0V13" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>,
+  pineVous: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M16.6 6.4a7.4 7.4 0 1 0 0 11.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /><circle cx="11.6" cy="12" r="2.4" fill="currentColor"/></svg>,
+  pineVault: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="2.8" y="6.8" width="18.4" height="10.4" rx="5.2" stroke="currentColor" strokeWidth="2.0" fill="none" /><circle cx="8.8" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.9" fill="none" /><circle cx="15.2" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.9" fill="none" /></svg>,
   back: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M14.5 6 9 12l5.5 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 
@@ -78,7 +83,7 @@ export function PhoneTabs({ active, onSelect, avatarUrl, avatarFallback, pineTil
 export type DockItem = { id: string; label: string; icon: ReactNode };
 /** nana Line floating dock: two icons, a wide pill, two icons. Used on every tab as the upper dock. */
 const DOCK_DOUBLE_TAP_MS = 320;
-export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "Section navigation", pillDoubleTap = false, hintKey = "fs_dock_drop_hint" }: { items: DockItem[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; ariaLabel?: string; pillDoubleTap?: boolean; hintKey?: string }) {
+export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "Section navigation", pillDoubleTap = false, hintKey = "fs_dock_drop_hint", circleSlide = false }: { items: DockItem[]; active: string; onSelect: (id: string) => void; pill: string; onPill: () => void; ariaLabel?: string; pillDoubleTap?: boolean; hintKey?: string; circleSlide?: boolean }) {
   const lastTap = useRef<number | null>(null); const armTimer = useRef<number | undefined>(undefined);
   const [armed, setArmed] = useState(false); const [hint, setHint] = useState(false);
   const needDouble = () => pillDoubleTap && !(typeof window !== "undefined" && window.matchMedia?.("(min-width: 821px)").matches);
@@ -91,6 +96,21 @@ export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "
     lastTap.current = now; setArmed(true); window.clearTimeout(armTimer.current); armTimer.current = window.setTimeout(() => { setArmed(false); lastTap.current = null; }, DOCK_DOUBLE_TAP_MS);
   };
   const pillLabel = pillDoubleTap ? pill + ", double tap to drop" : pill;
+  /* Pine bar (circleSlide): ONE shared black circle that slides to the selected icon. */
+  const navRef = useRef<HTMLElement>(null);
+  const [ind, setInd] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  useEffect(() => {
+    if (!circleSlide) return;
+    const place = () => {
+      const nav = navRef.current; const ic = nav?.querySelector<HTMLElement>(".ii1-line-dock__icon-btn.is-on .ii1-line-dock__icon");
+      if (!nav || !ic) { setInd(null); return; }
+      const a = nav.getBoundingClientRect(), b = ic.getBoundingClientRect();
+      setInd({ x: b.left - a.left - 2, y: b.top - a.top - 2, w: b.width + 4, h: b.height + 4 });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [circleSlide, active]);
   const btn = (it: DockItem) => (
     <button key={it.id} type="button" className={"ii1-line-dock__icon-btn" + (active === it.id ? " is-on" : "")} aria-current={active === it.id ? "page" : undefined} aria-label={it.label} title={it.label} onClick={() => onSelect(it.id)}>
       <span className="ii1-line-dock__icon" aria-hidden>{it.icon}</span>
@@ -98,7 +118,8 @@ export function FloatDock({ items, active, onSelect, pill, onPill, ariaLabel = "
     </button>
   );
   return (
-    <nav className="ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked" aria-label={ariaLabel}>
+    <nav ref={navRef} className={"ii1-line-dock is-edge-bottom is-horizontal ii1-line-dock--locked" + (circleSlide ? " pc-verse-dock" : "")} aria-label={ariaLabel}>
+      {circleSlide && ind && <span className="pc-verse-ind" aria-hidden style={{ width: ind.w, height: ind.h, transform: "translate(" + ind.x + "px, " + ind.y + "px)" }} />}
       {items.slice(0, 2).map(btn)}
       <button type="button" className={"ii1-line-dock__drop" + (armed ? " is-compose-armed" : "")} aria-label={pillLabel} title={pillDoubleTap ? "Double tap to drop" : pill} onClick={tapPill}>{pill}{hint ? <span className="ii1-line-dock__action-hint" aria-hidden>Double tap</span> : null}</button>
       {items.slice(2, 4).map(btn)}

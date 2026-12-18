@@ -1,0 +1,5 @@
+# Dine clips and their first-frame posters: content-addressed names (<youtube id>_<start>), never edited in place.
+# (On five.omanano.com these paths go through pages-edge/_worker.js, which sets the same header and serves byte ranges.)
+/dine/m/*
+  Cache-Control: public, max-age=31536000, immutable
+  Accept-Ranges: bytes
